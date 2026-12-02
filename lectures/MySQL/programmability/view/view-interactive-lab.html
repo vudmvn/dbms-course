@@ -1,0 +1,2902 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thực hành MySQL Views: Tạo, Quản lý, Updatable View & WITH CHECK OPTION | DBMS</title>
+<meta name="description" content="Lab tương tác tự chấm cho chuyên đề Views trong MySQL: CREATE VIEW, CREATE OR REPLACE VIEW, ALGORITHM (MERGE/TEMPTABLE/UNDEFINED), Updatable View, WITH CHECK OPTION (LOCAL/CASCADED), INFORMATION_SCHEMA.VIEWS, SHOW CREATE VIEW, RENAME TABLE và DROP VIEW.">
+<link rel="icon" href="../../../../favicon.ico" type="image/x-icon">
+<style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --text: #0f172a;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --primary: #1d4ed8;
+  --primary-dark: #0f172a;
+  --primary-sub: #eff6ff;
+  --green: #15803d;
+  --green-sub: #f0fdf4;
+  --amber: #b45309;
+  --amber-sub: #fffbeb;
+  --red: #b91c1c;
+  --red-sub: #fef2f2;
+  --purple: #6d28d9;
+  --purple-sub: #f5f3ff;
+  --cyan: #0e7490;
+  --code-bg: #0f172a;
+  --code-text: #e2e8f0;
+  --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  --shadow-lg: 0 10px 30px rgba(15, 23, 42, 0.1);
+  --radius: 12px;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+
+.wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* Hero */
+header.hero {
+  background: linear-gradient(135deg, #091322 0%, #1e3a8a 60%, #0e7490 100%);
+  color: #fff;
+  padding: 38px 0 34px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+}
+.hero-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  font-size: 13px;
+}
+.hero-nav a {
+  color: #93c5fd;
+  text-decoration: none;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.hero-nav a:hover { text-decoration: underline; color: #fff; }
+.hero-tag {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #bfdbfe;
+  background: rgba(255, 255, 255, 0.12);
+  padding: 3px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+header.hero h1 {
+  margin: 0 0 10px;
+  font-size: clamp(23px, 4vw, 35px);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+header.hero p {
+  margin: 0 0 16px;
+  font-size: 15px;
+  color: #e2e8f0;
+  max-width: 880px;
+}
+.hero-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.hero-chip {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+/* Sticky Bar */
+.sticky-bar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+  box-shadow: var(--shadow);
+}
+.sticky-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.nav-links {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 0;
+}
+.nav-btn {
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+.nav-btn:hover, .nav-btn.active {
+  color: var(--primary);
+  border-color: var(--primary);
+  background: var(--primary-sub);
+}
+.score-badge-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  background: #eef2ff;
+  color: var(--primary);
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid #c7d2fe;
+}
+.score-badge-nav.done {
+  background: var(--green-sub);
+  color: var(--green);
+  border-color: #86efac;
+}
+.progress-track {
+  width: 100%;
+  height: 5px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #1d4ed8 0%, #15803d 100%);
+  transition: width 0.3s ease;
+}
+
+/* Main & Sections */
+main { padding: 28px 0 60px; }
+section {
+  margin-bottom: 40px;
+  scroll-margin-top: 90px;
+}
+h2 {
+  font-size: 23px;
+  font-weight: 800;
+  margin: 0 0 8px;
+  color: var(--primary-dark);
+  letter-spacing: -0.015em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.section-desc {
+  color: var(--muted);
+  font-size: 14.5px;
+  margin: 0 0 18px;
+}
+
+/* Cards & Grids */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 18px;
+}
+.card h3 {
+  margin: 0 0 10px;
+  font-size: 16.5px;
+  font-weight: 750;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.grid-playground {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr);
+  gap: 20px;
+}
+@media (max-width: 940px) {
+  .grid-2, .grid-playground { grid-template-columns: 1fr; }
+}
+
+/* Badges & Callouts */
+.badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.badge-blue { background: #dbeafe; color: #1e40af; }
+.badge-green { background: #dcfce7; color: #166534; }
+.badge-amber { background: #fef3c7; color: #92400e; }
+.badge-red { background: #fee2e2; color: #991b1b; }
+.badge-purple { background: #f3e8ff; color: #6b21a8; }
+.badge-cyan { background: #cffafe; color: #155e75; }
+
+.callout {
+  padding: 13px 16px;
+  border-radius: 9px;
+  margin: 12px 0;
+  font-size: 13.5px;
+  border-left: 4px solid;
+}
+.callout-info { background: var(--primary-sub); border-color: var(--primary); color: #1e3a8a; }
+.callout-success { background: var(--green-sub); border-color: var(--green); color: #14532d; }
+.callout-warn { background: var(--amber-sub); border-color: var(--amber); color: #78350f; }
+.callout-danger { background: var(--red-sub); border-color: var(--red); color: #7f1d1d; }
+
+/* Code & Buttons */
+button, input, select, textarea { font-family: inherit; font-size: 14px; }
+code {
+  background: #f1f5f9;
+  color: #0f172a;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+}
+pre.codebox {
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 12px 14px;
+  border-radius: 9px;
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.8px;
+  line-height: 1.55;
+  margin: 8px 0;
+}
+.code-editor {
+  width: 100%;
+  min-height: 175px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 13.5px;
+  line-height: 1.58;
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 12px 14px;
+  resize: vertical;
+  tab-size: 2;
+}
+.code-editor:focus {
+  outline: 2px solid #3b82f6;
+  border-color: #3b82f6;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 13.5px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: #1e40af; }
+.btn-secondary { background: #fff; border-color: #cbd5e1; color: var(--text); }
+.btn-secondary:hover { background: #f8fafc; border-color: #94a3b8; }
+.btn-success { background: var(--green); color: #fff; }
+.btn-success:hover { background: #166534; }
+.btn-amber { background: var(--amber); color: #fff; }
+.btn-amber:hover { background: #92400e; }
+.btn-danger { background: #fff; border-color: #fca5a5; color: var(--red); }
+.btn-danger:hover { background: var(--red-sub); }
+.btn-sm { padding: 4px 10px; font-size: 12px; border-radius: 6px; }
+
+/* Tables */
+.table-scroll {
+  overflow: auto;
+  max-height: 310px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin: 10px 0;
+  background: #fff;
+}
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.8px;
+  text-align: left;
+}
+table.data-table th {
+  background: #f1f5f9;
+  color: #334155;
+  padding: 8px 11px;
+  font-weight: 700;
+  border-bottom: 2px solid var(--line);
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+}
+table.data-table td {
+  padding: 7px 11px;
+  border-bottom: 1px solid #f1f5f9;
+  white-space: nowrap;
+}
+table.data-table tr:last-child td { border-bottom: none; }
+table.data-table tr:hover td { background: #f8fafc; }
+
+/* Inspector & Output */
+.inspector-panel {
+  background: #fff;
+  border: 2px solid #3b82f6;
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: 0 4px 14px rgba(59, 130, 246, 0.1);
+}
+.output-box {
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+  min-height: 85px;
+  max-height: 330px;
+  overflow: auto;
+  font-size: 13px;
+}
+.stmt-msg {
+  padding: 6px 10px;
+  border-radius: 6px;
+  margin-bottom: 6px;
+  font-size: 12.5px;
+  border-left: 3px solid;
+}
+.stmt-msg.ok { background: var(--green-sub); border-color: var(--green); color: #14532d; }
+.stmt-msg.warn { background: var(--amber-sub); border-color: var(--amber); color: #78350f; }
+.stmt-msg.err { background: var(--red-sub); border-color: var(--red); color: #7f1d1d; }
+
+/* Practice Tasks */
+.task-sidebar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 540px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.task-pill {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #fff;
+  cursor: pointer;
+  text-align: left;
+  font-size: 12.8px;
+  transition: all 0.15s;
+}
+.task-pill:hover { border-color: #93c5fd; background: #f8fafc; }
+.task-pill.active { border-color: var(--primary); background: var(--primary-sub); font-weight: 700; }
+.task-pill.solved { border-color: #86efac; background: var(--green-sub); }
+
+.task-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.task-select {
+  padding: 7px 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-weight: 600;
+  color: var(--primary-dark);
+  max-width: 100%;
+}
+.task-status {
+  padding: 11px 14px;
+  border-radius: 8px;
+  margin-top: 10px;
+  font-size: 13.5px;
+}
+.task-status.success { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+.task-status.fail { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+.task-status.info { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+
+/* Quizzes */
+.quiz-item {
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+.quiz-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.quiz-options { display: grid; gap: 7px; }
+.quiz-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: var(--surface-alt);
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-size: 13.5px;
+  transition: all 0.15s ease;
+}
+.quiz-label:hover { background: #e2e8f0; }
+.quiz-label.correct { background: #dcfce7 !important; border-color: #86efac; color: #166534; font-weight: 600; }
+.quiz-label.wrong { background: #fee2e2 !important; border-color: #fca5a5; color: #991b1b; }
+.quiz-feedback {
+  margin-top: 8px;
+  padding: 9px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  display: none;
+}
+
+/* Certificate */
+.cert-section {
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 26px;
+  box-shadow: var(--shadow-lg);
+}
+.student-bar {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 14px 0;
+}
+.student-input {
+  padding: 8px 13px;
+  border-radius: 8px;
+  border: 1px solid #475569;
+  background: #1e293b;
+  color: #fff;
+  font-size: 13.5px;
+}
+.student-input::placeholder { color: #94a3b8; }
+#certCanvas {
+  display: none;
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+  margin-top: 16px;
+  background: #fff;
+}
+
+.tab-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.tab-btn {
+  padding: 5px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tab-btn.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-wasm.js"></script>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-nav">
+      <a href="../../../../index.html">← Trang chủ Khóa học DBMS</a>
+      <span>/</span>
+      <a href="./">📖 Bài giảng Views (Markdown)</a>
+      <span>/</span>
+      <span class="hero-tag">MySQL Views Interactive Lab</span>
+    </div>
+    <h1>Thực hành MySQL Views: Tạo, Thuật toán, Updatable View &amp; WITH CHECK OPTION</h1>
+    <p>
+      Môi trường lab SQL tương tác trên CSDL mẫu <code>classicmodels</code>: thực hành trực tiếp <code>CREATE [OR REPLACE] VIEW</code>, thuật toán <code>MERGE</code> / <code>TEMPTABLE</code>, cập nhật dữ liệu qua view trong <code>TRANSACTION</code>, kiểm chứng chặn lỗi <code>ERROR 1369</code> với <code>LOCAL</code> / <code>CASCADED CHECK OPTION</code>, và quản trị metadata qua <code>INFORMATION_SCHEMA.VIEWS</code>.
+    </p>
+    <div class="hero-chips">
+      <span class="hero-chip">🎯 15 Bài tập SQL tự chấm (60đ)</span>
+      <span class="hero-chip">💡 10 Câu trắc nghiệm lý thuyết (40đ)</span>
+      <span class="hero-chip">⚡ Dual-Engine: SQLite WASM + MySQL View Emulator</span>
+      <span class="hero-chip">🏆 Xuất CSV &amp; Chứng nhận PNG 2x High-DPI</span>
+    </div>
+  </div>
+</header>
+
+<div class="sticky-bar">
+  <div class="wrap">
+    <div class="sticky-in">
+      <nav class="nav-links" aria-label="Điều hướng nhanh">
+        <a class="nav-btn" href="#overview">1. Khái niệm &amp; Algorithm</a>
+        <a class="nav-btn" href="#updatable">2. Updatable &amp; CHECK OPTION</a>
+        <a class="nav-btn" href="#playground">3. View Playground &amp; Catalog</a>
+        <a class="nav-btn" href="#practice">4. Bài tập Tự chấm (15 Bài)</a>
+        <a class="nav-btn" href="#quizzes">5. Trắc nghiệm (10 Câu)</a>
+        <a class="nav-btn" href="#certificate">6. Điểm &amp; Chứng nhận</a>
+      </nav>
+      <div class="score-badge-nav" id="navScorePill">
+        <span>Tổng điểm:</span>
+        <strong id="navScoreDisplay">0 / 100</strong>
+      </div>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressBarFill"></div>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <!-- SECTION 1: OVERVIEW & ALGORITHMS -->
+  <section id="overview">
+    <h2>1. Bản chất View &amp; Thuật toán xử lý (ALGORITHM)</h2>
+    <p class="section-desc">View là bảng ảo lưu định nghĩa câu lệnh <code>SELECT</code>, giúp đóng gói truy vấn phức tạp, chuẩn hóa giao diện dữ liệu và hỗ trợ phân quyền theo cột/dòng.</p>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3><span class="badge badge-blue">Cú pháp chuẩn</span> CREATE / REPLACE VIEW</h3>
+        <pre class="codebox">CREATE [OR REPLACE]
+    [ALGORITHM = {UNDEFINED | MERGE | TEMPTABLE}]
+VIEW view_name [(column_list)]
+AS
+    select_statement
+[WITH [CASCADED | LOCAL] CHECK OPTION];</pre>
+        <ul style="margin:8px 0 0;padding-left:18px;font-size:13.5px;line-height:1.7;">
+          <li><strong>Không lưu dữ liệu riêng:</strong> Truy vấn vào view luôn đọc dữ liệu mới nhất từ các bảng cơ sở bên dưới.</li>
+          <li><strong>Tránh <code>SELECT *</code>:</strong> Cột của view được chốt tại lúc tạo; cột mới thêm vào bảng gốc không tự xuất hiện.</li>
+          <li><strong>Biểu thức phải có alias:</strong> Ví dụ <code>MSRP - buyPrice AS priceDifference</code> để tránh tên cột trùng/khó đọc.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3><span class="badge badge-purple">Processing</span> 3 Thuật toán xử lý View</h3>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ALGORITHM</th>
+              <th>Cơ chế xử lý của MySQL</th>
+              <th>Updatable?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>MERGE</code></td>
+              <td>Gộp định nghĩa view vào truy vấn ngoài thành 1 câu SQL tối ưu</td>
+              <td><span class="badge badge-green">Có thể YES</span></td>
+            </tr>
+            <tr>
+              <td><code>TEMPTABLE</code></td>
+              <td>Thực thi view vào bảng tạm trước rồi mới lọc/sắp xếp ngoài</td>
+              <td><span class="badge badge-red">Luôn NO</span></td>
+            </tr>
+            <tr>
+              <td><code>UNDEFINED</code></td>
+              <td>Mặc định: MySQL tự chọn, ưu tiên <code>MERGE</code> nếu hợp lệ</td>
+              <td><span class="badge badge-amber">Tùy SELECT</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="callout callout-info" style="margin-bottom:0;">
+          <strong>Khi nào không thể <code>MERGE</code>?</strong> Khi định nghĩa view chứa <code>GROUP BY</code>, <code>HAVING</code>, hàm tổng hợp (<code>SUM</code>, <code>COUNT</code>, <code>AVG</code>), <code>DISTINCT</code>, <code>UNION</code>, window function hoặc chỉ trả literal.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: UPDATABLE VIEW & CHECK OPTION & METADATA -->
+  <section id="updatable">
+    <h2>2. Updatable View, WITH CHECK OPTION &amp; Quản trị Metadata</h2>
+    <p class="section-desc">Khi cập nhật dữ liệu qua view, MySQL cần ánh xạ 1-1 về dòng trong bảng gốc và kiểm tra điều kiện <code>WHERE</code> nếu bật <code>WITH CHECK OPTION</code>.</p>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3><span class="badge badge-green">CHECK OPTION</span> LOCAL vs CASCADED</h3>
+        <p style="font-size:13.5px;margin:0 0 10px;">Giả sử <code>v_usa_base</code> lọc <code>country = 'USA'</code> (không có CHECK OPTION), và view con lọc <code>creditLimit &gt;= 50000</code>:</p>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Tùy chọn trên view con</th>
+              <th>Kiểm tra <code>creditLimit &gt;= 50000</code></th>
+              <th>Kiểm tra <code>country = 'USA'</code> (view cha)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>WITH LOCAL CHECK OPTION</code></td>
+              <td><span class="badge badge-green">Bắt buộc</span></td>
+              <td><span class="badge badge-amber">Bỏ qua (do cha không bật)</span></td>
+            </tr>
+            <tr>
+              <td><code>WITH CASCADED CHECK OPTION</code></td>
+              <td><span class="badge badge-green">Bắt buộc</span></td>
+              <td><span class="badge badge-green">Bắt buộc kiểm tra cả chuỗi</span></td>
+            </tr>
+            <tr>
+              <td><code>WITH CHECK OPTION</code> (mặc định)</td>
+              <td><span class="badge badge-green">Bắt buộc</span></td>
+              <td><span class="badge badge-green">Mặc định là CASCADED</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="callout callout-warn" style="margin-bottom:0;">
+          Nếu thao tác <code>UPDATE</code> / <code>INSERT</code> làm dòng vi phạm check option, MySQL chặn ngay và báo: <code>ERROR 1369 (HY000): CHECK OPTION failed</code>.
+        </div>
+      </div>
+
+      <div class="card">
+        <h3><span class="badge badge-cyan">Metadata &amp; DDL</span> Liệt kê, Xem, Đổi tên &amp; Xóa View</h3>
+        <pre class="codebox">-- 1. Liệt kê đối tượng kèm Table_type ('BASE TABLE' | 'VIEW')
+SHOW FULL TABLES FROM classicmodels WHERE Table_type = 'VIEW';
+
+-- 2. Kiểm tra IS_UPDATABLE &amp; CHECK_OPTION qua Data Dictionary
+SELECT TABLE_NAME, CHECK_OPTION, IS_UPDATABLE
+FROM INFORMATION_SCHEMA.VIEWS
+WHERE TABLE_SCHEMA = 'classicmodels' ORDER BY TABLE_NAME;
+
+-- 3. Xem định nghĩa DDL và ALGORITHM của view
+SHOW CREATE VIEW v_usa_customers;
+
+-- 4. Đổi tên (MySQL dùng RENAME TABLE) &amp; Xóa an toàn
+RENAME TABLE v_usa_customers TO v_usa_customers_renamed;
+DROP VIEW IF EXISTS v_usa_customers_renamed;</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: PLAYGROUND & LIVE VIEW CATALOG -->
+  <section id="playground">
+    <h2>3. View Playground &amp; Live Metadata Inspector</h2>
+    <p class="section-desc">Thử nghiệm tự do mọi câu lệnh View trên <code>classicmodels</code>. Bảng bên phải tự động cập nhật danh sách View, <code>ALGORITHM</code>, <code>IS_UPDATABLE</code> và <code>CHECK_OPTION</code> theo thời gian thực.</p>
+
+    <div class="grid-playground">
+      <div class="card" style="margin-bottom:0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <span class="badge badge-blue" id="engineBadge">Đang khởi tạo SQLite WASM...</span>
+          <span class="badge badge-green" id="pgTxBadge">TX: IDLE (Autocommit ON)</span>
+        </div>
+
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+          <button type="button" class="btn btn-secondary btn-sm pg-preset" data-preset="basic_view">1. Tạo &amp; Replace View</button>
+          <button type="button" class="btn btn-secondary btn-sm pg-preset" data-preset="join_agg">2. JOIN &amp; TEMPTABLE</button>
+          <button type="button" class="btn btn-secondary btn-sm pg-preset" data-preset="updatable_tx">3. Updatable + ROLLBACK</button>
+          <button type="button" class="btn btn-secondary btn-sm pg-preset" data-preset="check_option">4. Test ERROR 1369</button>
+          <button type="button" class="btn btn-secondary btn-sm pg-preset" data-preset="local_cascaded">5. LOCAL vs CASCADED</button>
+          <button type="button" class="btn btn-secondary btn-sm pg-preset" data-preset="metadata_mgmt">6. Metadata &amp; RENAME</button>
+        </div>
+
+        <textarea id="playgroundSql" class="code-editor" spellcheck="false" aria-label="SQL Playground Editor">-- Thử tạo view đầu tiên trên classicmodels:
+CREATE OR REPLACE VIEW v_usa_customers AS
+SELECT customerNumber, customerName, city, state, creditLimit
+FROM customers
+WHERE country = 'USA';
+
+SELECT * FROM v_usa_customers ORDER BY creditLimit DESC;
+SHOW FULL TABLES FROM classicmodels WHERE Table_type = 'VIEW';</textarea>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;">
+          <button type="button" id="btnPlaygroundRun" class="btn btn-primary">▶ Chạy SQL (Ctrl+Enter)</button>
+          <button type="button" id="btnPlaygroundReset" class="btn btn-danger">↺ Reset CSDL gốc</button>
+          <span style="font-size:12px;color:var(--muted);">Hỗ trợ nhiều câu lệnh ngăn cách bởi dấu <code>;</code></span>
+        </div>
+
+        <div style="margin-top:12px;">
+          <strong style="font-size:13px;">Kết quả thực thi:</strong>
+          <div id="playgroundOutput" class="output-box" style="margin-top:6px;">
+            Nhấn <strong>▶ Chạy SQL</strong> hoặc chọn một kịch bản mẫu ở trên để bắt đầu.
+          </div>
+        </div>
+      </div>
+
+      <div class="inspector-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h3 style="margin:0;font-size:16px;">📊 Live Catalog: <code>classicmodels</code></h3>
+          <span class="badge badge-cyan" id="viewCountBadge">0 Views</span>
+        </div>
+
+        <div class="tab-row">
+          <button type="button" class="tab-btn active" id="tabViewsBtn">Views hiện có</button>
+          <button type="button" class="tab-btn" id="tabTablesBtn">Bảng gốc (8 bảng)</button>
+        </div>
+
+        <div id="panelViewsCatalog">
+          <div id="liveViewsList" style="font-size:13px;"></div>
+        </div>
+
+        <div id="panelTablesCatalog" style="display:none;">
+          <div id="liveTablesList" style="font-size:12.5px;"></div>
+        </div>
+
+        <div id="catalogQuickPreview" style="margin-top:10px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: 15 SELF-GRADING SQL TASKS -->
+  <section id="practice">
+    <h2>4. Hệ thống 15 Bài tập SQL View Tự chấm (60 điểm)</h2>
+    <p class="section-desc">Mỗi bài chạy trong <strong>sandbox độc lập</strong> đã nạp sẵn các bảng <code>classicmodels</code> (và view tiền đề nếu bài yêu cầu xây dựng tiếp). Viết câu lệnh MySQL chuẩn và nhấn <strong>✔ Chấm bài</strong> (4 điểm/bài).</p>
+
+    <div class="grid-playground" style="grid-template-columns: minmax(270px, 0.85fr) minmax(0, 1.5fr);">
+      <div class="card" style="margin-bottom:0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <strong style="font-size:14.5px;">Danh sách bài tập</strong>
+          <span class="badge badge-blue" id="taskTotalBadge">0 / 60đ</span>
+        </div>
+        <div class="task-sidebar-list" id="taskSidebarList"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:0;">
+        <div class="task-header">
+          <select id="taskSelector" class="task-select" aria-label="Chọn bài tập"></select>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button type="button" id="prevTaskBtn" class="btn btn-secondary btn-sm">← Trước</button>
+            <button type="button" id="nextTaskBtn" class="btn btn-secondary btn-sm">Sau →</button>
+            <span id="taskScoreBadge" class="badge badge-blue">0 / 4đ</span>
+          </div>
+        </div>
+
+        <div style="margin-bottom:6px;">
+          <span class="badge badge-purple" id="taskGroupBadge">Nhóm 1</span>
+        </div>
+        <h3 id="taskTitle" style="margin:4px 0 8px;">Bài 1</h3>
+        <div id="taskDesc" class="callout callout-info" style="margin:0 0 12px;"></div>
+
+        <textarea id="taskSqlInput" class="code-editor" spellcheck="false" aria-label="Khung viết SQL bài tập"></textarea>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;">
+          <button type="button" id="runTaskBtn" class="btn btn-secondary">▶ Chạy thử</button>
+          <button type="button" id="checkTaskBtn" class="btn btn-success">✔ Chấm bài (Ctrl+Enter)</button>
+          <button type="button" id="hintTaskBtn" class="btn btn-amber">💡 Gợi ý &amp; Đáp án mẫu</button>
+          <button type="button" id="resetTaskBtn" class="btn btn-secondary btn-sm">↺ Xóa nháp</button>
+        </div>
+
+        <div id="taskHintBox" class="callout callout-warn" style="display:none;"></div>
+        <div id="taskFeedback" class="task-status info" style="display:none;"></div>
+
+        <div style="margin-top:12px;">
+          <strong style="font-size:13px;">Kết quả chạy thử / chấm bài trong Sandbox:</strong>
+          <div id="taskOutputBox" class="output-box" style="margin-top:6px;">
+            Viết câu lệnh SQL ở trên và nhấn <strong>▶ Chạy thử</strong> hoặc <strong>✔ Chấm bài</strong>.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: 10 QUIZZES -->
+  <section id="quizzes">
+    <h2>5. Trắc nghiệm Lý thuyết View (10 Câu — 40 điểm)</h2>
+    <p class="section-desc">Chọn đáp án đúng nhất cho từng câu hỏi. Hệ thống chấm điểm tức thì (4 điểm/câu) và giải thích chi tiết.</p>
+    <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
+      <span class="badge badge-purple" id="quizTotalBadge">Trắc nghiệm: 0 / 40đ</span>
+    </div>
+    <div id="quizContainer"></div>
+  </section>
+
+  <!-- SECTION 6: CERTIFICATE & EXPORT -->
+  <section id="certificate">
+    <div class="cert-section">
+      <h3>🏆 Tổng kết Điểm &amp; Xuất Chứng nhận Hoàn thành Lab Views</h3>
+      <p style="margin:6px 0 14px;color:#cbd5e1;font-size:14px;">
+        Nhập họ tên và MSSV của bạn để lưu tiến độ tự động trên trình duyệt, xuất bảng điểm chi tiết (CSV) hoặc tải chứng nhận hoàn thành độ phân giải cao (PNG 2x).
+      </p>
+
+      <div class="student-bar">
+        <input type="text" id="studentName" class="student-input" placeholder="Họ và tên sinh viên (VD: Nguyễn Văn A)" style="min-width:250px;">
+        <input type="text" id="studentId" class="student-input" placeholder="MSSV (VD: B21DCCN001)" style="min-width:170px;">
+        <button type="button" id="generateCertBtn" class="btn btn-success">🏅 Tạo &amp; Tải Chứng nhận PNG</button>
+        <button type="button" id="exportCsvBtn" class="btn btn-primary">📥 Xuất Bảng điểm CSV</button>
+        <button type="button" id="resetAllProgressBtn" class="btn btn-danger">🗑 Xóa tiến độ làm lại</button>
+      </div>
+
+      <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;color:#e2e8f0;">
+        <span>Thực hành SQL: <strong id="certSqlScore">0 / 60</strong></span>
+        <span>•</span>
+        <span>Trắc nghiệm: <strong id="certQuizScore">0 / 40</strong></span>
+        <span>•</span>
+        <span>Tổng kết: <strong id="certGrandScore">0 / 100 (0%)</strong></span>
+      </div>
+
+      <canvas id="certCanvas" width="2400" height="1500"></canvas>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  // =========================================================================
+  // 1. CLASSICMODELS SEED DATA (REAL SUBSET ALIGNED WITH view.md)
+  // =========================================================================
+  const SEED_SCHEMA_SQL = `
+    CREATE TABLE productlines (
+      productLine TEXT PRIMARY KEY,
+      textDescription TEXT
+    );
+    CREATE TABLE products (
+      productCode TEXT PRIMARY KEY,
+      productName TEXT NOT NULL,
+      productLine TEXT NOT NULL,
+      productScale TEXT NOT NULL,
+      productVendor TEXT NOT NULL,
+      quantityInStock INTEGER NOT NULL,
+      buyPrice REAL NOT NULL,
+      MSRP REAL NOT NULL
+    );
+    CREATE TABLE offices (
+      officeCode TEXT PRIMARY KEY,
+      city TEXT NOT NULL,
+      phone TEXT NOT NULL,
+      addressLine1 TEXT NOT NULL,
+      country TEXT NOT NULL,
+      territory TEXT NOT NULL
+    );
+    CREATE TABLE employees (
+      employeeNumber INTEGER PRIMARY KEY,
+      lastName TEXT NOT NULL,
+      firstName TEXT NOT NULL,
+      email TEXT NOT NULL,
+      officeCode TEXT NOT NULL,
+      reportsTo INTEGER,
+      jobTitle TEXT NOT NULL
+    );
+    CREATE TABLE customers (
+      customerNumber INTEGER PRIMARY KEY,
+      customerName TEXT NOT NULL,
+      contactLastName TEXT NOT NULL,
+      contactFirstName TEXT NOT NULL,
+      phone TEXT NOT NULL,
+      addressLine1 TEXT NOT NULL,
+      city TEXT NOT NULL,
+      state TEXT,
+      postalCode TEXT,
+      country TEXT NOT NULL,
+      salesRepEmployeeNumber INTEGER,
+      creditLimit REAL
+    );
+    CREATE TABLE payments (
+      customerNumber INTEGER NOT NULL,
+      checkNumber TEXT NOT NULL,
+      paymentDate TEXT NOT NULL,
+      amount REAL NOT NULL,
+      PRIMARY KEY (customerNumber, checkNumber)
+    );
+    CREATE TABLE orders (
+      orderNumber INTEGER PRIMARY KEY,
+      orderDate TEXT NOT NULL,
+      requiredDate TEXT NOT NULL,
+      shippedDate TEXT,
+      status TEXT NOT NULL,
+      customerNumber INTEGER NOT NULL
+    );
+    CREATE TABLE orderdetails (
+      orderNumber INTEGER NOT NULL,
+      productCode TEXT NOT NULL,
+      quantityOrdered INTEGER NOT NULL,
+      priceEach REAL NOT NULL,
+      orderLineNumber INTEGER NOT NULL,
+      PRIMARY KEY (orderNumber, productCode)
+    );
+  `;
+
+  const SEED_DATA_SQL = `
+    INSERT INTO productlines VALUES
+      ('Classic Cars', 'Classic muscle cars and dream sports car replicas'),
+      ('Motorcycles', 'Classic and contemporary motorcycle replicas'),
+      ('Planes', 'Diecast airplane and helicopter replicas'),
+      ('Ships', 'Handcrafted model ships'),
+      ('Vintage Cars', 'Automobiles from early 1900s through 1940s');
+
+    INSERT INTO products VALUES
+      ('S10_1678', '1969 Harley Davidson Ultimate Chopper', 'Motorcycles', '1:10', 'Min Lin Diecast', 7933, 48.81, 95.70),
+      ('S10_1949', '1952 Alpine Renault 1300', 'Classic Cars', '1:10', 'Classic Metal Creations', 7305, 98.58, 214.30),
+      ('S10_2016', '1996 Moto Guzzi 1100i', 'Motorcycles', '1:10', 'Highway 66 Mini Classics', 6625, 68.99, 118.94),
+      ('S10_4698', '2003 Harley-Davidson Eagle Drag Bike', 'Motorcycles', '1:10', 'Red Start Diecast', 5582, 91.02, 193.66),
+      ('S10_4757', '1972 Alfa Romeo GTA', 'Classic Cars', '1:10', 'Motor City Art Classics', 3252, 85.68, 136.00),
+      ('S12_1099', '1968 Ford Mustang', 'Classic Cars', '1:12', 'Autoart Studio Design', 68, 95.34, 194.57),
+      ('S18_1662', '1980s Black Hawk Helicopter', 'Planes', '1:18', 'Red Start Diecast', 5330, 77.27, 157.69),
+      ('S18_1749', '1917 Grand Touring Sedan', 'Vintage Cars', '1:18', 'Welly Diecast Productions', 2724, 86.70, 170.00),
+      ('S18_2581', 'P-51-D Mustang', 'Planes', '1:72', 'Gearbox Collectibles', 992, 49.00, 84.48),
+      ('S700_1138', 'The Schooner Bluenose', 'Ships', '1:700', 'Autoart Studio Design', 1897, 34.00, 66.67);
+
+    INSERT INTO offices VALUES
+      ('1', 'San Francisco', '+1 650 219 4782', '100 Market Street', 'USA', 'NA'),
+      ('2', 'Boston', '+1 215 837 0825', '1550 Court Place', 'USA', 'NA'),
+      ('3', 'NYC', '+1 212 555 3000', '523 East 53rd Street', 'USA', 'NA'),
+      ('4', 'Paris', '+33 14 723 4404', '43 Rue Jouffroy', 'France', 'EMEA'),
+      ('5', 'Tokyo', '+81 33 224 5000', '4-1 Kioicho', 'Japan', 'Japan'),
+      ('6', 'Sydney', '+61 2 9264 2451', '5-11 Wentworth Ave', 'Australia', 'APAC'),
+      ('7', 'London', '+44 20 7877 2041', '25 Old Broad Street', 'UK', 'EMEA');
+
+    INSERT INTO employees VALUES
+      (1002, 'Murphy', 'Diane', 'dmurphy@classicmodelcars.com', '1', NULL, 'President'),
+      (1056, 'Patterson', 'Mary', 'mpatterso@classicmodelcars.com', '1', 1002, 'VP Sales'),
+      (1143, 'Bow', 'Anthony', 'abow@classicmodelcars.com', '1', 1056, 'Sales Manager (NA)'),
+      (1165, 'Jennings', 'Leslie', 'ljennings@classicmodelcars.com', '1', 1143, 'Sales Rep'),
+      (1166, 'Thompson', 'Leslie', 'lthompson@classicmodelcars.com', '1', 1143, 'Sales Rep'),
+      (1188, 'Firrelli', 'Julie', 'jfirrelli@classicmodelcars.com', '2', 1143, 'Sales Rep'),
+      (1286, 'Tseng', 'Foon Yue', 'ftseng@classicmodelcars.com', '3', 1143, 'Sales Rep'),
+      (1323, 'Vanauf', 'George', 'gvanauf@classicmodelcars.com', '3', 1143, 'Sales Rep'),
+      (1337, 'Bondur', 'Loui', 'lbondur@classicmodelcars.com', '4', 1056, 'Sales Rep'),
+      (1370, 'Hernandez', 'Gerard', 'ghernande@classicmodelcars.com', '4', 1056, 'Sales Rep'),
+      (1611, 'Fixter', 'Andy', 'afixter@classicmodelcars.com', '6', 1056, 'Sales Rep'),
+      (1621, 'Nishi', 'Mami', 'mnishi@classicmodelcars.com', '5', 1056, 'Sales Rep');
+
+    INSERT INTO customers VALUES
+      (103, 'Atelier graphique', 'Schmitt', 'Carine', '40.32.2555', '54, rue Royale', 'Nantes', NULL, '44000', 'France', 1370, 21000.00),
+      (112, 'Signal Gift Stores', 'King', 'Jean', '7025551838', '8489 Strong St.', 'Las Vegas', 'NV', '83030', 'USA', 1166, 71800.00),
+      (114, 'Australian Collectors, Co.', 'Ferguson', 'Peter', '03 9520 4555', '636 St Kilda Road', 'Melbourne', 'Victoria', '3004', 'Australia', 1611, 117300.00),
+      (119, 'La Rochelle Gifts', 'Labrune', 'Janine', '40.67.8555', '67, rue des Cinquante Otages', 'Nantes', NULL, '44000', 'France', 1370, 118200.00),
+      (124, 'Mini Gifts Distributors Ltd.', 'Nelson', 'Susan', '4155551450', '5677 Strong St.', 'San Rafael', 'CA', '97562', 'USA', 1165, 210500.00),
+      (125, 'Havel & Zbyszek Co', 'Piestrzeniewicz', 'Zbyszek', '(26) 642-7555', 'ul. Filtrowa 68', 'Warszawa', NULL, '01-012', 'Poland', NULL, 0.00),
+      (129, 'Mini Wheels Co.', 'Murphy', 'Julie', '6505555787', '5557 North Pendale Street', 'San Francisco', 'CA', '94217', 'USA', 1165, 64600.00),
+      (131, 'Land of Toys Inc.', 'Lee', 'Kwai', '2125557818', '897 Long Airport Avenue', 'NYC', 'NY', '10022', 'USA', 1323, 114900.00),
+      (168, 'American Souvenirs Inc', 'Franco', 'Keith', '2035557845', '149 Spinnaker Dr.', 'New Haven', 'CT', '97823', 'USA', 1286, 0.00),
+      (169, 'Porto Imports Co.', 'de Castro', 'Isabel', '(1) 356-5555', 'Estrada da saude n. 58', 'Lisboa', NULL, '1756', 'Portugal', NULL, 0.00),
+      (171, 'Daedalus Designs Imports', 'Rance', 'Martine', '20.16.1555', '184, chaussee de Tournai', 'Lille', NULL, '59000', 'France', 1370, 82900.00),
+      (172, 'La Corne D''abondance, Co.', 'Bertrand', 'Marie', '(1) 42.34.2555', '265, boulevard Charonne', 'Paris', NULL, '75012', 'France', 1337, 84300.00),
+      (173, 'Cambridge Collectables Co.', 'Tseng', 'Jerry', '6175555555', '4658 Baden Av.', 'Cambridge', 'MA', '51247', 'USA', 1188, 43400.00),
+      (219, 'Boards & Toys Co.', 'Young', 'Mary', '3105552373', '4097 Douglas Av.', 'Glendale', 'CA', '92561', 'USA', 1166, 11000.00),
+      (242, 'Alpha Cognac', 'Roulet', 'Annette', '61.77.6555', '1 rue Alsace-Lorraine', 'Toulouse', NULL, '31000', 'France', 1370, 61100.00);
+
+    INSERT INTO payments VALUES
+      (103, 'HQ336336', '2004-10-19', 6066.78),
+      (103, 'JM555205', '2003-06-05', 14571.44),
+      (112, 'BO864823', '2004-12-17', 14191.12),
+      (112, 'HQ55022', '2003-06-06', 32641.98),
+      (114, 'GG31455', '2003-05-20', 45864.03),
+      (119, 'DB933704', '2004-11-14', 19501.82),
+      (124, 'AE215433', '2005-03-05', 101244.59),
+      (124, 'BG255406', '2004-08-28', 85410.87),
+      (129, 'DM826140', '2004-12-08', 26248.78),
+      (131, 'CL442705', '2003-03-12', 22292.62),
+      (171, 'IL104425', '2003-11-22', 42783.81),
+      (172, 'CE51751', '2004-12-04', 51209.58),
+      (173, 'IG462397', '2004-03-29', 20355.24),
+      (242, 'HR224331', '2003-06-03', 12432.32);
+
+    INSERT INTO orders VALUES
+      (10100, '2003-01-06', '2003-01-13', '2003-01-10', 'Shipped', 103),
+      (10101, '2003-01-09', '2003-01-18', '2003-01-11', 'Shipped', 112),
+      (10102, '2003-01-10', '2003-01-18', '2003-01-14', 'Shipped', 124),
+      (10103, '2003-01-29', '2003-02-07', '2003-02-02', 'Shipped', 114),
+      (10104, '2003-01-31', '2003-02-09', '2003-02-01', 'Shipped', 119),
+      (10105, '2003-02-11', '2003-02-21', NULL, 'In Process', 129),
+      (10106, '2003-02-17', '2003-02-24', '2003-02-21', 'Shipped', 131),
+      (10107, '2003-02-24', '2003-03-03', NULL, 'On Hold', 171);
+
+    INSERT INTO orderdetails VALUES
+      (10100, 'S18_1749', 30, 136.00, 1),
+      (10100, 'S18_2581', 50, 75.50, 2),
+      (10101, 'S10_1949', 25, 198.00, 1),
+      (10102, 'S12_1099', 41, 180.00, 1),
+      (10103, 'S10_4757', 26, 125.00, 1),
+      (10104, 'S10_1678', 34, 88.50, 1),
+      (10105, 'S18_1662', 22, 145.00, 1),
+      (10106, 'S10_4698', 30, 175.00, 1),
+      (10107, 'S700_1138', 40, 62.00, 1);
+  `;
+
+  const BASE_TABLES = [
+    { name: "customers", pk: "customerNumber", desc: "Thông tin khách hàng & hạn mức tín dụng", cols: ["customerNumber", "customerName", "contactLastName", "contactFirstName", "phone", "addressLine1", "city", "state", "postalCode", "country", "salesRepEmployeeNumber", "creditLimit"], required: ["customerNumber", "customerName", "contactLastName", "contactFirstName", "phone", "addressLine1", "city", "country"] },
+    { name: "employees", pk: "employeeNumber", desc: "Nhân viên & người quản lý", cols: ["employeeNumber", "lastName", "firstName", "email", "officeCode", "reportsTo", "jobTitle"], required: ["employeeNumber", "lastName", "firstName", "email", "officeCode", "jobTitle"] },
+    { name: "offices", pk: "officeCode", desc: "Văn phòng chi nhánh toàn cầu", cols: ["officeCode", "city", "phone", "addressLine1", "country", "territory"], required: ["officeCode", "city", "phone", "addressLine1", "country", "territory"] },
+    { name: "orders", pk: "orderNumber", desc: "Đơn đặt hàng", cols: ["orderNumber", "orderDate", "requiredDate", "shippedDate", "status", "customerNumber"], required: ["orderNumber", "orderDate", "requiredDate", "status", "customerNumber"] },
+    { name: "orderdetails", pk: "orderNumber", desc: "Chi tiết từng dòng đơn hàng", cols: ["orderNumber", "productCode", "quantityOrdered", "priceEach", "orderLineNumber"], required: ["orderNumber", "productCode", "quantityOrdered", "priceEach", "orderLineNumber"] },
+    { name: "products", pk: "productCode", desc: "Danh mục sản phẩm mô hình", cols: ["productCode", "productName", "productLine", "productScale", "productVendor", "quantityInStock", "buyPrice", "MSRP"], required: ["productCode", "productName", "productLine", "productScale", "productVendor", "quantityInStock", "buyPrice", "MSRP"] },
+    { name: "productlines", pk: "productLine", desc: "Các dòng sản phẩm", cols: ["productLine", "textDescription"], required: ["productLine"] },
+    { name: "payments", pk: "customerNumber", desc: "Lịch sử thanh toán của khách hàng", cols: ["customerNumber", "checkNumber", "paymentDate", "amount"], required: ["customerNumber", "checkNumber", "paymentDate", "amount"] }
+  ];
+
+  let SQL_WASM = null;
+  let isWasmReady = false;
+
+  // =========================================================================
+  // 2. MYSQL VIEW EMULATOR & SESSION ENGINE
+  // =========================================================================
+  function splitSqlStatements(rawSql) {
+    // Strip -- and # line comments and /* ... */ block comments outside single/double quotes
+    const out = [];
+    let cur = "";
+    let inSingle = false;
+    let inDouble = false;
+    const s = String(rawSql || "");
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i];
+      const next = s[i + 1];
+
+      if (!inSingle && !inDouble) {
+        if (ch === "-" && next === "-") {
+          while (i < s.length && s[i] !== "\n") i++;
+          cur += "\n";
+          continue;
+        }
+        if (ch === "#") {
+          while (i < s.length && s[i] !== "\n") i++;
+          cur += "\n";
+          continue;
+        }
+        if (ch === "/" && next === "*") {
+          i += 2;
+          while (i < s.length && !(s[i] === "*" && s[i + 1] === "/")) i++;
+          i++;
+          cur += " ";
+          continue;
+        }
+      }
+
+      if (ch === "'" && !inDouble) {
+        if (s[i + 1] === "'" && inSingle) {
+          cur += "''";
+          i++;
+          continue;
+        }
+        inSingle = !inSingle;
+        cur += ch;
+        continue;
+      }
+      if (ch === '"' && !inSingle) {
+        inDouble = !inDouble;
+        cur += ch;
+        continue;
+      }
+
+      if (ch === ";" && !inSingle && !inDouble) {
+        const trimmed = cur.trim();
+        if (trimmed) out.push(trimmed);
+        cur = "";
+        continue;
+      }
+      cur += ch;
+    }
+    const tail = cur.trim();
+    if (tail) out.push(tail);
+    return out;
+  }
+
+  function stripBackticks(str) {
+    return String(str || "").replace(/`/g, "");
+  }
+
+  function registerCustomFuncs(db) {
+    db.create_function("CONCAT", (...args) => {
+      if (args.some(a => a === null || a === undefined)) return null;
+      return args.map(a => String(a)).join("");
+    });
+    db.create_function("DATABASE", () => "classicmodels");
+    db.create_function("YEAR", d => (d ? parseInt(String(d).slice(0, 4), 10) : null));
+    db.create_function("MONTH", d => (d ? parseInt(String(d).slice(5, 7), 10) : null));
+  }
+
+  function attachInfoSchema(db) {
+    try {
+      db.run("ATTACH DATABASE ':memory:' AS information_schema;");
+      db.run(`
+        CREATE TABLE IF NOT EXISTS information_schema.views (
+          TABLE_CATALOG TEXT,
+          TABLE_SCHEMA TEXT,
+          TABLE_NAME TEXT,
+          VIEW_DEFINITION TEXT,
+          CHECK_OPTION TEXT,
+          IS_UPDATABLE TEXT,
+          DEFINER TEXT,
+          SECURITY_TYPE TEXT,
+          ALGORITHM TEXT
+        );
+        CREATE TABLE IF NOT EXISTS information_schema.tables (
+          TABLE_SCHEMA TEXT,
+          TABLE_NAME TEXT,
+          TABLE_TYPE TEXT,
+          ENGINE TEXT
+        );
+      `);
+    } catch (e) {
+      // ignore if already attached
+    }
+  }
+
+  class ViewLabSession {
+    constructor() {
+      this.currentDb = "classicmodels";
+      this.txActive = false;
+      this.txSnapshotBytes = null;
+      this.txSnapshotMeta = null;
+      this.viewMeta = {};
+      this.db = null;
+      this.reset();
+    }
+
+    reset() {
+      this.currentDb = "classicmodels";
+      this.txActive = false;
+      this.txSnapshotBytes = null;
+      this.txSnapshotMeta = null;
+      this.viewMeta = {};
+      if (SQL_WASM) {
+        if (this.db) {
+          try { this.db.close(); } catch (e) {}
+        }
+        this.db = new SQL_WASM.Database();
+        this.db.run(SEED_SCHEMA_SQL);
+        this.db.run(SEED_DATA_SQL);
+        registerCustomFuncs(this.db);
+        attachInfoSchema(this.db);
+        this.syncInfoSchema();
+      } else {
+        this.db = null;
+      }
+    }
+
+    syncInfoSchema() {
+      if (!this.db) return;
+      try {
+        this.db.run("DELETE FROM information_schema.views;");
+        this.db.run("DELETE FROM information_schema.tables;");
+
+        const insTbl = this.db.prepare("INSERT INTO information_schema.tables VALUES (?, ?, ?, ?);");
+        BASE_TABLES.forEach(t => insTbl.run(["classicmodels", t.name, "BASE TABLE", "InnoDB"]));
+        Object.values(this.viewMeta).forEach(v => insTbl.run(["classicmodels", v.name, "VIEW", null]));
+        insTbl.free();
+
+        const insView = this.db.prepare("INSERT INTO information_schema.views VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);");
+        Object.values(this.viewMeta).forEach(v => {
+          insView.run([
+            "def",
+            "classicmodels",
+            v.name,
+            v.selectSql,
+            v.checkOption,
+            v.isUpdatable,
+            "root@localhost",
+            "DEFINER",
+            v.algorithm
+          ]);
+        });
+        insView.free();
+      } catch (e) {
+        console.warn("syncInfoSchema error:", e);
+      }
+    }
+
+    computeUpdatability(selectSql, algorithm, baseSource) {
+      if (algorithm === "TEMPTABLE") return "NO";
+      const up = selectSql.toUpperCase();
+      if (!/\bFROM\b/.test(up)) return "NO";
+      if (/\b(GROUP\s+BY|HAVING|DISTINCT|UNION|INTERSECT|EXCEPT|OVER\s*\()\b/.test(up)) return "NO";
+      if (/\b(SUM|COUNT|AVG|MIN|MAX)\s*\(/.test(up)) return "NO";
+      if (/\bJOIN\b/.test(up)) return "NO";
+      if (this.viewMeta[baseSource]) {
+        return this.viewMeta[baseSource].isUpdatable;
+      }
+      const isBase = BASE_TABLES.some(t => t.name.toLowerCase() === String(baseSource || "").toLowerCase());
+      return isBase ? "YES" : "NO";
+    }
+
+    extractSelectSourceAndWhere(selectSql) {
+      // Extract primary FROM source and top-level WHERE predicate
+      const mFrom = selectSql.match(/\bFROM\s+`?([a-zA-Z0-9_]+)`?(?:\s+(?:AS\s+)?[a-zA-Z0-9_]+)?/i);
+      const source = mFrom ? mFrom[1] : null;
+      let whereClause = null;
+      const mWhere = selectSql.match(/\bWHERE\s+([\s\S]+?)(?:\bORDER\s+BY\b|\bGROUP\s+BY\b|\bHAVING\b|\bLIMIT\b|$)/i);
+      if (mWhere) whereClause = mWhere[1].trim();
+      return { source, whereClause };
+    }
+
+    extractSelectColumns(selectSql, explicitCols) {
+      if (explicitCols && explicitCols.length > 0) return explicitCols;
+      const m = selectSql.match(/^\s*SELECT\s+([\s\S]+?)\s+\bFROM\b/i);
+      if (!m) return [];
+      const rawList = m[1].trim();
+      if (rawList === "*") {
+        const { source } = this.extractSelectSourceAndWhere(selectSql);
+        if (this.viewMeta[source]) return [...this.viewMeta[source].columns];
+        const bt = BASE_TABLES.find(t => t.name.toLowerCase() === String(source).toLowerCase());
+        return bt ? [...bt.cols] : [];
+      }
+      // Split by top-level commas
+      const cols = [];
+      let cur = "";
+      let depth = 0;
+      for (let i = 0; i < rawList.length; i++) {
+        const c = rawList[i];
+        if (c === "(") depth++;
+        else if (c === ")") depth--;
+        if (c === "," && depth === 0) {
+          cols.push(cur.trim());
+          cur = "";
+        } else {
+          cur += c;
+        }
+      }
+      if (cur.trim()) cols.push(cur.trim());
+      return cols.map(expr => {
+        const asMatch = expr.match(/\bAS\s+`?([a-zA-Z0-9_]+)`?\s*$/i);
+        if (asMatch) return asMatch[1];
+        const dotParts = stripBackticks(expr).split(".");
+        return dotParts[dotParts.length - 1].trim();
+      });
+    }
+
+    resolveBaseTableAndChain(viewName) {
+      const chain = [];
+      let cur = viewName;
+      const visited = new Set();
+      while (this.viewMeta[cur]) {
+        if (visited.has(cur)) break;
+        visited.add(cur);
+        const v = this.viewMeta[cur];
+        chain.push(v);
+        cur = v.source;
+      }
+      const baseTable = BASE_TABLES.find(t => t.name.toLowerCase() === String(cur || "").toLowerCase());
+      return { baseTable, chain };
+    }
+
+    snapshotTx() {
+      if (!this.db) return;
+      this.txSnapshotBytes = this.db.export();
+      this.txSnapshotMeta = JSON.parse(JSON.stringify(this.viewMeta));
+    }
+
+    implicitCommitIfTx(results, stmt) {
+      if (this.txActive) {
+        this.txActive = false;
+        this.txSnapshotBytes = null;
+        this.txSnapshotMeta = null;
+        results.push({
+          type: "warn",
+          stmt,
+          text: "⚠️ DDL đã kích hoạt Implicit Commit ngầm cho transaction đang mở."
+        });
+      }
+    }
+
+    executeAll(rawSql) {
+      if (!this.db) {
+        throw new Error("Engine SQLite WASM chưa sẵn sàng (cần kết nối để tải sql.js hoặc thử reload trang).");
+      }
+      const stmts = splitSqlStatements(rawSql);
+      if (stmts.length === 0) throw new Error("EMPTY_SQL");
+
+      const results = [];
+      for (const stmt of stmts) {
+        this.executeOne(stmt, results);
+      }
+      this.syncInfoSchema();
+      return results;
+    }
+
+    executeOne(stmt, results) {
+      const norm = stmt.replace(/\s+/g, " ").trim();
+      const upper = norm.toUpperCase();
+
+      // 1. USE database
+      let m = norm.match(/^USE\s+`?([a-zA-Z0-9_]+)`?$/i);
+      if (m) {
+        if (m[1].toLowerCase() !== "classicmodels") {
+          throw new Error(`ERROR 1049 (42000): Unknown database '${m[1]}'`);
+        }
+        this.currentDb = "classicmodels";
+        results.push({ type: "ok", stmt, text: "Database changed to classicmodels." });
+        return;
+      }
+
+      // 2. Transaction control
+      if (/^(START\s+TRANSACTION|BEGIN(\s+TRANSACTION)?)$/i.test(norm)) {
+        if (this.txActive) {
+          this.snapshotTx();
+          results.push({ type: "warn", stmt, text: "Implicit Commit transaction cũ; bắt đầu Transaction mới." });
+        } else {
+          this.txActive = true;
+          this.snapshotTx();
+          results.push({ type: "ok", stmt, text: "Query OK, 0 rows affected (Transaction started)." });
+        }
+        return;
+      }
+      if (/^COMMIT$/i.test(norm)) {
+        if (this.txActive) {
+          this.txActive = false;
+          this.txSnapshotBytes = null;
+          this.txSnapshotMeta = null;
+          results.push({ type: "ok", stmt, text: "Query OK (COMMIT thành công)." });
+        } else {
+          results.push({ type: "ok", stmt, text: "Query OK (Không có transaction đang mở)." });
+        }
+        return;
+      }
+      if (/^ROLLBACK$/i.test(norm)) {
+        if (this.txActive && this.txSnapshotBytes) {
+          const restored = new SQL_WASM.Database(this.txSnapshotBytes);
+          registerCustomFuncs(restored);
+          attachInfoSchema(restored);
+          try { this.db.close(); } catch (e) {}
+          this.db = restored;
+          this.viewMeta = JSON.parse(JSON.stringify(this.txSnapshotMeta || {}));
+          this.syncInfoSchema();
+          this.txActive = false;
+          this.txSnapshotBytes = null;
+          this.txSnapshotMeta = null;
+          results.push({ type: "ok", stmt, text: "↺ Query OK (ROLLBACK thành công, dữ liệu đã hoàn tác về trước START TRANSACTION)." });
+        } else {
+          results.push({ type: "warn", stmt, text: "Không có transaction nào đang mở để ROLLBACK." });
+        }
+        return;
+      }
+
+      // 3. CREATE [OR REPLACE] [ALGORITHM = ...] VIEW ...
+      const createViewMatch = norm.match(
+        /^CREATE(?:\s+(OR\s+REPLACE))?(?:\s+ALGORITHM\s*=\s*(UNDEFINED|MERGE|TEMPTABLE))?\s+VIEW\s+(?:`?classicmodels`?\.)?`?([a-zA-Z0-9_]+)`?(?:\s*\(([^)]+)\))?\s+AS\s+([\s\S]+)$/i
+      );
+      if (createViewMatch) {
+        this.implicitCommitIfTx(results, stmt);
+        const orReplace = Boolean(createViewMatch[1]);
+        const algorithm = (createViewMatch[2] || "UNDEFINED").toUpperCase();
+        const viewName = createViewMatch[3];
+        const explicitCols = createViewMatch[4]
+          ? createViewMatch[4].split(",").map(c => stripBackticks(c.trim()))
+          : null;
+        let body = createViewMatch[5].trim();
+
+        let checkOption = "NONE";
+        const chkMatch = body.match(/\s+WITH(?:\s+(CASCADED|LOCAL))?\s+CHECK\s+OPTION\s*$/i);
+        if (chkMatch) {
+          checkOption = (chkMatch[1] || "CASCADED").toUpperCase();
+          body = body.slice(0, chkMatch.index).trim();
+        }
+
+        if (BASE_TABLES.some(t => t.name.toLowerCase() === viewName.toLowerCase())) {
+          throw new Error(`ERROR 1050 (42S01): Table '${viewName}' already exists`);
+        }
+        if (this.viewMeta[viewName] && !orReplace) {
+          throw new Error(`ERROR 1050 (42S01): Table '${viewName}' already exists`);
+        }
+
+        const { source, whereClause } = this.extractSelectSourceAndWhere(body);
+        const columns = this.extractSelectColumns(body, explicitCols);
+        const isUpdatable = this.computeUpdatability(body, algorithm, source);
+
+        const colClause = explicitCols ? ` (${explicitCols.join(", ")})` : "";
+        const sqliteCreate = `CREATE VIEW ${viewName}${colClause} AS ${body};`;
+
+        if (orReplace) {
+          this.db.run(`DROP VIEW IF EXISTS ${viewName};`);
+        }
+        this.db.run(sqliteCreate);
+
+        this.viewMeta[viewName] = {
+          name: viewName,
+          algorithm,
+          columns,
+          explicitCols,
+          selectSql: body,
+          source,
+          whereClause,
+          checkOption,
+          isUpdatable
+        };
+        this.syncInfoSchema();
+        results.push({
+          type: "ok",
+          stmt,
+          text: `Query OK: View '${viewName}' ${orReplace ? "created/replaced" : "created"} (ALGORITHM=${algorithm}, IS_UPDATABLE=${isUpdatable}, CHECK_OPTION=${checkOption}).`
+        });
+        return;
+      }
+
+      // 4. ALTER [ALGORITHM = ...] VIEW ...
+      const alterViewMatch = norm.match(
+        /^ALTER(?:\s+ALGORITHM\s*=\s*(UNDEFINED|MERGE|TEMPTABLE))?\s+VIEW\s+(?:`?classicmodels`?\.)?`?([a-zA-Z0-9_]+)`?(?:\s*\(([^)]+)\))?\s+AS\s+([\s\S]+)$/i
+      );
+      if (alterViewMatch) {
+        this.implicitCommitIfTx(results, stmt);
+        const algorithm = (alterViewMatch[1] || "UNDEFINED").toUpperCase();
+        const viewName = alterViewMatch[2];
+        if (!this.viewMeta[viewName]) {
+          throw new Error(`ERROR 1146 (42S02): Table 'classicmodels.${viewName}' doesn't exist`);
+        }
+        const explicitCols = alterViewMatch[3]
+          ? alterViewMatch[3].split(",").map(c => stripBackticks(c.trim()))
+          : null;
+        let body = alterViewMatch[4].trim();
+        let checkOption = "NONE";
+        const chkMatch = body.match(/\s+WITH(?:\s+(CASCADED|LOCAL))?\s+CHECK\s+OPTION\s*$/i);
+        if (chkMatch) {
+          checkOption = (chkMatch[1] || "CASCADED").toUpperCase();
+          body = body.slice(0, chkMatch.index).trim();
+        }
+        const { source, whereClause } = this.extractSelectSourceAndWhere(body);
+        const columns = this.extractSelectColumns(body, explicitCols);
+        const isUpdatable = this.computeUpdatability(body, algorithm, source);
+        const colClause = explicitCols ? ` (${explicitCols.join(", ")})` : "";
+        this.db.run(`DROP VIEW IF EXISTS ${viewName};`);
+        this.db.run(`CREATE VIEW ${viewName}${colClause} AS ${body};`);
+        this.viewMeta[viewName] = { name: viewName, algorithm, columns, explicitCols, selectSql: body, source, whereClause, checkOption, isUpdatable };
+        this.syncInfoSchema();
+        results.push({ type: "ok", stmt, text: `Query OK: View '${viewName}' altered.` });
+        return;
+      }
+
+      // 5. DROP VIEW [IF EXISTS] v1, v2...
+      const dropViewMatch = norm.match(/^DROP\s+VIEW(?:\s+(IF\s+EXISTS))?\s+([\s\S]+)$/i);
+      if (dropViewMatch) {
+        this.implicitCommitIfTx(results, stmt);
+        const ifExists = Boolean(dropViewMatch[1]);
+        const targets = dropViewMatch[2].split(",").map(s => stripBackticks(s.trim()).replace(/^classicmodels\./i, ""));
+        for (const vName of targets) {
+          if (!this.viewMeta[vName]) {
+            if (!ifExists) throw new Error(`ERROR 1051 (42S02): Unknown table 'classicmodels.${vName}'`);
+            results.push({ type: "warn", stmt, text: `Note (1051): Unknown table 'classicmodels.${vName}' (bỏ qua do có IF EXISTS).` });
+          } else {
+            this.db.run(`DROP VIEW IF EXISTS ${vName};`);
+            delete this.viewMeta[vName];
+            results.push({ type: "ok", stmt, text: `Query OK: View '${vName}' dropped.` });
+          }
+        }
+        this.syncInfoSchema();
+        return;
+      }
+
+      // 6. RENAME TABLE old TO new
+      const renameMatch = norm.match(/^RENAME\s+TABLE\s+`?([a-zA-Z0-9_]+)`?\s+TO\s+`?([a-zA-Z0-9_]+)`?$/i);
+      if (renameMatch) {
+        this.implicitCommitIfTx(results, stmt);
+        const oldName = renameMatch[1];
+        const newName = renameMatch[2];
+        const oldMeta = this.viewMeta[oldName];
+        if (!oldMeta) {
+          throw new Error(`ERROR 1017 (HY000): Can't find view '${oldName}'`);
+        }
+        if (this.viewMeta[newName] || BASE_TABLES.some(t => t.name.toLowerCase() === newName.toLowerCase())) {
+          throw new Error(`ERROR 1050 (42S01): Table '${newName}' already exists`);
+        }
+        const colClause = oldMeta.explicitCols ? ` (${oldMeta.explicitCols.join(", ")})` : "";
+        this.db.run(`DROP VIEW IF EXISTS ${oldName};`);
+        this.db.run(`CREATE VIEW ${newName}${colClause} AS ${oldMeta.selectSql};`);
+        delete this.viewMeta[oldName];
+        this.viewMeta[newName] = { ...oldMeta, name: newName };
+        this.syncInfoSchema();
+        results.push({ type: "ok", stmt, text: `Query OK: Renamed view '${oldName}' to '${newName}'.` });
+        return;
+      }
+
+      // 7. SHOW [FULL] TABLES
+      if (/^SHOW\s+(FULL\s+)?TABLES\b/i.test(norm)) {
+        const isFull = /^SHOW\s+FULL\s+TABLES\b/i.test(norm);
+        const filterView = /WHERE\s+Table_type\s*=\s*'VIEW'/i.test(norm);
+        const filterBase = /WHERE\s+Table_type\s*=\s*'BASE TABLE'/i.test(norm);
+        const likeMatch = norm.match(/\bLIKE\s+'([^']+)'/i);
+        const likeRegex = likeMatch
+          ? new RegExp("^" + likeMatch[1].replace(/\\_/g, "_").replace(/%/g, ".*").replace(/_/g, ".") + "$", "i")
+          : null;
+
+        let items = [
+          ...BASE_TABLES.map(t => ({ name: t.name, type: "BASE TABLE" })),
+          ...Object.keys(this.viewMeta).sort().map(v => ({ name: v, type: "VIEW" }))
+        ];
+        if (filterView) items = items.filter(i => i.type === "VIEW");
+        if (filterBase) items = items.filter(i => i.type === "BASE TABLE");
+        if (likeRegex) items = items.filter(i => likeRegex.test(i.name));
+
+        if (isFull) {
+          results.push({
+            type: "table",
+            stmt,
+            columns: ["Tables_in_classicmodels", "Table_type"],
+            rows: items.map(i => [i.name, i.type])
+          });
+        } else {
+          results.push({
+            type: "table",
+            stmt,
+            columns: ["Tables_in_classicmodels"],
+            rows: items.map(i => [i.name])
+          });
+        }
+        return;
+      }
+
+      // 8. SHOW CREATE VIEW
+      const showCreateMatch = norm.match(/^SHOW\s+CREATE\s+VIEW\s+(?:`?classicmodels`?\.)?`?([a-zA-Z0-9_]+)`?$/i);
+      if (showCreateMatch) {
+        const vName = showCreateMatch[1];
+        const v = this.viewMeta[vName];
+        if (!v) throw new Error(`ERROR 1146 (42S02): Table 'classicmodels.${vName}' doesn't exist`);
+        const chk = v.checkOption !== "NONE" ? ` WITH ${v.checkOption} CHECK OPTION` : "";
+        const ddl = `CREATE ALGORITHM=${v.algorithm} DEFINER=\`root\`@\`localhost\` SQL SECURITY DEFINER VIEW \`${v.name}\` AS ${v.selectSql}${chk}`;
+        results.push({
+          type: "table",
+          stmt,
+          columns: ["View", "Create View", "character_set_client", "collation_connection"],
+          rows: [[v.name, ddl, "utf8mb4", "utf8mb4_0900_ai_ci"]]
+        });
+        return;
+      }
+
+      // 9. DESC / DESCRIBE / SHOW COLUMNS
+      const descMatch = norm.match(/^(?:DESC|DESCRIBE|SHOW\s+(?:FULL\s+)?COLUMNS\s+FROM)\s+`?([a-zA-Z0-9_]+)`?$/i);
+      if (descMatch) {
+        const tbl = descMatch[1];
+        const res = this.db.exec(`PRAGMA table_info(${tbl});`);
+        if (!res || res.length === 0) throw new Error(`ERROR 1146 (42S02): Table 'classicmodels.${tbl}' doesn't exist`);
+        results.push({
+          type: "table",
+          stmt,
+          columns: ["Field", "Type", "Null", "Key", "Default"],
+          rows: res[0].values.map(r => [r[1], r[2] || "TEXT", r[3] ? "NO" : "YES", r[5] ? "PRI" : "", r[4]])
+        });
+        return;
+      }
+
+      // 10. DML on Updatable Views (UPDATE / DELETE / INSERT)
+      const updateMatch = norm.match(/^UPDATE\s+`?([a-zA-Z0-9_]+)`?\s+SET\s+([\s\S]+?)(?:\s+WHERE\s+([\s\S]+))?$/i);
+      if (updateMatch && this.viewMeta[updateMatch[1]]) {
+        const vName = updateMatch[1];
+        const setClause = updateMatch[2];
+        const userWhere = updateMatch[3];
+        const v = this.viewMeta[vName];
+        if (v.isUpdatable !== "YES") {
+          throw new Error(`ERROR 1288 (HY000): The target table ${vName} of the UPDATE is not updatable`);
+        }
+        const { baseTable, chain } = this.resolveBaseTableAndChain(vName);
+        if (!baseTable) {
+          throw new Error(`ERROR 1288 (HY000): The target table ${vName} of the UPDATE is not updatable`);
+        }
+        const pk = baseTable.pk;
+        const selSql = `SELECT ${pk} FROM ${vName}${userWhere ? " WHERE " + userWhere : ""};`;
+        const targetRes = this.db.exec(selSql);
+        const pkVals = targetRes.length > 0 ? targetRes[0].values.map(r => r[0]) : [];
+        if (pkVals.length === 0) {
+          results.push({ type: "ok", stmt, text: `Query OK, 0 rows affected via view '${vName}'.` });
+          return;
+        }
+
+        // Snapshot before applying so we can validate CHECK OPTION chain
+        const preBytes = this.db.export();
+        const pkList = pkVals.map(val => (typeof val === "number" ? val : `'${String(val).replace(/'/g, "''")}'`)).join(", ");
+        this.db.run(`UPDATE ${baseTable.name} SET ${setClause} WHERE ${pk} IN (${pkList});`);
+
+        // Validate CHECK OPTION across chain (chain[0] is topmost view, chain[n-1] is closest to base table)
+        const checkFailedView = this.validateCheckOptionChain(chain, baseTable.name, pk, pkList);
+        if (checkFailedView) {
+          const restored = new SQL_WASM.Database(preBytes);
+          registerCustomFuncs(restored);
+          attachInfoSchema(restored);
+          try { this.db.close(); } catch (e) {}
+          this.db = restored;
+          this.syncInfoSchema();
+          throw new Error(`ERROR 1369 (HY000): CHECK OPTION failed 'classicmodels.${checkFailedView}'`);
+        }
+
+        results.push({ type: "ok", stmt, text: `Query OK, ${pkVals.length} row(s) affected via updatable view '${vName}'.` });
+        return;
+      }
+
+      const deleteMatch = norm.match(/^DELETE\s+FROM\s+`?([a-zA-Z0-9_]+)`?(?:\s+WHERE\s+([\s\S]+))?$/i);
+      if (deleteMatch && this.viewMeta[deleteMatch[1]]) {
+        const vName = deleteMatch[1];
+        const userWhere = deleteMatch[2];
+        const v = this.viewMeta[vName];
+        if (v.isUpdatable !== "YES") {
+          throw new Error(`ERROR 1288 (HY000): The target table ${vName} of the DELETE is not updatable`);
+        }
+        const { baseTable } = this.resolveBaseTableAndChain(vName);
+        if (!baseTable) throw new Error(`ERROR 1288 (HY000): The target table ${vName} of the DELETE is not updatable`);
+        const pk = baseTable.pk;
+        const targetRes = this.db.exec(`SELECT ${pk} FROM ${vName}${userWhere ? " WHERE " + userWhere : ""};`);
+        const pkVals = targetRes.length > 0 ? targetRes[0].values.map(r => r[0]) : [];
+        if (pkVals.length > 0) {
+          const pkList = pkVals.map(val => (typeof val === "number" ? val : `'${String(val).replace(/'/g, "''")}'`)).join(", ");
+          this.db.run(`DELETE FROM ${baseTable.name} WHERE ${pk} IN (${pkList});`);
+        }
+        results.push({ type: "ok", stmt, text: `Query OK, ${pkVals.length} row(s) deleted via view '${vName}'.` });
+        return;
+      }
+
+      const insertMatch = norm.match(/^INSERT\s+INTO\s+`?([a-zA-Z0-9_]+)`?\s*\(([^)]+)\)\s*VALUES\s*([\s\S]+)$/i);
+      if (insertMatch && this.viewMeta[insertMatch[1]]) {
+        const vName = insertMatch[1];
+        const colsList = insertMatch[2].split(",").map(c => stripBackticks(c.trim()));
+        const v = this.viewMeta[vName];
+        if (v.isUpdatable !== "YES") {
+          throw new Error(`ERROR 1471 (HY000): The target table ${vName} of the INSERT is not insertable-into`);
+        }
+        const { baseTable, chain } = this.resolveBaseTableAndChain(vName);
+        if (!baseTable) throw new Error(`ERROR 1471 (HY000): The target table ${vName} of the INSERT is not insertable-into`);
+        const missingReq = baseTable.required.filter(req => !colsList.some(c => c.toLowerCase() === req.toLowerCase()));
+        if (missingReq.length > 0) {
+          throw new Error(`ERROR 1423 (HY000): Field of view 'classicmodels.${vName}' underlying table doesn't have a default value (${missingReq.join(", ")})`);
+        }
+        const preBytes = this.db.export();
+        this.db.run(`INSERT INTO ${baseTable.name} (${colsList.join(", ")}) VALUES ${insertMatch[3]};`);
+        // Check last inserted pk
+        const pkIdx = colsList.findIndex(c => c.toLowerCase() === baseTable.pk.toLowerCase());
+        const valMatch = insertMatch[3].match(/\(([^)]+)\)/);
+        if (pkIdx >= 0 && valMatch) {
+          const vals = valMatch[1].split(",");
+          const pkLiteral = vals[pkIdx].trim();
+          const checkFailedView = this.validateCheckOptionChain(chain, baseTable.name, baseTable.pk, pkLiteral);
+          if (checkFailedView) {
+            const restored = new SQL_WASM.Database(preBytes);
+            registerCustomFuncs(restored);
+            attachInfoSchema(restored);
+            try { this.db.close(); } catch (e) {}
+            this.db = restored;
+            this.syncInfoSchema();
+            throw new Error(`ERROR 1369 (HY000): CHECK OPTION failed 'classicmodels.${checkFailedView}'`);
+          }
+        }
+        results.push({ type: "ok", stmt, text: `Query OK, 1 row inserted via view '${vName}'.` });
+        return;
+      }
+
+      // 11. Standard SQLite execution (SELECT, base table DML, etc.)
+      let execSql = stmt;
+      // Handle MySQL `FROM information_schema.views` case-insensitively
+      const execRes = this.db.exec(execSql);
+      if (execRes && execRes.length > 0) {
+        execRes.forEach(r => {
+          results.push({
+            type: "table",
+            stmt,
+            columns: r.columns,
+            rows: r.values
+          });
+        });
+      } else {
+        const changes = this.db.getRowsModified();
+        results.push({
+          type: "ok",
+          stmt,
+          text: upper.startsWith("SELECT") ? "Tập kết quả rỗng (0 dòng)." : `Query OK, ${changes} row(s) affected.`
+        });
+      }
+    }
+
+    validateCheckOptionChain(chain, baseTableName, pkCol, pkListSql) {
+      // chain[0] is the view directly targeted; chain[i+1] is its parent
+      // MySQL rule:
+      // - If current view has CASCADED: check current view AND force check all ancestors!
+      // - If current view has LOCAL: check current view, then continue walking ancestors checking those that have LOCAL or CASCADED (unless an ancestor switches on CASCADED).
+      // - If current view has NONE: do not enforce its own WHERE, unless an ancestor is forced by a child with CASCADED.
+      let forceCascade = false;
+      for (let i = 0; i < chain.length; i++) {
+        const v = chain[i];
+        if (v.checkOption === "CASCADED") forceCascade = true;
+        const mustCheckThis = forceCascade || v.checkOption === "LOCAL";
+        if (mustCheckThis && v.whereClause) {
+          const countExpected = pkListSql.split(",").length;
+          // Evaluate ONLY this view's WHERE clause directly against the underlying base table
+          // so LOCAL does not accidentally enforce an ancestor's WHERE when the ancestor lacks CHECK OPTION.
+          const checkSql = `SELECT COUNT(*) FROM ${baseTableName} WHERE ${pkCol} IN (${pkListSql}) AND (${v.whereClause});`;
+          const res = this.db.exec(checkSql);
+          const countAfter = res.length > 0 ? res[0].values[0][0] : 0;
+          if (countAfter < countExpected) {
+            return chain[0].name;
+          }
+        }
+      }
+      return null;
+    }
+  }
+
+  // =========================================================================
+  // 3. HELPER FUNCTIONS
+  // =========================================================================
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function normText(s) {
+    return String(s || "").replace(/\s+/g, " ").trim().toLowerCase();
+  }
+
+  function renderResultHtml(results) {
+    if (!results || results.length === 0) return '<div style="color:var(--muted)">Không có kết quả.</div>';
+    return results.map(r => {
+      if (r.type === "table") {
+        if (!r.rows || r.rows.length === 0) {
+          return `<div class="stmt-msg ok"><code>${escapeHtml(r.stmt)}</code> → Tập kết quả rỗng (0 dòng).</div>`;
+        }
+        const ths = r.columns.map(c => `<th>${escapeHtml(c)}</th>`).join("");
+        const trs = r.rows.map(row => `<tr>${row.map(v => `<td>${v === null ? '<i style="color:var(--muted)">NULL</i>' : escapeHtml(v)}</td>`).join("")}</tr>`).join("");
+        return `
+          <div style="margin-bottom:10px;">
+            <div style="font-size:11.5px;color:var(--muted);margin-bottom:4px;"><code>${escapeHtml(r.stmt)}</code> (${r.rows.length} dòng)</div>
+            <div class="table-scroll" style="margin:0;">
+              <table class="data-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>
+            </div>
+          </div>
+        `;
+      }
+      const cls = r.type === "err" ? "err" : r.type === "warn" ? "warn" : "ok";
+      return `<div class="stmt-msg ${cls}"><code>${escapeHtml(r.stmt)}</code><br>${escapeHtml(r.text)}</div>`;
+    }).join("");
+  }
+
+  function rowsEqualIgnoreOrder(rowsA, rowsB) {
+    const normA = rowsA.map(r => JSON.stringify(r)).sort();
+    const normB = rowsB.map(r => JSON.stringify(r)).sort();
+    return JSON.stringify(normA) === JSON.stringify(normB);
+  }
+
+  function rowsEqualOrdered(rowsA, rowsB) {
+    return JSON.stringify(rowsA) === JSON.stringify(rowsB);
+  }
+
+  function getLastTableResult(results) {
+    for (let i = results.length - 1; i >= 0; i--) {
+      if (results[i].type === "table") return results[i];
+    }
+    return null;
+  }
+
+  // =========================================================================
+  // 4. 15 SELF-GRADING EXERCISES
+  // =========================================================================
+  const TASKS = [
+    {
+      id: 1,
+      group: "Nhóm 1: Tạo & Thay thế View",
+      title: "Tạo View cơ bản v_usa_customers",
+      points: 4,
+      desc: "Tạo view <code>v_usa_customers</code> chứa 5 cột: <code>customerNumber</code>, <code>customerName</code>, <code>city</code>, <code>state</code>, <code>creditLimit</code> của các khách hàng ở <code>USA</code>.",
+      initialSql: "CREATE VIEW v_usa_customers AS\nSELECT customerNumber, customerName, city, state, creditLimit\nFROM customers\nWHERE country = 'USA';",
+      hint: "Dùng CREATE VIEW v_usa_customers AS SELECT ... FROM customers WHERE country = 'USA';",
+      solution: "CREATE VIEW v_usa_customers AS\nSELECT customerNumber, customerName, city, state, creditLimit\nFROM customers\nWHERE country = 'USA';",
+      setupSql: "",
+      validate: (sql, session) => {
+        const v = session.viewMeta["v_usa_customers"];
+        if (!v) return { pass: false, msg: "Chưa tìm thấy view v_usa_customers." };
+        const actual = session.db.exec("SELECT * FROM v_usa_customers;");
+        const expected = session.db.exec("SELECT customerNumber, customerName, city, state, creditLimit FROM customers WHERE country = 'USA';");
+        if (!actual.length || actual[0].columns.map(c => c.toLowerCase()).join(",") !== "customernumber,customername,city,state,creditlimit") {
+          return { pass: false, msg: "Danh sách cột của view chưa đúng 5 cột yêu cầu." };
+        }
+        if (!rowsEqualIgnoreOrder(actual[0].values, expected[0].values)) {
+          return { pass: false, msg: "Dữ liệu lọc của view chưa khớp khách hàng ở USA." };
+        }
+        return { pass: true, msg: `View v_usa_customers hợp lệ (${actual[0].values.length} dòng khách hàng USA).` };
+      }
+    },
+    {
+      id: 2,
+      group: "Nhóm 1: Tạo & Thay thế View",
+      title: "Thay thế định nghĩa bằng CREATE OR REPLACE VIEW",
+      points: 4,
+      desc: "Sandbox đã tạo sẵn <code>v_french_customers</code> (4 cột). Hãy dùng <code>CREATE OR REPLACE VIEW v_french_customers</code> để bổ sung thêm cột <code>phone</code> vào sau <code>creditLimit</code> (khách hàng tại <code>France</code>).",
+      initialSql: "CREATE OR REPLACE VIEW v_french_customers AS\nSELECT customerNumber, customerName, city, creditLimit, phone\nFROM customers\nWHERE country = 'France';",
+      hint: "Phải sử dụng từ khóa CREATE OR REPLACE VIEW v_french_customers AS ...",
+      solution: "CREATE OR REPLACE VIEW v_french_customers AS\nSELECT customerNumber, customerName, city, creditLimit, phone\nFROM customers\nWHERE country = 'France';",
+      setupSql: "CREATE VIEW v_french_customers AS SELECT customerNumber, customerName, city, creditLimit FROM customers WHERE country = 'France';",
+      validate: (sql, session) => {
+        if (!/create\s+or\s+replace\s+(algorithm\s*=\s*\w+\s+)?view\s+v_french_customers/i.test(sql)) {
+          return { pass: false, msg: "Cần sử dụng câu lệnh CREATE OR REPLACE VIEW v_french_customers." };
+        }
+        const v = session.viewMeta["v_french_customers"];
+        if (!v) return { pass: false, msg: "Không tìm thấy view v_french_customers." };
+        const actual = session.db.exec("SELECT * FROM v_french_customers;");
+        const expected = session.db.exec("SELECT customerNumber, customerName, city, creditLimit, phone FROM customers WHERE country = 'France';");
+        if (!actual.length || !actual[0].columns.some(c => c.toLowerCase() === "phone")) {
+          return { pass: false, msg: "View v_french_customers vẫn chưa có cột phone." };
+        }
+        if (!rowsEqualIgnoreOrder(actual[0].values, expected[0].values)) {
+          return { pass: false, msg: "Dữ liệu trong v_french_customers chưa đúng." };
+        }
+        return { pass: true, msg: "Đã thay thế view v_french_customers và bổ sung cột phone thành công!" };
+      }
+    },
+    {
+      id: 3,
+      group: "Nhóm 1: Tạo & Thay thế View",
+      title: "Tạo View có cột biểu thức & Alias (v_product_prices)",
+      points: 4,
+      desc: "Tạo view <code>v_product_prices</code> từ bảng <code>products</code> gồm: <code>productCode</code>, <code>productName</code>, <code>productLine</code>, <code>buyPrice</code>, <code>MSRP</code> và cột tính toán <code>priceDifference</code> (= <code>MSRP - buyPrice</code>).",
+      initialSql: "CREATE VIEW v_product_prices AS\nSELECT productCode, productName, productLine, buyPrice, MSRP,\n       ROUND(MSRP - buyPrice, 2) AS priceDifference\nFROM products;",
+      hint: "Đặt alias AS priceDifference cho biểu thức MSRP - buyPrice (có thể dùng ROUND(..., 2)).",
+      solution: "CREATE VIEW v_product_prices AS\nSELECT productCode, productName, productLine, buyPrice, MSRP,\n       ROUND(MSRP - buyPrice, 2) AS priceDifference\nFROM products;",
+      setupSql: "",
+      validate: (sql, session) => {
+        const v = session.viewMeta["v_product_prices"];
+        if (!v) return { pass: false, msg: "Chưa tìm thấy view v_product_prices." };
+        const actual = session.db.exec("SELECT productCode, ROUND(priceDifference, 2) FROM v_product_prices ORDER BY productCode;");
+        const expected = session.db.exec("SELECT productCode, ROUND(MSRP - buyPrice, 2) FROM products ORDER BY productCode;");
+        if (!actual.length || !v.columns.some(c => c.toLowerCase() === "pricedifference")) {
+          return { pass: false, msg: "Thiếu cột alias priceDifference." };
+        }
+        if (!rowsEqualOrdered(actual[0].values, expected[0].values)) {
+          return { pass: false, msg: "Giá trị cột priceDifference chưa khớp MSRP - buyPrice." };
+        }
+        return { pass: true, msg: "Chính xác! View v_product_prices đã tính đúng chênh lệch giá." };
+      }
+    },
+    {
+      id: 4,
+      group: "Nhóm 1: Tạo & Thay thế View",
+      title: "Tạo View từ nhiều bảng (JOIN) v_sales_reps",
+      points: 4,
+      desc: "Tạo view <code>v_sales_reps</code> kết hợp <code>employees</code> và <code>offices</code>, chỉ lọc nhân viên <code>jobTitle = 'Sales Rep'</code>, gồm: <code>employeeNumber</code>, <code>employeeName</code> (nối <code>firstName</code> + dấu cách + <code>lastName</code> bằng <code>CONCAT</code>), <code>email</code>, <code>officeCity</code>, <code>officeCountry</code>.",
+      initialSql: "CREATE VIEW v_sales_reps AS\nSELECT e.employeeNumber,\n       CONCAT(e.firstName, ' ', e.lastName) AS employeeName,\n       e.email,\n       o.city AS officeCity,\n       o.country AS officeCountry\nFROM employees e\nJOIN offices o ON e.officeCode = o.officeCode\nWHERE e.jobTitle = 'Sales Rep';",
+      hint: "Dùng JOIN offices o ON e.officeCode = o.officeCode và CONCAT(e.firstName, ' ', e.lastName) AS employeeName.",
+      solution: "CREATE VIEW v_sales_reps AS\nSELECT e.employeeNumber,\n       CONCAT(e.firstName, ' ', e.lastName) AS employeeName,\n       e.email,\n       o.city AS officeCity,\n       o.country AS officeCountry\nFROM employees e\nJOIN offices o ON e.officeCode = o.officeCode\nWHERE e.jobTitle = 'Sales Rep';",
+      setupSql: "",
+      validate: (sql, session) => {
+        const v = session.viewMeta["v_sales_reps"];
+        if (!v) return { pass: false, msg: "Chưa tìm thấy view v_sales_reps." };
+        const actual = session.db.exec("SELECT employeeNumber, employeeName, email, officeCity, officeCountry FROM v_sales_reps ORDER BY employeeNumber;");
+        const expected = session.db.exec("SELECT e.employeeNumber, CONCAT(e.firstName, ' ', e.lastName), e.email, o.city, o.country FROM employees e JOIN offices o ON e.officeCode = o.officeCode WHERE e.jobTitle = 'Sales Rep' ORDER BY e.employeeNumber;");
+        if (!actual.length || !rowsEqualOrdered(actual[0].values, expected[0].values)) {
+          return { pass: false, msg: "Kết quả JOIN hoặc lọc Sales Rep chưa chính xác." };
+        }
+        return { pass: true, msg: `Xuất sắc! View JOIN v_sales_reps trả về đúng ${actual[0].values.length} nhân viên Sales Rep.` };
+      }
+    },
+    {
+      id: 5,
+      group: "Nhóm 2: Thuật toán & View tổng hợp",
+      title: "Tạo View với ALGORITHM = MERGE",
+      points: 4,
+      desc: "Tạo view <code>v_usa_customers_merge</code> chỉ định rõ <code>ALGORITHM = MERGE</code>, lấy <code>customerNumber</code>, <code>customerName</code>, <code>city</code>, <code>creditLimit</code> của khách hàng tại <code>USA</code>.",
+      initialSql: "CREATE ALGORITHM = MERGE VIEW v_usa_customers_merge AS\nSELECT customerNumber, customerName, city, creditLimit\nFROM customers\nWHERE country = 'USA';",
+      hint: "Cú pháp: CREATE ALGORITHM = MERGE VIEW v_usa_customers_merge AS SELECT ...",
+      solution: "CREATE ALGORITHM = MERGE VIEW v_usa_customers_merge AS\nSELECT customerNumber, customerName, city, creditLimit\nFROM customers\nWHERE country = 'USA';",
+      setupSql: "",
+      validate: (sql, session) => {
+        const v = session.viewMeta["v_usa_customers_merge"];
+        if (!v) return { pass: false, msg: "Chưa tìm thấy view v_usa_customers_merge." };
+        if (v.algorithm !== "MERGE") return { pass: false, msg: `Thuật toán hiện tại là ${v.algorithm}, cần đặt ALGORITHM = MERGE.` };
+        if (v.isUpdatable !== "YES") return { pass: false, msg: "View MERGE đơn bảng phải có IS_UPDATABLE = YES." };
+        return { pass: true, msg: "Chính xác! View v_usa_customers_merge dùng ALGORITHM=MERGE và có IS_UPDATABLE=YES." };
+      }
+    },
+    {
+      id: 6,
+      group: "Nhóm 2: Thuật toán & View tổng hợp",
+      title: "Tạo View tổng hợp với ALGORITHM = TEMPTABLE",
+      points: 4,
+      desc: "Tạo view <code>v_customer_payment_summary</code> với <code>ALGORITHM = TEMPTABLE</code> thống kê thanh toán cho mọi khách hàng (<code>customers LEFT JOIN payments</code>): <code>customerNumber</code>, <code>customerName</code>, <code>paymentCount = COUNT(p.checkNumber)</code>, <code>totalPayment = COALESCE(SUM(p.amount), 0)</code>.",
+      initialSql: "CREATE ALGORITHM = TEMPTABLE VIEW v_customer_payment_summary AS\nSELECT c.customerNumber,\n       c.customerName,\n       COUNT(p.checkNumber) AS paymentCount,\n       COALESCE(SUM(p.amount), 0) AS totalPayment\nFROM customers c\nLEFT JOIN payments p ON c.customerNumber = p.customerNumber\nGROUP BY c.customerNumber, c.customerName;",
+      hint: "Dùng LEFT JOIN payments, GROUP BY c.customerNumber, c.customerName và ALGORITHM = TEMPTABLE.",
+      solution: "CREATE ALGORITHM = TEMPTABLE VIEW v_customer_payment_summary AS\nSELECT c.customerNumber,\n       c.customerName,\n       COUNT(p.checkNumber) AS paymentCount,\n       COALESCE(SUM(p.amount), 0) AS totalPayment\nFROM customers c\nLEFT JOIN payments p ON c.customerNumber = p.customerNumber\nGROUP BY c.customerNumber, c.customerName;",
+      setupSql: "",
+      validate: (sql, session) => {
+        const v = session.viewMeta["v_customer_payment_summary"];
+        if (!v) return { pass: false, msg: "Chưa tìm thấy view v_customer_payment_summary." };
+        if (v.algorithm !== "TEMPTABLE") return { pass: false, msg: "Cần chỉ định ALGORITHM = TEMPTABLE." };
+        if (v.isUpdatable !== "NO") return { pass: false, msg: "View tổng hợp/TEMPTABLE phải có IS_UPDATABLE = NO." };
+        const actual = session.db.exec("SELECT customerNumber, paymentCount, ROUND(totalPayment, 2) FROM v_customer_payment_summary ORDER BY customerNumber;");
+        const expected = session.db.exec("SELECT c.customerNumber, COUNT(p.checkNumber), ROUND(COALESCE(SUM(p.amount), 0), 2) FROM customers c LEFT JOIN payments p ON c.customerNumber = p.customerNumber GROUP BY c.customerNumber ORDER BY c.customerNumber;");
+        if (!actual.length || !rowsEqualOrdered(actual[0].values, expected[0].values)) {
+          return { pass: false, msg: "Số liệu COUNT / SUM chưa khớp với dữ liệu thanh toán." };
+        }
+        return { pass: true, msg: "Chính xác! View tổng hợp TEMPTABLE (IS_UPDATABLE=NO) hoạt động đúng." };
+      }
+    },
+    {
+      id: 7,
+      group: "Nhóm 2: Thuật toán & View tổng hợp",
+      title: "Tạo View dựa trên một View khác (Nested View)",
+      points: 4,
+      desc: "Sandbox đã tạo sẵn <code>v_usa_customers</code>. Hãy tạo view <code>v_usa_high_credit</code> truy vấn trực tiếp từ <code>v_usa_customers</code> (không truy vấn trực tiếp từ <code>customers</code>), giữ khách có <code>creditLimit &gt;= 100000</code>.",
+      initialSql: "CREATE VIEW v_usa_high_credit AS\nSELECT customerNumber, customerName, city, creditLimit\nFROM v_usa_customers\nWHERE creditLimit >= 100000;",
+      hint: "Dùng FROM v_usa_customers WHERE creditLimit >= 100000;",
+      solution: "CREATE VIEW v_usa_high_credit AS\nSELECT customerNumber, customerName, city, creditLimit\nFROM v_usa_customers\nWHERE creditLimit >= 100000;",
+      setupSql: "CREATE VIEW v_usa_customers AS SELECT customerNumber, customerName, city, state, creditLimit FROM customers WHERE country = 'USA';",
+      validate: (sql, session) => {
+        const v = session.viewMeta["v_usa_high_credit"];
+        if (!v) return { pass: false, msg: "Chưa tìm thấy view v_usa_high_credit." };
+        if ((v.source || "").toLowerCase() !== "v_usa_customers") {
+          return { pass: false, msg: "View v_usa_high_credit phải lấy dữ liệu FROM v_usa_customers." };
+        }
+        const actual = session.db.exec("SELECT customerNumber FROM v_usa_high_credit ORDER BY customerNumber;");
+        const expected = session.db.exec("SELECT customerNumber FROM customers WHERE country = 'USA' AND creditLimit >= 100000 ORDER BY customerNumber;");
+        if (!actual.length || !rowsEqualOrdered(actual[0].values, expected[0].values)) {
+          return { pass: false, msg: "Kết quả lọc creditLimit >= 100000 chưa đúng." };
+        }
+        return { pass: true, msg: `Chính xác! View lồng nhau v_usa_high_credit lọc đúng ${actual[0].values.length} khách VIP.` };
+      }
+    },
+    {
+      id: 8,
+      group: "Nhóm 3: Updatable View & WITH CHECK OPTION",
+      title: "Tạo Updatable View đơn bảng (v_editable_customers)",
+      points: 4,
+      desc: "Tạo view <code>v_editable_customers</code> từ bảng <code>customers</code> gồm: <code>customerNumber</code>, <code>customerName</code>, <code>phone</code>, <code>city</code>, <code>country</code>, <code>creditLimit</code> sao cho view có <code>IS_UPDATABLE = 'YES'</code>.",
+      initialSql: "CREATE VIEW v_editable_customers AS\nSELECT customerNumber, customerName, phone, city, country, creditLimit\nFROM customers;",
+      hint: "Chọn trực tiếp 6 cột từ bảng customers, không dùng DISTINCT hay GROUP BY.",
+      solution: "CREATE VIEW v_editable_customers AS\nSELECT customerNumber, customerName, phone, city, country, creditLimit\nFROM customers;",
+      setupSql: "",
+      validate: (sql, session) => {
+        const v = session.viewMeta["v_editable_customers"];
+        if (!v) return { pass: false, msg: "Chưa tìm thấy view v_editable_customers." };
+        if (v.isUpdatable !== "YES") return { pass: false, msg: "View phải có IS_UPDATABLE = YES." };
+        if (v.columns.map(c => c.toLowerCase()).join(",") !== "customernumber,customername,phone,city,country,creditlimit") {
+          return { pass: false, msg: "Danh sách 6 cột chưa khớp yêu cầu." };
+        }
+        return { pass: true, msg: "Tuyệt vời! View v_editable_customers sẵn sàng cho thao tác UPDATE." };
+      }
+    },
+    {
+      id: 9,
+      group: "Nhóm 3: Updatable View & WITH CHECK OPTION",
+      title: "Cập nhật dữ liệu qua View trong Transaction & ROLLBACK",
+      points: 4,
+      desc: "Sandbox đã có <code>v_editable_customers</code>. Trong một <code>START TRANSACTION</code>: cập nhật <code>creditLimit = creditLimit + 1000</code> cho khách hàng <code>103</code> thông qua <code>v_editable_customers</code>, dùng <code>SELECT</code> kiểm tra số dư mới, sau đó <code>ROLLBACK</code> để trả về giá trị gốc <code>21000</code>.",
+      initialSql: "START TRANSACTION;\nUPDATE v_editable_customers\nSET creditLimit = creditLimit + 1000\nWHERE customerNumber = 103;\nSELECT customerNumber, creditLimit FROM customers WHERE customerNumber = 103;\nROLLBACK;",
+      hint: "Dùng START TRANSACTION; UPDATE v_editable_customers SET ... WHERE customerNumber = 103; SELECT ...; ROLLBACK;",
+      solution: "START TRANSACTION;\nUPDATE v_editable_customers\nSET creditLimit = creditLimit + 1000\nWHERE customerNumber = 103;\nSELECT customerNumber, creditLimit FROM customers WHERE customerNumber = 103;\nROLLBACK;",
+      setupSql: "CREATE VIEW v_editable_customers AS SELECT customerNumber, customerName, phone, city, country, creditLimit FROM customers;",
+      validate: (sql, session, execResults) => {
+        const up = sql.toUpperCase();
+        if (!up.includes("START TRANSACTION") || !up.includes("UPDATE V_EDITABLE_CUSTOMERS") || !up.includes("ROLLBACK")) {
+          return { pass: false, msg: "Cần có đủ START TRANSACTION, UPDATE v_editable_customers và ROLLBACK." };
+        }
+        const tblRes = execResults.find(r => r.type === "table");
+        if (!tblRes || !tblRes.rows.some(r => r.some(val => Number(val) === 22000))) {
+          return { pass: false, msg: "Lệnh SELECT trong transaction phải quan sát thấy creditLimit tạm thời tăng lên 22000." };
+        }
+        const after = session.db.exec("SELECT creditLimit FROM customers WHERE customerNumber = 103;")[0].values[0][0];
+        if (after !== 21000) {
+          return { pass: false, msg: `Sau ROLLBACK, creditLimit phải quay về 21000 (hiện tại: ${after}).` };
+        }
+        return { pass: true, msg: "Chính xác! Bạn đã cập nhật qua view thành công và hoàn tác an toàn bằng ROLLBACK." };
+      }
+    },
+    {
+      id: 10,
+      group: "Nhóm 3: Updatable View & WITH CHECK OPTION",
+      title: "Bảo vệ điều kiện View bằng WITH CHECK OPTION",
+      points: 4,
+      desc: "Tạo view <code>v_usa_customers_check</code> từ bảng <code>customers</code> (gồm <code>customerNumber</code>, <code>customerName</code>, <code>country</code>, <code>creditLimit</code>) chỉ lọc <code>country = 'USA'</code> và bật <code>WITH CHECK OPTION</code>.",
+      initialSql: "CREATE VIEW v_usa_customers_check AS\nSELECT customerNumber, customerName, country, creditLimit\nFROM customers\nWHERE country = 'USA'\nWITH CHECK OPTION;",
+      hint: "Thêm WITH CHECK OPTION ở cuối lệnh CREATE VIEW.",
+      solution: "CREATE VIEW v_usa_customers_check AS\nSELECT customerNumber, customerName, country, creditLimit\nFROM customers\nWHERE country = 'USA'\nWITH CHECK OPTION;",
+      setupSql: "",
+      validate: (sql, session) => {
+        const v = session.viewMeta["v_usa_customers_check"];
+        if (!v) return { pass: false, msg: "Chưa tìm thấy view v_usa_customers_check." };
+        if (v.checkOption === "NONE") return { pass: false, msg: "View chưa được bật WITH CHECK OPTION." };
+        // Test that updating country to 'France' throws ERROR 1369
+        let blocked = false;
+        try {
+          session.executeAll("UPDATE v_usa_customers_check SET country = 'France' WHERE customerNumber = 112;");
+        } catch (err) {
+          if (String(err.message).includes("1369")) blocked = true;
+        }
+        if (!blocked) {
+          return { pass: false, msg: "Thử UPDATE country = 'France' qua view nhưng không bị chặn bởi CHECK OPTION!" };
+        }
+        return { pass: true, msg: `Xuất sắc! CHECK_OPTION = ${v.checkOption} và đã chặn thành công thao tác vi phạm (ERROR 1369).` };
+      }
+    },
+    {
+      id: 11,
+      group: "Nhóm 3: Updatable View & WITH CHECK OPTION",
+      title: "Tạo View con với WITH LOCAL CHECK OPTION",
+      points: 4,
+      desc: "Tạo view cơ sở <code>v_usa_base</code> (lọc <code>country = 'USA'</code>, không có check option, gồm <code>customerNumber, customerName, country, creditLimit</code>), sau đó tạo view con <code>v_high_credit_local</code> từ <code>v_usa_base</code> lọc <code>creditLimit &gt;= 50000</code> với <code>WITH LOCAL CHECK OPTION</code>.",
+      initialSql: "CREATE VIEW v_usa_base AS\nSELECT customerNumber, customerName, country, creditLimit\nFROM customers\nWHERE country = 'USA';\n\nCREATE VIEW v_high_credit_local AS\nSELECT customerNumber, customerName, country, creditLimit\nFROM v_usa_base\nWHERE creditLimit >= 50000\nWITH LOCAL CHECK OPTION;",
+      hint: "Tạo 2 view liên tiếp: v_usa_base (không CHECK OPTION) và v_high_credit_local (WITH LOCAL CHECK OPTION).",
+      solution: "CREATE VIEW v_usa_base AS\nSELECT customerNumber, customerName, country, creditLimit\nFROM customers\nWHERE country = 'USA';\n\nCREATE VIEW v_high_credit_local AS\nSELECT customerNumber, customerName, country, creditLimit\nFROM v_usa_base\nWHERE creditLimit >= 50000\nWITH LOCAL CHECK OPTION;",
+      setupSql: "",
+      validate: (sql, session) => {
+        const base = session.viewMeta["v_usa_base"];
+        const loc = session.viewMeta["v_high_credit_local"];
+        if (!base || !loc) return { pass: false, msg: "Cần tạo cả hai view v_usa_base và v_high_credit_local." };
+        if (base.checkOption !== "NONE") return { pass: false, msg: "v_usa_base không được có CHECK OPTION." };
+        if (loc.checkOption !== "LOCAL") return { pass: false, msg: "v_high_credit_local phải dùng WITH LOCAL CHECK OPTION." };
+        if ((loc.source || "").toLowerCase() !== "v_usa_base") return { pass: false, msg: "v_high_credit_local phải truy vấn FROM v_usa_base." };
+        return { pass: true, msg: "Chính xác! Đã thiết lập đúng chuỗi view dùng WITH LOCAL CHECK OPTION." };
+      }
+    },
+    {
+      id: 12,
+      group: "Nhóm 3: Updatable View & WITH CHECK OPTION",
+      title: "Tạo View con với WITH CASCADED CHECK OPTION",
+      points: 4,
+      desc: "Sandbox đã có <code>v_usa_base</code> (<code>country = 'USA'</code>, không check option). Tạo view con <code>v_high_credit_cascaded</code> từ <code>v_usa_base</code> lọc <code>creditLimit &gt;= 50000</code> với <code>WITH CASCADED CHECK OPTION</code>.",
+      initialSql: "CREATE VIEW v_high_credit_cascaded AS\nSELECT customerNumber, customerName, country, creditLimit\nFROM v_usa_base\nWHERE creditLimit >= 50000\nWITH CASCADED CHECK OPTION;",
+      hint: "Dùng FROM v_usa_base WHERE creditLimit >= 50000 WITH CASCADED CHECK OPTION;",
+      solution: "CREATE VIEW v_high_credit_cascaded AS\nSELECT customerNumber, customerName, country, creditLimit\nFROM v_usa_base\nWHERE creditLimit >= 50000\nWITH CASCADED CHECK OPTION;",
+      setupSql: "CREATE VIEW v_usa_base AS SELECT customerNumber, customerName, country, creditLimit FROM customers WHERE country = 'USA';",
+      validate: (sql, session) => {
+        const cas = session.viewMeta["v_high_credit_cascaded"];
+        if (!cas) return { pass: false, msg: "Chưa tìm thấy view v_high_credit_cascaded." };
+        if (cas.checkOption !== "CASCADED") return { pass: false, msg: "Cần chỉ định WITH CASCADED CHECK OPTION." };
+        let blocked = false;
+        try {
+          session.executeAll("UPDATE v_high_credit_cascaded SET country = 'France' WHERE customerNumber = 112;");
+        } catch (err) {
+          if (String(err.message).includes("1369")) blocked = true;
+        }
+        if (!blocked) return { pass: false, msg: "CASCADED chưa chặn được cập nhật làm vi phạm view cha v_usa_base!" };
+        return { pass: true, msg: "Tuyệt vời! CASCADED đã áp dụng kiểm tra xuống cả view cha v_usa_base." };
+      }
+    },
+    {
+      id: 13,
+      group: "Nhóm 4: Quản lý Metadata, Đổi tên & Xóa View",
+      title: "Truy vấn Metadata qua INFORMATION_SCHEMA.VIEWS",
+      points: 4,
+      desc: "Sandbox đã tạo sẵn 2 view (<code>v_usa_customers</code> và <code>v_customer_payment_summary</code>). Hãy viết truy vấn lấy <code>TABLE_NAME</code>, <code>CHECK_OPTION</code>, <code>IS_UPDATABLE</code> từ <code>INFORMATION_SCHEMA.VIEWS</code> với <code>TABLE_SCHEMA = 'classicmodels'</code>, sắp theo <code>TABLE_NAME</code> tăng dần.",
+      initialSql: "SELECT TABLE_NAME, CHECK_OPTION, IS_UPDATABLE\nFROM INFORMATION_SCHEMA.VIEWS\nWHERE TABLE_SCHEMA = 'classicmodels'\nORDER BY TABLE_NAME;",
+      hint: "SELECT TABLE_NAME, CHECK_OPTION, IS_UPDATABLE FROM INFORMATION_SCHEMA.VIEWS WHERE TABLE_SCHEMA = 'classicmodels' ORDER BY TABLE_NAME;",
+      solution: "SELECT TABLE_NAME, CHECK_OPTION, IS_UPDATABLE\nFROM INFORMATION_SCHEMA.VIEWS\nWHERE TABLE_SCHEMA = 'classicmodels'\nORDER BY TABLE_NAME;",
+      setupSql: "CREATE VIEW v_usa_customers AS SELECT customerNumber, customerName FROM customers WHERE country = 'USA'; CREATE ALGORITHM = TEMPTABLE VIEW v_customer_payment_summary AS SELECT customerNumber, COUNT(*) AS cnt FROM payments GROUP BY customerNumber;",
+      validate: (sql, session, execResults) => {
+        const res = getLastTableResult(execResults);
+        if (!res) return { pass: false, msg: "Chưa có kết quả SELECT trả về." };
+        const cols = res.columns.map(c => c.toUpperCase()).join(",");
+        if (cols !== "TABLE_NAME,CHECK_OPTION,IS_UPDATABLE") {
+          return { pass: false, msg: "Cần chọn đúng 3 cột: TABLE_NAME, CHECK_OPTION, IS_UPDATABLE." };
+        }
+        if (res.rows.length !== 2 || res.rows[0][0] !== "v_customer_payment_summary" || res.rows[0][2] !== "NO" || res.rows[1][2] !== "YES") {
+          return { pass: false, msg: "Kết quả hoặc thứ tự sắp xếp chưa khớp." };
+        }
+        return { pass: true, msg: "Chính xác! Bạn đã đọc được cờ IS_UPDATABLE và CHECK_OPTION từ Data Dictionary." };
+      }
+    },
+    {
+      id: 14,
+      group: "Nhóm 4: Quản lý Metadata, Đổi tên & Xóa View",
+      title: "Liệt kê View & Xem định nghĩa DDL (SHOW CREATE VIEW)",
+      points: 4,
+      desc: "Sandbox đã có <code>v_usa_customers</code>. Hãy chạy lần lượt 2 lệnh: 1) <code>SHOW FULL TABLES FROM classicmodels WHERE Table_type = 'VIEW';</code> và 2) <code>SHOW CREATE VIEW v_usa_customers;</code>.",
+      initialSql: "SHOW FULL TABLES FROM classicmodels WHERE Table_type = 'VIEW';\nSHOW CREATE VIEW v_usa_customers;",
+      hint: "Chạy cả 2 câu lệnh SHOW FULL TABLES ... và SHOW CREATE VIEW v_usa_customers;.",
+      solution: "SHOW FULL TABLES FROM classicmodels WHERE Table_type = 'VIEW';\nSHOW CREATE VIEW v_usa_customers;",
+      setupSql: "CREATE VIEW v_usa_customers AS SELECT customerNumber, customerName FROM customers WHERE country = 'USA';",
+      validate: (sql, session, execResults) => {
+        const hasShowTables = execResults.some(r => r.type === "table" && r.columns.includes("Table_type") && r.rows.some(row => row[0] === "v_usa_customers"));
+        const hasShowCreate = execResults.some(r => r.type === "table" && r.columns.includes("Create View") && r.rows.some(row => row[0] === "v_usa_customers"));
+        if (!hasShowTables) return { pass: false, msg: "Thiếu kết quả từ SHOW FULL TABLES ... WHERE Table_type = 'VIEW'." };
+        if (!hasShowCreate) return { pass: false, msg: "Thiếu kết quả từ SHOW CREATE VIEW v_usa_customers." };
+        return { pass: true, msg: "Chính xác! Đã liệt kê View và kiểm tra định nghĩa DDL thành công." };
+      }
+    },
+    {
+      id: 15,
+      group: "Nhóm 4: Quản lý Metadata, Đổi tên & Xóa View",
+      title: "Đổi tên View (RENAME TABLE) & Xóa View an toàn",
+      points: 4,
+      desc: "Sandbox đã tạo <code>v_usa_customers</code> và <code>v_french_customers</code>. Hãy: 1) Đổi tên <code>v_usa_customers</code> thành <code>v_usa_customers_renamed</code> bằng <code>RENAME TABLE</code>; 2) Xóa an toàn <code>v_french_customers</code> bằng <code>DROP VIEW IF EXISTS</code>.",
+      initialSql: "RENAME TABLE v_usa_customers TO v_usa_customers_renamed;\nDROP VIEW IF EXISTS v_french_customers;",
+      hint: "Cú pháp: RENAME TABLE v_usa_customers TO v_usa_customers_renamed; DROP VIEW IF EXISTS v_french_customers;",
+      solution: "RENAME TABLE v_usa_customers TO v_usa_customers_renamed;\nDROP VIEW IF EXISTS v_french_customers;",
+      setupSql: "CREATE VIEW v_usa_customers AS SELECT customerNumber, customerName FROM customers WHERE country = 'USA'; CREATE VIEW v_french_customers AS SELECT customerNumber, customerName FROM customers WHERE country = 'France';",
+      validate: (sql, session) => {
+        if (session.viewMeta["v_usa_customers"]) return { pass: false, msg: "View cũ v_usa_customers vẫn còn tồn tại." };
+        if (!session.viewMeta["v_usa_customers_renamed"]) return { pass: false, msg: "Chưa thấy view mới v_usa_customers_renamed." };
+        if (session.viewMeta["v_french_customers"]) return { pass: false, msg: "View v_french_customers vẫn chưa được xóa." };
+        if (!/drop\s+view\s+if\s+exists/i.test(sql)) return { pass: false, msg: "Nên dùng DROP VIEW IF EXISTS để xóa an toàn." };
+        return { pass: true, msg: "Hoàn hảo! Bạn đã hoàn thành toàn bộ vòng đời quản lý View trong MySQL." };
+      }
+    }
+  ];
+
+  // =========================================================================
+  // 5. 10 QUIZ QUESTIONS
+  // =========================================================================
+  const QUIZZES = [
+    {
+      id: 1,
+      q: "Phát biểu nào sau đây mô tả đúng nhất về View trong MySQL?",
+      opts: [
+        "View sao chép toàn bộ dữ liệu sang một bảng vật lý độc lập khi tạo.",
+        "View là bảng ảo lưu định nghĩa câu lệnh SELECT và đọc dữ liệu từ bảng/view bên dưới khi được truy vấn.",
+        "View có thể thay thế hoàn toàn Primary Key và Foreign Key trong thiết kế CSDL.",
+        "View tự động cập nhật thêm cột mới nếu bảng cơ sở được ALTER TABLE ADD COLUMN sau khi tạo view dùng SELECT *."
+      ],
+      ans: 1,
+      exp: "View là một lớp truy cập logic lưu định nghĩa SELECT (không lưu dữ liệu riêng như bảng cơ sở) và danh sách cột được chốt tại thời điểm CREATE VIEW."
+    },
+    {
+      id: 2,
+      q: "Thuật toán xử lý nào cho phép MySQL gộp định nghĩa View vào câu truy vấn bên ngoài thành một truy vấn tối ưu duy nhất?",
+      opts: ["TEMPTABLE", "MERGE", "MATERIALIZED", "SNAPSHOT"],
+      ans: 1,
+      exp: "ALGORITHM = MERGE gộp biểu thức của view với truy vấn ngoài, giúp tận dụng index tốt hơn và là điều kiện cho nhiều updatable view."
+    },
+    {
+      id: 3,
+      q: "Cấu trúc nào sau đây khiến MySQL KHÔNG thể dùng ALGORITHM = MERGE và khiến view không updatable?",
+      opts: [
+        "Câu lệnh SELECT chỉ dùng điều kiện WHERE đơn giản trên 1 bảng",
+        "Đặt alias cho một cột của bảng cơ sở",
+        "Sử dụng GROUP BY, HAVING, DISTINCT, UNION hoặc hàm tổng hợp (SUM, COUNT)",
+        "Truy vấn các cột có kiểu VARCHAR và DECIMAL"
+      ],
+      ans: 2,
+      exp: "Các cấu trúc tổng hợp/nhóm/loại trùng làm mất ánh xạ 1-1 giữa dòng của view và dòng ở bảng gốc, buộc MySQL dùng TEMPTABLE và không thể update."
+    },
+    {
+      id: 4,
+      q: "Trong MySQL, giá trị mặc định của CHECK OPTION khi viết `WITH CHECK OPTION` (không ghi LOCAL hay CASCADED) là gì?",
+      opts: ["LOCAL", "NONE", "CASCADED", "RESTRICT"],
+      ans: 2,
+      exp: "Khi không ghi rõ LOCAL hoặc CASCADED, MySQL mặc định áp dụng WITH CASCADED CHECK OPTION."
+    },
+    {
+      id: 5,
+      q: "Sự khác biệt cốt lõi giữa `WITH LOCAL CHECK OPTION` và `WITH CASCADED CHECK OPTION` trên chuỗi view lồng nhau là gì?",
+      opts: [
+        "LOCAL chỉ kiểm tra điều kiện của view hiện tại và view cha nào cũng có check option; CASCADED kiểm tra toàn bộ chuỗi view bên dưới bất kể view cha có bật hay không.",
+        "LOCAL nhanh hơn nhưng chỉ dùng được cho câu lệnh DELETE.",
+        "CASCADED cho phép UPDATE vi phạm điều kiện WHERE của view cha.",
+        "Hai tùy chọn hoàn toàn giống nhau trong mọi trường hợp."
+      ],
+      ans: 0,
+      exp: "CASCADED bảo toàn điều kiện của cả view hiện tại lẫn mọi view nền trong chuỗi kế thừa, còn LOCAL không ép kiểm tra các view nền không có CHECK OPTION."
+    },
+    {
+      id: 6,
+      q: "Một view được tạo từ bảng `customers` chỉ chọn 3 cột `(customerNumber, customerName, city)` — thiếu các cột bắt buộc NOT NULL không có default như `phone`, `country`. Nhận định nào đúng?",
+      opts: [
+        "View này vừa có thể UPDATE các cột hiện có vừa có thể INSERT dòng mới bình thường.",
+        "View này không thể UPDATE nhưng vẫn INSERT được.",
+        "View này có thể UPDATE cột hiện có (updatable), nhưng sẽ lỗi khi INSERT (không insertable).",
+        "MySQL từ chối không cho tạo view nếu thiếu cột NOT NULL."
+      ],
+      ans: 2,
+      exp: "Một view updatable chưa chắc đã insertable: để INSERT qua view, view phải cung cấp đủ các cột NOT NULL chưa có giá trị DEFAULT của bảng gốc."
+    },
+    {
+      id: 7,
+      q: "Lệnh nào giúp phân biệt rõ đối tượng nào là `BASE TABLE` và đối tượng nào là `VIEW` trong database `classicmodels`?",
+      opts: [
+        "SHOW TABLES;",
+        "SHOW FULL TABLES FROM classicmodels;",
+        "DESCRIBE classicmodels;",
+        "SHOW DATABASES;"
+      ],
+      ans: 1,
+      exp: "SHOW TABLES chỉ trả 1 cột tên đối tượng, còn SHOW FULL TABLES bổ sung cột Table_type ('BASE TABLE' hoặc 'VIEW')."
+    },
+    {
+      id: 8,
+      q: "Trong `INFORMATION_SCHEMA.VIEWS`, hai cột nào cho biết view có thể cập nhật và chế độ kiểm tra điều kiện hay không?",
+      opts: [
+        "TABLE_ROWS và ENGINE",
+        "IS_UPDATABLE và CHECK_OPTION",
+        "AUTO_INCREMENT và TABLE_COLLATION",
+        "COLUMN_KEY và EXTRA"
+      ],
+      ans: 1,
+      exp: "INFORMATION_SCHEMA.VIEWS chứa IS_UPDATABLE ('YES'/'NO') và CHECK_OPTION ('NONE'/'LOCAL'/'CASCADED')."
+    },
+    {
+      id: 9,
+      q: "MySQL không có lệnh `RENAME VIEW`. Để đổi tên một view sang tên mới, câu lệnh hợp lệ là gì?",
+      opts: [
+        "ALTER VIEW old_name RENAME TO new_name;",
+        "RENAME TABLE old_name TO new_name;",
+        "UPDATE INFORMATION_SCHEMA.VIEWS SET TABLE_NAME = 'new_name';",
+        "MODIFY VIEW old_name AS new_name;"
+      ],
+      ans: 1,
+      exp: "Table và View dùng chung namespace trong database, nên MySQL sử dụng RENAME TABLE old_view TO new_view; để đổi tên view."
+    },
+    {
+      id: 10,
+      q: "Điều gì xảy ra khi thực thi `DROP VIEW IF EXISTS v_usa_customers;`?",
+      opts: [
+        "Xóa cả định nghĩa view lẫn toàn bộ dữ liệu khách hàng USA trong bảng customers.",
+        "Chỉ xóa định nghĩa view khỏi metadata; dữ liệu trong bảng cơ sở customers vẫn nguyên vẹn.",
+        "Gây lỗi nếu còn dữ liệu trong bảng customers.",
+        "Có thể hoàn tác lại bằng lệnh ROLLBACK nếu đặt trong transaction."
+      ],
+      ans: 1,
+      exp: "DROP VIEW chỉ xóa định nghĩa view (DDL, không rollback được và không ảnh hưởng dữ liệu trong bảng cơ sở)."
+    }
+  ];
+
+  // =========================================================================
+  // 6. APPLICATION STATE & ENGINE INIT
+  // =========================================================================
+  const STORAGE_KEY = "dbms_mysql_view_interactive_lab_v1";
+  let state = {
+    studentName: "",
+    studentId: "",
+    taskScores: {},
+    quizScores: {},
+    quizSelected: {},
+    activeTaskId: 1
+  };
+
+  let playgroundSession = null;
+
+  const PRESETS = {
+    basic_view: `-- 1. Tạo view khách hàng USA và thay thế thêm cột phone
+CREATE VIEW v_usa_customers AS
+SELECT customerNumber, customerName, city, state, creditLimit
+FROM customers
+WHERE country = 'USA';
+
+CREATE OR REPLACE VIEW v_usa_customers AS
+SELECT customerNumber, customerName, city, state, phone, creditLimit
+FROM customers
+WHERE country = 'USA';
+
+SELECT * FROM v_usa_customers ORDER BY creditLimit DESC;`,
+
+    join_agg: `-- 2. Tạo View JOIN & View tổng hợp (ALGORITHM = TEMPTABLE)
+CREATE OR REPLACE VIEW v_sales_reps AS
+SELECT e.employeeNumber, CONCAT(e.firstName, ' ', e.lastName) AS employeeName,
+       o.city AS officeCity, o.country AS officeCountry
+FROM employees e
+JOIN offices o ON e.officeCode = o.officeCode
+WHERE e.jobTitle = 'Sales Rep';
+
+CREATE OR REPLACE ALGORITHM = TEMPTABLE VIEW v_customer_payment_summary AS
+SELECT c.customerNumber, c.customerName,
+       COUNT(p.checkNumber) AS paymentCount,
+       COALESCE(SUM(p.amount), 0) AS totalPayment
+FROM customers c
+LEFT JOIN payments p ON c.customerNumber = p.customerNumber
+GROUP BY c.customerNumber, c.customerName;
+
+SELECT * FROM v_customer_payment_summary ORDER BY totalPayment DESC LIMIT 6;`,
+
+    updatable_tx: `-- 3. Updatable View với START TRANSACTION & ROLLBACK
+CREATE OR REPLACE VIEW v_editable_customers AS
+SELECT customerNumber, customerName, phone, city, country, creditLimit
+FROM customers;
+
+START TRANSACTION;
+UPDATE v_editable_customers SET creditLimit = creditLimit + 1000 WHERE customerNumber = 103;
+SELECT customerNumber, customerName, creditLimit FROM customers WHERE customerNumber = 103;
+ROLLBACK;
+SELECT customerNumber, customerName, creditLimit FROM customers WHERE customerNumber = 103;`,
+
+    check_option: `-- 4. Thử nghiệm WITH CHECK OPTION chặn UPDATE vi phạm (ERROR 1369)
+CREATE OR REPLACE VIEW v_usa_customers_check AS
+SELECT customerNumber, customerName, country, creditLimit
+FROM customers
+WHERE country = 'USA'
+WITH CHECK OPTION;
+
+-- Câu lệnh dưới đây sẽ bị từ chối với ERROR 1369:
+UPDATE v_usa_customers_check SET country = 'France' WHERE customerNumber = 112;`,
+
+    local_cascaded: `-- 5. So sánh LOCAL vs CASCADED CHECK OPTION trên view lồng nhau
+CREATE OR REPLACE VIEW v_usa_base AS
+SELECT customerNumber, customerName, country, creditLimit
+FROM customers WHERE country = 'USA';
+
+CREATE OR REPLACE VIEW v_high_credit_local AS
+SELECT customerNumber, customerName, country, creditLimit
+FROM v_usa_base WHERE creditLimit >= 50000
+WITH LOCAL CHECK OPTION;
+
+CREATE OR REPLACE VIEW v_high_credit_cascaded AS
+SELECT customerNumber, customerName, country, creditLimit
+FROM v_usa_base WHERE creditLimit >= 50000
+WITH CASCADED CHECK OPTION;
+
+SELECT TABLE_NAME, CHECK_OPTION, IS_UPDATABLE FROM INFORMATION_SCHEMA.VIEWS;`,
+
+    metadata_mgmt: `-- 6. Quản trị Metadata, Đổi tên và Xóa View
+SHOW FULL TABLES FROM classicmodels WHERE Table_type = 'VIEW';
+SELECT TABLE_NAME, ALGORITHM, CHECK_OPTION, IS_UPDATABLE FROM INFORMATION_SCHEMA.VIEWS;
+-- Nếu đã có v_usa_customers, thử đổi tên hoặc xem định nghĩa:
+-- SHOW CREATE VIEW v_usa_customers;
+-- RENAME TABLE v_usa_customers TO v_usa_customers_renamed;
+-- DROP VIEW IF EXISTS v_usa_customers_renamed;`
+  };
+
+  async function initEngine() {
+    const badge = document.getElementById("engineBadge");
+    try {
+      if (typeof initSqlJs === "function") {
+        SQL_WASM = await initSqlJs({
+          locateFile: file => `https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/${file}`
+        });
+        isWasmReady = true;
+        playgroundSession = new ViewLabSession();
+        badge.className = "badge badge-green";
+        badge.textContent = "Engine: SQLite WASM + MySQL View Emulator (Sẵn sàng)";
+        renderCatalog();
+        return;
+      }
+      throw new Error("sql.js not loaded");
+    } catch (e) {
+      isWasmReady = false;
+      badge.className = "badge badge-amber";
+      badge.textContent = "Engine: Offline (Không tải được sql.js WASM CDN)";
+      renderCatalog();
+    }
+  }
+
+  // =========================================================================
+  // 7. RENDERING CATALOG, TASKS & QUIZZES
+  // =========================================================================
+  function renderCatalog() {
+    const views = playgroundSession ? Object.values(playgroundSession.viewMeta) : [];
+    document.getElementById("viewCountBadge").textContent = `${views.length} View${views.length === 1 ? "" : "s"}`;
+
+    const txBadge = document.getElementById("pgTxBadge");
+    if (playgroundSession && playgroundSession.txActive) {
+      txBadge.className = "badge badge-amber";
+      txBadge.textContent = "TX: IN TRANSACTION (Chưa Commit)";
+    } else {
+      txBadge.className = "badge badge-green";
+      txBadge.textContent = "TX: IDLE (Autocommit ON)";
+    }
+
+    const viewsBox = document.getElementById("liveViewsList");
+    if (views.length === 0) {
+      viewsBox.innerHTML = '<div class="callout callout-info" style="margin:0;">Chưa có View nào được tạo trong Playground. Hãy chạy <code>CREATE VIEW ...</code> để xem metadata xuất hiện tại đây.</div>';
+    } else {
+      viewsBox.innerHTML = `
+        <div class="table-scroll" style="margin:0;">
+          <table class="data-table">
+            <thead>
+              <tr><th>Tên View</th><th>Algorithm</th><th>Updatable</th><th>Check Option</th><th>Thao tác</th></tr>
+            </thead>
+            <tbody>
+              ${views.map(v => `
+                <tr>
+                  <td><strong>${escapeHtml(v.name)}</strong></td>
+                  <td><span class="badge badge-purple">${v.algorithm}</span></td>
+                  <td><span class="badge ${v.isUpdatable === "YES" ? "badge-green" : "badge-red"}">${v.isUpdatable}</span></td>
+                  <td><span class="badge ${v.checkOption === "NONE" ? "badge-blue" : "badge-amber"}">${v.checkOption}</span></td>
+                  <td>
+                    <button type="button" class="btn btn-secondary btn-sm quick-sel-view" data-v="${escapeHtml(v.name)}">SELECT</button>
+                    <button type="button" class="btn btn-secondary btn-sm quick-ddl-view" data-v="${escapeHtml(v.name)}">DDL</button>
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+      viewsBox.querySelectorAll(".quick-sel-view").forEach(btn => {
+        btn.addEventListener("click", () => runQuickCatalogSql(`SELECT * FROM ${btn.dataset.v} LIMIT 10;`));
+      });
+      viewsBox.querySelectorAll(".quick-ddl-view").forEach(btn => {
+        btn.addEventListener("click", () => runQuickCatalogSql(`SHOW CREATE VIEW ${btn.dataset.v};`));
+      });
+    }
+
+    const tablesBox = document.getElementById("liveTablesList");
+    tablesBox.innerHTML = `
+      <div class="table-scroll" style="margin:0;">
+        <table class="data-table">
+          <thead><tr><th>Bảng</th><th>Các cột chính</th><th>Xem</th></tr></thead>
+          <tbody>
+            ${BASE_TABLES.map(t => `
+              <tr>
+                <td><strong>${t.name}</strong></td>
+                <td style="white-space:normal;min-width:170px;font-size:11.5px;color:var(--muted);">${t.cols.join(", ")}</td>
+                <td><button type="button" class="btn btn-secondary btn-sm quick-sel-tbl" data-t="${t.name}">Xem</button></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+    tablesBox.querySelectorAll(".quick-sel-tbl").forEach(btn => {
+      btn.addEventListener("click", () => runQuickCatalogSql(`SELECT * FROM ${btn.dataset.t} LIMIT 8;`));
+    });
+  }
+
+  function runQuickCatalogSql(sql) {
+    if (!playgroundSession || !playgroundSession.db) return;
+    try {
+      const res = playgroundSession.executeAll(sql);
+      document.getElementById("catalogQuickPreview").innerHTML = renderResultHtml(res);
+    } catch (e) {
+      document.getElementById("catalogQuickPreview").innerHTML = `<div class="stmt-msg err">${escapeHtml(e.message)}</div>`;
+    }
+  }
+
+  function renderTaskNavigation() {
+    const sidebar = document.getElementById("taskSidebarList");
+    const select = document.getElementById("taskSelector");
+
+    sidebar.innerHTML = TASKS.map(t => {
+      const solved = (state.taskScores[t.id] || 0) === t.points;
+      const active = t.id === state.activeTaskId;
+      return `
+        <button type="button" class="task-pill ${active ? "active" : ""} ${solved ? "solved" : ""}" data-tid="${t.id}">
+          <span>${solved ? "✓" : "○"} Bài ${t.id}: ${escapeHtml(t.title)}</span>
+          <span class="badge ${solved ? "badge-green" : "badge-blue"}">${state.taskScores[t.id] || 0}/${t.points}</span>
+        </button>
+      `;
+    }).join("");
+
+    sidebar.querySelectorAll(".task-pill").forEach(btn => {
+      btn.addEventListener("click", () => loadTask(parseInt(btn.dataset.tid, 10)));
+    });
+
+    select.innerHTML = TASKS.map(t => {
+      const sc = state.taskScores[t.id] || 0;
+      return `<option value="${t.id}">${sc === t.points ? "✓ " : ""}Bài ${t.id}: ${t.title} (${sc}/${t.points}đ)</option>`;
+    }).join("");
+    select.value = state.activeTaskId;
+  }
+
+  function loadTask(taskId) {
+    const t = TASKS.find(x => x.id === taskId);
+    if (!t) return;
+    state.activeTaskId = taskId;
+    renderTaskNavigation();
+
+    document.getElementById("taskGroupBadge").textContent = t.group;
+    document.getElementById("taskTitle").textContent = `Bài ${t.id}: ${t.title}`;
+    document.getElementById("taskDesc").innerHTML = t.desc;
+    document.getElementById("taskSqlInput").value = `-- Bài ${t.id}: ${t.title}\n`;
+    const sc = state.taskScores[t.id] || 0;
+    const badge = document.getElementById("taskScoreBadge");
+    badge.textContent = `${sc} / ${t.points}đ`;
+    badge.className = sc === t.points ? "badge badge-green" : "badge badge-blue";
+
+    document.getElementById("taskHintBox").style.display = "none";
+    document.getElementById("taskFeedback").style.display = "none";
+    document.getElementById("taskOutputBox").innerHTML = "Viết câu lệnh SQL và nhấn <strong>▶ Chạy thử</strong> hoặc <strong>✔ Chấm bài</strong>.";
+  }
+
+  function runTaskInSandbox(gradeMode) {
+    const t = TASKS.find(x => x.id === state.activeTaskId);
+    if (!t) return;
+    if (!SQL_WASM) {
+      alert("Engine SQLite WASM chưa sẵn sàng. Vui lòng đảm bảo trình duyệt tải được sql.js@1.10.3.");
+      return;
+    }
+
+    const userSql = document.getElementById("taskSqlInput").value;
+    const fb = document.getElementById("taskFeedback");
+    const outBox = document.getElementById("taskOutputBox");
+
+    const sandbox = new ViewLabSession();
+    try {
+      if (t.setupSql) sandbox.executeAll(t.setupSql);
+      const execResults = sandbox.executeAll(userSql);
+      outBox.innerHTML = renderResultHtml(execResults);
+
+      if (gradeMode) {
+        const res = t.validate(userSql, sandbox, execResults);
+        fb.style.display = "block";
+        if (res.pass) {
+          fb.className = "task-status success";
+          fb.innerHTML = `<strong>🎉 Đạt điểm tối đa! (+${t.points}đ)</strong><br>${escapeHtml(res.msg)}`;
+          state.taskScores[t.id] = t.points;
+          saveState();
+          updateScoreUI();
+          renderTaskNavigation();
+          document.getElementById("taskScoreBadge").textContent = `${t.points} / ${t.points}đ`;
+          document.getElementById("taskScoreBadge").className = "badge badge-green";
+        } else {
+          fb.className = "task-status fail";
+          fb.innerHTML = `<strong>❌ Chưa đạt:</strong> ${escapeHtml(res.msg)}`;
+        }
+      } else {
+        fb.style.display = "block";
+        fb.className = "task-status info";
+        fb.innerHTML = "Chạy thử trong Sandbox thành công. Nhấn <strong>✔ Chấm bài</strong> để ghi nhận điểm.";
+      }
+    } catch (e) {
+      if (e.message === "EMPTY_SQL") {
+        fb.style.display = "block";
+        fb.className = "task-status info";
+        fb.innerHTML = "Vui lòng nhập câu lệnh SQL bên dưới dòng ghi chú.";
+        return;
+      }
+      outBox.innerHTML = `<div class="stmt-msg err">${escapeHtml(e.message)}</div>`;
+      fb.style.display = "block";
+      fb.className = "task-status fail";
+      fb.innerHTML = `<strong>Lỗi SQL:</strong> ${escapeHtml(e.message)}`;
+    } finally {
+      if (sandbox.db) {
+        try { sandbox.db.close(); } catch (e) {}
+      }
+    }
+  }
+
+  function renderQuizzes() {
+    const container = document.getElementById("quizContainer");
+    container.innerHTML = QUIZZES.map((q, idx) => {
+      const sc = state.quizScores[q.id] || 0;
+      const sel = state.quizSelected[q.id];
+      const opts = q.opts.map((opt, oIdx) => {
+        let cls = "";
+        if (sel !== undefined) {
+          if (oIdx === q.ans) cls = "correct";
+          else if (oIdx === sel) cls = "wrong";
+        }
+        return `
+          <label class="quiz-label ${cls}" data-qid="${q.id}" data-oidx="${oIdx}">
+            <input type="radio" name="quiz_${q.id}" value="${oIdx}" ${sel === oIdx ? "checked" : ""} style="margin-top:3px;">
+            <span>${escapeHtml(opt)}</span>
+          </label>
+        `;
+      }).join("");
+
+      const fbHtml = sel !== undefined
+        ? (sel === q.ans
+            ? `<div class="quiz-feedback callout-success" style="display:block;"><strong>Chính xác! (+4đ)</strong> ${escapeHtml(q.exp)}</div>`
+            : `<div class="quiz-feedback callout-danger" style="display:block;"><strong>Chưa đúng!</strong> ${escapeHtml(q.exp)}</div>`)
+        : `<div id="quizFeedback_${q.id}" class="quiz-feedback"></div>`;
+
+      return `
+        <div class="quiz-item" id="quizItem_${q.id}">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span class="badge badge-purple">Câu ${idx + 1} / ${QUIZZES.length}</span>
+            <span id="quizBadge_${q.id}" class="badge ${sc > 0 ? "badge-green" : "badge-blue"}">${sc} / 4đ</span>
+          </div>
+          <div class="quiz-title">${escapeHtml(q.q)}</div>
+          <div class="quiz-options">${opts}</div>
+          ${fbHtml}
+        </div>
+      `;
+    }).join("");
+
+    container.querySelectorAll(".quiz-label").forEach(lbl => {
+      lbl.addEventListener("click", () => {
+        const qid = parseInt(lbl.dataset.qid, 10);
+        const oidx = parseInt(lbl.dataset.oidx, 10);
+        state.quizSelected[qid] = oidx;
+        const q = QUIZZES.find(x => x.id === qid);
+        state.quizScores[qid] = (oidx === q.ans) ? 4 : 0;
+        saveState();
+        updateScoreUI();
+        renderQuizzes();
+      });
+    });
+  }
+
+  // =========================================================================
+  // 8. SCORE, STORAGE, CSV & 2X HIGH-DPI PNG CERTIFICATE
+  // =========================================================================
+  function calcScores() {
+    const sqlScore = TASKS.reduce((s, t) => s + (state.taskScores[t.id] || 0), 0);
+    const quizScore = QUIZZES.reduce((s, q) => s + (state.quizScores[q.id] || 0), 0);
+    return { sqlScore, quizScore, grandTotal: sqlScore + quizScore };
+  }
+
+  function updateScoreUI() {
+    const { sqlScore, quizScore, grandTotal } = calcScores();
+    const pct = Math.round((grandTotal / 100) * 100);
+
+    document.getElementById("navScoreDisplay").textContent = `${grandTotal} / 100`;
+    document.getElementById("navScorePill").className = grandTotal >= 80 ? "score-badge-nav done" : "score-badge-nav";
+    document.getElementById("progressBarFill").style.width = `${pct}%`;
+
+    document.getElementById("taskTotalBadge").textContent = `${sqlScore} / 60đ`;
+    document.getElementById("quizTotalBadge").textContent = `Trắc nghiệm: ${quizScore} / 40đ`;
+
+    document.getElementById("certSqlScore").textContent = `${sqlScore} / 60`;
+    document.getElementById("certQuizScore").textContent = `${quizScore} / 40`;
+    document.getElementById("certGrandScore").textContent = `${grandTotal} / 100 (${pct}%)`;
+  }
+
+  function saveState() {
+    state.studentName = document.getElementById("studentName").value;
+    state.studentId = document.getElementById("studentId").value;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        state = { ...state, ...JSON.parse(raw) };
+      }
+      document.getElementById("studentName").value = state.studentName || "";
+      document.getElementById("studentId").value = state.studentId || "";
+    } catch (e) {}
+  }
+
+  function exportCsv() {
+    const name = (document.getElementById("studentName").value || "N/A").trim();
+    const id = (document.getElementById("studentId").value || "N/A").trim();
+    const { grandTotal } = calcScores();
+    let csv = "STT,Danh mục,Nội dung,Điểm đạt,Điểm tối đa\n";
+    TASKS.forEach((t, i) => {
+      csv += `${i + 1},Thực hành SQL View,"Bài ${t.id}: ${t.title.replace(/"/g, '""')}",${state.taskScores[t.id] || 0},${t.points}\n`;
+    });
+    QUIZZES.forEach((q, i) => {
+      csv += `${i + 16},Trắc nghiệm View,"Câu ${i + 1}: ${q.q.replace(/"/g, '""')}",${state.quizScores[q.id] || 0},4\n`;
+    });
+    csv += `\nTỔNG KẾT,,${name} (${id}),${grandTotal},100\n`;
+
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = `Ket_qua_Lab_MySQL_Views_${id.replace(/\s+/g, "_")}.csv`;
+    link.click();
+  }
+
+  function generateCertPng() {
+    const name = (document.getElementById("studentName").value || "HỌC VIÊN DBMS").trim().toUpperCase();
+    const id = (document.getElementById("studentId").value || "STUDENT-ID").trim().toUpperCase();
+    const { sqlScore, quizScore, grandTotal } = calcScores();
+
+    const canvas = document.getElementById("certCanvas");
+    canvas.style.display = "block";
+    const ctx = canvas.getContext("2d");
+
+    // Draw at 2x High-DPI (2400x1500 scaled from 1200x750 logical coords)
+    ctx.save();
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    const w = 1200;
+    const h = 750;
+
+    const grad = ctx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, "#ffffff");
+    grad.addColorStop(1, "#f8fafc");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.strokeStyle = "#1e3a8a";
+    ctx.lineWidth = 14;
+    ctx.strokeRect(20, 20, w - 40, h - 40);
+
+    ctx.strokeStyle = "#0e7490";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(34, 34, w - 68, h - 68);
+
+    [[48, 48], [w - 48, 48], [48, h - 48], [w - 48, h - 48]].forEach(([cx, cy]) => {
+      ctx.fillStyle = "#d97706";
+      ctx.beginPath();
+      ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#1e3a8a";
+    ctx.font = "bold 22px system-ui, sans-serif";
+    ctx.fillText("HỆ QUẢN TRỊ CƠ SỞ DỮ LIỆU • MYSQL PROGRAMMABILITY", w / 2, 95);
+
+    ctx.fillStyle = "#d97706";
+    ctx.font = "bold 15px system-ui, sans-serif";
+    ctx.fillText("CHỨNG NHẬN HOÀN THÀNH LAB TƯƠNG TÁC TỰ CHẤM", w / 2, 130);
+
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "900 42px system-ui, sans-serif";
+    ctx.fillText("MYSQL VIEWS & CHECK OPTION LAB", w / 2, 195);
+
+    ctx.fillStyle = "#64748b";
+    ctx.font = "18px system-ui, sans-serif";
+    ctx.fillText("Xác nhận học viên đã hoàn thành bài thực hành và trắc nghiệm chuyên đề Views trên classicmodels:", w / 2, 245);
+
+    ctx.fillStyle = "#1d4ed8";
+    ctx.font = "bold 38px system-ui, sans-serif";
+    ctx.fillText(name, w / 2, 315);
+
+    ctx.fillStyle = "#334155";
+    ctx.font = "bold 19px system-ui, sans-serif";
+    ctx.fillText(`MÃ SỐ SINH VIÊN: ${id}`, w / 2, 355);
+
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(w / 2 - 260, 385);
+    ctx.lineTo(w / 2 + 260, 385);
+    ctx.stroke();
+
+    ctx.fillStyle = grandTotal >= 80 ? "#15803d" : "#1d4ed8";
+    ctx.font = "bold 28px system-ui, sans-serif";
+    ctx.fillText(`TỔNG ĐIỂM: ${grandTotal} / 100 (${grandTotal}%)`, w / 2, 432);
+
+    ctx.fillStyle = "#475569";
+    ctx.font = "17px system-ui, sans-serif";
+    ctx.fillText(`Thực hành SQL View: ${sqlScore}/60 điểm   •   Trắc nghiệm lý thuyết: ${quizScore}/40 điểm`, w / 2, 468);
+
+    const dateStr = new Date().toLocaleDateString("vi-VN", { year: "numeric", month: "long", day: "numeric" });
+    const hash = "VIEW-" + Math.random().toString(36).substring(2, 8).toUpperCase() + "-" + Date.now().toString(36).toUpperCase();
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#475569";
+    ctx.font = "15px system-ui, sans-serif";
+    ctx.fillText(`Ngày cấp: ${dateStr}`, 100, 565);
+    ctx.fillText(`Mã xác thực: ${hash}`, 100, 593);
+    ctx.fillText(`Môi trường: Dual-Engine SQLite WASM + MySQL View Emulator`, 100, 621);
+
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#1e3a8a";
+    ctx.font = "bold 16px system-ui, sans-serif";
+    ctx.fillText("DBMS COURSE LAB SYSTEM", w - 100, 565);
+
+    ctx.fillStyle = "#0e7490";
+    ctx.font = "italic bold 22px Georgia, serif";
+    ctx.fillText("Verified Auto-Grading Lab", w - 100, 610);
+    ctx.restore();
+
+    setTimeout(() => {
+      const link = document.createElement("a");
+      link.download = `Chung_Nhan_MySQL_Views_${id.replace(/\s+/g, "_")}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }, 80);
+  }
+
+  // =========================================================================
+  // 9. EVENT WIRING
+  // =========================================================================
+  function setupEvents() {
+    document.getElementById("tabViewsBtn").addEventListener("click", () => {
+      document.getElementById("tabViewsBtn").classList.add("active");
+      document.getElementById("tabTablesBtn").classList.remove("active");
+      document.getElementById("panelViewsCatalog").style.display = "block";
+      document.getElementById("panelTablesCatalog").style.display = "none";
+    });
+    document.getElementById("tabTablesBtn").addEventListener("click", () => {
+      document.getElementById("tabTablesBtn").classList.add("active");
+      document.getElementById("tabViewsBtn").classList.remove("active");
+      document.getElementById("panelTablesCatalog").style.display = "block";
+      document.getElementById("panelViewsCatalog").style.display = "none";
+    });
+
+    document.querySelectorAll(".pg-preset").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const sql = PRESETS[btn.dataset.preset];
+        if (sql) document.getElementById("playgroundSql").value = sql;
+      });
+    });
+
+    document.getElementById("btnPlaygroundRun").addEventListener("click", () => {
+      if (!playgroundSession || !playgroundSession.db) {
+        document.getElementById("playgroundOutput").innerHTML = '<div class="stmt-msg err">SQLite WASM chưa sẵn sàng.</div>';
+        return;
+      }
+      const sql = document.getElementById("playgroundSql").value;
+      try {
+        const res = playgroundSession.executeAll(sql);
+        document.getElementById("playgroundOutput").innerHTML = renderResultHtml(res);
+      } catch (e) {
+        document.getElementById("playgroundOutput").innerHTML = `<div class="stmt-msg err">${escapeHtml(e.message)}</div>`;
+      }
+      renderCatalog();
+    });
+
+    document.getElementById("btnPlaygroundReset").addEventListener("click", () => {
+      if (playgroundSession) {
+        playgroundSession.reset();
+        renderCatalog();
+        document.getElementById("catalogQuickPreview").innerHTML = "";
+        document.getElementById("playgroundOutput").innerHTML = '<div class="stmt-msg ok">Đã khôi phục CSDL classicmodels và xóa toàn bộ View tạm trong Playground.</div>';
+      }
+    });
+
+    document.getElementById("taskSelector").addEventListener("change", e => {
+      loadTask(parseInt(e.target.value, 10));
+    });
+    document.getElementById("prevTaskBtn").addEventListener("click", () => {
+      if (state.activeTaskId > 1) loadTask(state.activeTaskId - 1);
+    });
+    document.getElementById("nextTaskBtn").addEventListener("click", () => {
+      if (state.activeTaskId < TASKS.length) loadTask(state.activeTaskId + 1);
+    });
+    document.getElementById("runTaskBtn").addEventListener("click", () => runTaskInSandbox(false));
+    document.getElementById("checkTaskBtn").addEventListener("click", () => runTaskInSandbox(true));
+
+    document.getElementById("hintTaskBtn").addEventListener("click", () => {
+      const t = TASKS.find(x => x.id === state.activeTaskId);
+      const box = document.getElementById("taskHintBox");
+      if (box.style.display === "none") {
+        box.style.display = "block";
+        box.innerHTML = `<strong>💡 Gợi ý:</strong> ${escapeHtml(t.hint)}<pre class="codebox">${escapeHtml(t.solution)}</pre>`;
+      } else {
+        box.style.display = "none";
+      }
+    });
+
+    document.getElementById("resetTaskBtn").addEventListener("click", () => {
+      const t = TASKS.find(x => x.id === state.activeTaskId);
+      if (t) document.getElementById("taskSqlInput").value = `-- Bài ${t.id}: ${t.title}\n`;
+    });
+
+    document.getElementById("studentName").addEventListener("input", saveState);
+    document.getElementById("studentId").addEventListener("input", saveState);
+    document.getElementById("generateCertBtn").addEventListener("click", generateCertPng);
+    document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
+
+    document.getElementById("resetAllProgressBtn").addEventListener("click", () => {
+      if (confirm("Bạn có chắc muốn xóa toàn bộ điểm và bài làm để làm lại từ đầu?")) {
+        state.taskScores = {};
+        state.quizScores = {};
+        state.quizSelected = {};
+        saveState();
+        updateScoreUI();
+        loadTask(1);
+        renderQuizzes();
+      }
+    });
+
+    document.addEventListener("keydown", e => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        if (document.activeElement === document.getElementById("playgroundSql")) {
+          e.preventDefault();
+          document.getElementById("btnPlaygroundRun").click();
+        } else if (document.activeElement === document.getElementById("taskSqlInput")) {
+          e.preventDefault();
+          runTaskInSandbox(true);
+        }
+      }
+    });
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    loadState();
+    loadTask(state.activeTaskId || 1);
+    renderQuizzes();
+    updateScoreUI();
+    setupEvents();
+    initEngine();
+  });
+})();
+</script>
+</body>
+</html>

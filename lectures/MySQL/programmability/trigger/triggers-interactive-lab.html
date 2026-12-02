@@ -1,0 +1,2035 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thực hành MySQL Triggers: BEFORE/AFTER, Validation, Audit &amp; Multiple Triggers | DBMS</title>
+<meta name="description" content="Lab tương tác tự chấm cho MySQL Triggers trên trigger_lab: BEFORE/AFTER INSERT, UPDATE, DELETE, OLD/NEW, SIGNAL SQLSTATE, ON DUPLICATE KEY UPDATE, FOLLOWS/PRECEDES, TRUNCATE vs DELETE và INFORMATION_SCHEMA.TRIGGERS.">
+<link rel="icon" href="../../../../favicon.ico" type="image/x-icon">
+<style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --text: #0f172a;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --primary: #1d4ed8;
+  --primary-dark: #0f172a;
+  --primary-sub: #eff6ff;
+  --green: #15803d;
+  --green-sub: #f0fdf4;
+  --amber: #b45309;
+  --amber-sub: #fffbeb;
+  --red: #b91c1c;
+  --red-sub: #fef2f2;
+  --purple: #6d28d9;
+  --purple-sub: #f5f3ff;
+  --cyan: #0e7490;
+  --code-bg: #0f172a;
+  --code-text: #e2e8f0;
+  --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  --shadow-lg: 0 10px 30px rgba(15, 23, 42, 0.1);
+  --radius: 12px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+
+header.hero {
+  background: linear-gradient(135deg, #091322 0%, #7c2d12 50%, #b45309 100%);
+  color: #fff;
+  padding: 38px 0 34px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+}
+.hero-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  font-size: 13px;
+}
+.hero-nav a { color: #fde68a; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+.hero-nav a:hover { text-decoration: underline; color: #fff; }
+.hero-tag {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fef3c7;
+  background: rgba(255, 255, 255, 0.14);
+  padding: 3px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+}
+header.hero h1 { margin: 0 0 10px; font-size: clamp(23px, 4vw, 35px); font-weight: 800; line-height: 1.25; }
+header.hero p { margin: 0 0 16px; font-size: 15px; color: #f8fafc; max-width: 900px; }
+.hero-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.hero-chip {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.sticky-bar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+  box-shadow: var(--shadow);
+}
+.sticky-in { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.nav-links { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0; }
+.nav-btn {
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+.nav-btn:hover, .nav-btn.active { color: var(--primary); border-color: var(--primary); background: var(--primary-sub); }
+.score-badge-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  background: #fef3c7;
+  color: #92400e;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid #fde68a;
+}
+.score-badge-nav.done { background: var(--green-sub); color: var(--green); border-color: #86efac; }
+.progress-track { width: 100%; height: 5px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 8px; }
+.progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #b45309 0%, #15803d 100%); transition: width 0.3s ease; }
+
+main { padding: 28px 0 60px; }
+section { margin-bottom: 40px; scroll-margin-top: 90px; }
+h2 { font-size: 23px; font-weight: 800; margin: 0 0 8px; color: var(--primary-dark); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.section-desc { color: var(--muted); font-size: 14.5px; margin: 0 0 18px; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); margin-bottom: 18px; }
+.card h3 { margin: 0 0 10px; font-size: 16.5px; font-weight: 750; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.grid-playground { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(330px, 1fr); gap: 20px; }
+@media (max-width: 940px) { .grid-2, .grid-playground { grid-template-columns: 1fr; } }
+
+.badge { display: inline-block; padding: 3px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 700; text-transform: uppercase; }
+.badge-blue { background: #dbeafe; color: #1e40af; }
+.badge-green { background: #dcfce7; color: #166534; }
+.badge-amber { background: #fef3c7; color: #92400e; }
+.badge-red { background: #fee2e2; color: #991b1b; }
+.badge-purple { background: #f3e8ff; color: #6b21a8; }
+.badge-cyan { background: #cffafe; color: #155e75; }
+
+.callout { padding: 13px 16px; border-radius: 9px; margin: 12px 0; font-size: 13.5px; border-left: 4px solid; }
+.callout-info { background: var(--primary-sub); border-color: var(--primary); color: #1e3a8a; }
+.callout-success { background: var(--green-sub); border-color: var(--green); color: #14532d; }
+.callout-warn { background: var(--amber-sub); border-color: var(--amber); color: #78350f; }
+.callout-danger { background: var(--red-sub); border-color: var(--red); color: #7f1d1d; }
+
+button, input, select, textarea { font-family: inherit; font-size: 14px; }
+code { background: #f1f5f9; color: #0f172a; padding: 1px 5px; border-radius: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+pre.codebox { background: var(--code-bg); color: var(--code-text); padding: 12px 14px; border-radius: 9px; overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.8px; line-height: 1.55; margin: 8px 0; }
+.code-editor {
+  width: 100%;
+  min-height: 195px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 13.5px;
+  line-height: 1.58;
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 12px 14px;
+  resize: vertical;
+  tab-size: 2;
+}
+.code-editor:focus { outline: 2px solid #d97706; border-color: #d97706; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 13.5px;
+  cursor: pointer; border: 1px solid transparent; transition: all 0.15s ease; white-space: nowrap;
+}
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: #1e40af; }
+.btn-secondary { background: #fff; border-color: #cbd5e1; color: var(--text); }
+.btn-secondary:hover { background: #f8fafc; border-color: #94a3b8; }
+.btn-success { background: var(--green); color: #fff; }
+.btn-success:hover { background: #166534; }
+.btn-amber { background: var(--amber); color: #fff; }
+.btn-amber:hover { background: #92400e; }
+.btn-danger { background: #fff; border-color: #fca5a5; color: var(--red); }
+.btn-danger:hover { background: var(--red-sub); }
+.btn-sm { padding: 4px 10px; font-size: 12px; border-radius: 6px; }
+
+.table-scroll { overflow: auto; max-height: 300px; border: 1px solid var(--line); border-radius: 8px; margin: 10px 0; background: #fff; }
+table.data-table { width: 100%; border-collapse: collapse; font-size: 12.8px; text-align: left; }
+table.data-table th { background: #f1f5f9; color: #334155; padding: 8px 11px; font-weight: 700; border-bottom: 2px solid var(--line); white-space: nowrap; position: sticky; top: 0; }
+table.data-table td { padding: 7px 11px; border-bottom: 1px solid #f1f5f9; white-space: nowrap; }
+table.data-table tr:last-child td { border-bottom: none; }
+table.data-table tr:hover td { background: #f8fafc; }
+
+.inspector-panel { background: #fff; border: 2px solid #b45309; border-radius: var(--radius); padding: 16px; box-shadow: 0 4px 14px rgba(180, 83, 9, 0.1); }
+.output-box { background: #f8fafc; border: 1px solid var(--line); border-radius: 8px; padding: 12px; min-height: 85px; max-height: 340px; overflow: auto; font-size: 13px; }
+.stmt-msg { padding: 6px 10px; border-radius: 6px; margin-bottom: 6px; font-size: 12.5px; border-left: 3px solid; }
+.stmt-msg.ok { background: var(--green-sub); border-color: var(--green); color: #14532d; }
+.stmt-msg.warn { background: var(--amber-sub); border-color: var(--amber); color: #78350f; }
+.stmt-msg.err { background: var(--red-sub); border-color: var(--red); color: #7f1d1d; }
+
+.task-sidebar-list { display: flex; flex-direction: column; gap: 6px; max-height: 560px; overflow-y: auto; padding-right: 4px; }
+.task-pill {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding: 8px 11px; border-radius: 8px; border: 1px solid var(--line); background: #fff;
+  cursor: pointer; text-align: left; font-size: 12.8px; transition: all 0.15s;
+}
+.task-pill:hover { border-color: #fbbf24; background: #fffbeb; }
+.task-pill.active { border-color: #b45309; background: #fef3c7; font-weight: 700; }
+.task-pill.solved { border-color: #86efac; background: var(--green-sub); }
+
+.task-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+.task-select { padding: 7px 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-weight: 600; color: var(--primary-dark); max-width: 100%; }
+.task-status { padding: 11px 14px; border-radius: 8px; margin-top: 10px; font-size: 13.5px; }
+.task-status.success { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+.task-status.fail { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+.task-status.info { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+
+.quiz-item { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+.quiz-title { font-size: 14.5px; font-weight: 700; margin-bottom: 10px; }
+.quiz-options { display: grid; gap: 7px; }
+.quiz-label { display: flex; align-items: flex-start; gap: 8px; padding: 9px 12px; border-radius: 8px; background: var(--surface-alt); border: 1px solid transparent; cursor: pointer; font-size: 13.5px; transition: all 0.15s ease; }
+.quiz-label:hover { background: #e2e8f0; }
+.quiz-label.correct { background: #dcfce7 !important; border-color: #86efac; color: #166534; font-weight: 600; }
+.quiz-label.wrong { background: #fee2e2 !important; border-color: #fca5a5; color: #991b1b; }
+.quiz-feedback { margin-top: 8px; padding: 9px 12px; border-radius: 6px; font-size: 13px; display: none; }
+
+.cert-section { background: linear-gradient(135deg, #0f172a 0%, #7c2d12 100%); color: #fff; border-radius: var(--radius); padding: 26px; box-shadow: var(--shadow-lg); }
+.student-bar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin: 14px 0; }
+.student-input { padding: 8px 13px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: #fff; font-size: 13.5px; }
+.student-input::placeholder { color: #94a3b8; }
+#certCanvas { display: none; max-width: 100%; height: auto; border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.4); margin-top: 16px; background: #fff; }
+.tab-row { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+.tab-btn { padding: 5px 11px; border-radius: 7px; border: 1px solid var(--line); background: var(--surface-alt); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.tab-btn.active { background: #b45309; color: #fff; border-color: #b45309; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-wasm.js"></script>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-nav">
+      <a href="../../../../index.html">← Trang chủ Khóa học DBMS</a>
+      <span>/</span>
+      <a href="triggers-1.md">📖 Bài 1: INSERT Triggers</a>
+      <a href="triggers-2.md">📖 Bài 2: UPDATE/DELETE</a>
+      <a href="triggers-3.md">📖 Bài 3: Multiple/Metadata</a>
+    </div>
+    <span class="hero-tag" style="margin-bottom:8px;">MySQL Row-Level Triggers Interactive Lab</span>
+    <h1>Thực hành MySQL Triggers: Validation, Audit, Archive &amp; Multiple Triggers</h1>
+    <p>
+      Thực hành trên schema <code>trigger_lab</code> (<code>sales</code>, <code>daily_sales_summary</code>, <code>sales_event_log</code>, <code>sales_change_log</code>, <code>deleted_sales_archive</code>): tạo <code>BEFORE / AFTER</code> trigger cho <code>INSERT / UPDATE / DELETE</code>, xử lý <code>NEW / OLD</code>, chặn lỗi với <code>SIGNAL SQLSTATE '45000'</code>, sắp xếp đa trigger bằng <code>FOLLOWS / PRECEDES</code> và kiểm tra <code>INFORMATION_SCHEMA.TRIGGERS</code>.
+    </p>
+    <div class="hero-chips">
+      <span class="hero-chip">🎯 15 Bài tập Trigger tự chấm (60đ)</span>
+      <span class="hero-chip">💡 10 Câu trắc nghiệm lý thuyết (40đ)</span>
+      <span class="hero-chip">⚡ Dual-Engine: SQLite WASM + Row-Level Trigger Engine</span>
+      <span class="hero-chip">🏆 Xuất CSV &amp; Chứng nhận PNG 2x High-DPI</span>
+    </div>
+  </div>
+</header>
+
+<div class="sticky-bar">
+  <div class="wrap">
+    <div class="sticky-in">
+      <nav class="nav-links" aria-label="Điều hướng nhanh">
+        <a class="nav-btn" href="#overview">1. Timing, OLD &amp; NEW</a>
+        <a class="nav-btn" href="#multiple">2. Multiple Triggers &amp; Quy tắc</a>
+        <a class="nav-btn" href="#playground">3. Trigger Playground &amp; Trace</a>
+        <a class="nav-btn" href="#practice">4. Bài tập Tự chấm (15 Bài)</a>
+        <a class="nav-btn" href="#quizzes">5. Trắc nghiệm (10 Câu)</a>
+        <a class="nav-btn" href="#certificate">6. Điểm &amp; Chứng nhận</a>
+      </nav>
+      <div class="score-badge-nav" id="navScorePill">
+        <span>Tổng điểm:</span>
+        <strong id="navScoreDisplay">0 / 100</strong>
+      </div>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressBarFill"></div>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <!-- SECTION 1 -->
+  <section id="overview">
+    <h2>1. Cơ chế Row-Level Trigger, Timing &amp; Ngữ cảnh OLD / NEW</h2>
+    <p class="section-desc">MySQL chỉ hỗ trợ <strong>row-level trigger</strong> (<code>FOR EACH ROW</code>): nếu câu <code>INSERT</code> chèn 3 dòng, trigger sẽ chạy 3 lần. Khi trigger ném <code>SIGNAL</code>, cả câu lệnh DML và các thay đổi phụ của trigger đều bị rollback (InnoDB).</p>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3><span class="badge badge-amber">Ma trận</span> Quyền truy cập OLD &amp; NEW</h3>
+        <table class="data-table">
+          <thead>
+            <tr><th>Event</th><th><code>OLD</code></th><th><code>NEW</code></th><th>Ghi chú quan trọng</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>INSERT</code></td><td>Không có</td><td>Có (sửa được ở <code>BEFORE</code>)</td><td><code>NEW.sale_id</code> (AUTO_INCREMENT) chỉ có sau <code>INSERT</code> → audit ở <code>AFTER</code></td></tr>
+            <tr><td><code>UPDATE</code></td><td>Có (Read-only)</td><td>Có (sửa được ở <code>BEFORE</code>)</td><td>Dùng <code>&lt;=&gt;</code> để so sánh an toàn cột có thể <code>NULL</code></td></tr>
+            <tr><td><code>DELETE</code></td><td>Có (Read-only)</td><td>Không có</td><td><code>TRUNCATE TABLE</code> là DDL → không kích hoạt <code>DELETE</code> trigger</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3><span class="badge badge-blue">Schema</span> 5 Bảng trong <code>trigger_lab</code></h3>
+        <ul style="margin:0;padding-left:18px;font-size:13.2px;line-height:1.72;">
+          <li><code>sales</code> (<code>sale_id</code> PK, <code>sale_date</code>, <code>customer_code</code>, <code>amount</code>, <code>status</code>: DRAFT/POSTED/CANCELLED)</li>
+          <li><code>daily_sales_summary</code> (<code>sale_date</code> PK, <code>sale_count</code>, <code>total_amount</code>)</li>
+          <li><code>sales_event_log</code> (<code>event_id</code> PK, <code>sale_id</code>, <code>event_type</code>, <code>customer_code</code>, <code>old_amount</code>, <code>new_amount</code>, <code>old_status</code>, <code>new_status</code>, <code>actor_login</code>, <code>note</code>)</li>
+          <li><code>sales_change_log</code> (<code>change_id</code> PK, <code>sale_id</code>, <code>old_*</code>, <code>new_*</code> cho 4 cột nghiệp vụ)</li>
+          <li><code>deleted_sales_archive</code> (<code>archive_id</code> PK, <code>original_sale_id</code>, <code>sale_date</code>, <code>customer_code</code>, <code>amount</code>, <code>status</code>, <code>deleted_by</code>)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2 -->
+  <section id="multiple">
+    <h2>2. Multiple Triggers (FOLLOWS / PRECEDES) &amp; Quản trị Metadata</h2>
+    <p class="section-desc">MySQL 8.0+ cho phép tạo nhiều trigger có cùng bảng, cùng <code>timing</code> và cùng <code>event</code>. Có thể kiểm soát thứ tự kích hoạt thay vì phụ thuộc thứ tự tạo.</p>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3><span class="badge badge-purple">Thứ tự chạy</span> FOLLOWS &amp; PRECEDES</h3>
+        <pre class="codebox">CREATE TRIGGER trg_bi_2_validate
+BEFORE INSERT ON sales
+FOR EACH ROW
+FOLLOWS trg_bi_1_normalize
+BEGIN
+    -- Chạy SAU trg_bi_1_normalize
+END;</pre>
+        <p style="font-size:13.5px;margin:6px 0 0;color:var(--muted);">
+          <code>FOLLOWS existing_trg</code> xếp sau trigger đã có; <code>PRECEDES existing_trg</code> chèn lên trước trigger đã có (cùng table, timing, event).
+        </p>
+      </div>
+
+      <div class="card">
+        <h3><span class="badge badge-cyan">Metadata</span> SHOW TRIGGERS &amp; INFORMATION_SCHEMA</h3>
+        <pre class="codebox">SHOW TRIGGERS FROM trigger_lab;
+SHOW CREATE TRIGGER trigger_lab.trg_bi_sales_prepare_summary;
+
+SELECT TRIGGER_NAME, EVENT_MANIPULATION, ACTION_TIMING, ACTION_ORDER
+FROM INFORMATION_SCHEMA.TRIGGERS
+WHERE TRIGGER_SCHEMA = 'trigger_lab'
+ORDER BY ACTION_TIMING, EVENT_MANIPULATION, ACTION_ORDER;</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: PLAYGROUND -->
+  <section id="playground">
+    <h2>3. Trigger Playground &amp; Execution Trace Inspector</h2>
+    <p class="section-desc">Tạo trigger, thử chèn/cập nhật/xóa nhiều dòng và quan sát bảng <code>sales</code>, <code>daily_sales_summary</code>, log và thứ tự trigger kích hoạt (Execution Trace) theo thời gian thực.</p>
+
+    <div class="grid-playground">
+      <div class="card" style="margin-bottom:0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <span class="badge badge-blue" id="engineBadge">Đang khởi tạo SQLite WASM...</span>
+          <span class="badge badge-amber" id="trgCountBadge">0 Triggers</span>
+        </div>
+
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+          <button type="button" class="btn btn-secondary btn-sm pg-preset" data-preset="bi_summary">1. BEFORE INSERT + Summary</button>
+          <button type="button" class="btn btn-secondary btn-sm pg-preset" data-preset="ai_audit">2. AFTER INSERT Audit</button>
+          <button type="button" class="btn btn-secondary btn-sm pg-preset" data-preset="bu_au_update">3. UPDATE Validation &amp; Log</button>
+          <button type="button" class="btn btn-secondary btn-sm pg-preset" data-preset="bd_ad_delete">4. DELETE Protect &amp; Archive</button>
+          <button type="button" class="btn btn-secondary btn-sm pg-preset" data-preset="multi_order">5. FOLLOWS / PRECEDES</button>
+          <button type="button" class="btn btn-secondary btn-sm pg-preset" data-preset="truncate_demo">6. TRUNCATE vs DELETE</button>
+        </div>
+
+        <textarea id="playgroundSql" class="code-editor" spellcheck="false" aria-label="SQL Playground Editor">USE trigger_lab;
+
+DELIMITER $$
+CREATE TRIGGER trg_bi_sales_prepare_summary
+BEFORE INSERT ON sales
+FOR EACH ROW
+BEGIN
+    IF NEW.amount IS NULL OR NEW.amount <= 0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Sale amount must be greater than 0';
+    END IF;
+    IF NEW.sale_date IS NULL THEN
+        SET NEW.sale_date = CURRENT_DATE();
+    END IF;
+    SET NEW.customer_code = UPPER(TRIM(NEW.customer_code));
+    INSERT INTO daily_sales_summary (sale_date, sale_count, total_amount)
+    VALUES (NEW.sale_date, 1, NEW.amount)
+    ON DUPLICATE KEY UPDATE
+        sale_count = sale_count + 1,
+        total_amount = total_amount + NEW.amount;
+END$$
+DELIMITER ;
+
+INSERT INTO sales (sale_date, customer_code, amount, status)
+VALUES ('2026-01-15', '  c001  ', 125.50, 'DRAFT'),
+       ('2026-01-15', 'c002', 80.00, 'POSTED');
+
+SELECT sale_id, sale_date, customer_code, amount, status FROM sales;
+SELECT sale_date, sale_count, total_amount FROM daily_sales_summary;</textarea>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;">
+          <button type="button" id="btnPlaygroundRun" class="btn btn-primary">▶ Chạy SQL (Ctrl+Enter)</button>
+          <button type="button" id="btnPlaygroundReset" class="btn btn-danger">↺ Reset trigger_lab</button>
+        </div>
+
+        <div style="margin-top:12px;">
+          <strong style="font-size:13px;">Kết quả thực thi:</strong>
+          <div id="playgroundOutput" class="output-box" style="margin-top:6px;">
+            Nhấn <strong>▶ Chạy SQL</strong> hoặc chọn kịch bản mẫu ở trên.
+          </div>
+        </div>
+      </div>
+
+      <div class="inspector-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h3 style="margin:0;font-size:16px;">⚡ Live <code>trigger_lab</code> Inspector</h3>
+        </div>
+
+        <div class="tab-row">
+          <button type="button" class="tab-btn active" id="tabTrgBtn">Triggers &amp; Trace</button>
+          <button type="button" class="tab-btn" id="tabSalesBtn">sales</button>
+          <button type="button" class="tab-btn" id="tabSummaryBtn">summary</button>
+          <button type="button" class="tab-btn" id="tabLogsBtn">logs &amp; archive</button>
+        </div>
+
+        <div id="panelTrg"></div>
+        <div id="panelSales" style="display:none;"></div>
+        <div id="panelSummary" style="display:none;"></div>
+        <div id="panelLogs" style="display:none;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: 15 SELF-GRADING TASKS -->
+  <section id="practice">
+    <h2>4. Hệ thống 15 Bài tập Trigger Tự chấm (60 điểm)</h2>
+    <p class="section-desc">Mỗi bài chạy trong <strong>sandbox độc lập</strong> của <code>trigger_lab</code>. Hệ thống tự động kiểm tra định nghĩa trigger, thứ tự <code>FOLLOWS/PRECEDES</code>, tác động lên bảng summary/audit/archive và bẫy lỗi <code>SIGNAL</code>.</p>
+
+    <div class="grid-playground" style="grid-template-columns: minmax(270px, 0.85fr) minmax(0, 1.5fr);">
+      <div class="card" style="margin-bottom:0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <strong style="font-size:14.5px;">Danh sách bài tập</strong>
+          <span class="badge badge-blue" id="taskTotalBadge">0 / 60đ</span>
+        </div>
+        <div class="task-sidebar-list" id="taskSidebarList"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:0;">
+        <div class="task-header">
+          <select id="taskSelector" class="task-select" aria-label="Chọn bài tập"></select>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button type="button" id="prevTaskBtn" class="btn btn-secondary btn-sm">← Trước</button>
+            <button type="button" id="nextTaskBtn" class="btn btn-secondary btn-sm">Sau →</button>
+            <span id="taskScoreBadge" class="badge badge-blue">0 / 4đ</span>
+          </div>
+        </div>
+
+        <div style="margin-bottom:6px;"><span class="badge badge-purple" id="taskGroupBadge">Nhóm 1</span></div>
+        <h3 id="taskTitle" style="margin:4px 0 8px;">Bài 1</h3>
+        <div id="taskDesc" class="callout callout-info" style="margin:0 0 12px;"></div>
+
+        <textarea id="taskSqlInput" class="code-editor" spellcheck="false" aria-label="Khung viết SQL bài tập"></textarea>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;">
+          <button type="button" id="runTaskBtn" class="btn btn-secondary">▶ Chạy thử</button>
+          <button type="button" id="checkTaskBtn" class="btn btn-success">✔ Chấm bài (Ctrl+Enter)</button>
+          <button type="button" id="hintTaskBtn" class="btn btn-amber">💡 Gợi ý &amp; Đáp án mẫu</button>
+          <button type="button" id="resetTaskBtn" class="btn btn-secondary btn-sm">↺ Xóa nháp</button>
+        </div>
+
+        <div id="taskHintBox" class="callout callout-warn" style="display:none;"></div>
+        <div id="taskFeedback" class="task-status info" style="display:none;"></div>
+
+        <div style="margin-top:12px;">
+          <strong style="font-size:13px;">Kết quả chạy thử / chấm bài trong Sandbox:</strong>
+          <div id="taskOutputBox" class="output-box" style="margin-top:6px;">
+            Viết câu lệnh SQL và nhấn <strong>▶ Chạy thử</strong> hoặc <strong>✔ Chấm bài</strong>.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: 10 QUIZZES -->
+  <section id="quizzes">
+    <h2>5. Trắc nghiệm Lý thuyết MySQL Triggers (10 Câu — 40 điểm)</h2>
+    <p class="section-desc">Chọn đáp án đúng nhất cho từng câu hỏi (4 điểm/câu) và xem giải thích chi tiết.</p>
+    <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
+      <span class="badge badge-purple" id="quizTotalBadge">Trắc nghiệm: 0 / 40đ</span>
+    </div>
+    <div id="quizContainer"></div>
+  </section>
+
+  <!-- SECTION 6: CERTIFICATE -->
+  <section id="certificate">
+    <div class="cert-section">
+      <h3>🏆 Tổng kết Điểm &amp; Xuất Chứng nhận Lab MySQL Triggers</h3>
+      <p style="margin:6px 0 14px;color:#fed7aa;font-size:14px;">
+        Nhập thông tin sinh viên để lưu tiến độ, xuất bảng điểm CSV hoặc tải chứng nhận PNG độ phân giải 2x.
+      </p>
+      <div class="student-bar">
+        <input type="text" id="studentName" class="student-input" placeholder="Họ và tên sinh viên" style="min-width:250px;">
+        <input type="text" id="studentId" class="student-input" placeholder="MSSV" style="min-width:170px;">
+        <button type="button" id="generateCertBtn" class="btn btn-success">🏅 Tạo &amp; Tải Chứng nhận PNG</button>
+        <button type="button" id="exportCsvBtn" class="btn btn-primary">📥 Xuất Bảng điểm CSV</button>
+        <button type="button" id="resetAllProgressBtn" class="btn btn-danger">🗑 Xóa tiến độ làm lại</button>
+      </div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;color:#f8fafc;">
+        <span>Thực hành SQL: <strong id="certSqlScore">0 / 60</strong></span>
+        <span>•</span>
+        <span>Trắc nghiệm: <strong id="certQuizScore">0 / 40</strong></span>
+        <span>•</span>
+        <span>Tổng kết: <strong id="certGrandScore">0 / 100 (0%)</strong></span>
+      </div>
+      <canvas id="certCanvas" width="2400" height="1500"></canvas>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const TRIGGER_LAB_SCHEMA = `
+    CREATE TABLE sales (
+      sale_id INTEGER PRIMARY KEY AUTOINCREMENT,
+      sale_date TEXT,
+      customer_code TEXT,
+      amount REAL,
+      status TEXT NOT NULL DEFAULT 'DRAFT',
+      created_at TEXT DEFAULT (datetime('now')),
+      updated_at TEXT DEFAULT (datetime('now'))
+    );
+    CREATE TABLE daily_sales_summary (
+      sale_date TEXT PRIMARY KEY,
+      sale_count INTEGER NOT NULL DEFAULT 0,
+      total_amount REAL NOT NULL DEFAULT 0.00,
+      updated_at TEXT DEFAULT (datetime('now'))
+    );
+    CREATE TABLE sales_event_log (
+      event_id INTEGER PRIMARY KEY AUTOINCREMENT,
+      sale_id INTEGER,
+      event_type TEXT NOT NULL,
+      event_time TEXT DEFAULT (datetime('now')),
+      customer_code TEXT,
+      old_amount REAL,
+      new_amount REAL,
+      old_status TEXT,
+      new_status TEXT,
+      actor_login TEXT,
+      note TEXT
+    );
+    CREATE TABLE sales_change_log (
+      change_id INTEGER PRIMARY KEY AUTOINCREMENT,
+      sale_id INTEGER NOT NULL,
+      changed_at TEXT DEFAULT (datetime('now')),
+      actor_login TEXT,
+      old_sale_date TEXT,
+      new_sale_date TEXT,
+      old_customer_code TEXT,
+      new_customer_code TEXT,
+      old_amount REAL,
+      new_amount REAL,
+      old_status TEXT,
+      new_status TEXT
+    );
+    CREATE TABLE deleted_sales_archive (
+      archive_id INTEGER PRIMARY KEY AUTOINCREMENT,
+      original_sale_id INTEGER NOT NULL,
+      sale_date TEXT,
+      customer_code TEXT,
+      amount REAL,
+      status TEXT,
+      original_created_at TEXT,
+      original_updated_at TEXT,
+      deleted_at TEXT DEFAULT (datetime('now')),
+      deleted_by TEXT
+    );
+  `;
+
+  let SQL_WASM = null;
+
+  // =========================================================================
+  // PARSER UTILITIES (SHARED DELIMITER / BLOCK AST)
+  // =========================================================================
+  function stripCommentsPreserveStrings(sql) {
+    let out = "", inS = false, inD = false;
+    for (let i = 0; i < sql.length; i++) {
+      const c = sql[i], n = sql[i + 1];
+      if (!inS && !inD) {
+        if ((c === "-" && n === "-") || c === "#") { while (i < sql.length && sql[i] !== "\n") i++; out += "\n"; continue; }
+        if (c === "/" && n === "*") { i += 2; while (i < sql.length && !(sql[i] === "*" && sql[i + 1] === "/")) i++; i++; out += " "; continue; }
+      }
+      if (c === "'" && !inD) { if (sql[i + 1] === "'" && inS) { out += "''"; i++; continue; } inS = !inS; }
+      else if (c === '"' && !inS) inD = !inD;
+      out += c;
+    }
+    return out;
+  }
+
+  function parseDelimiterScript(rawSql) {
+    const clean = stripCommentsPreserveStrings(rawSql);
+    const statements = [];
+    let delim = ";", pos = 0, buf = "", inS = false, inD = false;
+    while (pos < clean.length) {
+      if (!inS && !inD && buf.trim() === "") {
+        const dm = clean.slice(pos).match(/^[ \t]*DELIMITER\s+(\S+)[ \t]*(?:\r?\n|$)/i);
+        if (dm) { delim = dm[1]; pos += dm[0].length; continue; }
+      }
+      const ch = clean[pos];
+      if (ch === "'" && !inD) { if (clean[pos + 1] === "'" && inS) { buf += "''"; pos += 2; continue; } inS = !inS; buf += ch; pos++; continue; }
+      if (ch === '"' && !inS) { inD = !inD; buf += ch; pos++; continue; }
+      if (!inS && !inD && clean.startsWith(delim, pos)) {
+        if (buf.trim()) statements.push(buf.trim());
+        buf = ""; pos += delim.length; continue;
+      }
+      buf += ch; pos++;
+    }
+    if (buf.trim()) statements.push(buf.trim());
+    return statements;
+  }
+
+  function splitStatementsBySemicolon(body) {
+    const stmts = [];
+    let cur = "", inS = false, inD = false;
+    for (let i = 0; i < body.length; i++) {
+      const c = body[i];
+      if (c === "'" && !inD) { if (body[i + 1] === "'" && inS) { cur += "''"; i++; continue; } inS = !inS; cur += c; continue; }
+      if (c === '"' && !inS) { inD = !inD; cur += c; continue; }
+      if (c === ";" && !inS && !inD) { if (cur.trim()) stmts.push(cur.trim()); cur = ""; continue; }
+      cur += c;
+    }
+    if (cur.trim()) stmts.push(cur.trim());
+    return stmts;
+  }
+
+  function splitTopLevelCommas(str) {
+    const out = [];
+    let cur = "", depth = 0, inS = false, inD = false;
+    for (let i = 0; i < str.length; i++) {
+      const c = str[i];
+      if (c === "'" && !inD) inS = !inS;
+      else if (c === '"' && !inS) inD = !inD;
+      else if (!inS && !inD) {
+        if (c === "(") depth++;
+        else if (c === ")") depth--;
+        else if (c === "," && depth === 0) { if (cur.trim()) out.push(cur.trim()); cur = ""; continue; }
+      }
+      cur += c;
+    }
+    if (cur.trim()) out.push(cur.trim());
+    return out;
+  }
+
+  function splitValueTuples(valuesStr) {
+    const tuples = [];
+    let cur = "", depth = 0, inS = false;
+    for (let i = 0; i < valuesStr.length; i++) {
+      const c = valuesStr[i];
+      if (c === "'") {
+        if (valuesStr[i + 1] === "'" && inS) { cur += "''"; i++; continue; }
+        inS = !inS;
+      } else if (!inS) {
+        if (c === "(") { if (depth === 0) cur = ""; depth++; if (depth === 1) continue; }
+        else if (c === ")") { depth--; if (depth === 0) { tuples.push(cur.trim()); cur = ""; continue; } }
+      }
+      if (depth >= 1) cur += c;
+    }
+    return tuples;
+  }
+
+  function parseTriggerAst(rawBody) {
+    let inner = rawBody.trim();
+    const bm = inner.match(/^BEGIN\b([\s\S]*)\bEND$/i);
+    if (bm) inner = bm[1].trim();
+    const flat = splitStatementsBySemicolon(inner);
+    return buildAst(flat, 0).nodes;
+  }
+
+  function buildAst(stmts, idx) {
+    const nodes = [];
+    while (idx < stmts.length) {
+      const s = stmts[idx].trim();
+      const mIf = s.match(/^IF\s+([\s\S]+?)\s+THEN\b([\s\S]*)$/i);
+      if (mIf) {
+        const branches = [];
+        let rem = mIf[2].trim();
+        let scanIdx = idx + 1;
+        const collectBranch = (firstStmt) => {
+          const arr = firstStmt ? [firstStmt] : [];
+          let nested = 0;
+          while (scanIdx < stmts.length) {
+            const nxt = stmts[scanIdx].trim();
+            if (/^IF\s+[\s\S]+?\s+THEN\b/i.test(nxt)) nested++;
+            if (nested === 0 && (/^ELSEIF\b/i.test(nxt) || /^ELSE\b/i.test(nxt) || /^END\s+IF$/i.test(nxt))) break;
+            if (/^END\s+IF$/i.test(nxt) && nested > 0) nested--;
+            arr.push(nxt);
+            scanIdx++;
+          }
+          return buildAst(arr, 0).nodes;
+        };
+        branches.push({ cond: mIf[1].trim(), body: collectBranch(rem) });
+        let elseBody = [];
+        while (scanIdx < stmts.length) {
+          const marker = stmts[scanIdx].trim();
+          if (/^END\s+IF$/i.test(marker)) { scanIdx++; break; }
+          const eif = marker.match(/^ELSEIF\s+([\s\S]+?)\s+THEN\b([\s\S]*)$/i);
+          if (eif) { scanIdx++; branches.push({ cond: eif[1].trim(), body: collectBranch(eif[2].trim()) }); continue; }
+          const el = marker.match(/^ELSE\b([\s\S]*)$/i);
+          if (el) { scanIdx++; elseBody = collectBranch(el[1].trim()); continue; }
+          break;
+        }
+        idx = scanIdx;
+        nodes.push({ type: "IF", branches, elseBody });
+        continue;
+      }
+      nodes.push({ type: "STMT", text: s });
+      idx++;
+    }
+    return { nodes, nextIdx: idx };
+  }
+
+  // =========================================================================
+  // TRIGGER LAB SESSION ENGINE
+  // =========================================================================
+  class TriggerLabSession {
+    constructor() {
+      this.triggers = []; // { name, timing, event, table, orderClause, refTrigger, bodyText, ast, createdSeq }
+      this.seqCounter = 0;
+      this.executionTrace = [];
+      this.views = new Set();
+      this.db = null;
+      this.reset();
+    }
+
+    reset() {
+      this.triggers = [];
+      this.seqCounter = 0;
+      this.executionTrace = [];
+      this.views = new Set();
+      if (SQL_WASM) {
+        if (this.db) { try { this.db.close(); } catch (e) {} }
+        this.db = new SQL_WASM.Database();
+        this.db.run(TRIGGER_LAB_SCHEMA);
+        this.registerFuncs(this.db);
+        this.attachInfoSchema(this.db);
+        this.syncInfoSchema();
+      } else {
+        this.db = null;
+      }
+    }
+
+    registerFuncs(db) {
+      db.create_function("USER", () => "root@localhost");
+      db.create_function("CURRENT_DATE", () => new Date().toISOString().slice(0, 10));
+      db.create_function("NOW", () => new Date().toISOString().replace("T", " ").slice(0, 19));
+      db.create_function("CHAR_LENGTH", s => (s === null ? null : String(s).length));
+      db.create_function("CONCAT", (...args) => args.some(a => a === null) ? null : args.map(String).join(""));
+    }
+
+    attachInfoSchema(db) {
+      try {
+        db.run("ATTACH DATABASE ':memory:' AS information_schema;");
+        db.run(`
+          CREATE TABLE IF NOT EXISTS information_schema.triggers (
+            TRIGGER_SCHEMA TEXT,
+            TRIGGER_NAME TEXT,
+            EVENT_MANIPULATION TEXT,
+            EVENT_OBJECT_TABLE TEXT,
+            ACTION_ORDER INTEGER,
+            ACTION_STATEMENT TEXT,
+            ACTION_TIMING TEXT,
+            DEFINER TEXT
+          );
+        `);
+      } catch (e) {}
+    }
+
+    getOrderedTriggers(table, timing, event) {
+      const group = this.triggers.filter(
+        t => t.table.toLowerCase() === table.toLowerCase() && t.timing === timing && t.event === event
+      );
+      // Maintain ordered list based on creation order + FOLLOWS/PRECEDES stored in `positionOrder`
+      return [...group].sort((a, b) => a.positionOrder - b.positionOrder);
+    }
+
+    insertTriggerWithOrder(trg) {
+      const sameGroup = this.triggers
+        .filter(t => t.table.toLowerCase() === trg.table.toLowerCase() && t.timing === trg.timing && t.event === trg.event)
+        .sort((a, b) => a.positionOrder - b.positionOrder);
+
+      if (trg.orderClause && trg.refTrigger) {
+        const refIdx = sameGroup.findIndex(t => t.name.toLowerCase() === trg.refTrigger.toLowerCase());
+        if (refIdx === -1) {
+          throw new Error(`ERROR 1360 (HY000): Trigger '${trg.refTrigger}' không tồn tại trên cùng bảng/timing/event.`);
+        }
+        const insertIdx = trg.orderClause === "PRECEDES" ? refIdx : refIdx + 1;
+        sameGroup.splice(insertIdx, 0, trg);
+        sameGroup.forEach((item, idx) => { item.positionOrder = idx + 1; });
+      } else {
+        trg.positionOrder = sameGroup.length + 1;
+      }
+      this.triggers.push(trg);
+    }
+
+    syncInfoSchema() {
+      if (!this.db) return;
+      try {
+        this.db.run("DELETE FROM information_schema.triggers;");
+        const ins = this.db.prepare("INSERT INTO information_schema.triggers VALUES (?, ?, ?, ?, ?, ?, ?, ?);");
+        this.triggers.forEach(t => {
+          ins.run(["trigger_lab", t.name, t.event, t.table, t.positionOrder, t.bodyText, t.timing, "root@localhost"]);
+        });
+        ins.free();
+      } catch (e) {}
+    }
+
+    toSqlLiteral(v) {
+      if (v === null || v === undefined) return "NULL";
+      if (typeof v === "number") return Number.isFinite(v) ? String(v) : "NULL";
+      return `'${String(v).replace(/'/g, "''")}'`;
+    }
+
+    substituteTriggerContext(sqlExpr, oldRow, newRow) {
+      // Replace <=> with IS, and replace NEW.col / OLD.col outside string literals
+      let s = String(sqlExpr);
+      let out = "", inS = false, inD = false;
+      for (let i = 0; i < s.length; i++) {
+        const c = s[i];
+        if (c === "'" && !inD) { if (s[i + 1] === "'" && inS) { out += "''"; i++; continue; } inS = !inS; out += c; continue; }
+        if (c === '"' && !inS) { inD = !inD; out += c; continue; }
+        if (!inS && !inD) {
+          if (s.slice(i, i + 3) === "<=>") {
+            out += " IS ";
+            i += 2;
+            continue;
+          }
+          const fnM = s.slice(i).match(/^(USER|CURRENT_DATE|NOW|CURRENT_TIMESTAMP)\s*\(\s*\)/i);
+          if (fnM && (i === 0 || !/[a-zA-Z0-9_.]/.test(s[i - 1]))) {
+            const fnName = fnM[1].toUpperCase();
+            const val = fnName === "USER"
+              ? "root@localhost"
+              : fnName === "CURRENT_DATE"
+                ? new Date().toISOString().slice(0, 10)
+                : new Date().toISOString().replace("T", " ").slice(0, 19);
+            out += this.toSqlLiteral(val);
+            i += fnM[0].length - 1;
+            continue;
+          }
+          const m = s.slice(i).match(/^(NEW|OLD)\.([a-zA-Z_][a-zA-Z0-9_]*)/i);
+          if (m && (i === 0 || !/[a-zA-Z0-9_]/.test(s[i - 1]))) {
+            const scope = m[1].toUpperCase();
+            const col = m[2];
+            const srcObj = scope === "NEW" ? newRow : oldRow;
+            if (!srcObj) throw new Error(`ERROR 1363 (HY000): There is no ${scope} row in this trigger context.`);
+            out += this.toSqlLiteral(srcObj[col]);
+            i += m[0].length - 1;
+            continue;
+          }
+        }
+        out += c;
+      }
+      return out;
+    }
+
+    evalExpr(expr, oldRow, newRow) {
+      const sub = this.substituteTriggerContext(expr, oldRow, newRow);
+      const r = this.db.exec(`SELECT (${sub});`);
+      return (r && r.length > 0 && r[0].values.length > 0) ? r[0].values[0][0] : null;
+    }
+
+    translateMySqlDmlForSqlite(stmt) {
+      // Translate INSERT INTO ... ON DUPLICATE KEY UPDATE col = expr, ... to SQLite ON CONFLICT DO UPDATE
+      const m = stmt.match(/^([\s\S]+?)\s+ON\s+DUPLICATE\s+KEY\s+UPDATE\s+([\s\S]+)$/i);
+      if (m) {
+        const insertPart = m[1].trim();
+        const updates = m[2].trim();
+        // Determine conflict target for daily_sales_summary
+        const conflictCol = /daily_sales_summary/i.test(insertPart) ? "sale_date" : "sale_id";
+        return `${insertPart} ON CONFLICT(${conflictCol}) DO UPDATE SET ${updates}`;
+      }
+      return stmt;
+    }
+
+    runTriggerAst(nodes, trg, oldRow, newRow) {
+      for (const node of nodes) {
+        if (node.type === "IF") {
+          let ran = false;
+          for (const br of node.branches) {
+            if (Boolean(this.evalExpr(br.cond, oldRow, newRow))) {
+              this.runTriggerAst(br.body, trg, oldRow, newRow);
+              ran = true;
+              break;
+            }
+          }
+          if (!ran && node.elseBody.length > 0) {
+            this.runTriggerAst(node.elseBody, trg, oldRow, newRow);
+          }
+        } else if (node.type === "STMT") {
+          const st = node.text.trim();
+          // SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = '...'
+          const sigM = st.match(/^SIGNAL\s+SQLSTATE\s+'([^']+)'(?:\s+SET\s+MESSAGE_TEXT\s*=\s*'([^']*)')?/i);
+          if (sigM) {
+            throw new Error(`ERROR 1644 (${sigM[1]}): ${sigM[2] || "Trigger validation error"}`);
+          }
+          // SET NEW.col = expr
+          const setNewM = st.match(/^SET\s+NEW\.([a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*([\s\S]+)$/i);
+          if (setNewM) {
+            if (trg.timing !== "BEFORE" || !newRow) {
+              throw new Error(`ERROR 1362 (HY000): Updating of NEW row is not allowed in ${trg.timing} trigger`);
+            }
+            newRow[setNewM[1]] = this.evalExpr(setNewM[2], oldRow, newRow);
+            continue;
+          }
+          // Execute DML statement inside trigger body
+          const sub = this.substituteTriggerContext(st, oldRow, newRow);
+          const sqliteSql = this.translateMySqlDmlForSqlite(sub);
+          this.db.run(sqliteSql);
+        }
+      }
+    }
+
+    fireTriggers(table, timing, event, oldRow, newRow) {
+      const list = this.getOrderedTriggers(table, timing, event);
+      for (const trg of list) {
+        this.executionTrace.push(`${timing} ${event} → ${trg.name}`);
+        this.runTriggerAst(trg.ast, trg, oldRow, newRow);
+      }
+    }
+
+    executeAll(rawSql) {
+      if (!this.db) throw new Error("Engine SQLite WASM chưa sẵn sàng.");
+      const stmts = parseDelimiterScript(rawSql);
+      if (stmts.length === 0) throw new Error("EMPTY_SQL");
+      const results = [];
+      for (const stmt of stmts) {
+        this.executeOne(stmt, results);
+      }
+      this.syncInfoSchema();
+      return results;
+    }
+
+    executeOne(stmt, results) {
+      const norm = stmt.replace(/\s+/g, " ").trim();
+
+      // Database setup commands
+      if (/^(?:DROP\s+DATABASE|CREATE\s+DATABASE|USE)\b/i.test(norm)) {
+        results.push({ type: "ok", stmt, text: "Schema đang sử dụng: trigger_lab." });
+        return;
+      }
+
+      // CREATE TABLE IF NOT EXISTS (allow tutorial DDL smoothly)
+      if (/^CREATE\s+TABLE\b/i.test(norm)) {
+        results.push({ type: "ok", stmt, text: "Bảng trong trigger_lab đã sẵn sàng." });
+        return;
+      }
+
+      // CREATE VIEW (so we can verify trigger-on-view restriction!)
+      const cvMatch = norm.match(/^CREATE\s+(?:OR\s+REPLACE\s+)?VIEW\s+([a-zA-Z_][a-zA-Z0-9_]*)\s+AS\s+([\s\S]+)$/i);
+      if (cvMatch) {
+        this.db.run(`DROP VIEW IF EXISTS ${cvMatch[1]};`);
+        this.db.run(norm);
+        this.views.add(cvMatch[1].toLowerCase());
+        results.push({ type: "ok", stmt, text: `View '${cvMatch[1]}' created.` });
+        return;
+      }
+
+      // DROP TRIGGER [IF EXISTS] [db.]trg_name
+      let m = norm.match(/^DROP\s+TRIGGER(?:\s+(IF\s+EXISTS))?\s+(?:`?trigger_lab`?\.)?`?([a-zA-Z0-9_]+)`?$/i);
+      if (m) {
+        const ifExists = Boolean(m[1]);
+        const name = m[2];
+        const idx = this.triggers.findIndex(t => t.name.toLowerCase() === name.toLowerCase());
+        if (idx === -1) {
+          if (!ifExists) throw new Error(`ERROR 1360 (HY000): Trigger does not exist (${name})`);
+          results.push({ type: "warn", stmt, text: `Note: Trigger '${name}' không tồn tại (IF EXISTS).` });
+        } else {
+          this.triggers.splice(idx, 1);
+          results.push({ type: "ok", stmt, text: `Query OK: Trigger '${name}' dropped.` });
+        }
+        return;
+      }
+
+      // CREATE TRIGGER
+      m = stmt.match(
+        /^CREATE\s+TRIGGER\s+(?:`?trigger_lab`?\.)?`?([a-zA-Z0-9_]+)`?\s+(BEFORE|AFTER)\s+(INSERT|UPDATE|DELETE)\s+ON\s+(?:`?trigger_lab`?\.)?`?([a-zA-Z0-9_]+)`?\s+FOR\s+EACH\s+ROW(?:\s+(FOLLOWS|PRECEDES)\s+`?([a-zA-Z0-9_]+)`?)?\s+([\s\S]+)$/i
+      );
+      if (m) {
+        const name = m[1];
+        const timing = m[2].toUpperCase();
+        const event = m[3].toUpperCase();
+        const table = m[4];
+        const orderClause = m[5] ? m[5].toUpperCase() : null;
+        const refTrigger = m[6] || null;
+        const bodyText = m[7].trim();
+
+        if (this.views.has(table.toLowerCase())) {
+          throw new Error(`ERROR 1361 (HY000): Trigger's '${table}' is view or temporary table`);
+        }
+        if (this.triggers.some(t => t.name.toLowerCase() === name.toLowerCase())) {
+          throw new Error(`ERROR 1359 (HY000): Trigger already exists (${name})`);
+        }
+        const ast = parseTriggerAst(bodyText);
+        const trg = { name, timing, event, table, orderClause, refTrigger, bodyText, rawSql: stmt, ast, positionOrder: 1 };
+        this.insertTriggerWithOrder(trg);
+        results.push({
+          type: "ok",
+          stmt: `CREATE TRIGGER ${name} ${timing} ${event} ON ${table}`,
+          text: `Query OK: Trigger '${name}' created (${timing} ${event}, order=${trg.positionOrder}${orderClause ? `, ${orderClause} ${refTrigger}` : ""}).`
+        });
+        return;
+      }
+
+      // SHOW TRIGGERS
+      m = norm.match(/^SHOW\s+TRIGGERS(?:\s+FROM\s+`?trigger_lab`?)?(?:\s+LIKE\s+'([^']+)')?$/i);
+      if (m) {
+        let list = [...this.triggers];
+        if (m[1]) {
+          const rx = new RegExp("^" + m[1].replace(/\\_/g, "_").replace(/%/g, ".*") + "$", "i");
+          list = list.filter(t => rx.test(t.table));
+        }
+        results.push({
+          type: "table",
+          stmt,
+          columns: ["Trigger", "Event", "Table", "Statement", "Timing", "Definer"],
+          rows: list.map(t => [t.name, t.event, t.table, t.bodyText, t.timing, "root@localhost"])
+        });
+        return;
+      }
+
+      // SHOW CREATE TRIGGER
+      m = norm.match(/^SHOW\s+CREATE\s+TRIGGER\s+(?:`?trigger_lab`?\.)?`?([a-zA-Z0-9_]+)`?$/i);
+      if (m) {
+        const t = this.triggers.find(x => x.name.toLowerCase() === m[1].toLowerCase());
+        if (!t) throw new Error(`ERROR 1360 (HY000): Trigger does not exist (${m[1]})`);
+        results.push({
+          type: "table",
+          stmt,
+          columns: ["Trigger", "sql_mode", "SQL Original Statement", "character_set_client"],
+          rows: [[t.name, "STRICT_TRANS_TABLES", t.rawSql, "utf8mb4"]]
+        });
+        return;
+      }
+
+      // TRUNCATE TABLE sales (DDL -> NO DELETE triggers fired!)
+      m = norm.match(/^TRUNCATE(?:\s+TABLE)?\s+`?([a-zA-Z0-9_]+)`?$/i);
+      if (m) {
+        const tbl = m[1];
+        this.db.run(`DELETE FROM ${tbl};`);
+        this.executionTrace.push(`TRUNCATE ${tbl} (DDL: 0 triggers fired)`);
+        results.push({ type: "warn", stmt, text: `TRUNCATE TABLE ${tbl} hoàn tất (Lưu ý: TRUNCATE không kích hoạt DELETE trigger!).` });
+        return;
+      }
+
+      // INSERT INTO sales (...) VALUES (...), (...)
+      const insM = norm.match(/^INSERT\s+INTO\s+`?sales`?\s*\(([^)]+)\)\s*VALUES\s*([\s\S]+)$/i);
+      if (insM) {
+        const cols = insM[1].split(",").map(c => c.trim());
+        const tuples = splitValueTuples(insM[2]);
+        const snapshot = this.db.export();
+        let inserted = 0;
+        try {
+          for (const tup of tuples) {
+            const vals = splitTopLevelCommas(tup);
+            const newRow = { sale_id: 0, sale_date: null, customer_code: null, amount: null, status: "DRAFT", created_at: new Date().toISOString().replace("T", " ").slice(0, 19), updated_at: new Date().toISOString().replace("T", " ").slice(0, 19) };
+            cols.forEach((c, idx) => { newRow[c] = this.evalExpr(vals[idx], null, null); });
+
+            this.fireTriggers("sales", "BEFORE", "INSERT", null, newRow);
+
+            const insStmt = this.db.prepare("INSERT INTO sales (sale_date, customer_code, amount, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?);");
+            insStmt.run([newRow.sale_date, newRow.customer_code, newRow.amount, newRow.status || "DRAFT", newRow.created_at, newRow.updated_at]);
+            insStmt.free();
+            newRow.sale_id = this.db.exec("SELECT last_insert_rowid();")[0].values[0][0];
+
+            this.fireTriggers("sales", "AFTER", "INSERT", null, newRow);
+            inserted++;
+          }
+          results.push({ type: "ok", stmt, text: `Query OK, ${inserted} row(s) inserted into sales.` });
+        } catch (err) {
+          // Atomic statement rollback
+          const restored = new SQL_WASM.Database(snapshot);
+          this.registerFuncs(restored);
+          this.attachInfoSchema(restored);
+          try { this.db.close(); } catch (e) {}
+          this.db = restored;
+          this.syncInfoSchema();
+          throw err;
+        }
+        return;
+      }
+
+      // UPDATE sales SET ... [WHERE ...]
+      const updM = norm.match(/^UPDATE\s+`?sales`?\s+SET\s+([\s\S]+?)(?:\s+WHERE\s+([\s\S]+))?$/i);
+      if (updM) {
+        const setParts = splitTopLevelCommas(updM[1]);
+        const wherePart = updM[2] || "1=1";
+        const selRes = this.db.exec(`SELECT sale_id, sale_date, customer_code, amount, status, created_at, updated_at FROM sales WHERE ${wherePart};`);
+        const rows = selRes.length > 0 ? selRes[0].values : [];
+        const snapshot = this.db.export();
+        let updated = 0;
+        try {
+          for (const r of rows) {
+            const oldRow = { sale_id: r[0], sale_date: r[1], customer_code: r[2], amount: r[3], status: r[4], created_at: r[5], updated_at: r[6] };
+            const newRow = { ...oldRow, updated_at: new Date().toISOString().replace("T", " ").slice(0, 19) };
+            for (const sp of setParts) {
+              const eqIdx = sp.indexOf("=");
+              const col = sp.slice(0, eqIdx).trim();
+              const expr = sp.slice(eqIdx + 1).trim();
+              // Evaluate expression against oldRow columns
+              let exprSub = expr;
+              Object.keys(oldRow).forEach(k => {
+                exprSub = exprSub.replace(new RegExp(`\\b${k}\\b`, "g"), this.toSqlLiteral(oldRow[k]));
+              });
+              const valRes = this.db.exec(`SELECT (${exprSub});`);
+              newRow[col] = valRes[0].values[0][0];
+            }
+
+            this.fireTriggers("sales", "BEFORE", "UPDATE", oldRow, newRow);
+
+            const uStmt = this.db.prepare("UPDATE sales SET sale_date = ?, customer_code = ?, amount = ?, status = ?, updated_at = ? WHERE sale_id = ?;");
+            uStmt.run([newRow.sale_date, newRow.customer_code, newRow.amount, newRow.status, newRow.updated_at, oldRow.sale_id]);
+            uStmt.free();
+
+            this.fireTriggers("sales", "AFTER", "UPDATE", oldRow, newRow);
+            updated++;
+          }
+          results.push({ type: "ok", stmt, text: `Query OK, ${updated} row(s) updated in sales.` });
+        } catch (err) {
+          const restored = new SQL_WASM.Database(snapshot);
+          this.registerFuncs(restored);
+          this.attachInfoSchema(restored);
+          try { this.db.close(); } catch (e) {}
+          this.db = restored;
+          this.syncInfoSchema();
+          throw err;
+        }
+        return;
+      }
+
+      // DELETE FROM sales [WHERE ...]
+      const delM = norm.match(/^DELETE\s+FROM\s+`?sales`?(?:\s+WHERE\s+([\s\S]+))?$/i);
+      if (delM) {
+        const wherePart = delM[1] || "1=1";
+        const selRes = this.db.exec(`SELECT sale_id, sale_date, customer_code, amount, status, created_at, updated_at FROM sales WHERE ${wherePart};`);
+        const rows = selRes.length > 0 ? selRes[0].values : [];
+        const snapshot = this.db.export();
+        let deleted = 0;
+        try {
+          for (const r of rows) {
+            const oldRow = { sale_id: r[0], sale_date: r[1], customer_code: r[2], amount: r[3], status: r[4], created_at: r[5], updated_at: r[6] };
+            this.fireTriggers("sales", "BEFORE", "DELETE", oldRow, null);
+            this.db.run(`DELETE FROM sales WHERE sale_id = ${oldRow.sale_id};`);
+            this.fireTriggers("sales", "AFTER", "DELETE", oldRow, null);
+            deleted++;
+          }
+          results.push({ type: "ok", stmt, text: `Query OK, ${deleted} row(s) deleted from sales.` });
+        } catch (err) {
+          const restored = new SQL_WASM.Database(snapshot);
+          this.registerFuncs(restored);
+          this.attachInfoSchema(restored);
+          try { this.db.close(); } catch (e) {}
+          this.db = restored;
+          this.syncInfoSchema();
+          throw err;
+        }
+        return;
+      }
+
+      // Standard SELECT or other table operations
+      const execRes = this.db.exec(stmt);
+      if (execRes && execRes.length > 0) {
+        execRes.forEach(r => results.push({ type: "table", stmt, columns: r.columns, rows: r.values }));
+      } else {
+        results.push({ type: "ok", stmt, text: "Query OK." });
+      }
+    }
+  }
+
+  // =========================================================================
+  // HELPERS
+  // =========================================================================
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function renderResultHtml(results) {
+    if (!results || results.length === 0) return '<div style="color:var(--muted)">Không có kết quả.</div>';
+    return results.map(r => {
+      if (r.type === "table") {
+        if (!r.rows || r.rows.length === 0) return `<div class="stmt-msg ok"><code>${escapeHtml(r.stmt)}</code> → Tập kết quả rỗng (0 dòng).</div>`;
+        const ths = r.columns.map(c => `<th>${escapeHtml(c)}</th>`).join("");
+        const trs = r.rows.map(row => `<tr>${row.map(v => `<td>${v === null ? '<i style="color:var(--muted)">NULL</i>' : escapeHtml(v)}</td>`).join("")}</tr>`).join("");
+        return `<div style="margin-bottom:10px;"><div style="font-size:11.5px;color:var(--muted);margin-bottom:4px;"><code>${escapeHtml(r.stmt)}</code> (${r.rows.length} dòng)</div><div class="table-scroll" style="margin:0;"><table class="data-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div></div>`;
+      }
+      const cls = r.type === "err" ? "err" : r.type === "warn" ? "warn" : "ok";
+      return `<div class="stmt-msg ${cls}"><code>${escapeHtml(r.stmt)}</code><br>${escapeHtml(r.text)}</div>`;
+    }).join("");
+  }
+
+  function getLastTable(results) {
+    for (let i = results.length - 1; i >= 0; i--) if (results[i].type === "table") return results[i];
+    return null;
+  }
+
+  // =========================================================================
+  // 15 SELF-GRADING EXERCISES
+  // =========================================================================
+  const TASKS = [
+    {
+      id: 1,
+      group: "Nhóm 1: INSERT Triggers (Validation, Summary & Audit)",
+      title: "BEFORE INSERT chuẩn hóa customer_code & kiểm tra amount",
+      points: 4,
+      desc: "Tạo trigger <code>trg_bi_sales_norm</code> (<code>BEFORE INSERT ON sales FOR EACH ROW</code>): nếu <code>NEW.amount &lt;= 0</code> thì báo lỗi <code>SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Invalid amount';</code>; ngược lại chuẩn hóa <code>SET NEW.customer_code = UPPER(TRIM(NEW.customer_code));</code>. Chèn thử 1 dòng <code>('2026-01-15', '  c001  ', 120.00, 'DRAFT')</code>.",
+      solution: "DELIMITER $$\nCREATE TRIGGER trg_bi_sales_norm\nBEFORE INSERT ON sales\nFOR EACH ROW\nBEGIN\n    IF NEW.amount IS NULL OR NEW.amount <= 0 THEN\n        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Invalid amount';\n    END IF;\n    SET NEW.customer_code = UPPER(TRIM(NEW.customer_code));\nEND$$\nDELIMITER ;\n\nINSERT INTO sales (sale_date, customer_code, amount, status)\nVALUES ('2026-01-15', '  c001  ', 120.00, 'DRAFT');",
+      hint: "Trong BEFORE INSERT, sửa NEW.customer_code bằng SET NEW.customer_code = UPPER(TRIM(NEW.customer_code));.",
+      setupSql: "",
+      validate: (sql, sess) => {
+        const trg = sess.triggers.find(t => t.name === "trg_bi_sales_norm" && t.timing === "BEFORE" && t.event === "INSERT");
+        if (!trg) return { pass: false, msg: "Chưa thấy BEFORE INSERT trigger trg_bi_sales_norm." };
+        const rows = sess.db.exec("SELECT customer_code, amount FROM sales;")[0]?.values || [];
+        if (rows.length === 0 || rows[0][0] !== "C001") return { pass: false, msg: "Mã khách hàng chưa được chuẩn hóa thành 'C001'." };
+        let blocked = false;
+        try { sess.executeAll("INSERT INTO sales (sale_date, customer_code, amount, status) VALUES ('2026-01-15', 'c002', -5, 'DRAFT');"); }
+        catch (e) { if (String(e.message).includes("1644")) blocked = true; }
+        if (!blocked) return { pass: false, msg: "Trigger chưa chặn được amount <= 0 bằng SIGNAL SQLSTATE '45000'." };
+        return { pass: true, msg: "Chính xác! Trigger chuẩn hóa 'C001' và chặn thành công amount <= 0." };
+      }
+    },
+    {
+      id: 2,
+      group: "Nhóm 1: INSERT Triggers (Validation, Summary & Audit)",
+      title: "BEFORE INSERT gán sale_date mặc định & cập nhật Summary",
+      points: 4,
+      desc: "Tạo trigger <code>trg_bi_sales_summary</code> (<code>BEFORE INSERT ON sales</code>): nếu <code>NEW.sale_date IS NULL</code> thì gán <code>SET NEW.sale_date = CURRENT_DATE();</code>, sau đó dùng <code>INSERT INTO daily_sales_summary (sale_date, sale_count, total_amount) VALUES (NEW.sale_date, 1, NEW.amount) ON DUPLICATE KEY UPDATE sale_count = sale_count + 1, total_amount = total_amount + NEW.amount;</code>. Chèn 2 dòng cùng ngày <code>'2026-01-15'</code> (100 và 50).",
+      solution: "DELIMITER $$\nCREATE TRIGGER trg_bi_sales_summary\nBEFORE INSERT ON sales\nFOR EACH ROW\nBEGIN\n    IF NEW.sale_date IS NULL THEN\n        SET NEW.sale_date = CURRENT_DATE();\n    END IF;\n    INSERT INTO daily_sales_summary (sale_date, sale_count, total_amount)\n    VALUES (NEW.sale_date, 1, NEW.amount)\n    ON DUPLICATE KEY UPDATE\n        sale_count = sale_count + 1,\n        total_amount = total_amount + NEW.amount;\nEND$$\nDELIMITER ;\n\nINSERT INTO sales (sale_date, customer_code, amount, status)\nVALUES ('2026-01-15', 'C001', 100, 'DRAFT'), ('2026-01-15', 'C002', 50, 'POSTED');",
+      hint: "Dùng ON DUPLICATE KEY UPDATE để cộng dồn sale_count và total_amount theo ngày.",
+      setupSql: "",
+      validate: (sql, sess) => {
+        const sum = sess.db.exec("SELECT sale_count, total_amount FROM daily_sales_summary WHERE sale_date = '2026-01-15';")[0]?.values;
+        if (!sum || sum[0][0] !== 2 || sum[0][1] !== 150) return { pass: false, msg: "Bảng daily_sales_summary phải có sale_count = 2, total_amount = 150 cho ngày 2026-01-15." };
+        return { pass: true, msg: "Tuyệt vời! Row-level trigger đã cộng dồn chính xác 2 dòng thành 150." };
+      }
+    },
+    {
+      id: 3,
+      group: "Nhóm 1: INSERT Triggers (Validation, Summary & Audit)",
+      title: "AFTER INSERT ghi Audit Log với AUTO_INCREMENT sale_id",
+      points: 4,
+      desc: "Tạo trigger <code>trg_ai_sales_audit</code> (<code>AFTER INSERT ON sales</code>) ghi 1 dòng vào <code>sales_event_log</code> gồm: <code>sale_id = NEW.sale_id</code>, <code>event_type = 'INSERT'</code>, <code>customer_code = NEW.customer_code</code>, <code>new_amount = NEW.amount</code>, <code>new_status = NEW.status</code>, <code>actor_login = USER()</code>. Chèn 1 dòng vào <code>sales</code> để kiểm chứng.",
+      solution: "DELIMITER $$\nCREATE TRIGGER trg_ai_sales_audit\nAFTER INSERT ON sales\nFOR EACH ROW\nBEGIN\n    INSERT INTO sales_event_log (sale_id, event_type, customer_code, old_amount, new_amount, old_status, new_status, actor_login, note)\n    VALUES (NEW.sale_id, 'INSERT', NEW.customer_code, NULL, NEW.amount, NULL, NEW.status, USER(), 'Sale inserted');\nEND$$\nDELIMITER ;\n\nINSERT INTO sales (sale_date, customer_code, amount, status)\nVALUES ('2026-01-16', 'C005', 200.00, 'DRAFT');",
+      hint: "AFTER INSERT có thể đọc NEW.sale_id đã được sinh tự động.",
+      setupSql: "",
+      validate: (sql, sess) => {
+        const trg = sess.triggers.find(t => t.name === "trg_ai_sales_audit" && t.timing === "AFTER" && t.event === "INSERT");
+        if (!trg) return { pass: false, msg: "Chưa thấy AFTER INSERT trigger trg_ai_sales_audit." };
+        const log = sess.db.exec("SELECT sale_id, event_type, new_amount FROM sales_event_log WHERE event_type = 'INSERT';")[0]?.values;
+        if (!log || log.length === 0 || !log[0][0] || log[0][0] <= 0) return { pass: false, msg: "Log phải chứa sale_id > 0 từ AFTER INSERT." };
+        return { pass: true, msg: `Chính xác! Đã ghi log với sale_id = ${log[0][0]}.` };
+      }
+    },
+    {
+      id: 4,
+      group: "Nhóm 1: INSERT Triggers (Validation, Summary & Audit)",
+      title: "Kiểm chứng Rollback nguyên tử khi Statement đa dòng gặp lỗi",
+      points: 4,
+      desc: "Sandbox đã có <code>trg_bi_sales_summary</code> (từ Bài 2) và thêm rule chặn <code>amount &lt;= 0</code>. Hãy thực hiện chèn 2 dòng trong cùng 1 câu lệnh: dòng 1 hợp lệ (<code>'2026-01-20', 'C1', 100</code>), dòng 2 lỗi (<code>'2026-01-20', 'C2', -20</code>). Quan sát kết quả báo lỗi và xác nhận bảng <code>sales</code> không bị chèn lọt dòng 1!",
+      solution: "INSERT INTO sales (sale_date, customer_code, amount, status)\nVALUES ('2026-01-20', 'C1', 100, 'DRAFT'), ('2026-01-20', 'C2', -20, 'DRAFT');",
+      hint: "Chạy đúng câu INSERT 2 dòng có 1 dòng amount = -20; trong InnoDB toàn bộ statement sẽ bị rollback.",
+      setupSql: "DELIMITER $$\nCREATE TRIGGER trg_bi_check BEFORE INSERT ON sales FOR EACH ROW BEGIN IF NEW.amount <= 0 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Bad amount'; END IF; END$$\nDELIMITER ;",
+      validate: () => ({ pass: false, msg: "Bài này cần kiểm tra bằng lỗi rollback." }),
+      customRun: (sql, sess) => {
+        let threw = false;
+        try { sess.executeAll(sql); }
+        catch (e) { if (String(e.message).includes("1644")) threw = true; }
+        const cnt = sess.db.exec("SELECT COUNT(*) FROM sales;")[0].values[0][0];
+        if (!threw) return { pass: false, msg: "Câu lệnh INSERT của bạn chưa kích hoạt lỗi SIGNAL (cần 1 dòng hợp lệ và 1 dòng amount <= 0)." };
+        if (cnt !== 0) return { pass: false, msg: "Dữ liệu chưa được rollback sạch!" };
+        return { pass: true, msg: "Chính xác! Dòng 2 gây SIGNAL làm toàn bộ câu lệnh đa dòng rollback nguyên tử (0 dòng được lưu)." };
+      }
+    },
+    {
+      id: 5,
+      group: "Nhóm 2: UPDATE Triggers (Validation, Summary & Audit)",
+      title: "BEFORE UPDATE chặn quay lui trạng thái POSTED -> DRAFT",
+      points: 4,
+      desc: "Sandbox đã có sẵn 1 đơn <code>POST001</code> trạng thái <code>'POSTED'</code>. Tạo trigger <code>trg_bu_sales_guard</code> (<code>BEFORE UPDATE ON sales</code>): nếu <code>OLD.status = 'POSTED' AND NEW.status = 'DRAFT'</code> thì báo lỗi <code>SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Cannot revert POSTED sale to DRAFT';</code>.",
+      solution: "DELIMITER $$\nCREATE TRIGGER trg_bu_sales_guard\nBEFORE UPDATE ON sales\nFOR EACH ROW\nBEGIN\n    IF OLD.status = 'POSTED' AND NEW.status = 'DRAFT' THEN\n        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Cannot revert POSTED sale to DRAFT';\n    END IF;\nEND$$\nDELIMITER ;",
+      hint: "Kiểm tra điều kiện OLD.status = 'POSTED' AND NEW.status = 'DRAFT' trong BEFORE UPDATE.",
+      setupSql: "INSERT INTO sales (sale_date, customer_code, amount, status) VALUES ('2026-02-01', 'POST001', 300, 'POSTED');",
+      validate: (sql, sess) => {
+        const trg = sess.triggers.find(t => t.name === "trg_bu_sales_guard" && t.timing === "BEFORE" && t.event === "UPDATE");
+        if (!trg) return { pass: false, msg: "Chưa thấy trigger trg_bu_sales_guard." };
+        let blocked = false;
+        try { sess.executeAll("UPDATE sales SET status = 'DRAFT' WHERE customer_code = 'POST001';"); }
+        catch (e) { if (String(e.message).includes("1644")) blocked = true; }
+        if (!blocked) return { pass: false, msg: "Trigger chưa chặn được chuyển trạng thái POSTED -> DRAFT." };
+        return { pass: true, msg: "Xuất sắc! Đã bảo vệ thành công trạng thái POSTED." };
+      }
+    },
+    {
+      id: 6,
+      group: "Nhóm 2: UPDATE Triggers (Validation, Summary & Audit)",
+      title: "BEFORE UPDATE đồng bộ daily_sales_summary khi amount thay đổi",
+      points: 4,
+      desc: "Sandbox đã có đơn <code>UPD001</code> (<code>2026-02-01, amount = 100</code>) và summary (<code>sale_count = 1, total_amount = 100</code>). Tạo trigger <code>trg_bu_sales_sync</code> (<code>BEFORE UPDATE ON sales</code>) cập nhật <code>daily_sales_summary SET total_amount = total_amount + (NEW.amount - OLD.amount) WHERE sale_date = OLD.sale_date;</code> khi <code>NOT (OLD.amount <=> NEW.amount)</code>. Sau đó cập nhật <code>amount = 125</code> cho <code>UPD001</code>.",
+      solution: "DELIMITER $$\nCREATE TRIGGER trg_bu_sales_sync\nBEFORE UPDATE ON sales\nFOR EACH ROW\nBEGIN\n    IF NOT (OLD.amount <=> NEW.amount) THEN\n        UPDATE daily_sales_summary\n        SET total_amount = total_amount + (NEW.amount - OLD.amount)\n        WHERE sale_date = OLD.sale_date;\n    END IF;\nEND$$\nDELIMITER ;\n\nUPDATE sales SET amount = 125 WHERE customer_code = 'UPD001';",
+      hint: "Dùng toán tử <=> để so sánh NULL-safe và cộng chênh lệch (NEW.amount - OLD.amount).",
+      setupSql: "INSERT INTO sales (sale_date, customer_code, amount, status) VALUES ('2026-02-01', 'UPD001', 100, 'DRAFT'); INSERT INTO daily_sales_summary (sale_date, sale_count, total_amount) VALUES ('2026-02-01', 1, 100);",
+      validate: (sql, sess) => {
+        const row = sess.db.exec("SELECT total_amount FROM daily_sales_summary WHERE sale_date = '2026-02-01';")[0]?.values;
+        if (!row || row[0][0] !== 125) return { pass: false, msg: "total_amount trong summary phải được cập nhật thành 125." };
+        return { pass: true, msg: "Chính xác! Summary đã đồng bộ tức thì từ 100 lên 125." };
+      }
+    },
+    {
+      id: 7,
+      group: "Nhóm 2: UPDATE Triggers (Validation, Summary & Audit)",
+      title: "AFTER UPDATE ghi sales_change_log khi trường nghiệp vụ đổi (<=>)",
+      points: 4,
+      desc: "Sandbox đã có đơn <code>UPD001</code> (100, DRAFT). Tạo trigger <code>trg_au_sales_audit</code> (<code>AFTER UPDATE ON sales</code>): dùng <code>IF NOT (OLD.amount <=> NEW.amount) OR NOT (OLD.status <=> NEW.status) THEN</code> để chỉ chèn vào <code>sales_change_log</code> (<code>sale_id, old_amount, new_amount, old_status, new_status, actor_login</code>) khi dữ liệu thực sự đổi. Chạy thử <code>UPDATE sales SET amount = 150, status = 'POSTED' WHERE customer_code = 'UPD001';</code>.",
+      solution: "DELIMITER $$\nCREATE TRIGGER trg_au_sales_audit\nAFTER UPDATE ON sales\nFOR EACH ROW\nBEGIN\n    IF NOT (OLD.amount <=> NEW.amount) OR NOT (OLD.status <=> NEW.status) THEN\n        INSERT INTO sales_change_log (sale_id, actor_login, old_sale_date, new_sale_date, old_customer_code, new_customer_code, old_amount, new_amount, old_status, new_status)\n        VALUES (NEW.sale_id, USER(), OLD.sale_date, NEW.sale_date, OLD.customer_code, NEW.customer_code, OLD.amount, NEW.amount, OLD.status, NEW.status);\n    END IF;\nEND$$\nDELIMITER ;\n\nUPDATE sales SET amount = 150, status = 'POSTED' WHERE customer_code = 'UPD001';",
+      hint: "Dùng NOT (OLD.col <=> NEW.col) để bỏ qua các UPDATE vô nghĩa không đổi giá trị.",
+      setupSql: "INSERT INTO sales (sale_date, customer_code, amount, status) VALUES ('2026-02-01', 'UPD001', 100, 'DRAFT');",
+      validate: (sql, sess) => {
+        const log = sess.db.exec("SELECT old_amount, new_amount, old_status, new_status FROM sales_change_log;")[0]?.values;
+        if (!log || log.length !== 1 || log[0][0] !== 100 || log[0][1] !== 150 || log[0][2] !== "DRAFT" || log[0][3] !== "POSTED") {
+          return { pass: false, msg: "Log phải ghi 100 -> 150 và DRAFT -> POSTED." };
+        }
+        // No-op update must NOT log
+        sess.executeAll("UPDATE sales SET amount = 150 WHERE customer_code = 'UPD001';");
+        const cnt2 = sess.db.exec("SELECT COUNT(*) FROM sales_change_log;")[0].values[0][0];
+        if (cnt2 !== 1) return { pass: false, msg: "UPDATE không đổi dữ liệu vẫn sinh log thừa!" };
+        return { pass: true, msg: "Tuyệt vời! Audit log chỉ ghi đúng khi nghiệp vụ thay đổi." };
+      }
+    },
+    {
+      id: 8,
+      group: "Nhóm 3: DELETE Triggers (Protect, Archive & TRUNCATE)",
+      title: "BEFORE DELETE bảo vệ đơn hàng đã POSTED",
+      points: 4,
+      desc: "Sandbox đã có <code>DEL001</code> (DRAFT) và <code>POST001</code> (POSTED). Tạo trigger <code>trg_bd_sales_protect</code> (<code>BEFORE DELETE ON sales</code>) chặn xóa nếu <code>OLD.status = 'POSTED'</code> bằng <code>SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Posted sales cannot be deleted';</code>. Sau đó chạy <code>DELETE FROM sales WHERE customer_code = 'DEL001';</code>.",
+      solution: "DELIMITER $$\nCREATE TRIGGER trg_bd_sales_protect\nBEFORE DELETE ON sales\nFOR EACH ROW\nBEGIN\n    IF OLD.status = 'POSTED' THEN\n        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Posted sales cannot be deleted';\n    END IF;\nEND$$\nDELIMITER ;\n\nDELETE FROM sales WHERE customer_code = 'DEL001';",
+      hint: "Trong DELETE trigger chỉ có OLD (không có NEW).",
+      setupSql: "INSERT INTO sales (sale_date, customer_code, amount, status) VALUES ('2026-02-01', 'DEL001', 80, 'DRAFT'), ('2026-02-01', 'POST001', 300, 'POSTED');",
+      validate: (sql, sess) => {
+        const rem = sess.db.exec("SELECT customer_code FROM sales;")[0]?.values || [];
+        if (rem.length !== 1 || rem[0][0] !== "POST001") return { pass: false, msg: "Phải xóa được DEL001 và còn lại POST001." };
+        let blocked = false;
+        try { sess.executeAll("DELETE FROM sales WHERE customer_code = 'POST001';"); }
+        catch (e) { if (String(e.message).includes("1644")) blocked = true; }
+        if (!blocked) return { pass: false, msg: "Trigger chưa chặn được lệnh DELETE trên dòng POSTED!" };
+        return { pass: true, msg: "Chính xác! Xóa DRAFT thành công và chặn an toàn xóa POSTED." };
+      }
+    },
+    {
+      id: 9,
+      group: "Nhóm 3: DELETE Triggers (Protect, Archive & TRUNCATE)",
+      title: "AFTER DELETE lưu trữ vào deleted_sales_archive & giảm Summary",
+      points: 4,
+      desc: "Sandbox đã có đơn <code>DEL001</code> (<code>2026-02-01, amount = 80</code>) và summary (<code>sale_count = 1, total_amount = 80</code>). Tạo trigger <code>trg_ad_sales_archive</code> (<code>AFTER DELETE ON sales</code>) để: 1) Chèn bản ghi bị xóa vào <code>deleted_sales_archive</code> (<code>original_sale_id, sale_date, customer_code, amount, status, deleted_by</code>); 2) Trừ <code>sale_count - 1</code> và <code>total_amount - OLD.amount</code> trong <code>daily_sales_summary</code>. Xóa <code>DEL001</code> để kiểm chứng.",
+      solution: "DELIMITER $$\nCREATE TRIGGER trg_ad_sales_archive\nAFTER DELETE ON sales\nFOR EACH ROW\nBEGIN\n    INSERT INTO deleted_sales_archive (original_sale_id, sale_date, customer_code, amount, status, deleted_by)\n    VALUES (OLD.sale_id, OLD.sale_date, OLD.customer_code, OLD.amount, OLD.status, USER());\n    UPDATE daily_sales_summary\n    SET sale_count = sale_count - 1, total_amount = total_amount - OLD.amount\n    WHERE sale_date = OLD.sale_date;\nEND$$\nDELIMITER ;\n\nDELETE FROM sales WHERE customer_code = 'DEL001';",
+      hint: "Dùng OLD.sale_id, OLD.sale_date, OLD.customer_code, OLD.amount, OLD.status trong AFTER DELETE.",
+      setupSql: "INSERT INTO sales (sale_date, customer_code, amount, status) VALUES ('2026-02-01', 'DEL001', 80, 'DRAFT'); INSERT INTO daily_sales_summary (sale_date, sale_count, total_amount) VALUES ('2026-02-01', 1, 80);",
+      validate: (sql, sess) => {
+        const arc = sess.db.exec("SELECT customer_code, amount FROM deleted_sales_archive;")[0]?.values;
+        const sum = sess.db.exec("SELECT sale_count, total_amount FROM daily_sales_summary WHERE sale_date = '2026-02-01';")[0]?.values;
+        if (!arc || arc.length !== 1 || arc[0][0] !== "DEL001") return { pass: false, msg: "Chưa thấy DEL001 được lưu vào deleted_sales_archive." };
+        if (!sum || sum[0][0] !== 0 || sum[0][1] !== 0) return { pass: false, msg: "Summary chưa được giảm về 0." };
+        return { pass: true, msg: "Xuất sắc! Dữ liệu bị xóa đã được lưu trữ an toàn và summary được đồng bộ." };
+      }
+    },
+    {
+      id: 10,
+      group: "Nhóm 3: DELETE Triggers (Protect, Archive & TRUNCATE)",
+      title: "Kiểm chứng TRUNCATE TABLE không kích hoạt DELETE Trigger",
+      points: 4,
+      desc: "Sandbox đã có 1 dòng trong <code>sales</code> và đã gắn sẵn <code>trg_ad_sales_archive</code>. Hãy chạy lệnh <code>TRUNCATE TABLE sales;</code> để quan sát rằng dữ liệu trong <code>sales</code> bị xóa sạch nhưng <code>deleted_sales_archive</code> vẫn rỗng (0 dòng).",
+      solution: "TRUNCATE TABLE sales;\nSELECT COUNT(*) AS remainingSales FROM sales;\nSELECT COUNT(*) AS archivedRows FROM deleted_sales_archive;",
+      hint: "TRUNCATE TABLE sales; là lệnh DDL nên không kích hoạt row-level DELETE trigger.",
+      setupSql: "INSERT INTO sales (sale_date, customer_code, amount, status) VALUES ('2026-02-01', 'T1', 50, 'DRAFT');\nDELIMITER $$\nCREATE TRIGGER trg_ad_sales_archive AFTER DELETE ON sales FOR EACH ROW BEGIN INSERT INTO deleted_sales_archive (original_sale_id, customer_code, amount) VALUES (OLD.sale_id, OLD.customer_code, OLD.amount); END$$\nDELIMITER ;",
+      validate: (sql, sess) => {
+        if (!/truncate\s+(table\s+)?sales/i.test(sql)) return { pass: false, msg: "Cần sử dụng lệnh TRUNCATE TABLE sales;." };
+        const sCnt = sess.db.exec("SELECT COUNT(*) FROM sales;")[0].values[0][0];
+        const aCnt = sess.db.exec("SELECT COUNT(*) FROM deleted_sales_archive;")[0].values[0][0];
+        if (sCnt !== 0 || aCnt !== 0) return { pass: false, msg: "Cả sales và deleted_sales_archive phải có 0 dòng." };
+        return { pass: true, msg: "Chính xác! TRUNCATE xóa sạch bảng nhưng hoàn toàn bỏ qua trigger DELETE." };
+      }
+    },
+    {
+      id: 11,
+      group: "Nhóm 4: Multiple Triggers & Metadata",
+      title: "Sắp xếp Multiple Triggers bằng FOLLOWS",
+      points: 4,
+      desc: "Sandbox đã có trigger <code>trg_bi_1_norm</code> (<code>BEFORE INSERT ON sales</code>, chuẩn hóa <code>NEW.customer_code = UPPER(TRIM(NEW.customer_code))</code>). Hãy tạo trigger thứ 2 cùng <code>BEFORE INSERT ON sales</code> tên <code>trg_bi_2_log</code> sử dụng <code>FOLLOWS trg_bi_1_norm</code> để ghi log note <code>'Step2-AfterNorm'</code> kèm <code>NEW.customer_code</code> vào <code>sales_event_log</code>, rồi chèn 1 dòng <code>('2026-03-01', '  m01 ', 90, 'DRAFT')</code>.",
+      solution: "DELIMITER $$\nCREATE TRIGGER trg_bi_2_log\nBEFORE INSERT ON sales\nFOR EACH ROW\nFOLLOWS trg_bi_1_norm\nBEGIN\n    INSERT INTO sales_event_log (event_type, customer_code, new_amount, note)\n    VALUES ('BEFORE_INS', NEW.customer_code, NEW.amount, 'Step2-AfterNorm');\nEND$$\nDELIMITER ;\n\nINSERT INTO sales (sale_date, customer_code, amount, status)\nVALUES ('2026-03-01', '  m01 ', 90, 'DRAFT');",
+      hint: "Đặt FOLLOWS trg_bi_1_norm ngay sau FOR EACH ROW.",
+      setupSql: "DELIMITER $$\nCREATE TRIGGER trg_bi_1_norm BEFORE INSERT ON sales FOR EACH ROW BEGIN SET NEW.customer_code = UPPER(TRIM(NEW.customer_code)); END$$\nDELIMITER ;",
+      validate: (sql, sess) => {
+        const t2 = sess.triggers.find(t => t.name === "trg_bi_2_log");
+        if (!t2 || t2.orderClause !== "FOLLOWS" || t2.positionOrder !== 2) return { pass: false, msg: "trg_bi_2_log phải dùng FOLLOWS trg_bi_1_norm (ACTION_ORDER = 2)." };
+        const log = sess.db.exec("SELECT customer_code, note FROM sales_event_log;")[0]?.values;
+        if (!log || log[0][0] !== "M01") return { pass: false, msg: "Log phải nhận giá trị 'M01' đã chuẩn hóa từ trigger 1!" };
+        return { pass: true, msg: "Tuyệt vời! FOLLOWS đảm bảo trigger 2 nhận đúng dữ liệu đã chuẩn hóa từ trigger 1." };
+      }
+    },
+    {
+      id: 12,
+      group: "Nhóm 4: Multiple Triggers & Metadata",
+      title: "Chèn Trigger lên trước bằng PRECEDES",
+      points: 4,
+      desc: "Sandbox đã có <code>trg_bi_2_validate</code> (<code>BEFORE INSERT ON sales</code>). Hãy tạo trigger <code>trg_bi_0_default_date</code> đặt <code>PRECEDES trg_bi_2_validate</code> để gán <code>SET NEW.sale_date = '2026-03-10'</code> khi <code>NEW.sale_date IS NULL</code>, rồi kiểm tra bằng cách chèn 1 dòng có <code>sale_date = NULL</code>.",
+      solution: "DELIMITER $$\nCREATE TRIGGER trg_bi_0_default_date\nBEFORE INSERT ON sales\nFOR EACH ROW\nPRECEDES trg_bi_2_validate\nBEGIN\n    IF NEW.sale_date IS NULL THEN\n        SET NEW.sale_date = '2026-03-10';\n    END IF;\nEND$$\nDELIMITER ;\n\nINSERT INTO sales (sale_date, customer_code, amount, status)\nVALUES (NULL, 'C99', 100, 'DRAFT');",
+      hint: "Đặt PRECEDES trg_bi_2_validate ngay sau FOR EACH ROW để trigger này chạy ở ACTION_ORDER = 1.",
+      setupSql: "DELIMITER $$\nCREATE TRIGGER trg_bi_2_validate BEFORE INSERT ON sales FOR EACH ROW BEGIN IF NEW.sale_date IS NULL THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'sale_date required'; END IF; END$$\nDELIMITER ;",
+      validate: (sql, sess) => {
+        const t0 = sess.triggers.find(t => t.name === "trg_bi_0_default_date");
+        if (!t0 || t0.orderClause !== "PRECEDES" || t0.positionOrder !== 1) return { pass: false, msg: "trg_bi_0_default_date phải đứng ở ACTION_ORDER = 1 bằng PRECEDES." };
+        const rows = sess.db.exec("SELECT sale_date FROM sales;")[0]?.values;
+        if (!rows || rows[0][0] !== "2026-03-10") return { pass: false, msg: "Cần chèn dòng sale_date = NULL và nhận giá trị '2026-03-10'." };
+        return { pass: true, msg: "Xuất sắc! PRECEDES đã gán ngày mặc định trước khi trigger validation chạy." };
+      }
+    },
+    {
+      id: 13,
+      group: "Nhóm 4: Multiple Triggers & Metadata",
+      title: "Hạn chế quan trọng: Không thể gắn Trigger trên View",
+      points: 4,
+      desc: "Sandbox đã tạo sẵn một View tên <code>v_sales_draft</code>. Hãy thử viết lệnh tạo trigger gắn lên <code>v_sales_draft</code> (<code>CREATE TRIGGER trg_bad BEFORE INSERT ON v_sales_draft FOR EACH ROW SET NEW.amount = 1;</code>) để kiểm chứng lỗi từ MySQL Engine (<code>ERROR 1361</code>).",
+      solution: "CREATE TRIGGER trg_bad\nBEFORE INSERT ON v_sales_draft\nFOR EACH ROW\nSET NEW.amount = 1;",
+      hint: "Trigger chỉ gắn được lên permanent table, không gắn được lên View hoặc Temporary table.",
+      setupSql: "CREATE VIEW v_sales_draft AS SELECT sale_id, customer_code, amount FROM sales WHERE status = 'DRAFT';",
+      validate: () => ({ pass: false, msg: "Cần kiểm chứng lỗi 1361." }),
+      customRun: (sql, sess) => {
+        let err1361 = false;
+        try { sess.executeAll(sql); }
+        catch (e) { if (String(e.message).includes("1361")) err1361 = true; }
+        if (!err1361) return { pass: false, msg: "Hãy thử CREATE TRIGGER ... ON v_sales_draft để quan sát lỗi ERROR 1361." };
+        return { pass: true, msg: "Chính xác! Engine đã chặn tạo trigger trên View với ERROR 1361." };
+      }
+    },
+    {
+      id: 14,
+      group: "Nhóm 4: Multiple Triggers & Metadata",
+      title: "Kiểm tra Metadata bằng SHOW TRIGGERS & INFORMATION_SCHEMA",
+      points: 4,
+      desc: "Sandbox đã có 2 trigger. Hãy chạy: 1) <code>SHOW TRIGGERS FROM trigger_lab;</code> và 2) Truy vấn <code>SELECT TRIGGER_NAME, ACTION_TIMING, EVENT_MANIPULATION, ACTION_ORDER FROM INFORMATION_SCHEMA.TRIGGERS WHERE TRIGGER_SCHEMA = 'trigger_lab' ORDER BY ACTION_ORDER;</code>.",
+      solution: "SHOW TRIGGERS FROM trigger_lab;\n\nSELECT TRIGGER_NAME, ACTION_TIMING, EVENT_MANIPULATION, ACTION_ORDER\nFROM INFORMATION_SCHEMA.TRIGGERS\nWHERE TRIGGER_SCHEMA = 'trigger_lab'\nORDER BY ACTION_ORDER;",
+      hint: "Chạy cả SHOW TRIGGERS FROM trigger_lab; và SELECT từ INFORMATION_SCHEMA.TRIGGERS.",
+      setupSql: "DELIMITER $$\nCREATE TRIGGER trg_1 BEFORE INSERT ON sales FOR EACH ROW SET NEW.customer_code = UPPER(NEW.customer_code)$$\nCREATE TRIGGER trg_2 BEFORE INSERT ON sales FOR EACH ROW FOLLOWS trg_1 BEGIN INSERT INTO sales_event_log (event_type) VALUES ('T2'); END$$\nDELIMITER ;",
+      validate: (sql, sess, res) => {
+        const hasShow = res.some(r => r.type === "table" && r.columns.includes("Trigger") && r.rows.length === 2);
+        const tbl = getLastTable(res);
+        if (!hasShow) return { pass: false, msg: "Thiếu kết quả SHOW TRIGGERS FROM trigger_lab." };
+        if (!tbl || tbl.columns.map(c => c.toUpperCase()).join(",") !== "TRIGGER_NAME,ACTION_TIMING,EVENT_MANIPULATION,ACTION_ORDER" || tbl.rows.length !== 2) {
+          return { pass: false, msg: "Truy vấn INFORMATION_SCHEMA.TRIGGERS chưa đúng cột hoặc kết quả." };
+        }
+        return { pass: true, msg: "Chính xác! Bạn đã đọc được thứ tự ACTION_ORDER từ INFORMATION_SCHEMA.TRIGGERS." };
+      }
+    },
+    {
+      id: 15,
+      group: "Nhóm 4: Multiple Triggers & Metadata",
+      title: "Xem DDL & Xóa Trigger an toàn (SHOW CREATE TRIGGER + DROP)",
+      points: 4,
+      desc: "Sandbox đã tạo sẵn <code>trg_demo_old</code>. Hãy: 1) Xem định nghĩa của nó bằng <code>SHOW CREATE TRIGGER trg_demo_old;</code>; 2) Xóa an toàn trigger này bằng <code>DROP TRIGGER IF EXISTS trg_demo_old;</code>.",
+      solution: "SHOW CREATE TRIGGER trg_demo_old;\nDROP TRIGGER IF EXISTS trg_demo_old;",
+      hint: "Dùng SHOW CREATE TRIGGER trg_demo_old; và DROP TRIGGER IF EXISTS trg_demo_old;.",
+      setupSql: "DELIMITER $$\nCREATE TRIGGER trg_demo_old BEFORE INSERT ON sales FOR EACH ROW SET NEW.customer_code = TRIM(NEW.customer_code)$$\nDELIMITER ;",
+      validate: (sql, sess, res) => {
+        const hasShow = res.some(r => r.type === "table" && r.columns.includes("SQL Original Statement"));
+        if (!hasShow) return { pass: false, msg: "Thiếu lệnh SHOW CREATE TRIGGER trg_demo_old." };
+        if (sess.triggers.some(t => t.name === "trg_demo_old")) return { pass: false, msg: "Trigger trg_demo_old vẫn chưa bị xóa." };
+        if (!/drop\s+trigger\s+if\s+exists/i.test(sql)) return { pass: false, msg: "Cần dùng DROP TRIGGER IF EXISTS." };
+        return { pass: true, msg: "Hoàn hảo! Bạn đã hoàn thành toàn bộ chuyên đề MySQL Triggers." };
+      }
+    }
+  ];
+
+  // =========================================================================
+  // 10 QUIZ QUESTIONS
+  // =========================================================================
+  const QUIZZES = [
+    {
+      id: 1,
+      q: "Nếu một câu lệnh `INSERT INTO sales (...) VALUES (...), (...), (...);` chèn 3 dòng vào bảng đang gắn trigger `BEFORE INSERT` và `AFTER INSERT`, các trigger sẽ kích hoạt bao nhiêu lần?",
+      opts: [
+        "1 lần cho cả câu lệnh INSERT (statement-level).",
+        "Mỗi trigger kích hoạt 3 lần (1 lần cho từng dòng) vì MySQL chỉ có row-level trigger.",
+        "Chỉ kích hoạt AFTER INSERT, không kích hoạt BEFORE INSERT.",
+        "Chỉ kích hoạt cho dòng đầu tiên."
+      ],
+      ans: 1,
+      exp: "MySQL chỉ hỗ trợ row-level trigger (FOR EACH ROW), không có statement-level trigger."
+    },
+    {
+      id: 2,
+      q: "Trong một `INSERT` trigger, ta có thể truy cập những bí danh dòng nào?",
+      opts: [
+        "Cả OLD và NEW",
+        "Chỉ có NEW (không có OLD vì trước khi chèn chưa có dòng cũ)",
+        "Chỉ có OLD",
+        "Không dùng được cả OLD lẫn NEW"
+      ],
+      ans: 1,
+      exp: "INSERT chỉ có NEW; DELETE chỉ có OLD; UPDATE có cả OLD và NEW."
+    },
+    {
+      id: 3,
+      q: "Khi muốn chuẩn hóa giá trị cột bằng `SET NEW.customer_code = UPPER(TRIM(NEW.customer_code));`, ta phải đặt lệnh này trong trigger có timing nào?",
+      opts: [
+        "AFTER INSERT hoặc AFTER UPDATE",
+        "BEFORE INSERT hoặc BEFORE UPDATE",
+        "AFTER DELETE",
+        "Bất kỳ timing nào cũng sửa được NEW"
+      ],
+      ans: 1,
+      exp: "Chỉ trong BEFORE trigger mới được phép sửa giá trị của NEW trước khi dòng dữ liệu được ghi xuống bảng; ở AFTER trigger dữ liệu đã ghi xong."
+    },
+    {
+      id: 4,
+      q: "Vì sao audit log cần lưu `sale_id` (cột `AUTO_INCREMENT`) nên dùng `AFTER INSERT` thay vì `BEFORE INSERT`?",
+      opts: [
+        "Vì BEFORE INSERT không thể thực hiện lệnh INSERT vào bảng log.",
+        "Vì trong BEFORE INSERT, giá trị AUTO_INCREMENT mới thường là 0 (chưa sinh); chỉ đến AFTER INSERT mới có ID chính thức.",
+        "Vì AFTER INSERT chạy nhanh hơn BEFORE INSERT.",
+        "Vì BEFORE INSERT không có NEW."
+      ],
+      ans: 1,
+      exp: "AUTO_INCREMENT chỉ được cấp phát khi dòng được chèn vào bảng, nên AFTER INSERT mới đọc được chính xác NEW.sale_id vừa sinh."
+    },
+    {
+      id: 5,
+      q: "Trên bảng InnoDB, nếu `BEFORE UPDATE` hoặc `AFTER INSERT` trigger phát sinh lỗi qua `SIGNAL SQLSTATE '45000'`, điều gì xảy ra?",
+      opts: [
+        "Chỉ câu lệnh trong trigger dừng lại, dòng dữ liệu chính vẫn được ghi vào bảng.",
+        "Toàn bộ câu lệnh DML gây ra trigger thất bại và các thay đổi trước đó trong cùng statement (kể cả trên summary table) đều bị rollback.",
+        "MySQL tự động bỏ qua trigger và ghi tiếp.",
+        "Bảng bị khóa vĩnh viễn cho tới khi restart."
+      ],
+      ans: 1,
+      exp: "Với InnoDB, trigger chạy trong cùng ngữ cảnh giao dịch của statement gây ra nó; lỗi trong trigger sẽ rollback toàn bộ hiệu ứng của statement đó."
+    },
+    {
+      id: 6,
+      q: "Vì sao trong `AFTER UPDATE` trigger nên dùng toán tử `<=>` (ví dụ `NOT (OLD.sale_date <=> NEW.sale_date)`) thay vì `<>`?",
+      opts: [
+        "Toán tử <> không tồn tại trong MySQL.",
+        "Vì so sánh NULL <> '2026-01-01' trả về UNKNOWN (sai điều kiện), còn <=> là null-safe equality (NULL <=> NULL trả về 1, NULL <=> giá trị trả về 0).",
+        "Vì <=> dùng ít RAM hơn.",
+        "Vì <=> tự động ép kiểu chuỗi thành số."
+      ],
+      ans: 1,
+      exp: "Với các cột cho phép NULL (như sale_date), dùng <=> giúp phát hiện chính xác chuyển đổi giữa NULL và non-NULL."
+    },
+    {
+      id: 7,
+      q: "Khác biệt giữa `DELETE FROM sales;` và `TRUNCATE TABLE sales;` đối với trigger là gì?",
+      opts: [
+        "Cả hai đều kích hoạt BEFORE DELETE và AFTER DELETE cho từng dòng.",
+        "DELETE kích hoạt row-level trigger cho từng dòng bị xóa; TRUNCATE là DDL xóa cả bảng nên KHÔNG kích hoạt DELETE trigger.",
+        "TRUNCATE kích hoạt trigger nhanh hơn DELETE.",
+        "DELETE không kích hoạt trigger nếu không có mệnh đề WHERE."
+      ],
+      ans: 1,
+      exp: "TRUNCATE TABLE tái tạo lại bảng ở mức cấu trúc (DDL) thay vì xóa từng dòng, do đó bỏ qua mọi DELETE trigger."
+    },
+    {
+      id: 8,
+      q: "Từ khóa nào dùng để chỉ định trigger mới sẽ chạy **sau** một trigger đã tồn tại có cùng bảng, timing và event trong MySQL 8.0+?",
+      opts: ["AFTER_TRIGGER", "PRECEDES", "FOLLOWS", "PRIORITY"],
+      ans: 2,
+      exp: "FOLLOWS existing_trigger xếp trigger mới chạy sau; PRECEDES existing_trigger xếp chạy trước."
+    },
+    {
+      id: 9,
+      q: "Đối tượng nào sau đây KHÔNG thể gắn MySQL Trigger?",
+      opts: [
+        "Bảng InnoDB vĩnh viễn (permanent table)",
+        "View và bảng tạm (TEMPORARY table)",
+        "Bảng có khóa ngoại",
+        "Bảng có cột AUTO_INCREMENT"
+      ],
+      ans: 1,
+      exp: "MySQL cấm gắn trigger lên VIEW và TEMPORARY TABLE (lỗi 1361)."
+    },
+    {
+      id: 10,
+      q: "Để xem thứ tự thực thi (`ACTION_ORDER`) của các trigger trên cùng một bảng trong MySQL, ta nên kiểm tra ở đâu?",
+      opts: [
+        "INFORMATION_SCHEMA.VIEWS",
+        "INFORMATION_SCHEMA.TRIGGERS (hoặc SHOW TRIGGERS)",
+        "SHOW CREATE TABLE",
+        "mysql.user"
+      ],
+      ans: 1,
+      exp: "INFORMATION_SCHEMA.TRIGGERS lưu đầy đủ TRIGGER_NAME, EVENT_MANIPULATION, ACTION_TIMING và ACTION_ORDER."
+    }
+  ];
+
+  // =========================================================================
+  // UI & STATE
+  // =========================================================================
+  const STORAGE_KEY = "dbms_mysql_triggers_lab_v1";
+  let state = { studentName: "", studentId: "", taskScores: {}, quizScores: {}, quizSelected: {}, activeTaskId: 1 };
+  let pgSession = null;
+
+  const PRESETS = {
+    bi_summary: `USE trigger_lab;
+DROP TRIGGER IF EXISTS trg_bi_sales_prepare_summary;
+
+DELIMITER $$
+CREATE TRIGGER trg_bi_sales_prepare_summary
+BEFORE INSERT ON sales
+FOR EACH ROW
+BEGIN
+    IF NEW.amount IS NULL OR NEW.amount <= 0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Sale amount must be greater than 0';
+    END IF;
+    IF NEW.sale_date IS NULL THEN SET NEW.sale_date = CURRENT_DATE(); END IF;
+    SET NEW.customer_code = UPPER(TRIM(NEW.customer_code));
+    INSERT INTO daily_sales_summary (sale_date, sale_count, total_amount)
+    VALUES (NEW.sale_date, 1, NEW.amount)
+    ON DUPLICATE KEY UPDATE sale_count = sale_count + 1, total_amount = total_amount + NEW.amount;
+END$$
+DELIMITER ;
+
+INSERT INTO sales (sale_date, customer_code, amount, status)
+VALUES ('2026-01-15', '  c001  ', 125.50, 'DRAFT'), (NULL, 'c002', 80.00, 'POSTED');
+SELECT * FROM sales;
+SELECT * FROM daily_sales_summary;`,
+
+    ai_audit: `DROP TRIGGER IF EXISTS trg_ai_sales_audit;
+DELIMITER $$
+CREATE TRIGGER trg_ai_sales_audit
+AFTER INSERT ON sales
+FOR EACH ROW
+BEGIN
+    INSERT INTO sales_event_log (sale_id, event_type, customer_code, new_amount, new_status, actor_login, note)
+    VALUES (NEW.sale_id, 'INSERT', NEW.customer_code, NEW.amount, NEW.status, USER(), 'Sale inserted');
+END$$
+DELIMITER ;
+INSERT INTO sales (sale_date, customer_code, amount, status) VALUES ('2026-01-16', 'C005', 200, 'DRAFT');
+SELECT event_id, sale_id, event_type, customer_code, new_amount, actor_login FROM sales_event_log;`,
+
+    bu_au_update: `DROP TRIGGER IF EXISTS trg_bu_sales_guard;
+DROP TRIGGER IF EXISTS trg_au_sales_audit;
+DELIMITER $$
+CREATE TRIGGER trg_bu_sales_guard BEFORE UPDATE ON sales FOR EACH ROW
+BEGIN
+    IF OLD.status = 'POSTED' AND NEW.status = 'DRAFT' THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Cannot revert POSTED sale to DRAFT';
+    END IF;
+END$$
+CREATE TRIGGER trg_au_sales_audit AFTER UPDATE ON sales FOR EACH ROW
+BEGIN
+    IF NOT (OLD.amount <=> NEW.amount) OR NOT (OLD.status <=> NEW.status) THEN
+        INSERT INTO sales_change_log (sale_id, actor_login, old_amount, new_amount, old_status, new_status)
+        VALUES (NEW.sale_id, USER(), OLD.amount, NEW.amount, OLD.status, NEW.status);
+    END IF;
+END$$
+DELIMITER ;
+INSERT INTO sales (sale_date, customer_code, amount, status) VALUES ('2026-02-01', 'UPD01', 100, 'DRAFT');
+UPDATE sales SET amount = 150, status = 'POSTED' WHERE customer_code = 'UPD01';
+SELECT * FROM sales_change_log;`,
+
+    bd_ad_delete: `DROP TRIGGER IF EXISTS trg_bd_sales_protect;
+DROP TRIGGER IF EXISTS trg_ad_sales_archive;
+DELIMITER $$
+CREATE TRIGGER trg_bd_sales_protect BEFORE DELETE ON sales FOR EACH ROW
+BEGIN
+    IF OLD.status = 'POSTED' THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Posted sales cannot be deleted'; END IF;
+END$$
+CREATE TRIGGER trg_ad_sales_archive AFTER DELETE ON sales FOR EACH ROW
+BEGIN
+    INSERT INTO deleted_sales_archive (original_sale_id, sale_date, customer_code, amount, status, deleted_by)
+    VALUES (OLD.sale_id, OLD.sale_date, OLD.customer_code, OLD.amount, OLD.status, USER());
+END$$
+DELIMITER ;
+INSERT INTO sales (sale_date, customer_code, amount, status) VALUES ('2026-02-05', 'DEL01', 90, 'DRAFT');
+DELETE FROM sales WHERE customer_code = 'DEL01';
+SELECT * FROM deleted_sales_archive;`,
+
+    multi_order: `DROP TRIGGER IF EXISTS trg_bi_norm;
+DROP TRIGGER IF EXISTS trg_bi_audit;
+DROP TRIGGER IF EXISTS trg_bi_first;
+DELIMITER $$
+CREATE TRIGGER trg_bi_norm BEFORE INSERT ON sales FOR EACH ROW SET NEW.customer_code = UPPER(TRIM(NEW.customer_code))$$
+CREATE TRIGGER trg_bi_audit BEFORE INSERT ON sales FOR EACH ROW FOLLOWS trg_bi_norm
+BEGIN INSERT INTO sales_event_log (event_type, customer_code, note) VALUES ('BI_2', NEW.customer_code, 'After norm'); END$$
+CREATE TRIGGER trg_bi_first BEFORE INSERT ON sales FOR EACH ROW PRECEDES trg_bi_norm
+BEGIN IF NEW.sale_date IS NULL THEN SET NEW.sale_date = '2026-03-01'; END IF; END$$
+DELIMITER ;
+SELECT TRIGGER_NAME, ACTION_TIMING, EVENT_MANIPULATION, ACTION_ORDER FROM INFORMATION_SCHEMA.TRIGGERS ORDER BY ACTION_ORDER;`,
+
+    truncate_demo: `INSERT INTO sales (sale_date, customer_code, amount, status) VALUES ('2026-02-10', 'TR1', 50, 'DRAFT');
+TRUNCATE TABLE sales;
+SELECT COUNT(*) AS salesCount FROM sales;`
+  };
+
+  async function initEngine() {
+    const badge = document.getElementById("engineBadge");
+    try {
+      if (typeof initSqlJs === "function") {
+        SQL_WASM = await initSqlJs({ locateFile: f => `https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/${f}` });
+        pgSession = new TriggerLabSession();
+        badge.className = "badge badge-green";
+        badge.textContent = "Engine: SQLite WASM + Row-Level Trigger Engine (Sẵn sàng)";
+        renderInspector();
+        return;
+      }
+      throw new Error("sql.js unavailable");
+    } catch (e) {
+      badge.className = "badge badge-amber";
+      badge.textContent = "Engine: Offline (Không tải được sql.js WASM CDN)";
+      renderInspector();
+    }
+  }
+
+  function renderTablePreview(db, sql) {
+    const r = db.exec(sql);
+    if (!r || r.length === 0 || r[0].values.length === 0) return '<div style="color:var(--muted);font-size:12.5px;">(0 dòng)</div>';
+    const ths = r[0].columns.map(c => `<th>${escapeHtml(c)}</th>`).join("");
+    const trs = r[0].values.map(row => `<tr>${row.map(v => `<td>${v === null ? "<i>NULL</i>" : escapeHtml(v)}</td>`).join("")}</tr>`).join("");
+    return `<div class="table-scroll" style="margin:4px 0;"><table class="data-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>`;
+  }
+
+  function renderInspector() {
+    const trgs = pgSession ? pgSession.triggers : [];
+    document.getElementById("trgCountBadge").textContent = `${trgs.length} Trigger${trgs.length === 1 ? "" : "s"}`;
+
+    const pTrg = document.getElementById("panelTrg");
+    const trace = pgSession ? pgSession.executionTrace.slice(-8).reverse() : [];
+    const trgHtml = trgs.length === 0
+      ? '<div class="callout callout-info" style="margin:0 0 10px;">Chưa có Trigger nào trong <code>trigger_lab</code>.</div>'
+      : `<div class="table-scroll" style="margin:0 0 10px;"><table class="data-table"><thead><tr><th>Trigger</th><th>Timing</th><th>Event</th><th>Order</th></tr></thead><tbody>${trgs.map(t => `<tr><td><strong>${escapeHtml(t.name)}</strong></td><td><span class="badge badge-amber">${t.timing}</span></td><td><span class="badge badge-blue">${t.event}</span></td><td>${t.positionOrder}</td></tr>`).join("")}</tbody></table></div>`;
+    const traceHtml = `<strong style="font-size:12.5px;">Nhật ký kích hoạt Trigger (Execution Trace):</strong><div style="background:#f8fafc;border:1px solid var(--line);border-radius:6px;padding:8px;margin-top:4px;font-family:monospace;font-size:12px;max-height:140px;overflow:auto;">${trace.length ? trace.map(x => `<div>⚡ ${escapeHtml(x)}</div>`).join("") : '<span style="color:var(--muted)">(Chưa có sự kiện DML nào kích hoạt)</span>'}</div>`;
+    pTrg.innerHTML = trgHtml + traceHtml;
+
+    if (pgSession && pgSession.db) {
+      document.getElementById("panelSales").innerHTML = renderTablePreview(pgSession.db, "SELECT sale_id, sale_date, customer_code, amount, status FROM sales ORDER BY sale_id;");
+      document.getElementById("panelSummary").innerHTML = renderTablePreview(pgSession.db, "SELECT sale_date, sale_count, total_amount FROM daily_sales_summary ORDER BY sale_date;");
+      document.getElementById("panelLogs").innerHTML =
+        "<strong style='font-size:12px;'>sales_event_log</strong>" + renderTablePreview(pgSession.db, "SELECT event_id, sale_id, event_type, customer_code, new_amount, note FROM sales_event_log ORDER BY event_id DESC LIMIT 6;") +
+        "<strong style='font-size:12px;'>sales_change_log</strong>" + renderTablePreview(pgSession.db, "SELECT change_id, sale_id, old_amount, new_amount, old_status, new_status FROM sales_change_log ORDER BY change_id DESC LIMIT 6;") +
+        "<strong style='font-size:12px;'>deleted_sales_archive</strong>" + renderTablePreview(pgSession.db, "SELECT archive_id, original_sale_id, customer_code, amount, status FROM deleted_sales_archive ORDER BY archive_id DESC LIMIT 6;");
+    }
+  }
+
+  function renderTaskNav() {
+    const sb = document.getElementById("taskSidebarList");
+    const sel = document.getElementById("taskSelector");
+    sb.innerHTML = TASKS.map(t => {
+      const solved = (state.taskScores[t.id] || 0) === t.points;
+      const active = t.id === state.activeTaskId;
+      return `<button type="button" class="task-pill ${active ? "active" : ""} ${solved ? "solved" : ""}" data-tid="${t.id}"><span>${solved ? "✓" : "○"} Bài ${t.id}: ${escapeHtml(t.title)}</span><span class="badge ${solved ? "badge-green" : "badge-blue"}">${state.taskScores[t.id] || 0}/${t.points}</span></button>`;
+    }).join("");
+    sb.querySelectorAll(".task-pill").forEach(b => b.addEventListener("click", () => loadTask(parseInt(b.dataset.tid, 10))));
+    sel.innerHTML = TASKS.map(t => `<option value="${t.id}">${(state.taskScores[t.id] || 0) === t.points ? "✓ " : ""}Bài ${t.id}: ${t.title} (${state.taskScores[t.id] || 0}/${t.points}đ)</option>`).join("");
+    sel.value = state.activeTaskId;
+  }
+
+  function loadTask(id) {
+    const t = TASKS.find(x => x.id === id);
+    if (!t) return;
+    state.activeTaskId = id;
+    renderTaskNav();
+    document.getElementById("taskGroupBadge").textContent = t.group;
+    document.getElementById("taskTitle").textContent = `Bài ${t.id}: ${t.title}`;
+    document.getElementById("taskDesc").innerHTML = t.desc;
+    document.getElementById("taskSqlInput").value = `-- Bài ${t.id}: ${t.title}\n`;
+    const sc = state.taskScores[t.id] || 0;
+    const b = document.getElementById("taskScoreBadge");
+    b.textContent = `${sc} / ${t.points}đ`;
+    b.className = sc === t.points ? "badge badge-green" : "badge badge-blue";
+    document.getElementById("taskHintBox").style.display = "none";
+    document.getElementById("taskFeedback").style.display = "none";
+    document.getElementById("taskOutputBox").innerHTML = "Viết câu lệnh SQL và nhấn <strong>▶ Chạy thử</strong> hoặc <strong>✔ Chấm bài</strong>.";
+  }
+
+  function runTaskInSandbox(grade) {
+    const t = TASKS.find(x => x.id === state.activeTaskId);
+    if (!t || !SQL_WASM) return;
+    const sql = document.getElementById("taskSqlInput").value;
+    const fb = document.getElementById("taskFeedback");
+    const outBox = document.getElementById("taskOutputBox");
+    const sb = new TriggerLabSession();
+
+    try {
+      if (t.setupSql) sb.executeAll(t.setupSql);
+
+      if (t.customRun && grade) {
+        const v = t.customRun(sql, sb);
+        fb.style.display = "block";
+        if (v.pass) {
+          fb.className = "task-status success";
+          fb.innerHTML = `<strong>🎉 Đạt điểm tối đa! (+${t.points}đ)</strong><br>${escapeHtml(v.msg)}`;
+          outBox.innerHTML = `<div class="stmt-msg ok">${escapeHtml(v.msg)}</div>`;
+          state.taskScores[t.id] = t.points;
+          saveState(); updateScoreUI(); renderTaskNav();
+          document.getElementById("taskScoreBadge").textContent = `${t.points} / ${t.points}đ`;
+          document.getElementById("taskScoreBadge").className = "badge badge-green";
+        } else {
+          fb.className = "task-status fail";
+          fb.innerHTML = `<strong>❌ Chưa đạt:</strong> ${escapeHtml(v.msg)}`;
+        }
+        return;
+      }
+
+      const res = sb.executeAll(sql);
+      outBox.innerHTML = renderResultHtml(res);
+      if (grade) {
+        const v = t.validate(sql, sb, res);
+        fb.style.display = "block";
+        if (v.pass) {
+          fb.className = "task-status success";
+          fb.innerHTML = `<strong>🎉 Đạt điểm tối đa! (+${t.points}đ)</strong><br>${escapeHtml(v.msg)}`;
+          state.taskScores[t.id] = t.points;
+          saveState(); updateScoreUI(); renderTaskNav();
+          document.getElementById("taskScoreBadge").textContent = `${t.points} / ${t.points}đ`;
+          document.getElementById("taskScoreBadge").className = "badge badge-green";
+        } else {
+          fb.className = "task-status fail";
+          fb.innerHTML = `<strong>❌ Chưa đạt:</strong> ${escapeHtml(v.msg)}`;
+        }
+      } else {
+        fb.style.display = "block";
+        fb.className = "task-status info";
+        fb.innerHTML = "Chạy thử trong Sandbox thành công. Nhấn <strong>✔ Chấm bài</strong> để ghi nhận điểm.";
+      }
+    } catch (e) {
+      if (e.message === "EMPTY_SQL") {
+        fb.style.display = "block"; fb.className = "task-status info"; fb.innerHTML = "Vui lòng nhập câu lệnh SQL."; return;
+      }
+      outBox.innerHTML = `<div class="stmt-msg err">${escapeHtml(e.message)}</div>`;
+      fb.style.display = "block"; fb.className = "task-status fail"; fb.innerHTML = `<strong>Lỗi SQL:</strong> ${escapeHtml(e.message)}`;
+    } finally {
+      if (sb.db) { try { sb.db.close(); } catch (e) {} }
+    }
+  }
+
+  function renderQuizzes() {
+    const c = document.getElementById("quizContainer");
+    c.innerHTML = QUIZZES.map((q, idx) => {
+      const sc = state.quizScores[q.id] || 0;
+      const sel = state.quizSelected[q.id];
+      const opts = q.opts.map((opt, oIdx) => {
+        let cls = "";
+        if (sel !== undefined) { if (oIdx === q.ans) cls = "correct"; else if (oIdx === sel) cls = "wrong"; }
+        return `<label class="quiz-label ${cls}" data-qid="${q.id}" data-oidx="${oIdx}"><input type="radio" name="quiz_${q.id}" value="${oIdx}" ${sel === oIdx ? "checked" : ""} style="margin-top:3px;"><span>${escapeHtml(opt)}</span></label>`;
+      }).join("");
+      const fbHtml = sel !== undefined
+        ? (sel === q.ans ? `<div class="quiz-feedback callout-success" style="display:block;"><strong>Chính xác! (+4đ)</strong> ${escapeHtml(q.exp)}</div>` : `<div class="quiz-feedback callout-danger" style="display:block;"><strong>Chưa đúng!</strong> ${escapeHtml(q.exp)}</div>`)
+        : "";
+      return `<div class="quiz-item" id="quizItem_${q.id}"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span class="badge badge-purple">Câu ${idx + 1} / ${QUIZZES.length}</span><span class="badge ${sc > 0 ? "badge-green" : "badge-blue"}">${sc} / 4đ</span></div><div class="quiz-title">${escapeHtml(q.q)}</div><div class="quiz-options">${opts}</div>${fbHtml}</div>`;
+    }).join("");
+    c.querySelectorAll(".quiz-label").forEach(lbl => {
+      lbl.addEventListener("click", () => {
+        const qid = parseInt(lbl.dataset.qid, 10), oidx = parseInt(lbl.dataset.oidx, 10);
+        state.quizSelected[qid] = oidx;
+        state.quizScores[qid] = (oidx === QUIZZES.find(x => x.id === qid).ans) ? 4 : 0;
+        saveState(); updateScoreUI(); renderQuizzes();
+      });
+    });
+  }
+
+  function calcScores() {
+    const sqlScore = TASKS.reduce((s, t) => s + (state.taskScores[t.id] || 0), 0);
+    const quizScore = QUIZZES.reduce((s, q) => s + (state.quizScores[q.id] || 0), 0);
+    return { sqlScore, quizScore, grandTotal: sqlScore + quizScore };
+  }
+
+  function updateScoreUI() {
+    const { sqlScore, quizScore, grandTotal } = calcScores();
+    document.getElementById("navScoreDisplay").textContent = `${grandTotal} / 100`;
+    document.getElementById("navScorePill").className = grandTotal >= 80 ? "score-badge-nav done" : "score-badge-nav";
+    document.getElementById("progressBarFill").style.width = `${grandTotal}%`;
+    document.getElementById("taskTotalBadge").textContent = `${sqlScore} / 60đ`;
+    document.getElementById("quizTotalBadge").textContent = `Trắc nghiệm: ${quizScore} / 40đ`;
+    document.getElementById("certSqlScore").textContent = `${sqlScore} / 60`;
+    document.getElementById("certQuizScore").textContent = `${quizScore} / 40`;
+    document.getElementById("certGrandScore").textContent = `${grandTotal} / 100 (${grandTotal}%)`;
+  }
+
+  function saveState() {
+    state.studentName = document.getElementById("studentName").value;
+    state.studentId = document.getElementById("studentId").value;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) state = { ...state, ...JSON.parse(raw) };
+      document.getElementById("studentName").value = state.studentName || "";
+      document.getElementById("studentId").value = state.studentId || "";
+    } catch (e) {}
+  }
+
+  function exportCsv() {
+    const name = (document.getElementById("studentName").value || "N/A").trim();
+    const id = (document.getElementById("studentId").value || "N/A").trim();
+    const { grandTotal } = calcScores();
+    let csv = "STT,Danh mục,Nội dung,Điểm đạt,Điểm tối đa\n";
+    TASKS.forEach((t, i) => { csv += `${i + 1},Thực hành Trigger,"Bài ${t.id}: ${t.title.replace(/"/g, '""')}",${state.taskScores[t.id] || 0},${t.points}\n`; });
+    QUIZZES.forEach((q, i) => { csv += `${i + 16},Trắc nghiệm Trigger,"Câu ${i + 1}: ${q.q.replace(/"/g, '""')}",${state.quizScores[q.id] || 0},4\n`; });
+    csv += `\nTỔNG KẾT,,${name} (${id}),${grandTotal},100\n`;
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+    a.download = `Ket_qua_Lab_MySQL_Triggers_${id.replace(/\s+/g, "_")}.csv`; a.click();
+  }
+
+  function generateCertPng() {
+    const name = (document.getElementById("studentName").value || "HỌC VIÊN DBMS").trim().toUpperCase();
+    const id = (document.getElementById("studentId").value || "STUDENT-ID").trim().toUpperCase();
+    const { sqlScore, quizScore, grandTotal } = calcScores();
+    const canvas = document.getElementById("certCanvas");
+    canvas.style.display = "block";
+    const ctx = canvas.getContext("2d");
+    ctx.save(); ctx.setTransform(2, 0, 0, 2, 0, 0);
+    const w = 1200, h = 750;
+    const grad = ctx.createLinearGradient(0, 0, w, h); grad.addColorStop(0, "#ffffff"); grad.addColorStop(1, "#fffbeb");
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "#7c2d12"; ctx.lineWidth = 14; ctx.strokeRect(20, 20, w - 40, h - 40);
+    ctx.strokeStyle = "#d97706"; ctx.lineWidth = 3; ctx.strokeRect(34, 34, w - 68, h - 68);
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#7c2d12"; ctx.font = "bold 22px system-ui, sans-serif";
+    ctx.fillText("HỆ QUẢN TRỊ CƠ SỞ DỮ LIỆU • MYSQL PROGRAMMABILITY", w / 2, 95);
+    ctx.fillStyle = "#b45309"; ctx.font = "bold 15px system-ui, sans-serif";
+    ctx.fillText("CHỨNG NHẬN HOÀN THÀNH LAB TƯƠNG TÁC TỰ CHẤM", w / 2, 130);
+    ctx.fillStyle = "#0f172a"; ctx.font = "900 42px system-ui, sans-serif";
+    ctx.fillText("MYSQL ROW-LEVEL TRIGGERS LAB", w / 2, 195);
+    ctx.fillStyle = "#64748b"; ctx.font = "18px system-ui, sans-serif";
+    ctx.fillText("Xác nhận học viên đã hoàn thành thực hành BEFORE/AFTER Triggers, Validation, Audit & Multiple Triggers:", w / 2, 245);
+    ctx.fillStyle = "#b45309"; ctx.font = "bold 38px system-ui, sans-serif"; ctx.fillText(name, w / 2, 315);
+    ctx.fillStyle = "#334155"; ctx.font = "bold 19px system-ui, sans-serif"; ctx.fillText(`MÃ SỐ SINH VIÊN: ${id}`, w / 2, 355);
+    ctx.fillStyle = grandTotal >= 80 ? "#15803d" : "#b45309"; ctx.font = "bold 28px system-ui, sans-serif";
+    ctx.fillText(`TỔNG ĐIỂM: ${grandTotal} / 100 (${grandTotal}%)`, w / 2, 432);
+    ctx.fillStyle = "#475569"; ctx.font = "17px system-ui, sans-serif";
+    ctx.fillText(`Thực hành SQL Trigger: ${sqlScore}/60 điểm   •   Trắc nghiệm: ${quizScore}/40 điểm`, w / 2, 468);
+    const hash = "TRG-" + Math.random().toString(36).substring(2, 8).toUpperCase() + "-" + Date.now().toString(36).toUpperCase();
+    ctx.textAlign = "left"; ctx.font = "15px system-ui, sans-serif";
+    ctx.fillText(`Ngày cấp: ${new Date().toLocaleDateString("vi-VN")}`, 100, 575);
+    ctx.fillText(`Mã xác thực: ${hash}`, 100, 605);
+    ctx.textAlign = "right"; ctx.fillStyle = "#7c2d12"; ctx.font = "bold 16px system-ui, sans-serif";
+    ctx.fillText("DBMS COURSE LAB SYSTEM", w - 100, 575);
+    ctx.restore();
+    setTimeout(() => {
+      const a = document.createElement("a"); a.download = `Chung_Nhan_MySQL_Triggers_${id.replace(/\s+/g, "_")}.png`;
+      a.href = canvas.toDataURL("image/png"); a.click();
+    }, 80);
+  }
+
+  function setupEvents() {
+    const tabs = [["tabTrgBtn", "panelTrg"], ["tabSalesBtn", "panelSales"], ["tabSummaryBtn", "panelSummary"], ["tabLogsBtn", "panelLogs"]];
+    tabs.forEach(([bId, pId]) => {
+      document.getElementById(bId).addEventListener("click", () => {
+        tabs.forEach(([b, p]) => {
+          document.getElementById(b).classList.toggle("active", b === bId);
+          document.getElementById(p).style.display = p === pId ? "block" : "none";
+        });
+      });
+    });
+
+    document.querySelectorAll(".pg-preset").forEach(b => {
+      b.addEventListener("click", () => { if (PRESETS[b.dataset.preset]) document.getElementById("playgroundSql").value = PRESETS[b.dataset.preset]; });
+    });
+    document.getElementById("btnPlaygroundRun").addEventListener("click", () => {
+      if (!pgSession || !pgSession.db) return;
+      try {
+        const res = pgSession.executeAll(document.getElementById("playgroundSql").value);
+        document.getElementById("playgroundOutput").innerHTML = renderResultHtml(res);
+      } catch (e) {
+        document.getElementById("playgroundOutput").innerHTML = `<div class="stmt-msg err">${escapeHtml(e.message)}</div>`;
+      }
+      renderInspector();
+    });
+    document.getElementById("btnPlaygroundReset").addEventListener("click", () => {
+      if (pgSession) {
+        pgSession.reset(); renderInspector();
+        document.getElementById("playgroundOutput").innerHTML = '<div class="stmt-msg ok">Đã reset schema trigger_lab và xóa toàn bộ trigger.</div>';
+      }
+    });
+
+    document.getElementById("taskSelector").addEventListener("change", e => loadTask(parseInt(e.target.value, 10)));
+    document.getElementById("prevTaskBtn").addEventListener("click", () => { if (state.activeTaskId > 1) loadTask(state.activeTaskId - 1); });
+    document.getElementById("nextTaskBtn").addEventListener("click", () => { if (state.activeTaskId < TASKS.length) loadTask(state.activeTaskId + 1); });
+    document.getElementById("runTaskBtn").addEventListener("click", () => runTaskInSandbox(false));
+    document.getElementById("checkTaskBtn").addEventListener("click", () => runTaskInSandbox(true));
+    document.getElementById("hintTaskBtn").addEventListener("click", () => {
+      const t = TASKS.find(x => x.id === state.activeTaskId);
+      const box = document.getElementById("taskHintBox");
+      if (box.style.display === "none") { box.style.display = "block"; box.innerHTML = `<strong>💡 Gợi ý:</strong> ${escapeHtml(t.hint)}<pre class="codebox">${escapeHtml(t.solution)}</pre>`; }
+      else box.style.display = "none";
+    });
+    document.getElementById("resetTaskBtn").addEventListener("click", () => {
+      const t = TASKS.find(x => x.id === state.activeTaskId);
+      if (t) document.getElementById("taskSqlInput").value = `-- Bài ${t.id}: ${t.title}\n`;
+    });
+
+    document.getElementById("studentName").addEventListener("input", saveState);
+    document.getElementById("studentId").addEventListener("input", saveState);
+    document.getElementById("generateCertBtn").addEventListener("click", generateCertPng);
+    document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
+    document.getElementById("resetAllProgressBtn").addEventListener("click", () => {
+      if (confirm("Xóa toàn bộ điểm và tiến độ làm bài?")) {
+        state.taskScores = {}; state.quizScores = {}; state.quizSelected = {};
+        saveState(); updateScoreUI(); loadTask(1); renderQuizzes();
+      }
+    });
+
+    document.addEventListener("keydown", e => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        if (document.activeElement === document.getElementById("playgroundSql")) { e.preventDefault(); document.getElementById("btnPlaygroundRun").click(); }
+        else if (document.activeElement === document.getElementById("taskSqlInput")) { e.preventDefault(); runTaskInSandbox(true); }
+      }
+    });
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    loadState();
+    loadTask(state.activeTaskId || 1);
+    renderQuizzes();
+    updateScoreUI();
+    setupEvents();
+    initEngine();
+  });
+})();
+</script>
+</body>
+</html>
