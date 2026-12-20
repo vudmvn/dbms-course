@@ -1,666 +1,33 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bài 2: Kiến trúc Hệ quản trị Cơ sở dữ liệu (DBMS Architecture) | DBMS Interactive</title>
-<meta name="description" content="Khám phá sự tiến hóa của kiến trúc hệ thống DBMS: từ 1-Tier nhúng, 2-Tier Client-Server, 3-Tier Web hiện đại đến N-Tier phân tán chịu tải cao qua sơ đồ, phân tích bảo mật & ví dụ thực tế.">
-<style>
-:root {
-  --bg: #f5f8fc;
-  --panel: #ffffff;
-  --line: #dce4f0;
-  --ink: #17263c;
-  --muted: #627289;
-  --blue: #1c52b8;
-  --blue-sub: #edf3fe;
-  --green: #0f845a;
-  --green-sub: #e9f7f1;
-  --amber: #b45309;
-  --amber-sub: #fef3c7;
-  --red: #c02b2b;
-  --red-sub: #fdf2f2;
-  --shadow: 0 8px 24px rgba(18, 38, 63, 0.06);
-}
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body {
-  margin: 0;
-  color: var(--ink);
-  background: var(--bg);
-  font: 15px/1.6 system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
-}
-a { color: var(--blue); text-decoration: none; }
-button, input { font: inherit; }
-
-.wrap {
-  max-width: 980px;
-  margin: auto;
-  padding: 0 20px;
-}
-
-/* Hero Banner */
-.hero {
-  background: linear-gradient(112deg, #112b53 0%, #204ea8 100%);
-  color: #fff;
-  padding: 32px 0 28px;
-}
-.eyebrow {
-  font-size: 11.5px;
-  letter-spacing: 0.12em;
-  font-weight: 750;
-  opacity: 0.88;
-  text-transform: uppercase;
-}
-.hero h1 {
-  font-size: clamp(24px, 4vw, 36px);
-  line-height: 1.2;
-  margin: 8px 0 10px;
-}
-.hero p {
-  margin: 0;
-  max-width: 820px;
-  color: #e4eeff;
-  font-size: 14.5px;
-}
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 14px;
-}
-.tags span {
-  padding: 3px 10px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 20px;
-  font-size: 12px;
-}
-
-/* Sticky Score & Progress Bar */
-.sticky-bar {
-  background: rgba(255, 255, 255, 0.96);
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  border-bottom: 1px solid var(--line);
-  backdrop-filter: blur(8px);
-  padding: 12px 0;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.03);
-}
-.scorecard {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  flex-wrap: wrap;
-}
-.student-inputs {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-.student-inputs input {
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  padding: 7px 10px;
-  font-size: 13.5px;
-  color: var(--ink);
-  background: #fff;
-}
-.student-inputs input:focus {
-  outline: 2px solid var(--blue);
-}
-.stats-group {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-.stat-pill {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13.5px;
-  background: var(--blue-sub);
-  padding: 5px 11px;
-  border-radius: 20px;
-  color: #1a428a;
-  font-weight: 600;
-}
-.stat-pill.success {
-  background: var(--green-sub);
-  color: var(--green);
-}
-.btn-group {
-  display: flex;
-  gap: 7px;
-  flex-wrap: wrap;
-}
-button {
-  cursor: pointer;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  padding: 7px 13px;
-  font-weight: 650;
-  font-size: 13px;
-  transition: all 0.15s ease;
-}
-button:hover:not(:disabled) { filter: brightness(0.96); }
-button:disabled { opacity: 0.45; cursor: not-allowed; }
-.btn-primary { background: var(--blue); color: #fff; }
-.btn-secondary { background: #fff; border-color: #cbd5e1; color: var(--ink); }
-.btn-success { background: var(--green); color: #fff; }
-.btn-danger { background: #fff4f2; border-color: #fca5a5; color: var(--red); }
-
-.progress-track {
-  height: 6px;
-  background: #e2e8f0;
-  border-radius: 10px;
-  overflow: hidden;
-  margin-top: 10px;
-}
-.progress-fill {
-  height: 100%;
-  width: 0%;
-  background: linear-gradient(90deg, #1c52b8, #0f845a);
-  transition: width 0.4s ease;
-}
-
-/* Stage Stepper Breadcrumb */
-.stage-nav {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding: 14px 0 6px;
-  scrollbar-width: thin;
-}
-.nav-pill {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: 20px;
-  border: 1px solid var(--line);
-  background: #fff;
-  font-size: 12.5px;
-  font-weight: 650;
-  color: var(--muted);
-  white-space: nowrap;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-.nav-pill.active {
-  border-color: var(--blue);
-  color: var(--blue);
-  background: var(--blue-sub);
-}
-.nav-pill.completed {
-  border-color: var(--green);
-  color: var(--green);
-  background: var(--green-sub);
-}
-.nav-pill.locked {
-  opacity: 0.55;
-  cursor: not-allowed;
-  background: #f1f5f9;
-}
-
-/* Stages Content */
-main { padding: 24px 0 40px; }
-
-.stage {
-  border: 1px solid var(--line);
-  background: var(--panel);
-  border-radius: 16px;
-  padding: 24px;
-  margin-bottom: 24px;
-  position: relative;
-  transition: all 0.3s ease;
-  box-shadow: var(--shadow);
-}
-.stage.active {
-  border-left: 6px solid var(--blue);
-}
-.stage.completed {
-  border-left: 6px solid var(--green);
-}
-.stage.locked {
-  background: #fbfcfe;
-}
-.stage.locked .stage-content {
-  filter: blur(4px);
-  opacity: 0.22;
-  pointer-events: none;
-  user-select: none;
-}
-
-/* Stage Lock Banner */
-.stage-lock-banner {
-  display: none;
-}
-.stage.locked .stage-lock-banner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid #cbd5e1;
-  border-radius: 14px;
-  padding: 22px 30px;
-  box-shadow: 0 10px 32px rgba(15, 30, 60, 0.12);
-  z-index: 5;
-  text-align: center;
-  max-width: 90%;
-  width: 420px;
-}
-.stage-lock-banner .lock-icon {
-  font-size: 32px;
-  margin-bottom: 8px;
-}
-.stage-lock-banner h3 {
-  margin: 0 0 6px;
-  font-size: 17px;
-  color: #1e293b;
-}
-.stage-lock-banner p {
-  margin: 0;
-  font-size: 13.5px;
-  color: var(--muted);
-}
-
-/* Stage Header */
-.stage-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 14px;
-  margin-bottom: 18px;
-}
-.stage-head h2 {
-  font-size: 19px;
-  margin: 0;
-  color: var(--ink);
-}
-.stage-badge {
-  font-size: 12px;
-  padding: 4px 10px;
-  border-radius: 14px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.stage-badge.locked { background: #f1f5f9; color: #64748b; }
-.stage-badge.in-progress { background: var(--blue-sub); color: var(--blue); }
-.stage-badge.done { background: var(--green-sub); color: var(--green); }
-
-/* Concept box */
-.concept-box {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 16px 18px;
-  margin-bottom: 22px;
-  font-size: 14.5px;
-}
-.concept-box h4 {
-  margin: 0 0 10px;
-  font-size: 15px;
-  color: #1e3a6e;
-}
-.concept-box ul, .concept-box ol {
-  margin: 0;
-  padding-left: 20px;
-}
-.concept-box li {
-  margin-bottom: 6px;
-}
-.notice {
-  margin-top: 12px;
-  padding: 10px 14px;
-  border-radius: 8px;
-  background: var(--blue-sub);
-  border-left: 4px solid var(--blue);
-  font-size: 13.5px;
-  color: #1e3a6e;
-}
-.notice.ok {
-  background: var(--green-sub);
-  border-left-color: var(--green);
-  color: #0b593a;
-}
-.grid-2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-@media(max-width: 640px) {
-  .grid-2 { grid-template-columns: 1fr; }
-}
-.card-mini {
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  padding: 11px 13px;
-  font-size: 13.5px;
-}
-
-/* Enhanced Media & Figures */
-.stage-figure {
-  margin: 18px 0 20px;
-  background: #ffffff;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 14px;
-  box-shadow: 0 4px 14px rgba(15, 30, 60, 0.05);
-  text-align: center;
-}
-.stage-img {
-  max-width: 100%;
-  max-height: 480px;
-  height: auto;
-  border-radius: 8px;
-  display: block;
-  margin: 0 auto;
-  object-fit: contain;
-}
-figcaption {
-  margin-top: 10px;
-  font-size: 13px;
-  color: #475569;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
-figcaption::before {
-  content: "📊 ";
-}
-
-/* Callouts */
-.callout {
-  border-radius: 10px;
-  padding: 12px 16px;
-  margin: 14px 0;
-  font-size: 13.5px;
-  line-height: 1.55;
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-}
-.callout-icon {
-  font-size: 20px;
-  line-height: 1;
-  flex-shrink: 0;
-}
-.callout.tip {
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
-  border-left: 5px solid #16a34a;
-  color: #14532d;
-}
-.callout.warn {
-  background: #fffbeb;
-  border: 1px solid #fde68a;
-  border-left: 5px solid #d97706;
-  color: #78350f;
-}
-.callout.info {
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  border-left: 5px solid #2563eb;
-  color: #1e3a8a;
-}
-
-/* Comparison Table */
-.compare-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin: 16px 0;
-  font-size: 13.5px;
-  background: #fff;
-  border-radius: 10px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  box-shadow: 0 2px 8px rgba(0,0,0,0.03);
-}
-.compare-table th {
-  background: #1e3a6e;
-  color: #fff;
-  padding: 10px 14px;
-  text-align: left;
-  font-weight: 650;
-}
-.compare-table td {
-  padding: 10px 14px;
-  border-bottom: 1px solid #eef2f7;
-  vertical-align: top;
-}
-.compare-table tr:last-child td {
-  border-bottom: none;
-}
-.compare-table tr:nth-child(even) td {
-  background: #f8fafc;
-}
-.compare-table tr:hover td {
-  background: #f1f5f9;
-}
-
-/* Codebox */
-.codebox {
-  background: #0f172a;
-  color: #e2e8f0;
-  border-radius: 10px;
-  padding: 14px 16px;
-  margin: 14px 0;
-  font-family: Consolas, Monaco, "Courier New", monospace;
-  font-size: 13.5px;
-  line-height: 1.6;
-  overflow-x: auto;
-  border: 1px solid #334155;
-  box-shadow: inset 0 2px 6px rgba(0,0,0,0.3);
-}
-.codebox-title {
-  font-size: 11.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #94a3b8;
-  margin-bottom: 10px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid #334155;
-  display: flex;
-  justify-content: space-between;
-  font-family: system-ui, -apple-system, sans-serif;
-  font-weight: 650;
-}
-.codebox-code, .codebox pre {
-  margin: 0;
-  padding: 0;
-  font-family: inherit;
-  font-size: inherit;
-  line-height: inherit;
-  white-space: pre-wrap;
-  word-break: break-word;
-  overflow-x: auto;
-  color: inherit;
-  background: transparent;
-  border: none;
-}
-.codebox-code code, .codebox pre code {
-  font-family: inherit;
-  font-size: inherit;
-  color: inherit;
-  background: transparent;
-  padding: 0;
-}
-.codebox .kw { color: #38bdf8; font-weight: bold; }
-.codebox .tbl { color: #f472b6; }
-.codebox .str { color: #a3e635; }
-.codebox .cm { color: #64748b; font-style: italic; }
-.codebox .fn { color: #fbbf24; }
-
-/* Checkpoint Box */
-.checkpoint-box {
-  background: #fff;
-  border: 1.5px solid #cbd5e1;
-  border-radius: 12px;
-  padding: 20px;
-  margin-top: 18px;
-}
-.checkpoint-box.passed {
-  border-color: var(--green);
-  background: #fbfdfc;
-}
-.checkpoint-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 14px;
-}
-.checkpoint-title h3 {
-  margin: 0;
-  font-size: 16px;
-  color: #0f2d59;
-}
-.question-item {
-  border-top: 1px dashed #e2e8f0;
-  padding: 14px 0 10px;
-}
-.question-item:first-of-type {
-  border-top: none;
-  padding-top: 0;
-}
-.q-text {
-  font-weight: 650;
-  margin-bottom: 10px;
-  font-size: 14.5px;
-  color: #1e293b;
-}
-.options-list {
-  display: grid;
-  gap: 8px;
-}
-.option-label {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  background: #f8fafc;
-  border: 1px solid #cbd5e1;
-  border-radius: 9px;
-  padding: 10px 14px;
-  cursor: pointer;
-  font-size: 14px;
-  transition: all 0.15s;
-}
-.option-label:hover {
-  background: #f1f5f9;
-  border-color: #94a3b8;
-}
-.option-label input {
-  margin-top: 3px;
-  accent-color: var(--blue);
-}
-.option-label.selected {
-  background: var(--blue-sub);
-  border-color: var(--blue);
-  color: #0f3274;
-}
-.option-label.is-correct {
-  background: var(--green-sub) !important;
-  border-color: var(--green) !important;
-  color: #0b593a !important;
-  font-weight: 600;
-}
-.option-label.is-wrong {
-  background: var(--red-sub) !important;
-  border-color: var(--red) !important;
-  color: #991b1b !important;
-}
-.feedback-box {
-  display: none;
-  margin-top: 10px;
-  padding: 10px 14px;
-  border-radius: 8px;
-  font-size: 13.5px;
-}
-.feedback-box.show {
-  display: block;
-}
-.feedback-box.correct {
-  background: var(--green-sub);
-  color: #0b593a;
-  border-left: 4px solid var(--green);
-}
-.feedback-box.incorrect {
-  background: var(--red-sub);
-  color: #991b1b;
-  border-left: 4px solid var(--red);
-}
-
-/* Action buttons at stage bottom */
-.stage-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  margin-top: 18px;
-  padding-top: 12px;
-  border-top: 1px solid #e2e8f0;
-}
-
-/* Final Celebration Modal / Section */
-.congrats-card {
-  display: none;
-  background: linear-gradient(135deg, #0f4c81 0%, #0f845a 100%);
-  color: #fff;
-  border-radius: 16px;
-  padding: 30px;
-  text-align: center;
-  margin-top: 30px;
-  box-shadow: 0 12px 36px rgba(15, 132, 90, 0.2);
-}
-.congrats-card.show {
-  display: block;
-}
-.congrats-card h2 {
-  font-size: 26px;
-  margin: 0 0 10px;
-}
-.congrats-card p {
-  font-size: 15px;
-  margin: 0 0 20px;
-  color: #e2fdf1;
-}
-
-footer {
-  border-top: 1px solid var(--line);
-  padding: 20px 0 35px;
-  color: var(--muted);
-  font-size: 12.5px;
-  text-align: center;
-}
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 2: Kiến trúc Hệ thống DBMS (1/2/3/N-Tier) — Bài tập Tương tác | DBMS</title>
+<meta name="description" content="Bài học tương tác và phân tích tình huống Bài 2: Mô phỏng tải kết nối và bảo mật qua các kiến trúc 1-Tier, 2-Tier, 3-Tier, N-Tier cùng 8 câu hỏi đánh giá theo chặng.">
+<link rel="icon" href="../../../favicon.ico" type="image/x-icon">
+<link rel="stylesheet" href="../../../assets/interactive/dbms-interactive.css">
 </head>
 <body>
 
 <header class="hero">
   <div class="wrap">
-    <a href="../introduction.html" style="display:inline-flex;align-items:center;gap:6px;color:#93c5fd;font-size:12.5px;font-weight:600;text-decoration:none;margin-bottom:12px;background:rgba(255,255,255,0.08);padding:4px 10px;border-radius:6px;border:1px solid rgba(255,255,255,0.15)">← Trung tâm Bài học Nhập môn DBMS</a>
-    <div class="eyebrow">DBMS · HỆ THỐNG & KIẾN TRÚC · BÀI HỌC TƯƠNG TÁC THEO CHẶNG</div>
-    <h1>Bài 2: Kiến trúc Hệ quản trị Cơ sở dữ liệu (DBMS Architecture)</h1>
-    <p>Khám phá sự tiến hóa của kiến trúc hệ thống DBMS: từ 1-Tier nhúng, 2-Tier Client-Server, 3-Tier Web hiện đại đến N-Tier phân tán chịu tải cao qua sơ đồ, phân tích bảo mật & ví dụ thực tế.</p>
+    <div class="hero-nav-row">
+      <a href="../../../index.html" class="nav-pill-link">← Trang chủ Khóa học</a>
+      <a href="../introduction.html" class="nav-pill-link">← Trung tâm Chương 1</a>
+      <a href="dbms-system-architecture.md" class="nav-pill-link nav-pill-alt">📖 Giáo trình Lý thuyết (.md)</a>
+      <a href="slides/kien_truc_dbms_vi.pdf" class="nav-pill-link">📊 Slides VI (.pdf)</a>
+      <a href="slides/kien_truc_dbms_en.pdf" class="nav-pill-link">📊 Slides EN (.pdf)</a>
+    </div>
+    <div class="eyebrow">DBMS · KHỐI 01: TỔNG QUAN HỆ CSDL · MÔ PHỎNG &amp; PHÂN TÍCH KIẾN TRÚC</div>
+    <h1>Bài 2: Kiến trúc Triển khai Hệ thống DBMS (1/2/3/N-Tier)</h1>
+    <p>Hệ thống hóa ngắn gọn nguyên lý phân tầng theo 4 chặng (kèm liên kết tra cứu sâu về giáo trình <code>.md</code>), kết hợp <b>2 mô hình mô phỏng tải kết nối &amp; phân bổ trách nhiệm tầng</b> cùng <b>8 câu hỏi phân tích kiến trúc</b>.</p>
     <div class="tags">
-      <span>Tương tác từng phần</span>
-      <span>Khóa &amp; Mở chặng</span>
-      <span>Tự chấm điểm Quiz</span>
-      <span>Xuất báo cáo kết quả PNG</span>
-      <span>Lưu tiến trình Local</span>
+      <span>Tóm tắt Trọng tâm</span>
+      <span>Mô phỏng Tải Kết nối</span>
+      <span>8 Câu hỏi Phân tích (4 Chặng)</span>
+      <span>Đồng bộ Tiến độ Chương</span>
+      <span>Xuất Báo cáo PNG &amp; CSV</span>
     </div>
   </div>
 </header>
@@ -669,608 +36,418 @@ footer {
   <div class="wrap">
     <div class="scorecard">
       <div class="student-inputs">
-        <label for="studentId" style="font-size:12.5px;font-weight:700">Sinh viên:</label>
-        <input type="text" id="studentId" placeholder="MSSV (tùy chọn)" maxlength="30" style="width:130px">
-        <input type="text" id="studentName" placeholder="Họ và tên (tùy chọn)" maxlength="80" style="width:170px">
+        <label for="studentId">Sinh viên:</label>
+        <input type="text" id="studentId" placeholder="MSSV (tùy chọn)" maxlength="30">
+        <input type="text" id="studentName" placeholder="Họ và tên (tùy chọn)" maxlength="80">
       </div>
       <div class="stats-group">
         <div class="stat-pill" id="stageStat">Chặng: 0 / 4</div>
-        <div class="stat-pill" id="scoreStat">Điểm: 0 / 8</div>
+        <div class="stat-pill" id="scoreStat">Điểm: 0 / 8 (0%)</div>
       </div>
       <div class="btn-group">
-        <button class="btn-secondary" id="exportPng" title="Xuất kết quả báo cáo học tập ảnh PNG">Xuất PNG</button>
-        <button class="btn-secondary" id="exportCsv" title="Xuất kết quả chi tiết file CSV">Xuất CSV</button>
-        <button class="btn-danger" id="resetProg" title="Làm lại từ đầu">Làm lại</button>
+        <button class="btn-secondary" id="exportPng" type="button">📷 Xuất PNG</button>
+        <button class="btn-secondary" id="exportCsv" type="button">📊 Xuất CSV</button>
+        <button class="btn-danger" id="resetProg" type="button">🔄 Làm lại</button>
       </div>
     </div>
-    <div class="progress-track">
-      <div class="progress-fill" id="progressBar"></div>
-    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
     <div class="stage-nav" id="stageNav"></div>
   </div>
 </div>
 
-<main class="wrap" id="stagesContainer">
-  <!-- Stages injected by JS -->
-</main>
+<main class="wrap" id="stagesContainer"></main>
 
 <div class="wrap">
   <div class="congrats-card" id="congratsCard">
-    <h2>🎉 CHÚC MỪNG BẠN ĐÃ HOÀN THÀNH TẤT CẢ CÁC CHẶNG!</h2>
-    <p>Bạn đã xuất sắc vượt qua toàn bộ các nội dung và bài kiểm tra checkpoint của bài học.</p>
-    <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap">
-      <button class="btn-primary" style="background:#fff;color:#0f4c81;font-size:14.5px;padding:9px 18px" onclick="exportScorePNG()">Tải Báo cáo Kết quả (.PNG)</button>
-      <button class="btn-secondary" style="background:rgba(255,255,255,0.2);color:#fff;border-color:#fff;font-size:14.5px;padding:9px 18px" onclick="exportScoreCSV()">Xuất file điểm (.CSV)</button>
+    <h2>HOÀN THÀNH TOÀN BỘ NỘI DUNG BÀI HỌC</h2>
+    <p>Bạn đã hoàn thành các mô phỏng kiến trúc và trả lời chính xác cả 8 câu hỏi phân tích tình huống của Bài 2. Kết quả đã được đồng bộ với Trung tâm Chương 1.</p>
+    <div class="congrats-actions">
+      <button class="btn-primary" type="button" onclick="DBMSInteractive.exportScorePNG()">📷 Tải Báo cáo Kết quả (.PNG)</button>
+      <button class="btn-secondary" type="button" onclick="DBMSInteractive.exportScoreCSV()">📊 Xuất Bảng điểm (.CSV)</button>
+      <a href="../introduction.html" class="btn-link-hub">Xem Tiến độ tại Trung tâm Chương 1 →</a>
     </div>
   </div>
 </div>
 
 <footer>
   <div class="wrap">
-    DBMS Interactive Learning Series · 02-dbms-system-architecture. Bài 2: Kiến trúc Hệ quản trị Cơ sở dữ liệu (DBMS Architecture) · Khoa Công nghệ Thông tin
+    Hệ thống Học liệu Hệ quản trị Cơ sở dữ liệu (DBMS) · Khối 01 — Bài 02: DBMS System Architecture
   </div>
 </footer>
 
+<script src="../../../assets/interactive/dbms-interactive.js"></script>
 <script>
-const STAGES = [{"id": "stage-1", "num": 1, "title": "Chặng 1: Kiến trúc 1 Tầng (1-Tier / Standalone Architecture)", "takeaway": "Kiến trúc 1-Tier: Tích hợp toàn bộ UI, Logic và DB trên một máy trạm. Độ trễ = 0, ứng dụng tiêu biểu SQLite nhúng.", "summary": "\n        <h4>1.1. Bản chất của Kiến trúc 1-Tier</h4>\n        <p>Kiến trúc 1-Tier (Single-Tier Architecture) là mô hình đơn giản nhất, trong đó toàn bộ 3 thành phần cốt lõi: <b>Giao diện người dùng (UI)</b>, <b>Xử lý logic nghiệp vụ (Business Logic)</b> và <b>Hệ quản trị CSDL (Database Engine)</b> cùng nằm chung trên <i>một máy tính duy nhất</i>.</p>\n\n        <figure class=\"stage-figure\">\n            <img class=\"stage-img\" src=\"images/image-1.png\" alt=\"Kiến trúc 1-Tier Single Tier\">\n            <figcaption>Hình 2.1: Kiến trúc 1-Tier — Giao diện, Logic và CSDL tích hợp trong cùng một máy tính người dùng</figcaption>\n        </figure>\n\n        <h4>1.2. Ưu điểm và Hạn chế</h4>\n        <ul>\n            <li><b>Ưu điểm vượt trội:</b>\n                <ul>\n                    <li><i>Độ trễ bằng 0 (Zero Network Latency):</i> Mọi lệnh đọc/ghi đều diễn ra trực tiếp qua bộ nhớ RAM hoặc ổ đĩa cục bộ, không mất thời gian truyền gói tin qua mạng.</li>\n                    <li><i>Cài đặt cực kỳ tinh gọn:</i> Người dùng không cần cấu hình IP, mở cổng tường lửa (Firewall port) hay quản trị tài khoản mạng phức tạp.</li>\n                    <li><i>Hoạt động hoàn toàn Offline:</i> Ứng dụng chạy độc lập không phụ thuộc vào kết nối Internet.</li>\n                </ul>\n            </li>\n            <li><b>Hạn chế nghiêm trọng:</b>\n                <ul>\n                    <li><i>Không chia sẻ dữ liệu đồng thời:</i> Người dùng ở phòng ban khác không thể truy cập vào kho dữ liệu này.</li>\n                    <li><i>Rủi ro mất mát dữ liệu tuyệt đối:</i> Nếu máy tính bị hỏng phần cứng hoặc nhiễm mã độc mã hóa tệp (Ransomware), toàn bộ CSDL sẽ biến mất.</li>\n                </ul>\n            </li>\n        </ul>\n\n        <h4>1.3. Ứng dụng thực tế & Đại diện tiêu biểu: SQLite</h4>\n        <p>Đại diện lừng danh nhất của kiến trúc 1-Tier hiện nay là <b>SQLite</b>. SQLite là thư viện CSDL quan hệ nhúng được cài đặt trên hàng tỷ thiết bị toàn cầu (mọi điện thoại Android, iPhone, trình duyệt Chrome lưu cookies/lịch sử, game offline):</p>\n\n        <div class=\"codebox\">\n            <div class=\"codebox-title\">\n                <span>Python Code: Sử dụng SQLite nhúng 1-Tier không cần cài Database Server</span>\n                <span>Embedded Database</span>\n            </div>\n            <pre class=\"codebox-code\"><code><span class=\"kw\">import</span> sqlite3\n\n<span class=\"cm\"># Kết nối trực tiếp vào tệp CSDL cục bộ trên máy trạm</span>\nconn = sqlite3.connect(<span class=\"str\">'so_tay_ca_nhan.db'</span>)\ncursor = conn.cursor()\n\n<span class=\"cm\"># Tạo bảng và chèn dữ liệu không cần thông qua mạng</span>\ncursor.execute(<span class=\"str\">'''CREATE TABLE IF NOT EXISTS ghi_chu \n                  (id INTEGER PRIMARY KEY AUTOINCREMENT, tieu_de TEXT, noi_dung TEXT)'''</span>)\n\ncursor.execute(<span class=\"str\">\"INSERT INTO ghi_chu (tieu_de, noi_dung) VALUES (?, ?)\"</span>, \n               (<span class=\"str\">'Học DBMS'</span>, <span class=\"str\">'Hiểu rõ kiến trúc 1-Tier và SQLite'</span>))\nconn.commit()\nconn.close()</code></pre>\n        </div>\n\n        <div class=\"callout tip\">\n            <div class=\"callout-icon\">💡</div>\n            <div>\n                <b>Nhận diện nhanh:</b> Bất cứ phần mềm nào cài đặt mà chỉ một người mở trên máy tính cá nhân (như phần mềm sổ quỹ gia đình, kế toán nội bộ offline trên MS Access, file save game RPG) đều áp dụng kiến trúc 1-Tier.\n            </div>\n        </div>\n        ", "questions": [{"qid": "q1_1", "text": "Câu 1.1: Đặc điểm kỹ thuật nào sau đây mô tả đúng nhất về kiến trúc 1-Tier (Single-Tier)?", "options": ["Client gửi truy vấn SQL qua mạng Internet tới máy chủ đám mây của Amazon.", "Giao diện người dùng, mã logic xử lý và công cụ CSDL cùng nằm và thực thi trên một máy tính cục bộ duy nhất.", "Cần có tối thiểu 3 máy chủ vật lý riêng biệt phối hợp với nhau.", "Chỉ chạy được khi máy tính kết nối Wi-Fi tốc độ cao."], "correct": 1, "explanation": "Chính xác! Kiến trúc 1-Tier tích hợp toàn bộ giao diện, logic và CSDL trên cùng một máy đơn lẻ (như SQLite hoặc MS Access offline)."}, {"qid": "q1_2", "text": "Câu 1.2: Một chuỗi siêu thị có 200 điểm bán hàng cần các thu ngân cùng thanh toán và cập nhật số lượng tồn kho theo thời gian thực về kho tổng. Kiến trúc 1-Tier có đáp ứng được nhu cầu này không? Vì sao?", "options": ["Đáp ứng rất tốt vì 1-Tier chạy nhanh nhất do không có độ trễ mạng.", "Không đáp ứng được, vì 1-Tier không hỗ trợ chia sẻ dữ liệu tập trung qua mạng cho nhiều máy trạm đồng thời.", "Đáp ứng được nếu cài thêm phần mềm nén file WinRAR.", "Đáp ứng được nhưng phải mua thêm 200 màn hình cảm ứng."], "correct": 1, "explanation": "Chính xác! 1-Tier là kiến trúc độc lập máy đơn lẻ, hoàn toàn không hỗ trợ chia sẻ dữ liệu đồng thời giữa nhiều máy trạm qua mạng."}]}, {"id": "stage-2", "num": 2, "title": "Chặng 2: Kiến trúc 2 Tầng (2-Tier Client-Server Architecture)", "takeaway": "Kiến trúc 2-Tier Client-Server: Mô hình Fat Client kết nối trực tiếp DB qua ODBC/JDBC. Lỗ hổng bảo mật và gánh nặng bảo trì.", "summary": "\n        <h4>2.1. Bản chất Kiến trúc 2-Tier: Client kết nối trực tiếp DB Server</h4>\n        <p>Để giải quyết bài toán chia sẻ dữ liệu cho nhiều máy tính trong mạng nội bộ (LAN), kiến trúc 2-Tier ra đời vào đầu thập niên 1990. Hệ thống được tách làm 2 thực thể:</p>\n        <ol>\n            <li><b>Client Tier (Máy trạm):</b> Chứa Giao diện đồ họa (GUI) và toàn bộ Logic xử lý nghiệp vụ (Business Rules). Vì chứa nhiều code xử lý nên thường được gọi là <b>Fat Client (Client nặng)</b>.</li>\n            <li><b>Database Server Tier (Máy chủ CSDL):</b> Máy chủ chuyên dụng cài đặt RDBMS (như Oracle, MS SQL Server). Client kết nối trực tiếp tới DB Server thông qua giao thức mạng và driver API như <b>ODBC (Open Database Connectivity)</b> hoặc <b>JDBC (Java Database Connectivity)</b>.</li>\n        </ol>\n\n        <figure class=\"stage-figure\">\n            <img class=\"stage-img\" src=\"images/image-2.png\" alt=\"Kiến trúc 2-Tier Client Server\">\n            <figcaption>Hình 2.2: Kiến trúc 2-Tier Client-Server — Các máy trạm Fat Client kết nối trực tiếp đến Database Server qua ODBC/JDBC</figcaption>\n        </figure>\n\n        <h4>2.2. Ba hiểm họa chí mạng của Kiến trúc 2-Tier</h4>\n        <div class=\"grid-2\">\n            <div class=\"card-mini\">\n                <b style=\"color:#b45309\">1. Lỗ hổng bảo mật nghiêm trọng (Security Risk):</b><br>\n                Vì Client kết nối trực tiếp vào DB, thông tin tài khoản Database (User, Password, IP Server) phải được lưu trong ứng dụng máy trạm. Hacker có thể decompile phần mềm để lấy mật khẩu root DB.\n            </div>\n            <div class=\"card-mini\">\n                <b style=\"color:#b45309\">2. Gánh nặng triển khai & bảo trì (Deployment Nightmare):</b><br>\n                Khi thay đổi luật kinh doanh (ví dụ: công thức tính chiết khấu), lập trình viên phải đi tới từng máy trạm trong công ty để cập nhật tệp thực thi (.exe).\n            </div>\n            <div class=\"card-mini\">\n                <b style=\"color:#b45309\">3. Nghẽn cổ chai kết nối (Connection Exhaustion):</b><br>\n                Mỗi Fat Client duy trì một kết nối mở liên tục (Stateful connection). Khi số lượng máy trạm tăng lên hàng nghìn, DB Server sẽ cạn kiệt tài nguyên RAM và sập.\n            </div>\n            <div class=\"card-mini\">\n                <b style=\"color:#b45309\">4. Phụ thuộc băng thông mạng LAN:</b><br>\n                Nếu Client chạy trên mạng di động hoặc Internet chập chờn, kết nối TCP tới DB bị ngắt liên tục gây treo phần mềm.\n            </div>\n        </div>\n\n        <div class=\"codebox\">\n            <div class=\"codebox-title\">\n                <span>Code Example: Nguy cơ lộ thông tin tài khoản DB trong mã nguồn Fat Client</span>\n                <span>Legacy 2-Tier Fat Client Code</span>\n            </div>\n            <pre class=\"codebox-code\"><code><span class=\"cm\">// Lỗ hổng kinh điển: Hardcode mật khẩu DB trong ứng dụng máy trạm Windows Form</span>\n<span class=\"kw\">public void</span> KetNoiDatabase() {\n    <span class=\"kw\">string</span> dbHost = <span class=\"str\">\"192.168.1.50\"</span>;\n    <span class=\"kw\">string</span> dbUser = <span class=\"str\">\"sa\"</span>;\n    <span class=\"kw\">string</span> dbPass = <span class=\"str\">\"MatKhauAdminCucKyBiMat@2026\"</span>; <span class=\"cm\">// NGUY HIỂM: Rất dễ bị dịch ngược</span>\n    <span class=\"kw\">string</span> connString = <span class=\"str\">$\"Server={dbHost};Database=NganHang;User Id={dbUser};Password={dbPass};\"</span>;\n    \n    SqlConnection conn = <span class=\"kw\">new</span> SqlConnection(connString);\n    conn.Open(); <span class=\"cm\">// Client nắm quyền lực trực tiếp tới Database</span>\n}</code></pre>\n        </div>\n\n        <div class=\"callout warn\">\n            <div class=\"callout-icon\">⚠️</div>\n            <div>\n                <b>Bài học lịch sử:</b> Kiến trúc 2-Tier chỉ phù hợp trong các phòng thí nghiệm kín, mạng nội bộ công ty gia đình dưới 50 máy trạm, hoàn toàn không được sử dụng cho các ứng dụng Internet công cộng!\n            </div>\n        </div>\n        ", "questions": [{"qid": "q2_1", "text": "Câu 2.1: Trong kiến trúc 2-Tier truyền thống, thuật ngữ 'Fat Client' (Client nặng) dùng để chỉ điều gì?", "options": ["Máy tính client có kích thước vỏ case và màn hình rất to.", "Ứng dụng máy trạm đảm nhận cả phần giao diện người dùng và phần lớn mã nguồn logic nghiệp vụ, kết nối trực tiếp với DB.", "Máy chủ CSDL phải xử lý hàng triệu phép tính ma trận cùng lúc.", "Ứng dụng chỉ hiển thị HTML tĩnh do server trả về."], "correct": 1, "explanation": "Chính xác! Fat Client là máy trạm ôm đồm cả giao diện lẫn toàn bộ logic nghiệp vụ và kết nối trực tiếp tới DB Server."}, {"qid": "q2_2", "text": "Câu 2.2: Lý do bảo mật cốt lõi nào khiến kiến trúc 2-Tier KHÔNG ĐƯỢC PHÉP triển khai cho các ứng dụng công khai trên Internet?", "options": ["Vì ngôn ngữ SQL không thể chạy được qua mạng Internet.", "Vì ứng dụng máy trạm phải giữ chuỗi kết nối và tài khoản truy cập trực tiếp vào DB Server, tạo lỗ hổng chí mạng nếu bị lộ lọt.", "Vì các công ty viễn thông chặn tất cả các gói tin ODBC.", "Vì chi phí tiền điện của máy tính client quá lớn."], "correct": 1, "explanation": "Chính xác! Để kết nối trực tiếp, client phải nắm chuỗi kết nối (IP, user/pass DB). Khi public ra Internet, hacker có thể tấn công trực diện vào DB Server."}]}, {"id": "stage-3", "num": 3, "title": "Chặng 3: Kiến trúc 3 Tầng (3-Tier Web & Enterprise Architecture)", "takeaway": "Kiến trúc 3-Tier Web hiện đại: Phân tách rõ ràng Presentation (Thin Client), Application Server và Database (Private Subnet).", "summary": "\n        <h4>3.1. Cuộc cách mạng 3-Tier: Tách biệt hoàn toàn 3 lớp</h4>\n        <p>Để khắc phục toàn bộ điểm yếu bảo mật và bảo trì của 2-Tier, kiến trúc 3-Tier ra đời và trở thành chuẩn mực thống trị toàn cầu cho mọi ứng dụng Web, Mobile và Cloud hiện nay:</p>\n\n        <figure class=\"stage-figure\">\n            <img class=\"stage-img\" src=\"images/image-3.png\" alt=\"Kiến trúc 3-Tier Architecture\">\n            <figcaption>Hình 2.3: Kiến trúc 3-Tier — Tách biệt rõ ràng Presentation Tier, Application Tier và Data Tier</figcaption>\n        </figure>\n\n        <ol>\n            <li><b>1. Presentation Tier (Tầng hiển thị / Client Tier):</b>\n                <ul>\n                    <li>Gồm trình duyệt web (React, Vue, Angular), ứng dụng di động (Flutter, Swift, Kotlin).</li>\n                    <li>Được gọi là <b>Thin Client (Client nhẹ)</b>: Chỉ tập trung vẽ giao diện, nhận tương tác người dùng và hiển thị dữ liệu nhận từ máy chủ. Tuyệt đối không chứa logic bí mật hay chuỗi kết nối Database.</li>\n                </ul>\n            </li>\n            <li><b>2. Application / Business Logic Tier (Tầng ứng dụng / Máy chủ nghiệp vụ):</b>\n                <ul>\n                    <li>Máy chủ phần mềm (Node.js, Java Spring Boot, Python FastAPI, .NET Core).</li>\n                    <li>Đóng vai trò \"Người gác cổng\": Nhận request từ Client, kiểm tra xác thực (Authentication / JWT), áp dụng quy tắc nghiệp vụ, sau đó mới quyết định gửi lệnh truy vấn tới CSDL.</li>\n                </ul>\n            </li>\n            <li><b>3. Database Tier (Tầng cơ sở dữ liệu / Data Storage Tier):</b>\n                <ul>\n                    <li>Cụm máy chủ lưu trữ dữ liệu (MySQL, PostgreSQL, MongoDB, Oracle).</li>\n                    <li>Được bảo vệ nghiêm ngặt trong <b>Mạng nội bộ riêng (Private Subnet / DMZ)</b>: Chỉ cho phép duy nhất Application Server được kết nối tới qua tường lửa.</li>\n                </ul>\n            </li>\n        </ol>\n\n        <h4>3.2. Bảng so sánh chiến lược: 2-Tier vs 3-Tier</h4>\n        <table class=\"compare-table\">\n            <thead>\n                <tr>\n                    <th>Tiêu chuẩn kỹ thuật</th>\n                    <th>Kiến trúc 2-Tier</th>\n                    <th>Kiến trúc 3-Tier</th>\n                </tr>\n            </thead>\n            <tbody>\n                <tr>\n                    <td><b>Phân loại Client</b></td>\n                    <td>Fat Client (Chứa GUI + Business Logic)</td>\n                    <td>Thin Client (Chỉ xử lý GUI và gửi API)</td>\n                </tr>\n                <tr>\n                    <td><b>Mức độ an toàn bảo mật</b></td>\n                    <td>Thấp: Client nắm trực tiếp tài khoản DB</td>\n                    <td>Rất cao: DB ẩn hoàn toàn sau Application Server</td>\n                </tr>\n                <tr>\n                    <td><b>Khả năng mở rộng (Scalability)</b></td>\n                    <td>Kém: Giới hạn bởi số lượng kết nối tối đa của DB</td>\n                    <td>Tuyệt vời: Dễ dàng thêm Application Server (Scale-out)</td>\n                </tr>\n                <tr>\n                    <td><b>Bảo trì & Nâng cấp logic</b></td>\n                    <td>Khó khăn: Phải cập nhật phần mềm trên từng máy trạm</td>\n                    <td>Rất dễ: Chỉ triển khai lại mã nguồn trên App Server</td>\n                </tr>\n                <tr>\n                    <td><b>Hiệu năng mạng diện rộng (WAN)</b></td>\n                    <td>Kém, dễ mất kết nối trạng thái liên tục</td>\n                    <td>Tối ưu: Sử dụng REST API / JSON phi trạng thái (Stateless)</td>\n                </tr>\n            </tbody>\n        </table>\n\n        <div class=\"codebox\">\n            <div class=\"codebox-title\">\n                <span>Luồng tương tác an toàn trong 3-Tier qua REST API JSON</span>\n                <span>Modern HTTP API Request</span>\n            </div>\n            <pre class=\"codebox-code\"><code><span class=\"cm\">// [Bước 1: Client] Trình duyệt web gửi yêu cầu thanh toán (Không gửi lệnh SQL)</span>\n<span class=\"kw\">POST</span> /api/v1/payments/checkout HTTP/1.1\n<span class=\"kw\">Host:</span> api.myshop.com\n<span class=\"kw\">Authorization:</span> Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\n<span class=\"kw\">Content-Type:</span> application/json\n\n{\n    <span class=\"str\">\"orderId\"</span>: 98124,\n    <span class=\"str\">\"amount\"</span>: 750000,\n    <span class=\"str\">\"method\"</span>: <span class=\"str\">\"VNPAY_QR\"</span>\n}\n\n<span class=\"cm\">// [Bước 2: Application Server] Nhận JSON -> Kiểm tra JWT Token -> Validate số dư -> Mở Transaction với Database</span>\n<span class=\"cm\">// [Bước 3: Database Server] Nhận câu lệnh SQL an toàn (Prepared Statement) từ App Server -> Trả kết quả</span></code></pre>\n        </div>\n\n        <div class=\"callout tip\">\n            <div class=\"callout-icon\">🛡️</div>\n            <div>\n                <b>Nguyên tắc an ninh mạng tối thượng:</b> Trong kiến trúc 3-Tier, máy chủ Database <i>không bao giờ được gán địa chỉ IP công khai (Public IP)</i>. Mọi truy cập trái phép từ Internet bị chặn đứng 100% ở tầng mạng.\n            </div>\n        </div>\n        ", "questions": [{"qid": "q3_1", "text": "Câu 3.1: Trong kiến trúc 3-Tier, tầng nào đảm nhận trách nhiệm kiểm tra tính hợp lệ của dữ liệu, kiểm tra quyền người dùng (Authorization) và thực thi các quy tắc nghiệp vụ trước khi truy cập CSDL?", "options": ["Presentation Tier (Tầng hiển thị).", "Application / Business Logic Tier (Tầng ứng dụng/nghiệp vụ).", "Database Tier (Tầng cơ sở dữ liệu).", "Tầng cáp quang ngầm dưới biển."], "correct": 1, "explanation": "Chính xác! Tầng Application (Business Logic Tier) là trung tâm đầu não thực thi mọi quy tắc nghiệp vụ và kiểm tra bảo mật."}, {"qid": "q3_2", "text": "Câu 3.2: Khi một ngân hàng thay đổi quy định: 'Miễn phí chuyển tiền liên ngân hàng cho các giao dịch dưới 5 triệu', trong kiến trúc 3-Tier, đội ngũ kỹ sư cần chỉnh sửa mã nguồn ở đâu?", "options": ["Phải gửi nhân viên kỹ thuật tới từng điện thoại của hàng triệu khách hàng để cài lại app.", "Chỉ cần cập nhật mã nguồn trên các máy chủ Application Server (Business Tier) mà người dùng không cần cài đặt lại thiết bị.", "Chỉ cần format lại toàn bộ ổ cứng máy chủ Database.", "Phải đập bỏ hệ thống mạng và kéo cáp mạng mới."], "correct": 1, "explanation": "Chính xác! Toàn bộ logic tập trung tại Application Tier, việc nâng cấp quy tắc nghiệp vụ chỉ diễn ra tập trung tại cụm server ứng dụng."}]}, {"id": "stage-4", "num": 4, "title": "Chặng 4: Kiến trúc N-Tier, Cụm phân tán & Tổng kết mô hình", "takeaway": "Kiến trúc N-Tier & Cụm phân tán: Cân bằng tải Load Balancer, bộ nhớ đệm Caching (Redis), tách cụm Đọc/Ghi (Read Replicas).", "summary": "\n        <h4>4.1. Kiến trúc N-Tier & Hệ sinh thái Microservices hiện đại</h4>\n        <p>Khi các nền tảng thương mại điện tử như Shopee, Tiki hay mạng xã hội phục vụ hàng chục triệu người dùng đồng thời, 3 tầng cơ bản được mở rộng thành <b>N-Tier (Đa tầng phân tán)</b> với các lớp bổ trợ chuyên dụng:</p>\n\n        <div class=\"grid-2\">\n            <div class=\"card-mini\">\n                <b style=\"color:#1c52b8\">1. Cân bằng tải (Load Balancers - Nginx / HAProxy / ALB):</b><br>\n                Điều phối hàng triệu lượt truy cập đồng thời rải đều qua hàng trăm server ứng dụng, loại bỏ nguy cơ điểm nghẽn đơn lẻ (Single Point of Failure).\n            </div>\n            <div class=\"card-mini\">\n                <b style=\"color:#1c52b8\">2. Tầng bộ nhớ đệm (Caching Tier - Redis / Memcached):</b><br>\n                Lưu trữ trên RAM các dữ liệu đọc thường xuyên (thông tin sản phẩm, phiên đăng nhập), giúp giảm tới 80% tải đọc cho Database.\n            </div>\n            <div class=\"card-mini\">\n                <b style=\"color:#1c52b8\">3. Tách cụm Đọc / Ghi (Read-Write Database Replication):</b><br>\n                Một Master DB chuyên nhận lệnh ghi (INSERT/UPDATE), đồng bộ dữ liệu sang nhiều Slave/Replica DBs chuyên phục vụ các lệnh đọc (SELECT).\n            </div>\n            <div class=\"card-mini\">\n                <b style=\"color:#1c52b8\">4. Hàng đợi thông điệp (Message Queue - Kafka / RabbitMQ):</b><br>\n                Xử lý giao dịch bất đồng bộ (gửi email, tính điểm thưởng, trừ kho) mà không làm người dùng phải chờ đợi lâu trên màn hình.\n            </div>\n        </div>\n\n        <h4>4.2. Bảng tổng kết 4 thế hệ kiến trúc DBMS</h4>\n        <table class=\"compare-table\">\n            <thead>\n                <tr>\n                    <th>Thế hệ kiến trúc</th>\n                    <th>Vị trí CSDL</th>\n                    <th>Vị trí Business Logic</th>\n                    <th>Kịch bản ứng dụng tối ưu</th>\n                </tr>\n            </thead>\n            <tbody>\n                <tr>\n                    <td><b>1-Tier</b></td>\n                    <td>Cục bộ trên máy trạm</td>\n                    <td>Tích hợp trong phần mềm máy trạm</td>\n                    <td>App cá nhân offline, SQLite nhúng thiết bị IoT, mobile</td>\n                </tr>\n                <tr>\n                    <td><b>2-Tier</b></td>\n                    <td>Máy chủ Database Server</td>\n                    <td>Nằm trên máy trạm (Fat Client)</td>\n                    <td>Hệ thống mạng LAN nội bộ kín, phần mềm công ty quy mô nhỏ</td>\n                </tr>\n                <tr>\n                    <td><b>3-Tier</b></td>\n                    <td>Cụm Database riêng biệt</td>\n                    <td>Nằm trên Application Server</td>\n                    <td>Web Application, Cổng thông tin doanh nghiệp, E-commerce</td>\n                </tr>\n                <tr>\n                    <td><b>N-Tier / Microservices</b></td>\n                    <td>Phân tán đa vùng + Read Replicas</td>\n                    <td>Hàng trăm microservices độc lập</td>\n                    <td>Hệ thống Big Tech, Cloud-native, FinTech toàn cầu</td>\n                </tr>\n            </tbody>\n        </table>\n\n        <div class=\"callout tip\">\n            <div class=\"callout-icon\">🎯</div>\n            <div>\n                <b>Hoàn thành xuất sắc Bài 2!</b> Hãy hoàn thành câu hỏi trắc nghiệm dưới đây và xuất giấy chứng nhận để ghi nhận tiến độ học tập của bạn.\n            </div>\n        </div>\n        ", "questions": [{"qid": "q4_1", "text": "Câu 4.1: Trong một hệ thống bán vé xem ca nhạc cực kỳ hot (như concert BlackPink), việc bổ sung tầng Caching (Redis) giữa Application Server và Database Server mang lại lợi ích chủ yếu nào?", "options": ["Làm cho hình ảnh ca sĩ trên website sắc nét hơn.", "Lưu tạm thông tin ghế còn trống trên bộ nhớ RAM để hàng trăm nghìn lượt tra cứu không đổ dồn làm sập Database Server.", "Thay thế hoàn toàn sự cần thiết của CSDL quan hệ.", "Tự động xuất vé miễn phí cho khách hàng may mắn."], "correct": 1, "explanation": "Chính xác! Cache lưu dữ liệu trên RAM với tốc độ đọc cực cao (micro-giây), giải phóng gánh nặng đọc cho Database Server chính."}, {"qid": "q4_2", "text": "Câu 4.2: Cơ chế phân tách 'Read-Write Database Replication' (Master nhận ghi, Replica nhận đọc) thuộc về chiến lược tối ưu hóa kiến trúc nào sau đây?", "options": ["Kiến trúc 1-Tier đơn máy trạm.", "Kiến trúc mở rộng tải theo chiều ngang (Horizontal Scaling / Scale-out) trong các hệ thống N-Tier chịu tải lớn.", "Hủy bỏ toàn bộ quyền truy cập của người dùng quản trị.", "Chuyển đổi toàn bộ CSDL sang dạng đĩa mềm cổ điển."], "correct": 1, "explanation": "Chính xác! Read-Write Split là mô hình mở rộng tải ngang kinh điển trong các hệ thống N-Tier để đáp ứng hàng triệu lượt đọc cùng lúc."}]}];
-const STORAGE_KEY = 'dbms_intro_l2_v2';
-const LESSON_TITLE = 'Bài 2: Kiến trúc Hệ quản trị Cơ sở dữ liệu (DBMS Architecture)';
-const LESSON_CODE = '02-dbms-system-architecture';
-const TOTAL_QUESTIONS = 8;
-
-let state = {
-  studentId: '',
-  studentName: '',
-  unlockedUntil: 1, // stage number unlocked (1 to STAGES.length)
-  completedStages: [], // list of completed stage numbers
-  answers: {}, // { qid: selectedOptionIndex }
-  scores: {} // { qid: isCorrectBoolean }
-};
-
-function loadState() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      state = Object.assign(state, parsed);
-    }
-  } catch (e) { console.warn('Could not load localStorage', e); }
-  const idEl = document.getElementById('studentId');
-  const nameEl = document.getElementById('studentName');
-  if (idEl) idEl.value = state.studentId || '';
-  if (nameEl) nameEl.value = state.studentName || '';
-}
-
-function saveState() {
-  try {
-    state.studentId = (document.getElementById('studentId')?.value || '').trim();
-    state.studentName = (document.getElementById('studentName')?.value || '').trim();
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch (e) {}
-}
-
-function calculateTotalScore() {
-  let correct = 0;
-  for (const s of STAGES) {
-    for (const q of (s.questions || [])) {
-      if (state.scores[q.qid] === true) correct++;
-    }
-  }
-  return correct;
-}
-
-function updateScorecard() {
-  const completedCount = state.completedStages.length;
-  const totalStages = STAGES.length;
-  const correctScore = calculateTotalScore();
-
-  document.getElementById('stageStat').textContent = `Chặng: ${completedCount} / ${totalStages}`;
-  document.getElementById('stageStat').className = 'stat-pill' + (completedCount === totalStages ? ' success' : '');
-  
-  const pct = Math.round((completedCount / totalStages) * 100);
-  const scorePct = TOTAL_QUESTIONS > 0 ? Math.round((correctScore / TOTAL_QUESTIONS) * 100) : 0;
-  document.getElementById('scoreStat').textContent = `Điểm: ${correctScore} / ${TOTAL_QUESTIONS} (${scorePct}%)`;
-  document.getElementById('progressBar').style.width = pct + '%';
-
-  // Toggle congrats card
-  const congrats = document.getElementById('congratsCard');
-  if (congrats) {
-    if (completedCount === totalStages && totalStages > 0) congrats.classList.add('show');
-    else congrats.classList.remove('show');
-  }
-
-  // Update stage nav pills
-  renderStageNav();
-}
-
-function renderStageNav() {
-  const nav = document.getElementById('stageNav');
-  nav.innerHTML = '';
-  STAGES.forEach((s) => {
-    const pill = document.createElement('div');
-    const isCompleted = state.completedStages.includes(s.num);
-    const isUnlocked = s.num <= state.unlockedUntil;
-    const isActive = s.num === state.unlockedUntil && !isCompleted;
-
-    let cls = 'nav-pill';
-    if (isCompleted) cls += ' completed';
-    else if (isActive) cls += ' active';
-    else if (!isUnlocked) cls += ' locked';
-
-    pill.className = cls;
-    pill.textContent = `${isCompleted ? '✓ ' : (isUnlocked ? '● ' : '🔒 ')}Chặng ${s.num}`;
-    
-    if (isUnlocked) {
-      pill.onclick = () => scrollToStage(s.num);
-    }
-    nav.appendChild(pill);
-  });
-}
-
-function renderStages() {
-  const container = document.getElementById('stagesContainer');
-  container.innerHTML = '';
-
-  STAGES.forEach((s) => {
-    const isCompleted = state.completedStages.includes(s.num);
-    const isUnlocked = s.num <= state.unlockedUntil;
-    const isActive = s.num === state.unlockedUntil && !isCompleted;
-
-    const stageEl = document.createElement('section');
-    stageEl.id = `stage-${s.num}`;
-    stageEl.className = `stage ${isCompleted ? 'completed' : (isActive ? 'active' : 'locked')}`;
-
-    // Stage Header
-    let badgeText = 'Đang khóa 🔒';
-    let badgeClass = 'stage-badge locked';
-    if (isCompleted) {
-      badgeText = '✓ Đã hoàn thành';
-      badgeClass = 'stage-badge done';
-    } else if (isUnlocked) {
-      badgeText = '● Đang thực hiện';
-      badgeClass = 'stage-badge in-progress';
-    }
-
-    let questionsHtml = '';
-    (s.questions || []).forEach((q, qIdx) => {
-      let optionsHtml = '';
-      const userAns = state.answers[q.qid];
-      const isAnswered = typeof userAns !== 'undefined';
-      const isCorrect = state.scores[q.qid] === true;
-
-      q.options.forEach((opt, optIdx) => {
-        let optCls = 'option-label';
-        let checked = userAns === optIdx ? 'checked' : '';
-        if (isAnswered) {
-          if (optIdx === q.correct) optCls += ' is-correct';
-          else if (userAns === optIdx) optCls += ' is-wrong';
+window.DBMS_LESSON_CONFIG = {
+  storageKey: 'dbms_intro_l2_v2',
+  oldKeys: ['dbms_intro_l2_v1'],
+  lessonCode: '02-dbms-system-architecture',
+  lessonTitle: 'Bài 2: Kiến trúc hệ thống DBMS (1/2/3/N-Tier)',
+  mdPath: 'dbms-system-architecture.md',
+  stages: [
+    {
+      num: 1,
+      title: 'Chặng 1: Kiến trúc 1 Tầng (1-Tier) & Cơ sở dữ liệu Nhúng Cục bộ',
+      mdAnchor: 'sec-1tier',
+      mdSectionLabel: 'Mục 3 — Kiến trúc 1 Tầng',
+      cheatSheet: [
+        '<b>Cấu trúc hợp nhất:</b> Giao diện trình bày, xử lý nghiệp vụ và bộ máy DBMS cùng vận hành trực tiếp trên <b>một thiết bị cục bộ</b> (không qua mạng).',
+        '<b>Ứng dụng công nghiệp hiện đại:</b> CSDL nhúng (<code>SQLite</code> trên Android/iOS, trình duyệt, thiết bị nhúng IoT) và môi trường phát triển/phân tích đơn máy.',
+        '<b>Giới hạn kiến trúc:</b> Trạng thái dữ liệu bị cô lập trên từng thiết bị; không đáp ứng giao dịch đồng bộ thời gian thực giữa nhiều người dùng từ xa.'
+      ],
+      figure: {
+        src: 'images/image-1.png',
+        alt: 'Mô hình kiến trúc DBMS 1 tầng',
+        caption: 'Kiến trúc 1 tầng: Toàn bộ ba lớp chức năng cư trú trên cùng một hệ thống cục bộ'
+      },
+      questions: [
+        {
+          qid: 'q1_1',
+          text: 'Câu 1.1: Một nhóm phát triển xây dựng ứng dụng kiểm kê thực địa trên máy tính bảng dành cho kỹ sư lâm nghiệp làm việc sâu trong khu vực hoàn toàn không có sóng viễn thông suốt 5 ngày; dữ liệu thu thập cần được truy vấn lọc và thống kê ngay tại hiện trường trên từng máy. Lựa chọn kiến trúc lưu trữ nào trên thiết bị đáp ứng chính xác yêu cầu này?',
+          options: [
+            'Bắt buộc sử dụng kiến trúc 3 tầng kết nối thời gian thực về máy chủ đám mây ở trung tâm trước mỗi thao tác lưu.',
+            'Sử dụng kiến trúc 1 tầng với bộ máy RDBMS nhúng cục bộ (như SQLite) ngay trong ứng dụng máy tính bảng, sau đó mới đồng bộ theo lô khi có mạng trở lại.',
+            'Chỉ giữ dữ liệu tạm trong biến bộ nhớ RAM của giao diện mà không ghi xuống lưu trữ bền vững trên thiết bị.',
+            'Triển khai bộ cân bằng tải phần cứng đi kèm theo từng máy tính bảng cá nhân.'
+          ],
+          correct: 1,
+          optionFeedback: [
+            'Chưa chính xác: Khi không có kết nối mạng suốt nhiều ngày, mọi thao tác phụ thuộc máy chủ từ xa đều thất bại.',
+            '',
+            'Chưa chính xác: Dữ liệu chỉ giữ trên RAM sẽ mất hoàn toàn khi thiết bị hết pin hoặc khởi động lại ứng dụng.',
+            'Chưa chính xác: Bộ cân bằng tải phục vụ phân phối lưu lượng mạng đa máy chủ, không có vai trò trên thiết bị ngoại tuyến đơn lẻ.'
+          ],
+          explanation: 'Kiến trúc 1 tầng với CSDL nhúng (SQLite) cho phép thực thi truy vấn SQL và lưu trữ giao dịch ACID bền vững ngay trên bộ nhớ cục bộ của thiết bị mà không phụ thuộc kết nối mạng.'
+        },
+        {
+          qid: 'q1_2',
+          text: 'Câu 1.2: Một phòng khám ban đầu sử dụng phần mềm quản lý hồ sơ bệnh nhân chạy theo kiến trúc 1 tầng (tệp CSDL cục bộ đặt trên máy tính quầy lễ tân). Khi mở rộng thêm 4 phòng bác sĩ chuyên khoa cần đồng thời tra cứu và cập nhật đơn thuốc trên cùng hồ sơ bệnh nhân theo thời gian thực, hạn chế kiến trúc nào phát sinh ngay lập tức?',
+          options: [
+            'Bộ máy cơ sở dữ liệu 1 tầng không hỗ trợ lưu trữ các ký tự tiếng Việt trong bảng.',
+            'Dữ liệu nằm cục bộ trên một máy đơn lẻ, thiếu tầng dịch vụ máy chủ CSDL trung tâm để điều phối truy cập mạng đồng thời và kiểm soát khóa giao dịch giữa 5 máy trạm.',
+            'Màn hình máy tính tại phòng bác sĩ không thể hiển thị biểu mẫu nhập liệu.',
+            'Hệ điều hành tự động xóa tệp dữ liệu khi kết nối dây mạng nội bộ.'
+          ],
+          correct: 1,
+          optionFeedback: [
+            'Chưa chính xác: Các hệ quản trị cục bộ hiện đại đều hỗ trợ mã hóa Unicode bình thường.',
+            '',
+            'Chưa chính xác: Giao diện hiển thị không phải là rào cản kỹ thuật; điểm nghẽn nằm ở khả năng chia sẻ và điều phối dữ liệu tập trung.',
+            'Chưa chính xác: Kết nối mạng LAN không làm hệ điều hành tự xóa tệp cục bộ.'
+          ],
+          explanation: 'Kiến trúc 1 tầng được thiết kế cho truy xuất cục bộ đơn điểm; khi chuyển sang mô hình nhiều trạm làm việc đồng thời trên cùng nguồn dữ liệu, hệ thống bắt buộc phải chuyển dịch lên kiến trúc có máy chủ CSDL tập trung (2-Tier hoặc 3-Tier).'
         }
-
-        optionsHtml += `
-          <label class="${optCls}" data-qid="${q.qid}" data-idx="${optIdx}" onclick="selectOption('${q.qid}', ${optIdx}, ${s.num})">
-            <input type="radio" name="radio_${q.qid}" value="${optIdx}" ${checked} ${!isUnlocked ? 'disabled' : ''}>
-            <span>${opt}</span>
-          </label>
-        `;
-      });
-
-      let feedbackCls = 'feedback-box';
-      let feedbackText = '';
-      if (isAnswered) {
-        feedbackCls += ' show ' + (isCorrect ? 'correct' : 'incorrect');
-        feedbackText = (isCorrect ? '✓ ' : '✕ ') + q.explanation;
-      }
-
-      questionsHtml += `
-        <div class="question-item" id="qitem_${q.qid}">
-          <div class="q-text">${q.text}</div>
-          <div class="options-list">${optionsHtml}</div>
-          <div class="${feedbackCls}" id="fb_${q.qid}">${feedbackText}</div>
-        </div>
-      `;
-    });
-
-    stageEl.innerHTML = `
-      <div class="stage-lock-banner">
-        <div class="lock-icon">🔒</div>
-        <h3>Chặng này đang bị khóa</h3>
-        <p>Hãy hoàn thành xuất sắc các câu hỏi Checkpoint của <b>Chặng ${s.num - 1}</b> để mở khóa chặng tiếp theo.</p>
-      </div>
-
-      <div class="stage-content">
-        <div class="stage-head">
-          <h2>${s.title}</h2>
-          <span class="${badgeClass}" id="badge_s_${s.num}">${badgeText}</span>
-        </div>
-
-        <div class="concept-box">
-          ${s.summary}
-        </div>
-
-        <div class="checkpoint-box ${isCompleted ? 'passed' : ''}" id="cp_box_${s.num}">
-          <div class="checkpoint-title">
-            <h3>⚡ Nhiệm vụ Vượt Ải Checkpoint (${(s.questions || []).length} câu hỏi tự chấm)</h3>
-            <span style="font-size:12.5px;color:var(--muted)">Trả lời đúng toàn bộ để mở khóa</span>
-          </div>
-          ${questionsHtml}
-        </div>
-
-        <div class="stage-actions">
-          <button class="btn-primary" id="btn_check_${s.num}" onclick="checkStage(${s.num})" ${!isUnlocked ? 'disabled' : ''}>
-            ${isCompleted ? 'Làm lại bài tập chặng này' : 'Kiểm tra & Mở khóa chặng tiếp ➔'}
-          </button>
-        </div>
-      </div>
-    `;
-
-    container.appendChild(stageEl);
-  });
-}
-
-function selectOption(qid, optIndex, stageNum) {
-  state.answers[qid] = optIndex;
-  saveState();
-
-  const qItem = document.getElementById(`qitem_${qid}`);
-  if (qItem) {
-    qItem.querySelectorAll('.option-label').forEach((el) => {
-      const idx = parseInt(el.getAttribute('data-idx'));
-      if (idx === optIndex) el.classList.add('selected');
-      else el.classList.remove('selected');
-    });
-  }
-}
-
-function checkStage(stageNum) {
-  const stage = STAGES.find(s => s.num === stageNum);
-  if (!stage) return;
-
-  let allAnswered = true;
-  let allCorrect = true;
-
-  (stage.questions || []).forEach(q => {
-    const userAns = state.answers[q.qid];
-    if (typeof userAns === 'undefined') {
-      allAnswered = false;
-      allCorrect = false;
-    } else if (userAns === q.correct) {
-      state.scores[q.qid] = true;
-    } else {
-      state.scores[q.qid] = false;
-      allCorrect = false;
+      ]
+    },
+    {
+      num: 2,
+      title: 'Chặng 2: Kiến trúc 2 Tầng (Client–Server) & Giới hạn Mở rộng Kết nối',
+      mdAnchor: 'sec-2tier',
+      mdSectionLabel: 'Mục 4 — Kiến trúc 2 Tầng',
+      cheatSheet: [
+        '<b>Mô hình Fat Client:</b> Máy trạm đảm nhận cả giao diện lẫn logic nghiệp vụ, mở kết nối trực tiếp (qua <code>ODBC/JDBC</code>) tới <b>Database Server</b>.',
+        '<b>Điểm nghẽn mở rộng:</b> Mỗi client giữ riêng kết nối trực tiếp tới DB; khi số lượng client tăng lớn sẽ gây cạn kiệt tài nguyên kết nối (<code>max_connections</code>) và bộ nhớ phiên trên máy chủ CSDL.',
+        '<b>Giới hạn bảo mật:</b> Không được phép áp dụng mô hình kết nối trực tiếp 2 tầng từ thiết bị người dùng cuối qua Internet công cộng vào máy chủ CSDL.'
+      ],
+      figure: {
+        src: 'images/image-2.png',
+        alt: 'Mô hình kiến trúc DBMS 2 tầng Client-Server',
+        caption: 'Kiến trúc 2 tầng: Các máy trạm kết nối và gửi truy vấn SQL trực tiếp tới Database Server'
+      },
+      widgetId: 'conn-scaling-sim',
+      questions: [
+        {
+          qid: 'q2_1',
+          text: 'Câu 2.1: Một lập trình viên đề xuất đóng gói trực tiếp địa chỉ IP máy chủ MySQL, tài khoản và mật khẩu CSDL vào bên trong mã nguồn ứng dụng di động phát hành công khai trên kho ứng dụng để ứng dụng gửi lệnh SQL thẳng về cổng 3306 của máy chủ (mô hình 2 tầng qua Internet). Rủi ro an toàn thông tin nghiêm trọng nhất của thiết kế này là gì?',
+          options: [
+            'Ứng dụng di động không thể hiển thị hình ảnh sản phẩm nếu dùng cổng 3306.',
+            'Người dùng bên ngoài có thể dịch ngược ứng dụng để trích xuất thông tin xác thực CSDL và thực thi truy vấn trực tiếp làm rò rỉ hoặc phá hủy toàn bộ dữ liệu trên máy chủ.',
+            'Giao thức TCP/IP không cho phép truyền câu lệnh SELECT qua mạng di động 4G/5G.',
+            'Máy chủ MySQL chỉ chấp nhận kết nối từ các máy tính chạy hệ điều hành Windows.'
+          ],
+          correct: 1,
+          optionFeedback: [
+            'Chưa chính xác: Việc tải hình ảnh qua HTTP/CDN độc lập với kết nối cơ sở dữ liệu.',
+            '',
+            'Chưa chính xác: Mạng di động vẫn truyền gói tin TCP bình thường nếu mở cổng, nhưng việc mở cổng DB trực tiếp ra Internet là lỗ hổng bảo mật chí mạng.',
+            'Chưa chính xác: MySQL hỗ trợ đa nền tảng hệ điều hành.'
+          ],
+          explanation: 'Mọi thông tin nhúng trong ứng dụng phía máy khách (Client) đều có thể bị trích xuất; đồng thời phơi bày cổng máy chủ CSDL trực tiếp ra Internet xóa bỏ hoàn toàn lớp kiểm soát nghiệp vụ và phân quyền trung gian.'
+        },
+        {
+          qid: 'q2_2',
+          text: 'Câu 2.2: Một hệ thống quản lý kho nội bộ xây dựng theo kiến trúc 2 tầng vận hành ổn định khi mới có 20 máy trạm. Sau khi doanh nghiệp mở rộng lên 450 máy trạm cùng mở phần mềm giữ kết nối trực tiếp tới máy chủ MySQL (cấu hình giới hạn 300 kết nối đồng thời), các máy đăng nhập sau liên tục nhận lỗi từ chối kết nối "Too many connections" dù CPU máy chủ mới chỉ sử dụng 15%. Nguyên nhân kỹ thuật cốt lõi là gì?',
+          options: [
+            'Do ổ đĩa cứng của máy chủ đã hết sạch dung lượng lưu trữ bản ghi.',
+            'Do trong kiến trúc 2 tầng không có tầng trung gian điều phối dùng chung kết nối (Connection Pooling); mỗi máy trạm chiếm giữ cố định một phiên kết nối vật lý ngay cả trong thời gian chờ người dùng thao tác.',
+            'Do giao diện JDBC tự động xóa bảng dữ liệu khi số máy trạm vượt quá 100.',
+            'Do cáp mạng nội bộ chỉ truyền được tối đa 20 gói tin mỗi ngày.'
+          ],
+          correct: 1,
+          optionFeedback: [
+            'Chưa chính xác: Lỗi "Too many connections" phát sinh ở bộ quản lý phiên kết nối mạng của DBMS, không phải lỗi đầy dung lượng đĩa.',
+            '',
+            'Chưa chính xác: Trình điều khiển JDBC không bao giờ tự ý xóa dữ liệu bảng khi tăng số lượng máy trạm.',
+            'Chưa chính xác: Hạ tầng mạng LAN chuyển mạch xử lý hàng triệu gói tin mỗi giây; điểm nghẽn nằm ở mô hình giữ kết nối 1-1.'
+          ],
+          explanation: 'Trong mô hình 2 tầng truyền thống, mỗi tiến trình Client giữ riêng kết nối tới DBMS suốt phiên làm việc (kể cả lúc người dùng không gửi truy vấn), làm cạn kiệt hạn ngạch kết nối của máy chủ rất nhanh.'
+        }
+      ]
+    },
+    {
+      num: 3,
+      title: 'Chặng 3: Kiến trúc 3 Tầng (3-Tier) — Cô lập Bảo mật & Tách biệt Nghiệp vụ',
+      mdAnchor: 'sec-3tier',
+      mdSectionLabel: 'Mục 5 — Kiến trúc 3 Tầng',
+      cheatSheet: [
+        '<b>Ba tầng phân tách độc lập:</b> <code>Presentation Tier</code> (Thin Client) &harr; <code>Application / Business Logic Tier</code> (API + Connection Pool) &harr; <code>Database Tier</code> (Private Subnet).',
+        '<b>Hiệu quả Connection Pooling:</b> Hàng nghìn người dùng gửi yêu cầu HTTP ngắn tới tầng ứng dụng, được ghép kênh qua một tập nhỏ (ví dụ 30–50) kết nối CSDL tái sử dụng liên tục.',
+        '<b>Tính nhất quán đa nền tảng:</b> Mọi thiết bị (Web, iOS, Android) dùng chung một nguồn logic nghiệp vụ duy nhất tại tầng máy chủ ứng dụng.'
+      ],
+      figure: {
+        src: 'images/image-3.png',
+        alt: 'Mô hình kiến trúc DBMS 3 tầng',
+        caption: 'Kiến trúc 3 tầng: Tầng ứng dụng đóng vai trò chốt chặn kiểm soát nghiệp vụ và điều tiết kết nối trước tầng dữ liệu'
+      },
+      questions: [
+        {
+          qid: 'q3_1',
+          text: 'Câu 3.1: Một ngân hàng vận hành đồng thời ba kênh giao dịch cho khách hàng: Website ngân hàng trực tuyến, Ứng dụng iOS và Ứng dụng Android. Khi Ngân hàng Nhà nước điều chỉnh biểu phí chuyển khoản liên ngân hàng có hiệu lực từ 00:00 ngày hôm sau, kiến trúc 3 tầng giúp đội ngũ kỹ thuật đáp ứng yêu cầu này như thế nào?',
+          options: [
+            'Bắt buộc toàn bộ khách hàng trên cả nước phải cập nhật phiên bản ứng dụng di động mới đúng lúc 00:00 thì biểu phí mới mới có hiệu lực.',
+            'Chỉ cần cập nhật và triển khai quy tắc tính phí tại Tầng xử lý nghiệp vụ (Application Tier); cả ba kênh Web, iOS và Android sẽ tự động áp dụng thống nhất biểu phí mới ngay tức thì.',
+            'Phải thiết kế lại toàn bộ giao diện màu sắc của ứng dụng trình duyệt phía người dùng.',
+            'Cho phép từng điện thoại của khách hàng tự tính phí rồi ghi thẳng số dư mới vào máy chủ cơ sở dữ liệu.'
+          ],
+          correct: 1,
+          optionFeedback: [
+            'Chưa chính xác: Việc phụ thuộc vào thao tác cập nhật ứng dụng của người dùng sẽ khiến hệ thống tồn tại song song biểu phí cũ và mới, gây sai lệch tài chính.',
+            '',
+            'Chưa chính xác: Thay đổi công thức nghiệp vụ độc lập với thiết kế giao diện trình bày.',
+            'Chưa chính xác: Không bao giờ được tin cậy phép tính tài chính từ thiết bị máy khách hoặc cho phép máy khách ghi thẳng vào CSDL.'
+          ],
+          explanation: 'Nhờ tách biệt Business Logic Layer khỏi Presentation Layer, mọi quy tắc tính toán và kiểm định đều được thực thi tập trung tại tầng máy chủ ứng dụng, bảo đảm tính đồng nhất tức thời trên mọi kênh giao tiếp.'
+        },
+        {
+          qid: 'q3_2',
+          text: 'Câu 3.2: Trong quá trình giám sát một hệ thống thương mại điện tử kiến trúc 3 tầng, kỹ sư vận hành ghi nhận thời gian phản hồi trung bình của thao tác tìm kiếm sản phẩm tăng từ 120 ms lên 2.800 ms. Quy trình phân tích chẩn đoán hiệu năng nào phản ánh đúng bản chất của kiến trúc 3 tầng?',
+          options: [
+            'Kết luận ngay lập tức rằng nguyên nhân duy nhất chắc chắn do trình duyệt của người dùng bị lỗi.',
+            'Đo đạc phân tách độ trễ qua từng chặng (Client ↔ Application Server ↔ Database Server) để xác định chính xác điểm nghẽn nằm ở băng thông mạng, xử lý logic/nghẽn Connection Pool ở tầng ứng dụng hay truy vấn thiếu chỉ mục ở tầng CSDL.',
+            'Loại bỏ hoàn toàn tầng máy chủ ứng dụng và chuyển hệ thống về mô hình 1 tầng để giảm độ trễ.',
+            'Khởi động lại máy chủ cơ sở dữ liệu định kỳ sau mỗi 5 phút vận hành.'
+          ],
+          correct: 1,
+          optionFeedback: [
+            'Chưa chính xác: Trong hệ thống nhiều tầng, suy giảm hiệu năng toàn cục hiếm khi bắt nguồn từ trình duyệt của một cá nhân.',
+            '',
+            'Chưa chính xác: Hệ thống thương mại điện tử đa người dùng trên Internet không thể vận hành bằng mô hình 1 tầng.',
+            'Chưa chính xác: Khởi động lại máy chủ liên tục làm mất dữ liệu trong vùng nhớ đệm (Buffer Pool) và gây gián đoạn giao dịch nghiêm trọng.'
+          ],
+          explanation: 'Vì yêu cầu đi qua nhiều tầng phân tách, kỹ thuật quan sát hệ thống (Observability / Distributed Tracing) cần đo thời gian thực thi riêng tại từng tầng để khoanh vùng đúng nút thắt cổ chai.'
+        }
+      ]
+    },
+    {
+      num: 4,
+      title: 'Chặng 4: Mở rộng Đa tầng (N-Tier) & Lựa chọn Kiến trúc Thực tiễn',
+      mdAnchor: 'sec-ntier',
+      mdSectionLabel: 'Mục 6 — Kiến trúc Đa tầng (N-Tier) & Đối chiếu',
+      cheatSheet: [
+        '<b>Các tầng chuyên biệt trong N-Tier:</b> <code>Load Balancer / API Gateway</code> &rarr; <code>Stateless App Cluster</code> &rarr; <code>Distributed Cache (Redis)</code> &rarr; <code>Primary DB (Ghi) + Read Replicas (Đọc)</code>.',
+        '<b>Nguyên tắc chống thiết kế thừa (Avoid Over-engineering):</b> Không áp đặt kiến trúc N-Tier phức tạp cho bài toán đơn máy hoặc công cụ nội bộ ít người dùng.',
+        '<b>Ranh giới trách nhiệm chuẩn:</b> Giao diện không giữ bí mật bảo mật; Tầng ứng dụng điều phối quy tắc và phiên; Tầng CSDL là chốt chặn cuối cùng bảo toàn ràng buộc dữ liệu và ACID.'
+      ],
+      figure: {
+        src: 'images/image.png',
+        alt: 'Đối chiếu sự tiến hóa từ kiến trúc đơn tầng lên đa tầng',
+        caption: 'Sự tiến hóa kiến trúc theo quy mô tải đồng thời và yêu cầu cô lập bảo mật'
+      },
+      widgetId: 'tier-mapper-sim',
+      questions: [
+        {
+          qid: 'q4_1',
+          text: 'Câu 4.1: Một cổng tin tức và đặt vé sự kiện trực tuyến có tỷ lệ truy vấn đọc thông tin sự kiện cao gấp 80 lần thao tác ghi đặt vé. Vào đợt mở bán lớn, máy chủ cơ sở dữ liệu chính bị quá tải CPU do hàng trăm nghìn lượt tải trang chi tiết sự kiện lặp đi lặp lại. Trong kiến trúc đa tầng (N-Tier), tổ hợp giải pháp nào giải quyết hiệu quả nhất điểm nghẽn đọc này mà vẫn giữ toàn vẹn giao dịch đặt vé?',
+          options: [
+            'Bổ sung tầng bộ nhớ đệm phân tán (Distributed Cache như Redis) kết hợp tách truy vấn đọc sang các bản sao CSDL (Read Replicas), giữ máy chủ CSDL chính (Primary) chuyên xử lý giao dịch ghi đặt vé.',
+            'Chuyển toàn bộ hệ thống về mô hình 2 tầng để trình duyệt khách hàng truy vấn trực tiếp vào máy chủ CSDL chính.',
+            'Tắt hoàn toàn các ràng buộc khóa chính và giao dịch ACID trên bảng đơn đặt vé.',
+            'Buộc mỗi người dùng tải toàn bộ cơ sở dữ liệu về máy tính cá nhân trước khi xem sự kiện.'
+          ],
+          correct: 0,
+          optionFeedback: [
+            '',
+            'Chưa chính xác: Kết nối trực tiếp hàng trăm nghìn trình duyệt vào DB chính sẽ làm sập hoàn toàn khả năng quản lý kết nối và phá vỡ an toàn bảo mật.',
+            'Chưa chính xác: Hủy bỏ ràng buộc khóa và ACID trên giao dịch đặt vé sẽ gây lỗi bán trùng vé và sai lệch thanh toán.',
+            'Chưa chính xác: Không khả thi về băng thông và làm lộ toàn bộ dữ liệu hệ thống.'
+          ],
+          explanation: 'Kiến trúc N-Tier cho phép chèn tầng Cache trên RAM để hấp thụ phần lớn lượt đọc dữ liệu tĩnh/bán tĩnh, đồng thời phân tải đọc còn lại sang Read Replicas để bảo vệ năng lực xử lý giao dịch ACID tại máy chủ Primary.'
+        },
+        {
+          qid: 'q4_2',
+          text: 'Câu 4.2: Một nhóm sinh viên xây dựng tiện ích máy tính cá nhân giúp người dùng tự quản lý nhật ký chi tiêu ngoại tuyến riêng tư của bản thân (không có tính năng tài khoản đám mây hay chia sẻ mạng). Một thành viên đề xuất triển khai cụm Kubernetes chạy 4 dịch vụ Microservices, API Gateway, Redis Cache và cụm MySQL 3 nút cho ứng dụng này. Đánh giá kỹ thuật nào xác đáng nhất?',
+          options: [
+            'Đề xuất hoàn toàn hợp lý vì mọi phần mềm đều bắt buộc phải có ít nhất 4 tầng mới lưu trữ được dữ liệu có cấu trúc.',
+            'Đây là biểu hiện thiết kế phức tạp quá mức cần thiết (Over-engineering): làm tăng chi phí vận hành, độ trễ và điểm lỗi hạ tầng trong khi kiến trúc 1 tầng dùng CSDL nhúng (SQLite) đã đáp ứng tối ưu yêu cầu.',
+            'Cần bổ sung thêm 2 tầng máy chủ trung gian nữa để ứng dụng chạy ngoại tuyến nhanh hơn.',
+            'Nên thay thế bằng kiến trúc 2 tầng mở cổng cơ sở dữ liệu trực tiếp ra Internet công cộng.'
+          ],
+          correct: 1,
+          optionFeedback: [
+            'Chưa chính xác: Dữ liệu có cấu trúc hoàn toàn có thể lưu trữ chuẩn xác bằng RDBMS nhúng 1 tầng như SQLite.',
+            '',
+            'Chưa chính xác: Khi ứng dụng yêu cầu hoạt động ngoại tuyến hoàn toàn trên thiết bị cá nhân, việc phụ thuộc vào cụm máy chủ mạng làm mất khả năng hoạt động offline.',
+            'Chưa chính xác: Vừa trái với yêu cầu ngoại tuyến cá nhân vừa tạo lỗ hổng bảo mật nghiêm trọng.'
+          ],
+          explanation: 'Kỹ thuật kiến trúc chuẩn mực đòi hỏi lựa chọn mô hình tương xứng với bài toán (Right-sizing): với ứng dụng cá nhân đơn người dùng chạy ngoại tuyến, kiến trúc 1 tầng (SQLite) vượt trội hoàn toàn về độ gọn nhẹ, tốc độ và tính riêng tư.'
+        }
+      ]
     }
+  ],
 
-    // Render feedback
-    const fb = document.getElementById(`fb_${q.qid}`);
-    const qItem = document.getElementById(`qitem_${q.qid}`);
-    if (fb && qItem) {
-      if (typeof userAns !== 'undefined') {
-        const isCor = userAns === q.correct;
-        fb.className = 'feedback-box show ' + (isCor ? 'correct' : 'incorrect');
-        fb.textContent = (isCor ? '✓ ' : '✕ ') + q.explanation;
+  widgets: {
+    'conn-scaling-sim': function (mountEl) {
+      const profiles = [
+        {
+          label: '1 người dùng · Offline cục bộ',
+          badTitle: 'Nếu dùng 3-Tier / N-Tier từ xa',
+          badBody: 'Phụ thuộc kết nối mạng không cần thiết, tốn chi phí duy trì máy chủ ứng dụng và máy chủ CSDL cho nhu cầu đơn máy.',
+          badMetric: 'Chi phí hạ tầng: Lãng phí · Hoạt động Offline: Không đáp ứng',
+          goodTitle: 'Khuyến nghị chuẩn: Kiến trúc 1 Tầng (1-Tier Embedded)',
+          goodBody: 'Tích hợp CSDL nhúng (<code>SQLite</code>) trực tiếp trong tiến trình ứng dụng. Truy xuất I/O cục bộ tức thì, hoạt động 100% ngoại tuyến.',
+          goodMetric: 'Kết nối mạng: 0 · Độ trễ: < 0.2 ms · Chi phí máy chủ: 0'
+        },
+        {
+          label: '25 nhân viên · Mạng LAN nội bộ',
+          badTitle: 'Nếu vẫn giữ 1-Tier rời rạc trên 25 máy',
+          badBody: 'Mỗi máy giữ một tệp dữ liệu riêng lẻ không đồng bộ được tồn kho và lịch sử giao dịch chung giữa 25 nhân viên.',
+          badMetric: 'Tính nhất quán toàn cục: Thất bại (25 bản sao cô lập)',
+          goodTitle: 'Khuyến nghị chuẩn: Kiến trúc 2 Tầng (hoặc Web LAN 3 Tầng gọn)',
+          goodBody: '25 máy trạm trong mạng LAN tin cậy kết nối về 1 máy chủ CSDL nội bộ. Số kết nối đồng thời thấp (25 phiên) nằm gọn trong ngưỡng chịu tải trực tiếp.',
+          goodMetric: 'Kết nối DB trực tiếp: 25 / 300 · Độ trễ LAN: ~1–2 ms'
+        },
+        {
+          label: '5.000 người dùng · Web/Mobile Internet',
+          badTitle: 'Nếu dùng 2-Tier kết nối thẳng vào DB',
+          badBody: 'Vượt ngưỡng <code>max_connections</code> gây lỗi từ chối dịch vụ, đồng thời phơi bày cổng CSDL và thông tin xác thực ra mạng Internet công cộng.',
+          badMetric: '5.000 socket trực tiếp -> Quá tải kết nối & Rủi ro bảo mật cao',
+          goodTitle: 'Khuyến nghị chuẩn: Kiến trúc 3 Tầng + Connection Pool',
+          goodBody: 'Tầng ứng dụng kiểm soát xác thực, ẩn hoàn toàn DB trong <i>Private Subnet</i> và điều phối 5.000 phiên HTTP qua vùng <b>40 kết nối DB dùng chung</b>.',
+          goodMetric: 'Kết nối DB thực tế: ~40 (tái sử dụng qua Pool) · Bảo mật: Cô lập DB'
+        },
+        {
+          label: '150.000 người dùng · Đỉnh tải đọc/ghi cao',
+          badTitle: 'Nếu chỉ dùng 1 máy App + 1 máy DB đơn lẻ',
+          badBody: 'Một máy chủ CSDL duy nhất vừa gánh hàng chục nghìn lượt đọc danh mục vừa xử lý khóa giao dịch ghi đơn hàng gây nghẽn CPU &amp; I/O.',
+          badMetric: 'Độ trễ truy vấn tăng vọt khi tải đọc và ghi tranh chấp tài nguyên',
+          goodTitle: 'Khuyến nghị chuẩn: Kiến trúc Đa tầng (N-Tier)',
+          goodBody: 'Đặt <code>Load Balancer</code> phân tải cụm App stateless, dùng <code>Redis Cache</code> + <code>Read Replicas</code> hấp thụ 95% tải đọc, giữ <code>Primary DB</code> chuyên xử lý ghi ACID.',
+          goodMetric: 'Mở rộng ngang linh hoạt · Bảo toàn độ trễ thấp cho giao dịch ghi'
+        }
+      ];
 
-        qItem.querySelectorAll('.option-label').forEach(lbl => {
-          const idx = parseInt(lbl.getAttribute('data-idx'));
-          lbl.classList.remove('is-correct', 'is-wrong');
-          if (idx === q.correct) lbl.classList.add('is-correct');
-          else if (idx === userAns) lbl.classList.add('is-wrong');
+      mountEl.innerHTML =
+        '<div class="sim-box">' +
+          '<div class="sim-head">' +
+            '<span>Mô phỏng Quy mô Tải &amp; Lựa chọn Kiến trúc Triển khai (1-Tier &rarr; N-Tier)</span>' +
+            '<span class="sim-badge">Mô phỏng Kiến trúc</span>' +
+          '</div>' +
+          '<div class="sim-controls" id="scaleSimBtns"></div>' +
+          '<div class="sim-grid-2" id="scaleSimOut"></div>' +
+        '</div>';
+
+      const btns = mountEl.querySelector('#scaleSimBtns');
+      const out = mountEl.querySelector('#scaleSimOut');
+
+      function showProfile(i) {
+        const p = profiles[i];
+        btns.querySelectorAll('button').forEach(function (b, idx) {
+          b.className = 'sim-btn' + (idx === i ? ' active' : '');
         });
+        out.innerHTML =
+          '<div class="sim-panel bad">' +
+            '<h4>' + p.badTitle + '</h4>' +
+            '<div>' + p.badBody + '</div>' +
+            '<div class="sim-code">' + p.badMetric + '</div>' +
+          '</div>' +
+          '<div class="sim-panel good">' +
+            '<h4>' + p.goodTitle + '</h4>' +
+            '<div>' + p.goodBody + '</div>' +
+            '<div class="sim-code">' + p.goodMetric + '</div>' +
+          '</div>';
       }
-    }
-  });
 
-  if (!allAnswered) {
-    alert('Vui lòng chọn đáp án cho tất cả các câu hỏi trắc nghiệm của chặng này!');
-    return;
-  }
+      profiles.forEach(function (p, i) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'sim-btn';
+        b.textContent = p.label;
+        b.onclick = function () { showProfile(i); };
+        btns.appendChild(b);
+      });
+      showProfile(2);
+    },
 
-  saveState();
-
-  if (allCorrect) {
-    if (!state.completedStages.includes(stageNum)) {
-      state.completedStages.push(stageNum);
-    }
-    if (state.unlockedUntil <= stageNum && stageNum < STAGES.length) {
-      state.unlockedUntil = stageNum + 1;
-    }
-    saveState();
-    updateScorecard();
-
-    const cpBox = document.getElementById(`cp_box_${stageNum}`);
-    if (cpBox) cpBox.classList.add('passed');
-
-    const badge = document.getElementById(`badge_s_${stageNum}`);
-    if (badge) {
-      badge.className = 'stage-badge done';
-      badge.textContent = '✓ Đã hoàn thành';
-    }
-
-    const currentStageEl = document.getElementById(`stage-${stageNum}`);
-    if (currentStageEl) {
-      currentStageEl.className = 'stage completed';
-    }
-
-    if (stageNum < STAGES.length) {
-      const nextStageEl = document.getElementById(`stage-${stageNum + 1}`);
-      if (nextStageEl) {
-        nextStageEl.className = 'stage active';
-        const nextBadge = document.getElementById(`badge_s_${stageNum + 1}`);
-        if (nextBadge) {
-          nextBadge.className = 'stage-badge in-progress';
-          nextBadge.textContent = '● Đang thực hiện';
+    'tier-mapper-sim': function (mountEl) {
+      const tasks = [
+        {
+          btn: '1. Hiển thị biểu mẫu & Kiểm tra rỗng sơ bộ',
+          tier: 'Tầng Trình bày (Presentation Tier — Web / Mobile Client)',
+          detail: 'Đảm nhận kết xuất giao diện người dùng (UI) và phản hồi định dạng nhập liệu tức thì để tối ưu trải nghiệm, nhưng tuyệt đối không được coi là chốt chặn bảo mật cuối cùng.'
+        },
+        {
+          btn: '2. Xác thực phiên, Tính chiết khấu & Connection Pool',
+          tier: 'Tầng Ứng dụng / Nghiệp vụ (Application / Business Logic Tier)',
+          detail: 'Kiểm định quyền hạn hợp lệ của yêu cầu, thực thi công thức nghiệp vụ tập trung và mượn kết nối ngắn hạn từ Connection Pool để giao tiếp với tầng dữ liệu.'
+        },
+        {
+          btn: '3. Lưu bộ nhớ đệm danh mục đọc tần suất cao',
+          tier: 'Tầng Bộ nhớ đệm Phân tán (Caching Tier trong N-Tier)',
+          detail: 'Phục vụ cực nhanh các dữ liệu ít biến động từ RAM (như danh mục tỉnh/thành, trang sự kiện hot), giảm áp lực đọc lặp lại lên máy chủ RDBMS.'
+        },
+        {
+          btn: '4. Cưỡng chế khóa ngoại, Khóa dòng & Ghi WAL Log',
+          tier: 'Tầng Cơ sở dữ liệu (Database Tier — RDBMS Engine)',
+          detail: 'Chốt chặn cuối cùng bảo toàn tính toàn vẹn lược đồ, điều phối cô lập giao dịch đồng thời và đảm bảo tính bền vững (Durability) trên thiết bị lưu trữ.'
         }
-        const nextBtn = document.getElementById(`btn_check_${stageNum + 1}`);
-        if (nextBtn) nextBtn.disabled = false;
-        nextStageEl.querySelectorAll('input[type="radio"]').forEach(r => r.disabled = false);
+      ];
+
+      mountEl.innerHTML =
+        '<div class="sim-box">' +
+          '<div class="sim-head">' +
+            '<span>Mô hình Phân định Trách nhiệm Kỹ thuật Giữa Các Tầng Hệ thống</span>' +
+            '<span class="sim-badge">Phân bổ Chức năng</span>' +
+          '</div>' +
+          '<div class="sim-controls" id="tierMapBtns"></div>' +
+          '<div id="tierMapOut"></div>' +
+        '</div>';
+
+      const btns = mountEl.querySelector('#tierMapBtns');
+      const out = mountEl.querySelector('#tierMapOut');
+
+      function selectTask(i) {
+        const t = tasks[i];
+        btns.querySelectorAll('button').forEach(function (b, idx) {
+          b.className = 'sim-btn' + (idx === i ? ' active' : '');
+        });
+        out.innerHTML =
+          '<div class="sim-panel good">' +
+            '<h4>Vị trí chuẩn trong kiến trúc: ' + t.tier + '</h4>' +
+            '<div>' + t.detail + '</div>' +
+          '</div>';
       }
-      setTimeout(() => scrollToStage(stageNum + 1), 350);
-    } else {
-      updateScorecard();
-      setTimeout(() => {
-        const congrats = document.getElementById('congratsCard');
-        if (congrats) congrats.scrollIntoView({ behavior: 'smooth' });
-      }, 350);
+
+      tasks.forEach(function (t, i) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'sim-btn';
+        b.textContent = t.btn;
+        b.onclick = function () { selectTask(i); };
+        btns.appendChild(b);
+      });
+      selectTask(1);
     }
-  } else {
-    updateScorecard();
-    alert('Một số câu hỏi trả lời chưa chính xác. Vui lòng xem giải thích chi tiết màu đỏ bên dưới từng câu và thử lại!');
   }
-}
-
-function scrollToStage(stageNum) {
-  const el = document.getElementById(`stage-${stageNum}`);
-  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-function resetProgress() {
-  if (confirm('Bạn có chắc chắn muốn xóa toàn bộ tiến trình học tập và làm lại từ đầu không?')) {
-    localStorage.removeItem(STORAGE_KEY);
-    state = {
-      studentId: document.getElementById('studentId')?.value || '',
-      studentName: document.getElementById('studentName')?.value || '',
-      unlockedUntil: 1,
-      completedStages: [],
-      answers: {},
-      scores: {}
-    };
-    saveState();
-    renderStages();
-    updateScorecard();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-}
-
-function exportScoreCSV() {
-  saveState();
-  const mssv = (document.getElementById('studentId')?.value || '').trim();
-  const name = (document.getElementById('studentName')?.value || '').trim();
-  const rows = [
-    ['MSSV', 'HoTen', 'BaiHoc', 'ChangSo', 'TenChang', 'CauHoiID', 'TrangThai', 'Diem']
-  ];
-
-  STAGES.forEach(s => {
-    (s.questions || []).forEach(q => {
-      const isCor = state.scores[q.qid] === true;
-      rows.push([
-        mssv,
-        name,
-        LESSON_TITLE,
-        String(s.num),
-        s.title,
-        q.qid,
-        isCor ? 'Dung' : 'ChuaDung',
-        isCor ? '1' : '0'
-      ]);
-    });
-  });
-
-  const csvContent = String.fromCharCode(0xFEFF) + rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join(String.fromCharCode(10));
-  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `diem_${LESSON_CODE}_${mssv || 'sv'}.csv`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-function exportScorePNG() {
-  saveState();
-  const mssv = (document.getElementById('studentId')?.value || '').trim() || '(Chưa điền)';
-  const name = (document.getElementById('studentName')?.value || '').trim() || '(Chưa điền)';
-  const score = calculateTotalScore();
-  const total = TOTAL_QUESTIONS;
-  const pct = total > 0 ? Math.round((score / total) * 100) : 0;
-  const completedParts = state.completedStages.length;
-  const totalParts = STAGES.length;
-  const partsPct = totalParts > 0 ? Math.round((completedParts / totalParts) * 100) : 0;
-  const dateStr = new Date().toLocaleString('vi-VN');
-
-  // Kích thước chuẩn: Rộng 880px, chiều cao tính theo số chặng
-  const W = 880;
-  const rowH = 46;
-  const rowGap = 8;
-  const H = 340 + (STAGES.length * (rowH + rowGap)) + 40;
-
-  const canvas = document.createElement('canvas');
-  canvas.width = W * 2;
-  canvas.height = H * 2;
-  const ctx = canvas.getContext('2d');
-  ctx.scale(2, 2);
-
-  function drawRoundedRect(c, x, y, w, h, r, fillColor, strokeColor, lineWidth) {
-    c.save();
-    c.beginPath();
-    if (typeof r === 'number') {
-      r = [r, r, r, r];
-    } else if (!r) {
-      r = [0, 0, 0, 0];
-    }
-    const [tl, tr, br, bl] = r;
-    c.moveTo(x + tl, y);
-    c.lineTo(x + w - tr, y);
-    if (tr > 0) c.quadraticCurveTo(x + w, y, x + w, y + tr);
-    c.lineTo(x + w, y + h - br);
-    if (br > 0) c.quadraticCurveTo(x + w, y + h, x + w - br, y + h);
-    c.lineTo(x + bl, y + h);
-    if (bl > 0) c.quadraticCurveTo(x, y + h, x, y + h - bl);
-    c.lineTo(x, y + tl);
-    if (tl > 0) c.quadraticCurveTo(x, y, x + tl, y);
-    c.closePath();
-    if (fillColor) {
-      c.fillStyle = fillColor;
-      c.fill();
-    }
-    if (strokeColor) {
-      c.strokeStyle = strokeColor;
-      c.lineWidth = lineWidth || 1;
-      c.stroke();
-    }
-    c.restore();
-  }
-
-  // Khung nền chính
-  ctx.fillStyle = '#f6f8fc';
-  ctx.fillRect(0, 0, W, H);
-
-  // Thẻ chứa viền bo góc
-  drawRoundedRect(ctx, 16, 16, W - 32, H - 32, 16, '#ffffff', '#dae3f0', 1.5);
-
-  // Header Gradient Banner
-  const grad = ctx.createLinearGradient(16, 16, W - 16, 16);
-  grad.addColorStop(0, '#102c59');
-  grad.addColorStop(1, '#235cba');
-  drawRoundedRect(ctx, 16, 16, W - 32, 96, [16, 16, 0, 0], grad, null, 0);
-
-  ctx.save();
-  ctx.fillStyle = '#9cb8e8';
-  ctx.font = '600 12px Arial, sans-serif';
-  ctx.fillText('HỆ QUẢN TRỊ CƠ SỞ DỮ LIỆU (DBMS) · BÁO CÁO KẾT QUẢ HỌC TẬP', 40, 48);
-
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 22px Arial, sans-serif';
-  ctx.fillText(LESSON_TITLE, 40, 80);
-  ctx.restore();
-
-  // Card Thông tin Sinh viên (Trái)
-  const cardY = 132;
-  drawRoundedRect(ctx, 40, cardY, 460, 115, 10, '#f8fafc', '#e2e8f0', 1);
-
-  ctx.save();
-  ctx.font = '13px Arial, sans-serif';
-  ctx.fillStyle = '#64748b';
-  ctx.fillText('Họ và tên:', 56, cardY + 30);
-  ctx.fillText('Mã số sinh viên (MSSV):', 56, cardY + 62);
-  ctx.fillText('Thời gian xuất kết quả:', 56, cardY + 94);
-
-  ctx.font = 'bold 14px Arial, sans-serif';
-  ctx.fillStyle = '#0f172a';
-  ctx.fillText(name, 220, cardY + 30);
-  ctx.fillText(mssv, 220, cardY + 62);
-  ctx.font = '13px Arial, sans-serif';
-  ctx.fillStyle = '#334155';
-  ctx.fillText(dateStr, 220, cardY + 94);
-  ctx.restore();
-
-  // Card Tổng kết Tiến độ & Điểm số (Phải)
-  const scoreBoxX = 520;
-  const scoreBoxW = 320;
-  const isDoneAll = completedParts === totalParts && totalParts > 0;
-  drawRoundedRect(ctx, scoreBoxX, cardY, scoreBoxW, 115, 10, isDoneAll ? '#f0fdf4' : '#eff6ff', isDoneAll ? '#bbf7d0' : '#bfdbfe', 1);
-
-  ctx.save();
-  ctx.fillStyle = isDoneAll ? '#166534' : '#1e40af';
-  ctx.font = 'bold 12px Arial, sans-serif';
-  ctx.fillText('TIẾN ĐỘ HOÀN THÀNH TOÀN BÀI', scoreBoxX + 18, cardY + 28);
-
-  ctx.fillStyle = '#0f172a';
-  ctx.font = 'bold 22px Arial, sans-serif';
-  ctx.fillText(`${completedParts} / ${totalParts} phần`, scoreBoxX + 18, cardY + 58);
-
-  ctx.font = 'bold 13px Arial, sans-serif';
-  ctx.fillStyle = isDoneAll ? '#15803d' : '#2563eb';
-  ctx.fillText(`Tổng điểm: ${score} / ${total} câu (${pct}%)`, scoreBoxX + 18, cardY + 80);
-  ctx.restore();
-
-  // Thanh tiến độ đồ họa
-  drawRoundedRect(ctx, scoreBoxX + 18, cardY + 92, scoreBoxW - 36, 10, 5, '#cbd5e1', null, 0);
-  if (completedParts > 0 && totalParts > 0) {
-    const fillW = Math.max(10, (scoreBoxW - 36) * (completedParts / totalParts));
-    drawRoundedRect(ctx, scoreBoxX + 18, cardY + 92, fillW, 10, 5, isDoneAll ? '#16a34a' : '#2563eb', null, 0);
-  }
-
-  // Tiêu đề bảng chi tiết điểm từng phần
-  let y = 274;
-  ctx.save();
-  ctx.fillStyle = '#1e293b';
-  ctx.font = 'bold 15px Arial, sans-serif';
-  ctx.fillText(`Chi tiết kết quả theo từng phần bài học (${STAGES.length} phần):`, 40, y);
-  ctx.restore();
-  y += 18;
-
-  // Render từng phần bài học
-  STAGES.forEach((s) => {
-    const isStageDone = state.completedStages.includes(s.num);
-    const qCount = (s.questions || []).length;
-    let sCorrect = 0;
-    (s.questions || []).forEach(q => { if (state.scores[q.qid]) sCorrect++; });
-
-    drawRoundedRect(ctx, 40, y, W - 80, rowH, 8, '#ffffff', isStageDone ? '#bbf7d0' : '#e2e8f0', isStageDone ? 1.5 : 1);
-
-    ctx.save();
-    ctx.fillStyle = '#1e293b';
-    ctx.font = 'bold 13.5px Arial, sans-serif';
-    const label = s.title.length > 56 ? s.title.slice(0, 55) + '…' : s.title;
-    ctx.fillText(label, 56, y + 28);
-
-    ctx.textAlign = 'right';
-    if (isStageDone) {
-      ctx.fillStyle = '#16a34a';
-      ctx.font = 'bold 12.5px Arial, sans-serif';
-      ctx.fillText(`✓ ĐÃ HOÀN THÀNH  ·  Điểm: ${sCorrect}/${qCount}`, W - 56, y + 28);
-    } else {
-      ctx.fillStyle = '#64748b';
-      ctx.font = 'bold 12.5px Arial, sans-serif';
-      ctx.fillText(`⏳ CHƯA HOÀN THÀNH  ·  Điểm: ${sCorrect}/${qCount}`, W - 56, y + 28);
-    }
-    ctx.restore();
-
-    y += rowH + rowGap;
-  });
-
-  // Footer ghi chú
-  y += 14;
-  ctx.save();
-  ctx.fillStyle = '#94a3b8';
-  ctx.font = '11.5px Arial, sans-serif';
-  ctx.fillText('Báo cáo kết quả bài học tương tác DBMS · Dữ liệu được xác thực tự động trên thiết bị người học.', 40, y);
-  ctx.textAlign = 'right';
-  ctx.fillText('Hệ thống học tập DBMS', W - 40, y);
-  ctx.restore();
-
-  // Kích hoạt tải ảnh PNG
-  const a = document.createElement('a');
-  const safeMssv = (mssv && mssv !== '(Chưa điền)' ? mssv : 'sv').replace(/[^a-zA-Z0-9_-]+/g, '_');
-  a.download = `bao_cao_${LESSON_CODE}_${safeMssv}.png`;
-  a.href = canvas.toDataURL('image/png');
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-}
-
-window.addEventListener('DOMContentLoaded', () => {
-  loadState();
-  renderStages();
-  updateScorecard();
-
-  document.getElementById('exportPng')?.addEventListener('click', exportScorePNG);
-  document.getElementById('exportCsv')?.addEventListener('click', exportScoreCSV);
-  document.getElementById('resetProg')?.addEventListener('click', resetProgress);
-  document.getElementById('studentId')?.addEventListener('input', saveState);
-  document.getElementById('studentName')?.addEventListener('input', saveState);
-});
+};
 </script>
 </body>
 </html>

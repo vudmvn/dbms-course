@@ -10,6 +10,8 @@ prerequisites:
 summary: "Thực hành khai báo PRIMARY KEY, FOREIGN KEY, NOT NULL, UNIQUE, CHECK, DEFAULT và quản lý kiểm tra khóa ngoại trong MySQL."
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)
+
 # Tutorial: Ràng buộc trong `CREATE TABLE` với MySQL
 
 ## Link tham khảo
@@ -1296,3 +1298,7 @@ Các kiến thức chính trong tutorial:
 - SHOW CREATE TABLE
 - ALTER TABLE
 - InnoDB
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)

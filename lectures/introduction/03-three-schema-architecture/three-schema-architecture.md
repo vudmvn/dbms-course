@@ -9,7 +9,12 @@ prerequisites:
 summary: "Trình bày toàn diện kiến trúc 3 mức ANSI/SPARC: Ba mức trừu tượng dữ liệu (Physical, Conceptual, External), phân biệt Database Schema và Database Instance, cơ chế ánh xạ mapping, tính độc lập dữ liệu vật lý và logic (Physical & Logical Data Independence), cùng các mô hình schema phổ biến (Relational, Hierarchical, Network, Star/Snowflake)."
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)
+
 # Bài giảng: Kiến trúc 3 mức ANSI/SPARC — Lược đồ và Tính độc lập dữ liệu
+
+> **Tài liệu học tập liên quan:**  
+> **[Bài tập Tương tác & Phân tích Tình huống (HTML)](three-schema-architecture.html)** · **Slides Bài giảng:** **[Tiếng Việt](slides/data_independence_beamer_pdflatex.pdf)** / **[English](slides/data_independence_beamer_english_pdflatex.pdf)** · **[Trung tâm Chương 1](../introduction.html)**
 
 ## Tài liệu tham khảo
 
@@ -33,7 +38,9 @@ Sau khi hoàn thành bài học này, người học có thể:
 
 ---
 
-# Phần A. Ba mức trừu tượng dữ liệu (Data Abstraction)
+<a id="sec-abstraction"></a>
+
+# Phần A. Ba Mức Trừu tượng Dữ liệu (ANSI/SPARC Data Abstraction)
 
 ## 2. Data Abstraction là gì?
 
@@ -59,7 +66,7 @@ Có bao nhiêu bản sao dữ liệu
 Chiến lược tối ưu truy vấn đang được dùng
 ```
 
-![alt text](images/image.png)
+![Minh họa khái niệm trừu tượng hóa và lược đồ dữ liệu](images/image.png)
 ### 2.1. Mục đích
 
 Data Abstraction giúp:
@@ -74,31 +81,6 @@ Data Abstraction giúp:
 
 ---
 
-
-
-### Quiz – Data Abstraction là gì?
-
-**Câu 1.** Một sinh viên dùng cổng thông tin để xem điểm nhưng không thể xem cấu trúc index hay vị trí file lưu điểm. Điều này minh họa trực tiếp nhất cho điều gì?
-
-A. External Level chỉ hiển thị thông tin phù hợp, còn chi tiết nội bộ được che giấu.
-B. Sinh viên đang quản lý Internal Schema.
-C. Mọi người dùng đều có cùng một view dữ liệu.
-D. DBMS không có Conceptual Level.
-
-**Câu 2.** Một nhóm cho rằng chỉ cần giấu tên file dữ liệu thì hệ thống đã an toàn. Nhận định nào chính xác nhất?
-
-A. Đúng, vì che giấu file đã thay thế hoàn toàn phân quyền.
-B. Chưa đầy đủ; Data Abstraction hỗ trợ giới hạn thông tin hiển thị nhưng cần thêm xác thực, phân quyền và audit.
-C. Đúng, vì Data Abstraction tự động ngăn mọi truy cập trái phép.
-D. Sai, vì Data Abstraction chỉ liên quan đến màn hình màu sắc.
-
-**Câu 3.** Trong website bán hàng, khách hàng thấy giá và tồn kho nhưng không thấy chiến lược truy cập dữ liệu. Chi tiết nào thuộc phần bị che giấu nhiều nhất?
-
-A. Tên sản phẩm.
-B. Màu sắc sản phẩm.
-C. Cấu trúc index và access path do DBMS lựa chọn.
-D. Giá niêm yết.
-
 ## 3. Ba mức trừu tượng dữ liệu
 
 DBMS thường mô tả dữ liệu theo ba mức:
@@ -117,34 +99,9 @@ Physical / Internal Level
 | Logical / Conceptual | Toàn bộ dữ liệu được tổ chức logic như thế nào? | Database designers, developers, analysts, DBA |
 | Physical / Internal | Dữ liệu thực sự được lưu và truy cập như thế nào? | DBA, system engineers, DBMS engineers |
 
-![alt text](images/image-1.png)
+![Kiến trúc ba mức trừu tượng ANSI/SPARC và quan hệ Schema – Instance](images/image-1.png)
 
 ---
-
-
-
-### Quiz – Ba mức trừu tượng dữ liệu
-
-**Câu 1.** Một nhà phân tích mô tả những nhóm dữ liệu chính của hệ thống, ý nghĩa của chúng và quan hệ nghiệp vụ giữa chúng, nhưng không bàn về page hoặc index. Họ đang làm việc chủ yếu ở mức nào?
-
-A. External Level.
-B. Physical/Internal Level.
-C. Network Level.
-D. Logical/Conceptual Level.
-
-**Câu 2.** Phát biểu nào ghép đúng câu hỏi với mức dữ liệu?
-
-A. External: người dùng cần thấy gì; Conceptual: dữ liệu được tổ chức logic ra sao.
-B. External: dữ liệu lưu ở block nào; Internal: ai được xem dữ liệu nào.
-C. Conceptual: index nào được dùng; Internal: dashboard nào được hiển thị.
-D. Internal: giao diện API trả về dữ liệu nào; External: dữ liệu được nén ra sao.
-
-**Câu 3.** Một external view thay đổi bố cục báo cáo cho phòng tài chính nhưng không làm thay đổi toàn bộ mô hình dữ liệu. Đây cho thấy điều gì?
-
-A. External Level thay thế Physical Level.
-B. Mỗi external view có thể phục vụ nhu cầu riêng mà vẫn dựa trên một conceptual model chung.
-C. Mọi báo cáo phải dùng cùng một giao diện.
-D. Logical Level chỉ dành cho người dùng cuối.
 
 ## 4. Physical / Internal Level
 
@@ -188,31 +145,6 @@ Cần đọc bao nhiêu page
 
 ---
 
-
-
-### Quiz – Physical / Internal Level
-
-**Câu 1.** DBA chuyển các data files sang thiết bị lưu trữ mới và tổ chức lại index để cải thiện hiệu năng. Mô tả nào đúng nhất?
-
-A. Đây là thay đổi bắt buộc ở External Level.
-B. Đây là thay đổi về nội dung dashboard.
-C. Đây là thay đổi chủ yếu ở Physical/Internal Level.
-D. Đây là thay đổi trong quyền xem điểm của sinh viên.
-
-**Câu 2.** Vì sao người dùng cuối thường không cần biết DBMS đọc bao nhiêu pages khi tìm một sinh viên?
-
-A. Vì pages chỉ xuất hiện trong Excel.
-B. Vì mọi truy vấn chỉ cần đọc đúng một page.
-C. Vì database không lưu dữ liệu vật lý.
-D. Vì việc chọn access path và đọc pages là chi tiết internal được DBMS che giấu.
-
-**Câu 3.** Một thiết kế cho phép người dùng tự chọn B+ tree hay hash index cho mỗi lần tìm kiếm thông thường là không phù hợp nhất vì lý do nào?
-
-A. Nó buộc người dùng xử lý chi tiết Internal Level thay vì tập trung vào nghiệp vụ.
-B. Người dùng không thể nhập dữ liệu.
-C. B+ tree không được DBMS hỗ trợ.
-D. Hash index luôn chậm hơn mọi cấu trúc khác.
-
 ## 5. Logical / Conceptual Level
 
 ### 5.1. Khái niệm
@@ -252,31 +184,6 @@ Giảng viên
 
 ---
 
-
-
-### Quiz – Logical / Conceptual Level
-
-**Câu 1.** Một nhóm xác định hệ thống phải quản lý sinh viên, học phần, đăng ký và điểm; sau đó mô tả quan hệ giữa các khái niệm này. Công việc này gần nhất với:
-
-A. Tối ưu page cache.
-B. Thiết kế Conceptual Schema.
-C. Thiết kế giao diện mobile.
-D. Thực hiện backup vật lý.
-
-**Câu 2.** Điều nào không thuộc Logical/Conceptual Level?
-
-A. Các nhóm dữ liệu cần lưu và ý nghĩa nghiệp vụ của chúng.
-B. Các quan hệ và quy tắc dữ liệu.
-C. Cách DBMS phân bổ dữ liệu trên từng block của ổ đĩa.
-D. Cấu trúc tổng thể mà nhiều external views cùng dựa vào.
-
-**Câu 3.** Một báo cáo mới cần xuất hiện cho phòng đào tạo. Báo cáo này nên dựa trực tiếp nhất vào lớp nào để lấy cấu trúc và ý nghĩa dữ liệu thống nhất?
-
-A. Physical Level.
-B. Thiết bị lưu trữ.
-C. Màn hình của người dùng cuối.
-D. Conceptual Level.
-
 ## 6. View / External Level
 
 ### 6.1. Khái niệm
@@ -310,33 +217,9 @@ Role-based interface
 
 SQL `VIEW` là một cơ chế phổ biến, nhưng không phải là toàn bộ ý nghĩa của External Level.
 
-![alt text](images/image-2.png)
+![Ánh xạ mức vật lý – quan niệm và khung nhìn người dùng](images/image-2.png)
 
 ---
-
-
-### Quiz – View / External Level
-
-**Câu 1.** Một ứng dụng mobile trả về JSON chỉ chứa tên môn học, lịch học và điểm của sinh viên đang đăng nhập. JSON response này có thể được xem là một hiện thực của:
-
-A. External Level.
-B. Internal file organization.
-C. Physical data page.
-D. Index partition.
-
-**Câu 2.** Vì sao không nên đồng nhất hoàn toàn External Level với SQL VIEW?
-
-A. Vì SQL VIEW không thể hiển thị dữ liệu.
-B. Vì External Level rộng hơn: có thể được thể hiện qua reports, forms, dashboards, APIs và role-based screens.
-C. Vì External Level chỉ dùng cho DBA.
-D. Vì SQL VIEW luôn thuộc Physical Level.
-
-**Câu 3.** Trong một trường, phòng tài chính xem học phí nhưng không cần xem điểm chi tiết. Thiết kế hợp lý nhất là:
-
-A. Cấp toàn bộ database cho phòng tài chính để tự lọc.
-B. Chuyển toàn bộ dữ liệu sang file Excel.
-C. Tạo external interface/view phù hợp với nhiệm vụ và quyền hạn của phòng tài chính.
-D. Xóa dữ liệu điểm khỏi conceptual schema.
 
 ## 7. Ví dụ xuyên suốt: hệ thống quản lý sinh viên
 
@@ -364,7 +247,7 @@ Phòng đào tạo xem thông tin học vụ.
 Phòng tài chính xem dữ liệu học phí.
 ```
 
-![alt text](images/image-3.png)
+![Ánh xạ mức ngoài – quan niệm và ví dụ ba mức trừu tượng](images/image-3.png)
 
 ---
 
@@ -389,605 +272,37 @@ DBA thêm index để truy vấn nhanh hơn mà portal sinh viên không cần s
 
 ---
 
-### Quiz – Quiz tổng hợp
+### Câu hỏi tự kiểm tra & Bài tập ngắn (Phần A)
 
-**Câu 1.** Một developer nói: “Chúng ta đã có dashboard riêng cho từng phòng ban, vì vậy hệ thống đương nhiên có Data Independence.” Nhận định nào tốt nhất?
+**Câu A.1.** Trong kiến trúc ba mức ANSI/SPARC, thứ tự các mức từ gần với giao diện người dùng/ứng dụng nhất xuống gần với thiết bị lưu trữ vật lý nhất là gì?
 
-A. Đúng hoàn toàn; dashboard tự bảo đảm mọi thay đổi schema không ảnh hưởng application.
-B. Sai vì dashboard thuộc Physical Level.
-C. Đúng nếu database có ít hơn mười tables.
-D. Chưa đủ; dashboard chủ yếu liên quan External Level, còn Data Independence nói về ảnh hưởng của thay đổi giữa các mức.
+- A. Internal Level $ightarrow$ Conceptual Level $ightarrow$ External Level.
+- B. External (View) Level $ightarrow$ Conceptual (Logical) Level $ightarrow$ Internal (Physical) Level.
+- C. Conceptual Level $ightarrow$ External Level $ightarrow$ Internal Level.
+- D. Physical Level $ightarrow$ View Level $ightarrow$ Logical Level.
 
-**Câu 2.** Khi phân tích một hệ thống, thứ tự nào phản ánh đúng từ góc nhìn người dùng đến chi tiết lưu trữ?
+<details>
+<summary>💡 Xem đáp án & giải thích</summary>
 
-A. External → Conceptual → Internal.
-B. Physical → External → Conceptual.
-C. Conceptual → Physical → External.
-D. Internal → External → Conceptual.
+- **Đáp án đúng:** **B**
+- **Giải thích:** *External Level* định nghĩa các khung nhìn dữ liệu chuyên biệt cho từng nhóm người dùng hoặc API ứng dụng; *Conceptual Level* mô tả cấu trúc logic và ràng buộc toàn cục của cơ sở dữ liệu; *Internal Level* quản lý cấu trúc lưu trữ tệp, khối dữ liệu và chỉ mục vật lý trên đĩa.
 
-**Câu 3.** Một yêu cầu “sinh viên chỉ xem điểm của mình” thuộc loại yêu cầu nào trực tiếp nhất?
+</details>
 
-A. Yêu cầu thay đổi index vật lý.
-B. Yêu cầu về External View và quyền truy cập theo vai trò.
-C. Yêu cầu phân vùng ổ đĩa.
-D. Yêu cầu thay đổi access path.
+**Bài tập ngắn A.1.** Xét hệ thống thông tin bệnh viện, hãy phân loại bốn yếu tố sau vào đúng mức *Internal*, *Conceptual* hoặc *External*: (1) Màn hình tra cứu lịch khám chỉ hiển thị họ tên bác sĩ và khung giờ trống cho bệnh nhân; (2) Định nghĩa toàn cục các bảng `Patients`, `Doctors`, `Appointments`, `Prescriptions` cùng ràng buộc khóa ngoại; (3) Cấu trúc chỉ mục B+Tree trên cột `appointment_date` và thuật toán nén tệp dữ liệu; (4) Khung nhìn kế toán chỉ hiển thị mã hóa đơn và chi phí điều trị mà ẩn thông tin chẩn đoán bệnh lý.
 
-**Câu 4.** Một yêu cầu “hệ thống phải có thể đổi cách tổ chức lưu trữ mà portal không cần sửa” liên quan trực tiếp nhất đến:
+<details>
+<summary>💡 Xem gợi ý hướng giải</summary>
 
-A. Data Abstraction ở External Level.
-B. Thiết kế dashboard.
-C. Physical Data Independence.
-D. Thiết kế form nhập liệu.
+- **External / View Level:** (1) Giao diện tra cứu lịch khám của bệnh nhân và (4) Khung nhìn viện phí của bộ phận kế toán.
+- **Conceptual / Logical Level:** (2) Lược đồ quan hệ tổng thể gồm các bảng nghiệp vụ và ràng buộc khóa.
+- **Internal / Physical Level:** (3) Tổ chức chỉ mục B+Tree và cơ chế nén dữ liệu trên thiết bị lưu trữ.
 
-**Câu 5.** Điều nào mô tả đúng nhất mối quan hệ giữa ba mức?
-
-A. Mỗi mức tồn tại độc lập hoàn toàn và không liên quan nhau.
-B. Internal Level chỉ mô tả giao diện người dùng.
-C. Conceptual Level chỉ mô tả thiết bị phần cứng.
-D. External Level mô tả dữ liệu cho vai trò; Conceptual Level mô tả logic chung; Internal Level mô tả lưu trữ/truy cập.
-
-## 10. Bài tập vận dụng
-
-### Bài 10.1. Hệ thống bệnh viện
-
-Một hệ thống bệnh viện có bác sĩ, bệnh nhân, kế toán và quản trị viên.
-
-Hãy nêu:
-
-1. Một external view cho bác sĩ.
-2. Một external view cho bệnh nhân.
-3. Một loại thông tin ở conceptual level.
-4. Hai chi tiết thuộc physical level.
-
-### Bài 10.2. Cổng thương mại điện tử
-
-Đối với một website bán hàng, hãy phân loại các nội dung sau vào Physical, Conceptual hoặc External Level:
-
-```text
-Danh mục sản phẩm hiển thị cho khách hàng
-Chiến lược index tìm kiếm sản phẩm
-Thông tin sản phẩm và đơn hàng cần được quản lý
-Dashboard doanh thu cho quản lý
-Bản sao dữ liệu dự phòng
-```
-
-### Bài 10.3. Nhận xét thiết kế
-
-Một nhóm nói: “Chúng tôi dùng dashboard nên đã có Data Independence.”
-
-Nhận xét phát biểu này bằng 3–5 câu, đồng thời chỉ ra phần nào liên quan đến abstraction và phần nào liên quan đến independence.
+</details>
 
 ---
 
-## 11. Tóm tắt
-
-- Data Abstraction che giấu chi tiết không cần thiết và chỉ hiển thị thông tin phù hợp với từng mục đích.
-- DBMS thường có ba mức: Physical/Internal, Logical/Conceptual và View/External.
-- Physical Level tập trung vào cách lưu trữ và truy cập dữ liệu.
-- Logical Level tập trung vào cấu trúc logic tổng thể của dữ liệu.
-- External Level tập trung vào phần dữ liệu từng nhóm người dùng hoặc ứng dụng cần thấy.
-- External Level có thể xuất hiện dưới dạng views, forms, reports, dashboards hoặc API responses.
-- Data Abstraction không đồng nghĩa hoàn toàn với Data Independence.
-
-## 12. Từ khóa chính
-
-- Data Abstraction
-- Internal Level
-- Physical Level
-- Conceptual Level
-- Logical Level
-- External Level
-- View Level
-- External Schema
-- Conceptual Schema
-- Internal Schema
-- Metadata
-- Database View
-- Role-based Access
-- Data Independence
-
-
----
-
-# Đáp án quiz
-
-## Đáp án – Data Abstraction là gì?
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 2.1 | A | External Level chỉ đưa ra phần dữ liệu cần thiết; các chi tiết kỹ thuật được che giấu. |
-| 2.2 | B | Che giấu thông tin không thay thế xác thực, phân quyền hoặc audit. |
-| 2.3 | C | Index và access path thuộc chi tiết nội bộ của DBMS. |
-
-## Đáp án – Ba mức trừu tượng dữ liệu
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 3.1 | D | Cấu trúc và quan hệ nghiệp vụ của toàn database thuộc Conceptual Level. |
-| 3.2 | A | External trả lời người dùng thấy gì; Conceptual trả lời dữ liệu tổ chức logic ra sao. |
-| 3.3 | B | Nhiều external views có thể dựa trên cùng một conceptual model. |
-
-## Đáp án – Physical / Internal Level
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 4.1 | C | Data files và index là chi tiết internal. |
-| 4.2 | D | Page reads và access path do DBMS quản lý ở mức internal. |
-| 4.3 | A | Buộc người dùng chọn cấu trúc lưu trữ làm lộ chi tiết không cần thiết. |
-
-## Đáp án – Logical / Conceptual Level
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 5.1 | B | Xác định dữ liệu, ý nghĩa và quan hệ là thiết kế conceptual schema. |
-| 5.2 | C | Block trên đĩa là chi tiết physical. |
-| 5.3 | D | Conceptual Level cung cấp cấu trúc/ý nghĩa chung cho các view. |
-
-## Đáp án – View / External Level
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 6.1 | A | API response là một cách biểu hiện external view. |
-| 6.2 | B | External Level rộng hơn SQL VIEW. |
-| 6.3 | C | Mỗi vai trò nên có interface/view theo nhiệm vụ và quyền hạn. |
-
-## Đáp án – Quiz tổng hợp
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 9.1 | D | Dashboard riêng liên quan External Level, không tự bảo đảm independence. |
-| 9.2 | A | Thứ tự từ gần người dùng đến gần lưu trữ là External–Conceptual–Internal. |
-| 9.3 | B | Đây là yêu cầu external view và access control theo vai trò. |
-| 9.4 | C | Đổi cách lưu trữ mà portal không đổi là Physical Data Independence. |
-| 9.5 | D | Ba mức có vai trò riêng nhưng liên kết với nhau. |
-
-## 3. Ba mức trừu tượng dữ liệu
-
-DBMS thường mô tả dữ liệu theo ba mức:
-
-```text
-View / External Level
-        ↑
-Logical / Conceptual Level
-        ↑
-Physical / Internal Level
-```
-
-| Mức | Câu hỏi trọng tâm | Ai thường làm việc? |
-|---|---|---|
-| View / External | Mỗi nhóm người dùng cần nhìn thấy dữ liệu nào? | End users, application developers, analysts |
-| Logical / Conceptual | Toàn bộ dữ liệu được tổ chức logic như thế nào? | Database designers, developers, analysts, DBA |
-| Physical / Internal | Dữ liệu thực sự được lưu và truy cập như thế nào? | DBA, system engineers, DBMS engineers |
-
-![alt text](images/image-1.png)
-
----
-
-
-
-### Quiz – Ba mức trừu tượng dữ liệu
-
-**Câu 1.** Một nhà phân tích mô tả những nhóm dữ liệu chính của hệ thống, ý nghĩa của chúng và quan hệ nghiệp vụ giữa chúng, nhưng không bàn về page hoặc index. Họ đang làm việc chủ yếu ở mức nào?
-
-A. External Level.
-B. Physical/Internal Level.
-C. Network Level.
-D. Logical/Conceptual Level.
-
-**Câu 2.** Phát biểu nào ghép đúng câu hỏi với mức dữ liệu?
-
-A. External: người dùng cần thấy gì; Conceptual: dữ liệu được tổ chức logic ra sao.
-B. External: dữ liệu lưu ở block nào; Internal: ai được xem dữ liệu nào.
-C. Conceptual: index nào được dùng; Internal: dashboard nào được hiển thị.
-D. Internal: giao diện API trả về dữ liệu nào; External: dữ liệu được nén ra sao.
-
-**Câu 3.** Một external view thay đổi bố cục báo cáo cho phòng tài chính nhưng không làm thay đổi toàn bộ mô hình dữ liệu. Đây cho thấy điều gì?
-
-A. External Level thay thế Physical Level.
-B. Mỗi external view có thể phục vụ nhu cầu riêng mà vẫn dựa trên một conceptual model chung.
-C. Mọi báo cáo phải dùng cùng một giao diện.
-D. Logical Level chỉ dành cho người dùng cuối.
-
-## 4. Physical / Internal Level
-
-### 4.1. Khái niệm
-
-Physical Level hoặc Internal Level là mức thấp nhất. Nó mô tả cách dữ liệu được lưu trữ và truy cập trong hệ thống.
-
-Ví dụ các chi tiết ở mức này:
-
-```text
-Data files
-Pages hoặc blocks
-Indexes
-Access paths
-B+ tree hoặc hash structures
-Nén dữ liệu
-Phân vùng dữ liệu
-Sao chép dữ liệu
-Vị trí lưu trữ
-```
-
-### 4.2. Ví dụ
-
-Khi một người tìm sinh viên theo mã số, họ chỉ yêu cầu hệ thống trả về thông tin sinh viên. DBMS có thể sử dụng index hoặc đọc một số page cụ thể để trả kết quả.
-
-Người dùng không cần biết:
-
-```text
-Index có tồn tại hay không
-Index dùng cấu trúc nào
-Dữ liệu nằm trong file nào
-Cần đọc bao nhiêu page
-```
-
-### 4.3. Ai quan tâm đến mức này?
-
-- DBA tối ưu hiệu năng và quản lý lưu trữ.
-- Kỹ sư hệ thống giám sát tài nguyên.
-- DBMS engineers phát triển cơ chế lưu trữ.
-- Người dùng cuối thường không làm việc trực tiếp ở mức này.
-
----
-
-
-
-### Quiz – Physical / Internal Level
-
-**Câu 1.** DBA chuyển các data files sang thiết bị lưu trữ mới và tổ chức lại index để cải thiện hiệu năng. Mô tả nào đúng nhất?
-
-A. Đây là thay đổi bắt buộc ở External Level.
-B. Đây là thay đổi về nội dung dashboard.
-C. Đây là thay đổi chủ yếu ở Physical/Internal Level.
-D. Đây là thay đổi trong quyền xem điểm của sinh viên.
-
-**Câu 2.** Vì sao người dùng cuối thường không cần biết DBMS đọc bao nhiêu pages khi tìm một sinh viên?
-
-A. Vì pages chỉ xuất hiện trong Excel.
-B. Vì mọi truy vấn chỉ cần đọc đúng một page.
-C. Vì database không lưu dữ liệu vật lý.
-D. Vì việc chọn access path và đọc pages là chi tiết internal được DBMS che giấu.
-
-**Câu 3.** Một thiết kế cho phép người dùng tự chọn B+ tree hay hash index cho mỗi lần tìm kiếm thông thường là không phù hợp nhất vì lý do nào?
-
-A. Nó buộc người dùng xử lý chi tiết Internal Level thay vì tập trung vào nghiệp vụ.
-B. Người dùng không thể nhập dữ liệu.
-C. B+ tree không được DBMS hỗ trợ.
-D. Hash index luôn chậm hơn mọi cấu trúc khác.
-
-## 5. Logical / Conceptual Level
-
-### 5.1. Khái niệm
-
-Logical Level hoặc Conceptual Level mô tả cấu trúc logic của toàn bộ database.
-
-Nó trả lời các câu hỏi:
-
-```text
-Có những thực thể hoặc bảng nào?
-Mỗi thực thể có dữ liệu gì?
-Các thực thể có quan hệ gì?
-Có quy tắc dữ liệu nào?
-Thông tin nào cần được lưu?
-```
-
-Ví dụ trong hệ thống quản lý sinh viên:
-
-```text
-Sinh viên
-Môn học
-Lớp học phần
-Đăng ký học
-Điểm
-Khoa
-Giảng viên
-```
-
-Ở mức khái niệm, nhà thiết kế quan tâm đến ý nghĩa và cấu trúc dữ liệu; họ không cần biết bảng đang được lưu trong file nào.
-
-### 5.2. Vai trò
-
-- Là nền tảng để thiết kế database.
-- Giúp thống nhất cách hiểu dữ liệu giữa nghiệp vụ và kỹ thuật.
-- Cung cấp cấu trúc chung cho nhiều external views.
-- Là mức gần nhất với các mô hình ERD và relational schema trong các bài học tiếp theo.
-
----
-
-
-
-### Quiz – Logical / Conceptual Level
-
-**Câu 1.** Một nhóm xác định hệ thống phải quản lý sinh viên, học phần, đăng ký và điểm; sau đó mô tả quan hệ giữa các khái niệm này. Công việc này gần nhất với:
-
-A. Tối ưu page cache.
-B. Thiết kế Conceptual Schema.
-C. Thiết kế giao diện mobile.
-D. Thực hiện backup vật lý.
-
-**Câu 2.** Điều nào không thuộc Logical/Conceptual Level?
-
-A. Các nhóm dữ liệu cần lưu và ý nghĩa nghiệp vụ của chúng.
-B. Các quan hệ và quy tắc dữ liệu.
-C. Cách DBMS phân bổ dữ liệu trên từng block của ổ đĩa.
-D. Cấu trúc tổng thể mà nhiều external views cùng dựa vào.
-
-**Câu 3.** Một báo cáo mới cần xuất hiện cho phòng đào tạo. Báo cáo này nên dựa trực tiếp nhất vào lớp nào để lấy cấu trúc và ý nghĩa dữ liệu thống nhất?
-
-A. Physical Level.
-B. Thiết bị lưu trữ.
-C. Màn hình của người dùng cuối.
-D. Conceptual Level.
-
-## 6. View / External Level
-
-### 6.1. Khái niệm
-
-View Level hoặc External Level là mức gần người dùng nhất. Nó mô tả dữ liệu nào được hiển thị cho một người dùng, một nhóm người dùng hoặc một ứng dụng cụ thể.
-
-Trong một trường đại học:
-
-| Nhóm | Thông tin thường cần |
-|---|---|
-| Sinh viên | Hồ sơ cá nhân, lịch học, điểm của chính mình |
-| Giảng viên | Danh sách lớp, lịch giảng, điểm của lớp phụ trách |
-| Phòng đào tạo | Dữ liệu học vụ rộng hơn |
-| Phòng tài chính | Học phí, thanh toán, hỗ trợ tài chính |
-| DBA | Metadata, quyền, cấu hình và giám sát hệ thống |
-
-### 6.2. External Level không chỉ là SQL VIEW
-
-External Level có thể được hiện thực bằng:
-
-```text
-SQL view
-Form
-Report
-Dashboard
-API response
-Trang web hoặc mobile screen
-Export file
-Role-based interface
-```
-
-SQL `VIEW` là một cơ chế phổ biến, nhưng không phải là toàn bộ ý nghĩa của External Level.
-
-![alt text](images/image-2.png)
-
----
-
-
-### Quiz – View / External Level
-
-**Câu 1.** Một ứng dụng mobile trả về JSON chỉ chứa tên môn học, lịch học và điểm của sinh viên đang đăng nhập. JSON response này có thể được xem là một hiện thực của:
-
-A. External Level.
-B. Internal file organization.
-C. Physical data page.
-D. Index partition.
-
-**Câu 2.** Vì sao không nên đồng nhất hoàn toàn External Level với SQL VIEW?
-
-A. Vì SQL VIEW không thể hiển thị dữ liệu.
-B. Vì External Level rộng hơn: có thể được thể hiện qua reports, forms, dashboards, APIs và role-based screens.
-C. Vì External Level chỉ dùng cho DBA.
-D. Vì SQL VIEW luôn thuộc Physical Level.
-
-**Câu 3.** Trong một trường, phòng tài chính xem học phí nhưng không cần xem điểm chi tiết. Thiết kế hợp lý nhất là:
-
-A. Cấp toàn bộ database cho phòng tài chính để tự lọc.
-B. Chuyển toàn bộ dữ liệu sang file Excel.
-C. Tạo external interface/view phù hợp với nhiệm vụ và quyền hạn của phòng tài chính.
-D. Xóa dữ liệu điểm khỏi conceptual schema.
-
-## 7. Ví dụ xuyên suốt: hệ thống quản lý sinh viên
-
-### 7.1. Physical / Internal
-
-```text
-Dữ liệu được lưu trong data files.
-DBMS có thể dùng index để tìm nhanh thông tin.
-Có thể có backup, replication hoặc partition.
-```
-
-### 7.2. Logical / Conceptual
-
-```text
-Có các nhóm dữ liệu: sinh viên, môn học, lớp học phần, đăng ký, điểm.
-Có các liên hệ và quy tắc nghiệp vụ giữa các nhóm dữ liệu.
-```
-
-### 7.3. View / External
-
-```text
-Sinh viên xem dữ liệu cá nhân.
-Giảng viên xem lớp mình phụ trách.
-Phòng đào tạo xem thông tin học vụ.
-Phòng tài chính xem dữ liệu học phí.
-```
-
-![alt text](images/image-3.png)
-
----
-
-## 8. Data Abstraction và Data Independence
-
-Hai khái niệm liên quan nhưng không giống nhau.
-
-| Khái niệm | Câu hỏi trung tâm |
-|---|---|
-| Data Abstraction | Người dùng hoặc ứng dụng cần nhìn dữ liệu ở mức nào? |
-| Data Independence | Khi thay đổi một mức dữ liệu, mức cao hơn hoặc ứng dụng có cần thay đổi đáng kể không? |
-
-Ví dụ:
-
-```text
-Sinh viên chỉ xem điểm của mình
-→ Data Abstraction / External Level.
-
-DBA thêm index để truy vấn nhanh hơn mà portal sinh viên không cần sửa
-→ Physical Data Independence.
-```
-
----
-
-### Quiz – Quiz tổng hợp
-
-**Câu 1.** Một developer nói: “Chúng ta đã có dashboard riêng cho từng phòng ban, vì vậy hệ thống đương nhiên có Data Independence.” Nhận định nào tốt nhất?
-
-A. Đúng hoàn toàn; dashboard tự bảo đảm mọi thay đổi schema không ảnh hưởng application.
-B. Sai vì dashboard thuộc Physical Level.
-C. Đúng nếu database có ít hơn mười tables.
-D. Chưa đủ; dashboard chủ yếu liên quan External Level, còn Data Independence nói về ảnh hưởng của thay đổi giữa các mức.
-
-**Câu 2.** Khi phân tích một hệ thống, thứ tự nào phản ánh đúng từ góc nhìn người dùng đến chi tiết lưu trữ?
-
-A. External → Conceptual → Internal.
-B. Physical → External → Conceptual.
-C. Conceptual → Physical → External.
-D. Internal → External → Conceptual.
-
-**Câu 3.** Một yêu cầu “sinh viên chỉ xem điểm của mình” thuộc loại yêu cầu nào trực tiếp nhất?
-
-A. Yêu cầu thay đổi index vật lý.
-B. Yêu cầu về External View và quyền truy cập theo vai trò.
-C. Yêu cầu phân vùng ổ đĩa.
-D. Yêu cầu thay đổi access path.
-
-**Câu 4.** Một yêu cầu “hệ thống phải có thể đổi cách tổ chức lưu trữ mà portal không cần sửa” liên quan trực tiếp nhất đến:
-
-A. Data Abstraction ở External Level.
-B. Thiết kế dashboard.
-C. Physical Data Independence.
-D. Thiết kế form nhập liệu.
-
-**Câu 5.** Điều nào mô tả đúng nhất mối quan hệ giữa ba mức?
-
-A. Mỗi mức tồn tại độc lập hoàn toàn và không liên quan nhau.
-B. Internal Level chỉ mô tả giao diện người dùng.
-C. Conceptual Level chỉ mô tả thiết bị phần cứng.
-D. External Level mô tả dữ liệu cho vai trò; Conceptual Level mô tả logic chung; Internal Level mô tả lưu trữ/truy cập.
-
-## 10. Bài tập vận dụng
-
-### Bài 10.1. Hệ thống bệnh viện
-
-Một hệ thống bệnh viện có bác sĩ, bệnh nhân, kế toán và quản trị viên.
-
-Hãy nêu:
-
-1. Một external view cho bác sĩ.
-2. Một external view cho bệnh nhân.
-3. Một loại thông tin ở conceptual level.
-4. Hai chi tiết thuộc physical level.
-
-### Bài 10.2. Cổng thương mại điện tử
-
-Đối với một website bán hàng, hãy phân loại các nội dung sau vào Physical, Conceptual hoặc External Level:
-
-```text
-Danh mục sản phẩm hiển thị cho khách hàng
-Chiến lược index tìm kiếm sản phẩm
-Thông tin sản phẩm và đơn hàng cần được quản lý
-Dashboard doanh thu cho quản lý
-Bản sao dữ liệu dự phòng
-```
-
-### Bài 10.3. Nhận xét thiết kế
-
-Một nhóm nói: “Chúng tôi dùng dashboard nên đã có Data Independence.”
-
-Nhận xét phát biểu này bằng 3–5 câu, đồng thời chỉ ra phần nào liên quan đến abstraction và phần nào liên quan đến independence.
-
----
-
-## 11. Tóm tắt
-
-- Data Abstraction che giấu chi tiết không cần thiết và chỉ hiển thị thông tin phù hợp với từng mục đích.
-- DBMS thường có ba mức: Physical/Internal, Logical/Conceptual và View/External.
-- Physical Level tập trung vào cách lưu trữ và truy cập dữ liệu.
-- Logical Level tập trung vào cấu trúc logic tổng thể của dữ liệu.
-- External Level tập trung vào phần dữ liệu từng nhóm người dùng hoặc ứng dụng cần thấy.
-- External Level có thể xuất hiện dưới dạng views, forms, reports, dashboards hoặc API responses.
-- Data Abstraction không đồng nghĩa hoàn toàn với Data Independence.
-
-## 12. Từ khóa chính
-
-- Data Abstraction
-- Internal Level
-- Physical Level
-- Conceptual Level
-- Logical Level
-- External Level
-- View Level
-- External Schema
-- Conceptual Schema
-- Internal Schema
-- Metadata
-- Database View
-- Role-based Access
-- Data Independence
-
-
----
-
-# Đáp án quiz
-
-## Đáp án – Data Abstraction là gì?
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 2.1 | A | External Level chỉ đưa ra phần dữ liệu cần thiết; các chi tiết kỹ thuật được che giấu. |
-| 2.2 | B | Che giấu thông tin không thay thế xác thực, phân quyền hoặc audit. |
-| 2.3 | C | Index và access path thuộc chi tiết nội bộ của DBMS. |
-
-## Đáp án – Ba mức trừu tượng dữ liệu
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 3.1 | D | Cấu trúc và quan hệ nghiệp vụ của toàn database thuộc Conceptual Level. |
-| 3.2 | A | External trả lời người dùng thấy gì; Conceptual trả lời dữ liệu tổ chức logic ra sao. |
-| 3.3 | B | Nhiều external views có thể dựa trên cùng một conceptual model. |
-
-## Đáp án – Physical / Internal Level
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 4.1 | C | Data files và index là chi tiết internal. |
-| 4.2 | D | Page reads và access path do DBMS quản lý ở mức internal. |
-| 4.3 | A | Buộc người dùng chọn cấu trúc lưu trữ làm lộ chi tiết không cần thiết. |
-
-## Đáp án – Logical / Conceptual Level
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 5.1 | B | Xác định dữ liệu, ý nghĩa và quan hệ là thiết kế conceptual schema. |
-| 5.2 | C | Block trên đĩa là chi tiết physical. |
-| 5.3 | D | Conceptual Level cung cấp cấu trúc/ý nghĩa chung cho các view. |
-
-## Đáp án – View / External Level
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 6.1 | A | API response là một cách biểu hiện external view. |
-| 6.2 | B | External Level rộng hơn SQL VIEW. |
-| 6.3 | C | Mỗi vai trò nên có interface/view theo nhiệm vụ và quyền hạn. |
-
-## Đáp án – Quiz tổng hợp
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 9.1 | D | Dashboard riêng liên quan External Level, không tự bảo đảm independence. |
-| 9.2 | A | Thứ tự từ gần người dùng đến gần lưu trữ là External–Conceptual–Internal. |
-| 9.3 | B | Đây là yêu cầu external view và access control theo vai trò. |
-| 9.4 | C | Đổi cách lưu trữ mà portal không đổi là Physical Data Independence. |
-| 9.5 | D | Ba mức có vai trò riêng nhưng liên kết với nhau. |
-
-
-
-
-
----
+<a id="sec-schema-instance"></a>
 
 # Phần B. Lược đồ (Database Schema) và Thể hiện (Database Instance)
 
@@ -1029,10 +344,9 @@ Ai được nhìn thấy phần dữ liệu nào?
 DBMS nên lưu và truy cập dữ liệu như thế nào?
 ```
 
-![alt text](images/image.png)
+![Minh họa khái niệm trừu tượng hóa và lược đồ dữ liệu](images/image.png)
 
 >  *Hình 1. Tổng quan Database Schema.*
-
 
 ### 2.1. Schema không phải dữ liệu thực tế
 
@@ -1057,75 +371,10 @@ Schema là **bản thiết kế**; dữ liệu thực tế tại một thời đ
 | Người quan tâm | Designer, developer, DBA | Users, applications, analysts |
 | Mục đích | Tổ chức và kiểm soát dữ liệu | Phục vụ nghiệp vụ và phân tích |
 
-![alt text](images/image-1.png)
+![Kiến trúc ba mức trừu tượng ANSI/SPARC và quan hệ Schema – Instance](images/image-1.png)
 >*Hình 2. Schema và Database Instance.*
 
-
-### Quiz – Schema và Instance
-
-**Câu 1.** Một script định nghĩa bảng `Orders(order_id, customer_id, order_date, total_amount)` là:
-
-A. Database instance.  
-B. Database schema.  
-C. Một bản backup.  
-D. Một query result.
-
-**Câu 2.** Khi một đơn hàng mới được thêm vào `Orders`, điều gì thay đổi trực tiếp nhất?
-
-A. Database instance.  
-B. Conceptual schema.  
-C. Physical schema bắt buộc.  
-D. Tên database.
-
-**Câu 3.** Lý do nào giải thích đúng nhất vì sao schema thường ổn định hơn instance?
-
-A. Schema không có bất kỳ liên hệ nào với dữ liệu.  
-B. Instance không bao giờ thay đổi.  
-C. Schema mô tả cấu trúc, còn instance phản ánh hoạt động dữ liệu hằng ngày.  
-D. Schema chỉ tồn tại ở frontend.
-
----
-
-## 3. Database Schema và Database Instance
-
-| Tiêu chí | Database Schema | Database Instance |
-|---|---|---|
-| Bản chất | Cấu trúc hoặc quy tắc thiết kế | Trạng thái dữ liệu thực tế tại một thời điểm |
-| Thay đổi | Tương đối ít | Thường xuyên khi insert, update hoặc delete |
-| Ví dụ | Table definitions, constraints, views | Các rows hiện có trong tables |
-| Người quan tâm | Designer, developer, DBA | Users, applications, analysts |
-| Mục đích | Tổ chức và kiểm soát dữ liệu | Phục vụ nghiệp vụ và phân tích |
-
-![alt text](images/image-1.png)
->*Hình 2. Schema và Database Instance.*
-
-
-### Quiz – Schema và Instance
-
-**Câu 1.** Một script định nghĩa bảng `Orders(order_id, customer_id, order_date, total_amount)` là:
-
-A. Database instance.  
-B. Database schema.  
-C. Một bản backup.  
-D. Một query result.
-
-**Câu 2.** Khi một đơn hàng mới được thêm vào `Orders`, điều gì thay đổi trực tiếp nhất?
-
-A. Database instance.  
-B. Conceptual schema.  
-C. Physical schema bắt buộc.  
-D. Tên database.
-
-**Câu 3.** Lý do nào giải thích đúng nhất vì sao schema thường ổn định hơn instance?
-
-A. Schema không có bất kỳ liên hệ nào với dữ liệu.  
-B. Instance không bao giờ thay đổi.  
-C. Schema mô tả cấu trúc, còn instance phản ánh hoạt động dữ liệu hằng ngày.  
-D. Schema chỉ tồn tại ở frontend.
-
----
-
-# Phần A. Schema theo mức trừu tượng
+### Phân loại Lược đồ theo Mức Trừu tượng
 
 ## 4. Conceptual Schema
 
@@ -1174,7 +423,7 @@ Có nhiều stakeholder không chuyên kỹ thuật.
 Hệ thống mới hoặc đang tái thiết kế.
 Cần thống nhất ngôn ngữ nghiệp vụ trước khi triển khai.
 ```
-![alt text](images/image-2.png)
+![Ánh xạ mức vật lý – quan niệm và khung nhìn người dùng](images/image-2.png)
 > *Hình 3. Conceptual Schema / ERD mức cao.*
 
 ---
@@ -1228,7 +477,7 @@ Cần triển khai database thực tế.
 Cần định nghĩa rules, keys và relationships.
 Cần cho developer, DBA và analyst làm việc trên cùng cấu trúc rõ ràng.
 ```
-![alt text](images/image-11.png)
+![Minh họa cấu trúc lược đồ mức logic (Logical Schema)](images/image-11.png)
 ---
 
 ## 6. Physical Schema
@@ -1272,9 +521,8 @@ Có workload đọc/ghi thay đổi.
 Cần archive hoặc partition dữ liệu theo thời gian.
 Cần tăng khả năng phục hồi hoặc availability.
 ```
-![alt text](images/image-3.png)
+![Ánh xạ mức ngoài – quan niệm và ví dụ ba mức trừu tượng](images/image-3.png)
 > *Hình 4. Physical Schema: Storage, Index và Partition.*
-
 
 ---
 
@@ -1317,9 +565,8 @@ Cần tạo báo cáo hoặc API có cấu trúc ổn định.
 Cần giảm ảnh hưởng của thay đổi logical schema tới consumers cũ.
 ```
 
-![alt text](images/image-4.png)
+![Khung nhìn mức ngoài (View / External Schema) theo từng vai trò](images/image-4.png)
 > *Hình 5. View / External Schema theo vai trò.*
-
 
 ---
 
@@ -1334,9 +581,28 @@ Cần giảm ảnh hưởng của thay đổi logical schema tới consumers cũ
 
 ---
 
+### Câu hỏi tự kiểm tra (Phần B)
+
+**Câu B.1.** Phát biểu nào phân biệt chính xác bản chất giữa **Lược đồ cơ sở dữ liệu (*Database Schema*)** và **Thể hiện cơ sở dữ liệu (*Database Instance*)**?
+
+- A. Database Schema là tập hợp các dòng dữ liệu thay đổi liên tục mỗi giây, còn Database Instance là bản thiết kế cố định của bảng.
+- B. Database Schema là định nghĩa cấu trúc, kiểu dữ liệu và ràng buộc toàn vẹn tương đối ổn định theo thời gian; còn Database Instance là trạng thái tập dữ liệu thực tế lưu trong cơ sở dữ liệu tại một thời điểm xác định.
+- C. Khi thực thi câu lệnh `INSERT` thêm một đơn hàng mới, Database Schema sẽ thay đổi còn Database Instance giữ nguyên.
+- D. Database Schema chỉ tồn tại ở tầng giao diện người dùng, không được lưu trong từ điển dữ liệu của DBMS.
+
+<details>
+<summary>💡 Xem đáp án & giải thích</summary>
+
+- **Đáp án đúng:** **B**
+- **Giải thích:** Lược đồ (*Schema*, hay *intension*) đóng vai trò bản thiết kế khung được lưu trong *System Catalog*, chỉ biến đổi khi thực thi các lệnh `DDL`; ngược lại thể hiện (*Instance*, hay *extension*) là ảnh chụp các bản ghi hiện hữu tại một thời điểm và biến đổi liên tục qua các thao tác `DML` (`INSERT/UPDATE/DELETE`).
+
+</details>
+
 ---
 
-# Phần C. Cơ chế ánh xạ (Mapping) & Tính độc lập dữ liệu (Data Independence)
+<a id="sec-data-independence"></a>
+
+# Phần C. Cơ chế Ánh xạ (Mapping) & Tính Độc lập Dữ liệu (Data Independence)
 
 ## 2. Data Independence là gì?
 
@@ -1356,7 +622,7 @@ DBA tạo thêm index để tăng tốc query.
 Portal sinh viên vẫn dùng giao diện và truy vấn nghiệp vụ như trước.
 ```
 
-![alt text](images/image-1.png)
+![Kiến trúc ba mức trừu tượng ANSI/SPARC và quan hệ Schema – Instance](images/image-1.png)
 
 ### 2.1. Lợi ích
 
@@ -1369,31 +635,7 @@ Portal sinh viên vẫn dùng giao diện và truy vấn nghiệp vụ như trư
 
 > Data Independence không phải lời hứa rằng **mọi** thay đổi đều không ảnh hưởng application. Nếu ứng dụng phụ thuộc trực tiếp vào thành phần bị đổi, vẫn cần sửa code hoặc duy trì compatibility layer.
 
-
 ---
-
-### Quiz – Data Independence là gì?
-
-**Câu 1.** Một DBA tạo index mới để tăng tốc tìm đơn hàng, còn ứng dụng không đổi query nghiệp vụ. Điều này phản ánh trực tiếp nhất:
-
-A. Physical Data Independence.
-B. Logical Data Independence.
-C. External View redesign.
-D. Data redundancy.
-
-**Câu 2.** Phát biểu nào về Data Independence là chính xác nhất?
-
-A. Mọi thay đổi schema đều không bao giờ ảnh hưởng application.
-B. Data Independence giúp giảm ảnh hưởng của thay đổi, nhưng ứng dụng vẫn có thể cần sửa nếu phụ thuộc trực tiếp vào phần bị đổi.
-C. Chỉ có ý nghĩa đối với backup.
-D. Chỉ áp dụng cho giao diện web.
-
-**Câu 3.** Mục tiêu chính của Data Independence là gì?
-
-A. Buộc mọi ứng dụng dùng cùng một framework.
-B. Loại bỏ hoàn toàn nhu cầu test sau khi schema thay đổi.
-C. Giảm sự phụ thuộc giữa các mức dữ liệu và interface sử dụng dữ liệu.
-D. Thay thế conceptual schema bằng file vật lý.
 
 ## 3. Ôn lại ba mức kiến trúc
 
@@ -1413,32 +655,7 @@ Physical / Internal Level
 
 Data Independence được hỗ trợ bởi các ánh xạ giữa các mức này.
 
-
-
 ---
-
-### Quiz – Ba mức kiến trúc và mapping
-
-**Câu 1.** Internal–Conceptual Mapping phục vụ trực tiếp nhất cho mục tiêu nào?
-
-A. Cho phép mỗi phòng ban dùng dashboard riêng.
-B. Tạo account cho người dùng mới.
-C. Mã hóa mật khẩu ở application layer.
-D. Ánh xạ cấu trúc logic sang cách lưu trữ vật lý để thay đổi physical organization ít ảnh hưởng conceptual schema.
-
-**Câu 2.** External–Conceptual Mapping quan trọng nhất khi nào?
-
-A. Khi cần duy trì các view/interface phù hợp cho người dùng trong khi conceptual schema có thể tiến hóa.
-B. Khi cần thay ổ HDD bằng SSD.
-C. Khi cần nén data files.
-D. Khi cần chọn page size.
-
-**Câu 3.** Một report cũ tiếp tục hiển thị các cột quen thuộc dù cấu trúc logic bên dưới đã được điều chỉnh. Điều này minh họa tốt nhất cho:
-
-A. Physical partitioning.
-B. External–Conceptual Mapping.
-C. Index scan.
-D. Internal file format.
 
 ## 4. Physical Data Independence
 
@@ -1493,34 +710,9 @@ Vai trò của ánh xạ này:
 - Khi storage organization thay đổi, DBMS có thể cập nhật mapping nội bộ.
 - Conceptual schema và các application dùng nó ít bị ảnh hưởng.
 
-![alt text](images/image-2.png)
-
-
+![Ánh xạ mức vật lý – quan niệm và khung nhìn người dùng](images/image-2.png)
 
 ---
-
-### Quiz – Physical Data Independence
-
-**Câu 1.** Thay đổi nào dưới đây thuộc Physical Data Independence rõ nhất?
-
-A. Đổi tên cột `customer_name` thành `full_name`.
-B. Tách bảng địa chỉ thành nhiều thành phần logic.
-C. Tạo index trên `order_date` và giữ nguyên conceptual schema.
-D. Thay đổi API response fields.
-
-**Câu 2.** Vì sao Physical Data Independence thường dễ đạt hơn Logical Data Independence?
-
-A. Vì logical schema không có trong DBMS.
-B. Vì physical changes không bao giờ cần kiểm tra.
-C. Vì index luôn làm ứng dụng nhanh hơn.
-D. Vì thay đổi physical thường được DBMS che giấu tốt hơn khỏi conceptual schema và application.
-
-**Câu 3.** Một tổ chức chuyển dữ liệu lịch sử sang storage tier rẻ hơn, nhưng ứng dụng vẫn truy vấn cùng logical tables. Đây gần nhất là:
-
-A. Physical Data Independence.
-B. Logical Data Independence.
-C. External schema change.
-D. Data duplication.
 
 ## 5. Logical Data Independence
 
@@ -1591,34 +783,9 @@ Vai trò:
 - Giúp duy trì interface tương thích khi conceptual schema thay đổi.
 - Hỗ trợ giảm tác động của thay đổi logic lên reports, applications và APIs.
 
-![alt text](images/image-3.png)
-
-
+![Ánh xạ mức ngoài – quan niệm và ví dụ ba mức trừu tượng](images/image-3.png)
 
 ---
-
-### Quiz – Logical Data Independence
-
-**Câu 1.** Một ứng dụng dùng `SELECT *` và export CSV có số cột cố định. Khi table được thêm cột, đánh giá nào đúng nhất?
-
-A. Ứng dụng chắc chắn không bị ảnh hưởng.
-B. Có thể bị ảnh hưởng, vì nó phụ thuộc trực tiếp vào hình dạng logical schema.
-C. Đây chỉ là physical change.
-D. DBMS sẽ tự sửa file export.
-
-**Câu 2.** Compatibility view hữu ích nhất trong trường hợp nào?
-
-A. Khi cần tăng dung lượng RAM.
-B. Khi cần chọn B+ tree hay hash index.
-C. Khi cần giữ interface dữ liệu cũ cho ứng dụng/report trong lúc conceptual schema đã thay đổi.
-D. Khi cần sao lưu database.
-
-**Câu 3.** Thay đổi nào có nguy cơ yêu cầu Logical Data Independence hoặc migration plan nhiều nhất?
-
-A. Tạo thêm index cho một cột.
-B. Nén data files.
-C. Chuyển data files sang SSD.
-D. Tách một table đang được nhiều application truy vấn thành các cấu trúc mới.
 
 ## 6. So sánh hai loại Data Independence
 
@@ -1633,31 +800,7 @@ D. Tách một table đang được nhiều application truy vấn thành các c
 
 ---
 
-
 ---
-
-### Quiz – So sánh hai loại Independence
-
-**Câu 1.** Cặp ghép nào đúng nhất?
-
-A. Physical Independence – thay đổi index/storage; Logical Independence – thay đổi conceptual structure.
-B. Physical Independence – thay dashboard; Logical Independence – thay SSD.
-C. Physical Independence – đổi API; Logical Independence – đổi page size.
-D. Physical Independence – tạo report; Logical Independence – tạo backup.
-
-**Câu 2.** Một team muốn giảm rủi ro khi đổi tên cột đang được nhiều application sử dụng. Giải pháp nào phù hợp nhất?
-
-A. Chỉ thêm index.
-B. Duy trì compatibility view hoặc API adapter, công bố lộ trình migration và regression test.
-C. Xóa ngay cột cũ mà không thông báo.
-D. Chuyển storage sang SSD.
-
-**Câu 3.** Điều nào là kết luận đúng về ảnh hưởng application?
-
-A. Physical changes luôn làm ứng dụng phải sửa.
-B. Logical changes không bao giờ ảnh hưởng API hay reports.
-C. Physical changes thường ít ảnh hưởng hơn; logical changes cần đánh giá dependency kỹ hơn.
-D. Cả hai loại thay đổi luôn có mức rủi ro giống nhau.
 
 ## 7. Vì sao Logical Data Independence khó hơn?
 
@@ -1688,92 +831,40 @@ Deprecation policy
 
 ---
 
+---
+
+### Câu hỏi tự kiểm tra & Bài tập ngắn (Phần C)
+
+**Câu C.1.** Vì sao trong kỹ thuật cơ sở dữ liệu, việc đảm bảo **Tính độc lập dữ liệu mức logic (*Logical Data Independence*)** khó thực hiện hơn nhiều so với **Tính độc lập dữ liệu mức vật lý (*Physical Data Independence*)**?
+
+- A. Vì các hệ quản trị cơ sở dữ liệu hiện đại không cho phép sửa đổi cấu trúc bảng sau khi đã khởi tạo.
+- B. Vì thay đổi mức vật lý (như tạo chỉ mục, đổi ổ đĩa) được DBMS ẩn hoàn toàn bên dưới bộ tối ưu hóa truy vấn; trong khi thay đổi mức logic (như tách bảng, đổi tên/kiểu cột) tác động trực tiếp tới cấu trúc và ngữ nghĩa mà câu lệnh SQL của ứng dụng, ORM, báo cáo và API đang tham chiếu.
+- C. Vì mức vật lý do người dùng cuối trực tiếp lập trình trên giao diện Web.
+- D. Vì tính độc lập dữ liệu mức vật lý bắt buộc phải viết lại toàn bộ mã nguồn giao diện mỗi khi tạo thêm chỉ mục.
+
+<details>
+<summary>💡 Xem đáp án & giải thích</summary>
+
+- **Đáp án đúng:** **B**
+- **Giải thích:** Khi thay đổi cấu trúc mức vật lý, chỉ cần cập nhật ánh xạ *Internal–Conceptual* bên trong DBMS và mọi câu lệnh SQL mức logic vẫn giữ nguyên hiệu lực. Ngược lại, khi thay đổi lược đồ mức quan niệm, nếu không xây dựng lớp khung nhìn tương thích (*Compatibility View*) hoặc điều chỉnh ánh xạ *External–Conceptual*, các truy vấn ứng dụng phụ thuộc trực tiếp vào tên bảng/cột cũ sẽ phát sinh lỗi.
+
+</details>
+
+**Bài tập ngắn C.1.** Hãy phân loại bốn thao tác quản trị sau thành thay đổi liên quan đến **Physical Data Independence** hoặc **Logical Data Independence**: (1) Bổ sung chỉ mục B+Tree trên cột `order_date`; (2) Di chuyển tệp dữ liệu từ ổ HDD sang phân vùng NVMe SSD; (3) Tách cột `full_address` của bảng `Customers` thành bảng mới `CustomerAddresses(address_id, customer_id, street, city)`; (4) Bật chế độ nén trang dữ liệu (*page compression*) cho bảng lịch sử giao dịch.
+
+<details>
+<summary>💡 Xem gợi ý hướng giải</summary>
+
+- **Physical Data Independence:** (1) Bổ sung chỉ mục B+Tree, (2) Di chuyển tệp dữ liệu sang ổ SSD, và (4) Nén trang dữ liệu vật lý — cả ba thao tác chỉ thay đổi tổ chức lưu trữ/đường dẫn truy xuất ở mức *Internal*, không làm thay đổi định nghĩa bảng và cột ở mức *Conceptual*.
+- **Logical Data Independence:** (3) Tách thuộc tính địa chỉ thành bảng quan hệ mới — đây là thay đổi cấu trúc lược đồ mức *Conceptual*, đòi hỏi sử dụng *Compatibility View* hoặc cập nhật tầng truy cập dữ liệu để không làm gián đoạn ứng dụng cũ.
+
+</details>
 
 ---
 
-### Quiz – Vì sao Logical Data Independence khó hơn?
+<a id="sec-schema-models"></a>
 
-**Câu 1.** Lý do nào làm Logical Data Independence khó hơn trong thực tế?
-
-A. DBMS không thể lưu dữ liệu logic.
-B. Physical storage không tồn tại.
-C. Người dùng cuối luôn quản lý index.
-D. Logical changes thường tác động đến tên, cấu trúc hoặc ý nghĩa dữ liệu mà application, report và API đang phụ thuộc.
-
-**Câu 2.** Một migration plan tốt cho thay đổi logical schema nên có nội dung nào?
-
-A. Compatibility layer, kiểm tra dependencies, migration dữ liệu và regression tests.
-B. Chỉ cần thay đổi production trực tiếp.
-C. Chỉ tạo thêm một index.
-D. Chỉ tăng dung lượng storage.
-
-**Câu 3.** Khi một API contract cần duy trì ổn định trong lúc conceptual schema thay đổi, giải pháp nào trực tiếp nhất?
-
-A. Bắt client tự đoán schema mới.
-B. Dùng adapter hoặc API versioning để duy trì interface tương thích.
-C. Xóa endpoint cũ ngay lập tức.
-D. Thay đổi page size của database.
-
-## 7. Vì sao Logical Data Independence khó hơn?
-
-Logical changes thường có khả năng ảnh hưởng trực tiếp đến ý nghĩa hoặc hình dạng dữ liệu mà application dùng.
-
-Ví dụ các tình huống rủi ro:
-
-```text
-Application dùng SELECT *
-ORM mapping phụ thuộc chặt vào schema
-Export file yêu cầu cột theo thứ tự cố định
-API contract bị thay đổi
-Tên cột bị đổi
-Một table bị tách thành nhiều table
-Quy tắc nghiệp vụ thay đổi ý nghĩa của dữ liệu
-```
-
-Do đó, Logical Data Independence thường cần thêm:
-
-```text
-Compatibility views
-API versioning
-Data transformation layer
-Migration plan
-Regression tests
-Deprecation policy
-```
-
----
-
-
----
-
-### Quiz – Vì sao Logical Data Independence khó hơn?
-
-**Câu 1.** Lý do nào làm Logical Data Independence khó hơn trong thực tế?
-
-A. DBMS không thể lưu dữ liệu logic.
-B. Physical storage không tồn tại.
-C. Người dùng cuối luôn quản lý index.
-D. Logical changes thường tác động đến tên, cấu trúc hoặc ý nghĩa dữ liệu mà application, report và API đang phụ thuộc.
-
-**Câu 2.** Một migration plan tốt cho thay đổi logical schema nên có nội dung nào?
-
-A. Compatibility layer, kiểm tra dependencies, migration dữ liệu và regression tests.
-B. Chỉ cần thay đổi production trực tiếp.
-C. Chỉ tạo thêm một index.
-D. Chỉ tăng dung lượng storage.
-
-**Câu 3.** Khi một API contract cần duy trì ổn định trong lúc conceptual schema thay đổi, giải pháp nào trực tiếp nhất?
-
-A. Bắt client tự đoán schema mới.
-B. Dùng adapter hoặc API versioning để duy trì interface tương thích.
-C. Xóa endpoint cũ ngay lập tức.
-D. Thay đổi page size của database.
-
----
-
-# Phần D. Các mô hình biểu diễn lược đồ (Schema Models)
-
-# Phần B. Mô hình schema và lý do lựa chọn
+# Phần D. Các Mô hình Biểu diễn Lược đồ (Schema Models)
 
 ## 9. Các mô hình schema phổ biến
 
@@ -1788,9 +879,8 @@ Star schema
 Snowflake schema
 ```
 
-![alt text](images/image-5.png)
+![Tổng quan các mô hình biểu diễn lược đồ dữ liệu](images/image-5.png)
 >  *Hình 6. Bản đồ các mô hình schema.*
-
 
 ---
 
@@ -1937,7 +1027,7 @@ Cần báo cáo, joins và SQL.
 Cần audit, quyền truy cập và dữ liệu nhất quán.
 Hệ thống là ERP, banking, order management, education hoặc HR.
 ```
-![alt text](images/image-7.png)
+![Mô hình lược đồ quan hệ chuẩn hóa (Relational Schema)](images/image-7.png)
 >*Hình 7. Relational Schema cho hệ thống vận hành.*
 
 ---
@@ -1987,7 +1077,7 @@ Người dùng cần hiểu mô hình nhanh.
 Ưu tiên tốc độ đọc/dashboard hơn tối ưu hóa cập nhật transactional.
 ```
 
-![alt text](images/image-8.png)
+![Mô hình lược đồ hình sao (Star Schema) trong kho dữ liệu](images/image-8.png)
 
 >*Hình 8. Star Schema cho phân tích doanh thu.*
 
@@ -2034,10 +1124,9 @@ Team có năng lực quản lý mô hình nhiều tables hơn.
 Tăng số joins là trade-off chấp nhận được.
 ```
 
-![alt text](images/image-9.png)
+![Mô hình lược đồ bông tuyết (Snowflake Schema)](images/image-9.png)
 
 > *Hình 9. So sánh Star Schema và Snowflake Schema.*
-
 
 ---
 
@@ -2106,73 +1195,33 @@ Traversal nhiều bước → graph-oriented
 
 > Một hệ thống lớn thường dùng **nhiều schema cho nhiều mục đích**: relational schema cho vận hành và star/snowflake schema cho warehouse/analytics.
 
-![alt text](images/image-10.png)
+![Khung tiêu chí lựa chọn mô hình lược đồ theo đặc trưng tải](images/image-10.png)
 > *Hình 10. Khung ra quyết định chọn schema.*
 
+---
+
+### Câu hỏi tự kiểm tra (Phần D)
+
+**Câu D.1.** Sự khác biệt cấu trúc cơ bản giữa **Lược đồ Hình sao (*Star Schema*)** và **Lược đồ Bông tuyết (*Snowflake Schema*)** trong thiết kế kho dữ liệu phân tích (*Data Warehouse*) là gì?
+
+- A. Star Schema không có bảng sự kiện trung tâm (*Fact Table*), còn Snowflake Schema chỉ gồm duy nhất một bảng phẳng.
+- B. Trong Star Schema, các bảng chiều (*Dimension Tables*) được phi chuẩn hóa thành một cấp kết nối trực tiếp với bảng Fact để giảm số phép nối (`JOIN`); trong khi ở Snowflake Schema, các bảng chiều được chuẩn hóa phân tách thành nhiều cấp phân nhánh nhằm giảm dư thừa thuộc tính chiều.
+- C. Star Schema chỉ dùng cho giao dịch rút tiền ATM (OLTP), còn Snowflake Schema chỉ dùng cho tệp cấu hình văn bản.
+- D. Snowflake Schema luôn yêu cầu ít phép nối bảng hơn Star Schema trong cùng một truy vấn báo cáo.
+
+<details>
+<summary>💡 Xem đáp án & giải thích</summary>
+
+- **Đáp án đúng:** **B**
+- **Giải thích:** *Star Schema* ưu tiên tốc độ truy vấn tổng hợp và tính trực quan cho công cụ BI nhờ giữ các bảng chiều phẳng (1 bước `JOIN` từ bảng Fact); *Snowflake Schema* chuẩn hóa các bảng chiều phân cấp (ví dụ `Product` $ightarrow$ `Category` $ightarrow$ `Department`) giúp tiết kiệm không gian và dễ quản trị chiều phức tạp nhưng phát sinh nhiều phép `JOIN` hơn.
+
+</details>
 
 ---
 
-## 17. Khung ra quyết định: tại sao chọn schema này?
+<a id="sec-case-study"></a>
 
-Không nên chọn schema chỉ vì “đây là mô hình phổ biến”. Hãy trả lời theo thứ tự.
-
-### 17.1. Workload chính là gì?
-
-```text
-OLTP: nhiều insert/update, cần transactions và integrity
-OLAP: nhiều aggregate, scan lịch sử, dashboard
-Graph traversal: đi theo nhiều tầng quan hệ
-Staging/import: xử lý file hoặc dữ liệu tạm
-```
-
-### 17.2. Dữ liệu có cấu trúc và quan hệ ra sao?
-
-```text
-Mostly tabular, có rules rõ → relational
-Tree rõ, parent-child ổn định → hierarchical
-Relationships là trung tâm → graph/network-oriented
-Facts + dimensions cho analytics → star/snowflake
-```
-
-### 17.3. Query pattern nào quan trọng?
-
-```text
-Nhiều joins + transactions → relational
-Aggregate theo dimensions → star
-Dimension hierarchy sâu + governance → snowflake
-Traversal nhiều bước → graph-oriented
-```
-
-### 17.4. Trade-off nào chấp nhận được?
-
-| Ưu tiên | Hướng lựa chọn thường gặp |
-|---|---|
-| Data integrity và transactions | Relational |
-| Dễ hiểu cho BI users | Star |
-| Giảm redundancy dimension | Snowflake |
-| Điều hướng parent-child | Hierarchical |
-| Phân tích liên kết sâu | Network/graph |
-| Đơn giản cho file tạm | Flat |
-
-### 17.5. Câu hỏi kiểm tra cuối
-
-1. Schema có hỗ trợ các query quan trọng nhất không?
-2. Schema có kiểm soát được dữ liệu sai hoặc mâu thuẫn không?
-3. Team có đủ năng lực vận hành schema này không?
-4. Việc mở rộng 12–24 tháng tới có làm schema khó quản lý không?
-5. Có cần tách OLTP schema khỏi analytics schema không?
-
-> Một hệ thống lớn thường dùng **nhiều schema cho nhiều mục đích**: relational schema cho vận hành và star/snowflake schema cho warehouse/analytics.
-
-![alt text](images/image-10.png)
-> *Hình 10. Khung ra quyết định chọn schema.*
-
-
----
-
----
-
-# Phần E. Case Study & Vận dụng tổng hợp
+# Phần E. Phân tích Tình huống Tiến hóa Lược đồ trong Hệ thống Thực tiễn
 
 ## 8. Ví dụ tổng hợp: hệ thống bán hàng
 
@@ -2207,87 +1256,38 @@ Giảm ảnh hưởng: tạo compatibility view hoặc API adapter
 
 ---
 
-### Quiz – Quiz tổng hợp
+### Câu hỏi tự kiểm tra & Bài tập ngắn (Phần E)
 
-**Câu 1.** Một thay đổi gồm: thêm index, chuyển sang SSD và partition dữ liệu theo ngày. Nếu conceptual schema và API giữ nguyên, đây chủ yếu là:
+**Câu E.1.** Khi đội ngũ kỹ thuật cần tách một bảng nghiệp vụ lớn thành hai bảng chuẩn hóa hơn nhưng chưa thể nâng cấp đồng thời các dịch vụ báo cáo cũ đang truy vấn tên bảng cũ, kỹ thuật nào ở mức *External / View* giúp duy trì hoạt động liên tục trong giai đoạn chuyển tiếp?
 
-A. Logical Data Independence.
-B. External view redesign.
-C. Physical Data Independence.
-D. Business rule change.
+- A. Xóa ngay bảng cũ và ngừng toàn bộ dịch vụ báo cáo cho tới khi viết lại xong mã nguồn.
+- B. Xây dựng một **Khung nhìn tương thích (*Compatibility View*)** mang tên giao diện cũ, bên trong thực hiện phép nối (`JOIN`) hai bảng mới để trả về đúng tập cột mà các báo cáo cũ đang kỳ vọng.
+- C. Chỉ thay đổi dung lượng bộ nhớ RAM của máy chủ mà không định nghĩa ánh xạ dữ liệu.
+- D. Chuyển toàn bộ cơ sở dữ liệu về các tệp văn bản rời rạc.
 
-**Câu 2.** Một thay đổi gồm: tách địa chỉ thành street, city, province, postal_code trong khi dashboard cũ vẫn dùng `full_address`. Cách xử lý phù hợp nhất là:
+<details>
+<summary>💡 Xem đáp án & giải thích</summary>
 
-A. Chỉ thêm index.
-B. Chuyển database sang SSD.
-C. Bỏ dashboard cũ mà không kiểm tra.
-D. Duy trì compatibility view hoặc adapter trả `full_address` trong thời gian chuyển đổi.
+- **Đáp án đúng:** **B**
+- **Giải thích:** *Compatibility View* hiện thực hóa trực tiếp ánh xạ *External–Conceptual*, cho phép giữ ổn định hợp đồng dữ liệu đầu ra cho các hệ thống tiêu thụ chỉ đọc (*read-only consumers*) trong khi lược đồ mức quan niệm bên dưới đã được tái cấu trúc.
 
-**Câu 3.** Dấu hiệu nào cho thấy một thay đổi cần đánh giá Logical Data Independence kỹ hơn?
+</details>
 
-A. Có reports, APIs, ETL hoặc ORM mappings phụ thuộc trực tiếp vào cấu trúc logic cũ.
-B. Thay đổi chỉ liên quan đến access path bên trong DBMS.
-C. Thay đổi chỉ di chuyển data files.
-D. Chỉ thay đổi cấu hình backup.
+**Bài tập ngắn E.1.** Một hệ thống đang vận hành có các thành phần viết câu lệnh `SELECT * FROM Customers` và xuất tệp CSV cố định theo đúng thứ tự 8 cột. Khi nhóm phát triển thực hiện `ALTER TABLE Customers ADD email_verified BOOLEAN`, hãy chỉ ra rủi ro phát sinh và quy tắc viết truy vấn chuẩn để nâng cao tính độc lập dữ liệu mức logic.
 
-**Câu 4.** Phát biểu nào tổng hợp đúng nhất?
+<details>
+<summary>💡 Xem gợi ý hướng giải</summary>
 
-A. Physical và Logical Data Independence đều bảo đảm không bao giờ có lỗi.
-B. Physical Independence giúp che giấu thay đổi internal; Logical Independence cố gắng che giấu thay đổi conceptual khỏi external consumers.
-C. Logical Independence chỉ liên quan đến hardware.
-D. Physical Independence chỉ có ý nghĩa với UI.
+- **Rủi ro phát sinh:** Truy vấn `SELECT *` sẽ tự động trả về 9 cột thay vì 8 cột, làm lệch cấu trúc hoặc gây lỗi bộ phân tích tệp CSV cố định 8 cột ở hệ thống tích hợp phía sau.
+- **Quy tắc khắc phục:** Tuyệt đối tránh dùng `SELECT *` trong mã nguồn ứng dụng và tiến trình tích hợp dữ liệu; luôn liệt kê tường minh danh sách tên cột cần lấy hoặc truy xuất thông qua `VIEW` / hợp đồng API có kiểm soát phiên bản.
 
-**Câu 5.** Khi không thể giữ toàn bộ interface cũ, lựa chọn quản trị thay đổi hợp lý nhất là:
-
-A. Thay đổi đột ngột và không kiểm tra.
-B. Xóa dữ liệu cũ ngay lập tức.
-C. Thông báo deprecation, versioning interface, cung cấp migration guide và kiểm thử.
-D. Chỉ thay màu dashboard.
-
-## 10. Bài tập vận dụng
-
-### Bài 10.1. Phân loại thay đổi
-
-Phân loại mỗi thay đổi là Physical hoặc Logical Data Independence, đồng thời giải thích ngắn:
-
-1. Chuyển data files từ HDD sang SSD.
-2. Thêm index trên cột `order_date`.
-3. Đổi tên cột `customer_name`.
-4. Tách địa chỉ giao hàng thành cấu trúc riêng.
-5. Nén dữ liệu lịch sử.
-6. Tạo view tương thích cho ứng dụng cũ.
-
-### Bài 10.2. Phân tích rủi ro
-
-Một hệ thống đang dùng:
-
-```text
-SELECT *
-CSV export cố định 8 cột
-ORM mapping trực tiếp bảng Customers
-Một dashboard dùng view CustomerSummary
-```
-
-Nhóm kỹ thuật muốn thêm cột `email_verified`.
-
-Hãy trả lời:
-
-1. Thành phần nào có nguy cơ bị ảnh hưởng?
-2. Thay đổi này thuộc physical hay logical?
-3. Có thể dùng view hoặc API contract để giảm ảnh hưởng thế nào?
-4. Cần test những gì trước khi deploy?
-
-### Bài 10.3. Thiết kế compatibility layer
-
-Một table `Orders` được thay đổi mạnh để hỗ trợ nhiều loại đơn hàng. Hãy đề xuất cách duy trì compatibility cho báo cáo cũ trong một giai đoạn chuyển đổi.
+</details>
 
 ---
 
----
+# Phần F. Tổng kết Bài học
 
-# Phần F. Tóm tắt & Từ khóa chính
-
-## Tóm tắt nội dung bài học
+## Tóm tắt Bài học
 
 1. **Kiến trúc ba mức ANSI/SPARC** là nền tảng cốt lõi của mọi hệ quản trị CSDL hiện đại, giải quyết triệt để bài toán phụ thuộc dữ liệu của hệ thống tệp truyền thống.
 2. **Ba mức trừu tượng:**
@@ -2303,7 +1303,7 @@ Một table `Orders` được thay đổi mạnh để hỗ trợ nhiều loại
    - **Tính độc lập logic khó hơn nhiều** vì liên quan trực tiếp đến ngữ nghĩa nghiệp vụ và logic truy vấn của ứng dụng.
 5. **Mô hình Schema:** Tùy thuộc vào Workload (OLTP cần chuẩn hóa với Relational Model; OLAP cần tối ưu truy vấn tổng hợp với Star/Snowflake Schema).
 
-## Từ khóa chính
+## Từ khóa Thuật ngữ
 
 - `ANSI/SPARC Architecture`: Kiến trúc 3 mức chuẩn của hệ quản trị CSDL.
 - `Internal / Physical Level`: Mức vật lý, lưu trữ thực tế trên thiết bị phần cứng.
@@ -2320,136 +1320,4 @@ Một table `Orders` được thay đổi mạnh để hỗ trợ nhiều loại
 
 ---
 
-# Đáp án các câu hỏi Quiz
-
-# Đáp án quiz
-
-## Đáp án – Data Abstraction là gì?
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 2.1 | A | External Level chỉ đưa ra phần dữ liệu cần thiết; các chi tiết kỹ thuật được che giấu. |
-| 2.2 | B | Che giấu thông tin không thay thế xác thực, phân quyền hoặc audit. |
-| 2.3 | C | Index và access path thuộc chi tiết nội bộ của DBMS. |
-
-## Đáp án – Ba mức trừu tượng dữ liệu
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 3.1 | D | Cấu trúc và quan hệ nghiệp vụ của toàn database thuộc Conceptual Level. |
-| 3.2 | A | External trả lời người dùng thấy gì; Conceptual trả lời dữ liệu tổ chức logic ra sao. |
-| 3.3 | B | Nhiều external views có thể dựa trên cùng một conceptual model. |
-
-## Đáp án – Physical / Internal Level
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 4.1 | C | Data files và index là chi tiết internal. |
-| 4.2 | D | Page reads và access path do DBMS quản lý ở mức internal. |
-| 4.3 | A | Buộc người dùng chọn cấu trúc lưu trữ làm lộ chi tiết không cần thiết. |
-
-## Đáp án – Logical / Conceptual Level
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 5.1 | B | Xác định dữ liệu, ý nghĩa và quan hệ là thiết kế conceptual schema. |
-| 5.2 | C | Block trên đĩa là chi tiết physical. |
-| 5.3 | D | Conceptual Level cung cấp cấu trúc/ý nghĩa chung cho các view. |
-
-## Đáp án – View / External Level
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 6.1 | A | API response là một cách biểu hiện external view. |
-| 6.2 | B | External Level rộng hơn SQL VIEW. |
-| 6.3 | C | Mỗi vai trò nên có interface/view theo nhiệm vụ và quyền hạn. |
-
-## Đáp án – Quiz tổng hợp
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 9.1 | D | Dashboard riêng liên quan External Level, không tự bảo đảm independence. |
-| 9.2 | A | Thứ tự từ gần người dùng đến gần lưu trữ là External–Conceptual–Internal. |
-| 9.3 | B | Đây là yêu cầu external view và access control theo vai trò. |
-| 9.4 | C | Đổi cách lưu trữ mà portal không đổi là Physical Data Independence. |
-| 9.5 | D | Ba mức có vai trò riêng nhưng liên kết với nhau. |
-
-# Đáp án quiz
-
-## Đáp án – Schema và Instance
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 3.1 | B | Lệnh định nghĩa table là schema, không phải dữ liệu hiện tại. |
-| 3.2 | A | Thêm đơn hàng làm thay đổi instance. |
-| 3.3 | C | Schema là cấu trúc, còn instance thay đổi theo hoạt động nghiệp vụ. |
-
-## Đáp án – Quiz tổng hợp
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 19.1 | B | Hệ thống nghiệp vụ có transactions, rules và relationships thường bắt đầu hợp lý với relational schema. |
-| 19.2 | A | Star schema được tối ưu theo hướng phân tích facts qua nhiều dimensions. |
-| 19.3 | B | Snowflake giảm redundancy/hỗ trợ hierarchy, đổi lại thường nhiều joins hơn. |
-| 19.4 | C | Dữ liệu nhỏ, tạm và đơn giản có thể dùng flat/staging model. |
-| 19.5 | B | Cần đánh giá workload; graph model có thể tự nhiên hơn cho traversal sâu. |
-
-# Đáp án quiz
-
-## Đáp án – Data Independence là gì?
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 2.1 | A | Thêm index là thay đổi internal/physical. |
-| 2.2 | B | Independence giảm ảnh hưởng, không loại bỏ mọi rủi ro phụ thuộc. |
-| 2.3 | C | Mục tiêu là giảm coupling giữa các mức và consumers. |
-
-## Đáp án – Ba mức kiến trúc và mapping
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 3.1 | D | Internal–Conceptual Mapping che giấu thay đổi physical khỏi conceptual schema. |
-| 3.2 | A | External–Conceptual Mapping hỗ trợ external views khi logical schema tiến hóa. |
-| 3.3 | B | Report ổn định qua thay đổi logic là ví dụ của mapping External–Conceptual. |
-
-## Đáp án – Physical Data Independence
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 4.1 | C | Index là thay đổi physical. |
-| 4.2 | D | DBMS thường che giấu thay đổi internal tốt hơn. |
-| 4.3 | A | Storage tier là thay đổi physical khi logical tables không đổi. |
-
-## Đáp án – Logical Data Independence
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 5.1 | B | SELECT * và CSV fixed schema tạo dependency trực tiếp. |
-| 5.2 | C | Compatibility view giữ interface cũ trong khi schema bên dưới thay đổi. |
-| 5.3 | D | Tách table có thể phá vỡ nhiều dependencies logic. |
-
-## Đáp án – So sánh hai loại Independence
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 6.1 | A | Physical: storage/index; Logical: conceptual structure. |
-| 6.2 | B | Compatibility layer và migration/testing phù hợp khi logical interface thay đổi. |
-| 6.3 | C | Logical changes thường cần đánh giá dependency kỹ hơn. |
-
-## Đáp án – Vì sao Logical Data Independence khó hơn?
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 7.1 | D | Application thường phụ thuộc vào tên/cấu trúc/ý nghĩa dữ liệu. |
-| 7.2 | A | Migration plan cần compatibility, dependency analysis và testing. |
-| 7.3 | B | Adapter/versioning giúp giữ API contract ổn định. |
-
-## Đáp án – Quiz tổng hợp
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 9.1 | C | Index/SSD/partitioning là các thay đổi internal. |
-| 9.2 | D | Compatibility view/adapter giữ output `full_address` quen thuộc. |
-| 9.3 | A | Dependencies của report/API/ETL/ORM là dấu hiệu logical risk. |
-| 9.4 | B | Hai loại independence che giấu thay đổi ở hai ranh giới khác nhau. |
-| 9.5 | C | Deprecation, versioning và test giảm rủi ro chuyển đổi. |
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)

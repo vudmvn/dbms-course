@@ -10,6 +10,8 @@ prerequisites:
 summary: "Thực hành BEFORE UPDATE validation, AFTER UPDATE auditing, BEFORE DELETE protection và AFTER DELETE archival; đồng bộ summary table khi sales được cập nhật hoặc xóa."
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)
+
 # Tutorial 2: MySQL Triggers — `UPDATE`, `DELETE`, Validation và Audit
 
 ## Link tham khảo
@@ -984,3 +986,7 @@ WHERE changed_at >= CURRENT_DATE();
 - TRUNCATE TABLE
 - Row-by-row processing
 - Business rule
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)

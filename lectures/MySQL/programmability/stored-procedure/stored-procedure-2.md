@@ -10,6 +10,8 @@ prerequisites:
 summary: "Thực hành IF, CASE, LOOP, WHILE, REPEAT và LEAVE trong MySQL stored procedures trên cơ sở dữ liệu classicmodels."
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)
+
 # Lab: Điều kiện và vòng lặp trong MySQL Stored Procedures với `classicmodels`
 
 ## Link tham khảo
@@ -2035,3 +2037,7 @@ Các kiến thức chính trong lab:
 - Local Variable
 - DELIMITER
 - classicmodels
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)

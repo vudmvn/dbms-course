@@ -9,7 +9,12 @@ prerequisites:
 summary: "Bài nhập môn về cơ sở dữ liệu và DBMS: khái niệm, vai trò, hạn chế của hệ thống file, thành phần của ứng dụng DBMS, các loại DBMS, nhóm ngôn ngữ dữ liệu ở mức khái quát và ứng dụng thực tế."
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)
+
 # Bài giảng: Introduction to DBMS – Hệ quản trị cơ sở dữ liệu
+
+> **Tài liệu học tập liên quan:**  
+> **[Bài tập Tương tác & Phân tích Tình huống (HTML)](introduction-to-dbms.html)** · **Slides Bài giảng:** **[Tiếng Việt](slides/gioi_thieu_csdl_vi_beamer.pdf)** / **[English](slides/gioi_thieu_csdl_en_beamer.pdf)** · **[Trung tâm Chương 1](../introduction.html)**
 
 ## Tài liệu tham khảo
 
@@ -21,6 +26,8 @@ summary: "Bài nhập môn về cơ sở dữ liệu và DBMS: khái niệm, vai
 > Đây là một bài giảng nhập môn duy nhất cho phần Introduction to DBMS.
 
 ---
+
+<a id="sec-objectives"></a>
 
 ## 1. Mục tiêu học tập
 
@@ -37,9 +44,9 @@ Sau khi hoàn thành bài này, sinh viên có thể:
 
 ---
 
-## 2. Khởi động: dữ liệu đang ở đâu?
+## 2. Đặt vấn đề: Vai trò của dữ liệu trong các hệ thống thông tin
 
-Mỗi ngày, chúng ta tương tác với nhiều hệ thống có lưu trữ dữ liệu:
+Trong hoạt động vận hành hằng ngày, người dùng và tổ chức liên tục tương tác với các hệ thống thông tin dựa trên dữ liệu:
 
 ```text
 Đăng nhập hệ thống học tập
@@ -58,7 +65,7 @@ Chuyển tiền
 -> tra cứu bệnh nhân, bác sĩ, lịch hẹn và hồ sơ khám.
 ```
 
-Các hệ thống này cần nhiều hơn việc “lưu một file”:
+Các hệ thống thông tin trên đặt ra những yêu cầu kỹ thuật vượt quá khả năng lưu trữ của các tệp đơn lẻ:
 
 - Lưu dữ liệu có tổ chức.
 - Cho nhiều người sử dụng cùng lúc.
@@ -69,31 +76,10 @@ Các hệ thống này cần nhiều hơn việc “lưu một file”:
 
 Đó là lý do DBMS xuất hiện.
 
-### Quiz
-
-**Câu 2.1.** Một hệ thống học tập cần đồng thời cho sinh viên xem lịch, giảng viên cập nhật lớp học và phòng đào tạo quản lý danh sách. Nhu cầu nào thể hiện rõ nhất vai trò của DBMS?
-
-A. Hỗ trợ nhiều người sử dụng cùng truy cập dữ liệu theo các quyền khác nhau.  
-B. Chỉ tăng số lượng file lưu trữ.  
-C. Chỉ thay đổi giao diện website.  
-D. Chỉ chuyển dữ liệu sang định dạng PDF.
-
-**Câu 2.2.** Nếu máy chủ gặp sự cố giữa lúc ghi nhận thanh toán, yêu cầu nào của hệ thống dữ liệu trở nên quan trọng nhất?
-
-A. Tăng số màu trong giao diện.  
-B. Có khả năng khôi phục dữ liệu về trạng thái phù hợp.  
-C. In thêm báo cáo giấy.  
-D. Tạo thêm file Excel.
-
-**Câu 2.3.** Điều nào dưới đây **không** phải lý do chính để một tổ chức dùng DBMS?
-
-A. Quản lý truy cập dữ liệu.  
-B. Hỗ trợ tìm kiếm và cập nhật dữ liệu.  
-C. Giảm rủi ro dữ liệu thiếu nhất quán.  
-D. Loại bỏ hoàn toàn nhu cầu có ứng dụng hoặc người vận hành.
-
 
 ---
+
+<a id="sec-concepts"></a>
 
 ## 3. Database, DBMS và RDBMS
 
@@ -186,33 +172,29 @@ RDBMS phù hợp với nhiều hệ thống nghiệp vụ có dữ liệu rõ r�
 | Application | Phần mềm người dùng tương tác | Cổng thông tin sinh viên |
 | DB server | Máy/chương trình chạy DBMS | MySQL Server |
 
-### Quiz
+### 3.6. Câu hỏi tự kiểm tra (Mục 3)
 
-**Câu 3.1.** Phát biểu nào phân biệt đúng database và DBMS?
+**Câu 3.1.** Sự khác biệt cốt lõi giữa **Dữ liệu (*Data*)**, **Thông tin (*Information*)** và **Cơ sở dữ liệu (*Database*)** được xác định như thế nào?
 
-A. Database là phần mềm; DBMS là tập dữ liệu.  
-B. Database là tập dữ liệu có tổ chức; DBMS là phần mềm quản lý tập dữ liệu đó.  
-C. Database và DBMS luôn là hai tên của cùng một thứ.  
-D. DBMS chỉ là một loại ổ cứng.
+- A. Data là phần mềm quản trị; Information là thiết bị lưu trữ vật lý; Database là giao diện người dùng cuối.
+- B. Data là các sự kiện, ký hiệu thô chưa qua xử lý; Information là dữ liệu đã được xử lý và đặt trong ngữ cảnh có ý nghĩa; Database là tập hợp dữ liệu có tổ chức và liên kết logic được lưu trữ lâu dài.
+- C. Ba thuật ngữ này hoàn toàn đồng nghĩa và có thể sử dụng thay thế nhau trong mọi tài liệu kỹ thuật.
+- D. Database chỉ lưu trữ văn bản thuần túy, trong khi Data và Information chỉ áp dụng cho dữ liệu đa phương tiện.
 
-**Câu 3.2.** Một trường dùng MySQL để quản lý dữ liệu học tập. Trong mô tả này, MySQL là gì?
+<details>
+<summary>💡 Xem đáp án & giải thích</summary>
 
-A. Một application portal cho sinh viên.  
-B. Một database duy nhất chứa dữ liệu.  
-C. Một DBMS.  
-D. Một bản sao lưu dữ liệu.
+- **Đáp án đúng:** **B**
+- **Giải thích:** Các giá trị đơn lẻ như `9.2` hoặc `SV01` là *Data*; khi được xử lý và gắn ngữ cảnh thành *"Sinh viên SV01 đạt điểm tổng kết 9.2"* thì tạo thành *Information*; còn tập hợp có cấu trúc gồm hồ sơ sinh viên, học phần và kết quả học tập được quản lý thống nhất là *Database*.
 
-**Câu 3.3.** Vai trò phù hợp nhất của DBMS trong sơ đồ ứng dụng là gì?
-
-A. Là lớp trung gian xử lý việc truy cập và quản lý dữ liệu.  
-B. Thay thế hoàn toàn người dùng cuối.  
-C. Chỉ hiển thị biểu đồ.  
-D. Chỉ dùng để lưu ảnh.
+</details>
 
 
 ---
 
 # Phần A. Vì sao không chỉ dùng file?
+
+<a id="sec-file-vs-dbms"></a>
 
 ## 4. Hệ thống quản lý dữ liệu bằng file truyền thống
 
@@ -353,7 +335,7 @@ Nếu application giả định một cột luôn nằm ở vị trí cố đị
 DBMS giúp quản lý dữ liệu theo cấu trúc và metadata rõ hơn, giảm phụ thuộc trực tiếp vào layout file.
 
 
-### 4.9. Trường hợp nào hệ thống tệp truyền thống vẫn phù hợp?
+### 4.8. Trường hợp nào hệ thống tệp truyền thống vẫn phù hợp?
 
 Mặc dù DBMS vượt trội trong việc quản lý dữ liệu nghiệp vụ phức tạp, hệ thống tệp (File System) vẫn giữ vai trò thiết yếu trong một số trường hợp chuyên biệt:
 
@@ -361,7 +343,7 @@ Mặc dù DBMS vượt trội trong việc quản lý dữ liệu nghiệp vụ 
 2. **Hệ thống nhúng và IoT:** Ghi nhật ký (log) thô của firmware trên bộ nhớ flash giới hạn tài nguyên mà không đòi hỏi engine SQL phức tạp.
 3. **Phân phối nội dung tĩnh (Static Content & Media):** Lưu trữ và phục vụ streaming tệp video dung lượng lớn, tệp hình ảnh tĩnh (ví dụ: qua NFS, S3/Object Storage) nơi không đòi hỏi giao dịch ACID hay truy vấn liên kết bảng.
 
-### 4.8. Bảng so sánh
+### 4.9. Bảng so sánh
 
 | Tiêu chí | File-based system | DBMS |
 |---|---|---|
@@ -376,28 +358,36 @@ Mặc dù DBMS vượt trội trong việc quản lý dữ liệu nghiệp vụ 
 
 ![So sánh file-based system với DBMS](images/image-1.png)
 
-### Quiz
+### 4.10. Câu hỏi tự kiểm tra & Bài tập ngắn (Mục 4)
 
-**Câu 4.1.** Một sinh viên đổi số điện thoại nhưng chỉ file đào tạo được cập nhật. Vấn đề nào đã xảy ra?
+**Câu 4.1.** Trong hệ thống xử lý tệp truyền thống, mối quan hệ nhân quả giữa **Dư thừa dữ liệu (*Data Redundancy*)** và **Không nhất quán dữ liệu (*Data Inconsistency*)** diễn ra như thế nào?
 
-A. Dữ liệu bị không nhất quán giữa các nguồn.  
-B. Hệ thống đã tự động backup thành công.  
-C. Dữ liệu đã được mã hóa.  
-D. Ứng dụng đã tăng hiệu năng.
+- A. Dư thừa dữ liệu là hiện tượng cùng một thông tin được lưu lặp lại trên nhiều tệp độc lập; điều này dẫn tới Không nhất quán dữ liệu khi một tệp được cập nhật nhưng các bản sao còn lại vẫn giữ giá trị cũ.
+- B. Không nhất quán dữ liệu là giải pháp kỹ thuật nhằm triệt tiêu hiện tượng dư thừa dữ liệu trên ổ đĩa.
+- C. Dư thừa dữ liệu biểu thị lỗi hỏng vật lý của thiết bị lưu trữ, còn Không nhất quán dữ liệu biểu thị lỗi xác thực mật khẩu.
+- D. Hai hiện tượng này chỉ phát sinh trong hệ quản trị cơ sở dữ liệu quan hệ, không xuất hiện khi lưu trữ bằng tệp bảng tính rời rạc.
 
-**Câu 4.2.** Vì sao một câu hỏi cần đồng thời dữ liệu học phí, đăng ký học phần và thông tin sinh viên khó hơn trong file-based system?
+<details>
+<summary>💡 Xem đáp án & giải thích</summary>
 
-A. Vì file không thể lưu chữ.  
-B. Vì phải ghép và kiểm tra nhiều nguồn dữ liệu thủ công.  
-C. Vì file luôn bị xóa sau một ngày.  
-D. Vì file không thể chứa mã sinh viên.
+- **Đáp án đúng:** **A**
+- **Giải thích:** Khi thông tin của cùng một thực thể bị nhân bản tại nhiều tệp thuộc các bộ phận khác nhau (*Redundancy*), bất kỳ thao tác cập nhật cục bộ nào không đồng bộ trên toàn bộ các tệp đều làm phát sinh trạng thái dữ liệu mâu thuẫn (*Inconsistency*).
 
-**Câu 4.3.** Điều nào là ví dụ tốt nhất về phụ thuộc vào định dạng file?
+</details>
 
-A. Application đọc nhầm email vì một cột mới được chèn vào file CSV.  
-B. User xem dashboard theo quyền được cấp.  
-C. Database phục hồi sau sự cố.  
-D. Hệ thống tạo backup tự động.
+**Bài tập ngắn 4.1.** Một cơ sở đào tạo đang lưu trữ ba tệp bảng tính độc lập gồm `student_info.xlsx`, `tuition.xlsx` và `dormitory.xlsx`; cả ba tệp đều chứa các cột `student_id`, `full_name`, `email` và `phone`. Hãy phân tích ngắn gọn:
+1. Hai rủi ro kỹ thuật phát sinh khi cùng một nhóm thuộc tính xuất hiện trên cả ba tệp.
+2. Hệ quả xảy ra khi sinh viên thay đổi địa chỉ `email` nhưng chỉ cập nhật tại tệp `student_info.xlsx`.
+3. Cách thức DBMS khắc phục hạn chế trên khi hợp nhất quản lý dữ liệu.
+
+<details>
+<summary>💡 Xem gợi ý hướng giải</summary>
+
+1. **Hai rủi ro chính:** Phát sinh *dư thừa dữ liệu* (tốn tài nguyên và công sức nhập liệu lặp) và nguy cơ *truy cập đồng thời ghi đè* hoặc lộ thông tin do khó phân quyền chi tiết trên từng tệp.
+2. **Hệ quả khi cập nhật cục bộ:** Gây *không nhất quán dữ liệu* — Phòng Tài vụ và Ban Quản lý Ký túc xá tiếp tục gửi thông báo học phí/nội trú về địa chỉ email cũ đã ngừng sử dụng.
+3. **Giải pháp với DBMS:** Chuẩn hóa thông tin định danh sinh viên vào một bảng trung tâm duy nhất, liên kết với nghiệp vụ học phí và nội trú qua mã định danh `student_id`, kết hợp phân quyền truy xuất theo từng vai trò.
+
+</details>
 
 
 ---
@@ -418,7 +408,7 @@ DBMS không tự động giải quyết mọi vấn đề, nhưng cung cấp n�
 
 ### 5.1. DBMS không thay thế thiết kế tốt
 
-DBMS là công cụ, không tự biết:
+DBMS là hệ thống phần mềm thực thi các cơ chế quản trị dữ liệu, nhưng không thể tự động xác định thay con người các yêu cầu nghiệp vụ sau:
 
 ```text
 - Tổ chức cần lưu dữ liệu nào.
@@ -444,33 +434,29 @@ DBMS có thể hỗ trợ triển khai rule, nhưng con người vẫn phải x�
 
 “Centralized control” nghĩa là dữ liệu được quản lý theo các quy tắc thống nhất. Hệ thống vẫn có thể dùng nhiều server, cloud service, bản sao dữ liệu hoặc cluster tùy nhu cầu.
 
-### Quiz
+### 5.4. Câu hỏi tự kiểm tra (Mục 5)
 
-**Câu 5.1.** Nhận định nào đúng nhất về DBMS?
+**Câu 5.1.** Nhận định nào phản ánh chính xác nhất khái niệm **Kiểm soát tập trung (*Centralized Control*)** và phạm vi vai trò của phần mềm DBMS?
 
-A. DBMS tự hiểu mọi quy tắc nghiệp vụ mà không cần phân tích.  
-B. DBMS cung cấp cơ chế hỗ trợ, nhưng thiết kế và rule vẫn cần con người xác định.  
-C. DBMS chỉ hữu ích khi dữ liệu là hình ảnh.  
-D. DBMS thay thế hoàn toàn backup procedure.
+- A. Centralized Control bắt buộc toàn bộ hệ thống phải triển khai trên một máy chủ vật lý duy nhất, đồng thời DBMS sẽ tự động xác lập mọi quy tắc nghiệp vụ cho tổ chức.
+- B. Centralized Control biểu thị việc dữ liệu được quản trị theo lược đồ, quy tắc toàn vẹn và chính sách bảo mật thống nhất (dù hạ tầng vật lý có thể phân bổ trên nhiều máy chủ); đồng thời DBMS không thay thế vai trò phân tích và xác định quy tắc nghiệp vụ của con người.
+- C. Khi đã triển khai DBMS thì tổ chức không cần xây dựng quy trình sao lưu dự phòng (*backup*) hay bố trí quản trị viên cơ sở dữ liệu (*DBA*).
+- D. DBMS có khả năng tự động hiệu chỉnh mọi sai lệch về ngữ nghĩa nghiệp vụ mà không cần khai báo ràng buộc toàn vẹn.
 
-**Câu 5.2.** “Centralized control” nên được hiểu là gì?
+<details>
+<summary>💡 Xem đáp án & giải thích</summary>
 
-A. Mọi dữ liệu bắt buộc nằm trong một file duy nhất.  
-B. Mỗi phòng ban dùng một quy tắc dữ liệu riêng.  
-C. Dữ liệu được quản lý theo quy tắc thống nhất, dù có thể triển khai trên nhiều máy.  
-D. Không thể sử dụng cloud.
+- **Đáp án đúng:** **B**
+- **Giải thích:** DBMS cung cấp cơ chế kỹ thuật tin cậy để cưỡng chế thực thi các quy tắc đã khai báo, nhưng chất lượng của hệ thống vẫn phụ thuộc trực tiếp vào tính đúng đắn của lược đồ dữ liệu, quy tắc nghiệp vụ và chính sách phân quyền do con người thiết kế.
 
-**Câu 5.3.** Một rule “chỉ nhân viên phòng tài chính được xem học phí” cần được xác định trước bởi ai?
-
-A. Người phân tích nghiệp vụ và tổ chức vận hành hệ thống.  
-B. Ổ cứng của máy chủ.  
-C. File CSV.  
-D. Màn hình của người dùng.
+</details>
 
 
 ---
 
 # Phần B. Các thành phần của ứng dụng DBMS
+
+<a id="sec-components"></a>
 
 ## 6. Sáu thành phần của một ứng dụng DBMS
 
@@ -565,29 +551,6 @@ Trong bài nhập môn này, chỉ cần hiểu rằng ngôn ngữ dữ liệu c
 
 ![Sáu thành phần của ứng dụng DBMS](images/image-2.png)
 
-### Quiz
-
-**Câu 6.1.** Một lịch backup hằng ngày và hướng dẫn restore khi có lỗi thuộc thành phần nào?
-
-A. Hardware.  
-B. Procedures.  
-C. Operational data.  
-D. End users.
-
-**Câu 6.2.** Thông tin mô tả cấu trúc của dữ liệu thuộc nhóm nào?
-
-A. Metadata.  
-B. Hardware.  
-C. Application UI.  
-D. Backup media.
-
-**Câu 6.3.** Vai trò nào phù hợp nhất với việc theo dõi performance và hỗ trợ khôi phục database?
-
-A. End user.  
-B. Designer của poster.  
-C. DBA.  
-D. Người chỉ xem báo cáo.
-
 
 ---
 
@@ -647,33 +610,42 @@ Thông tin điểm
 - Support staff.
 ```
 
-### Quiz
+### 7.6. Câu hỏi tự kiểm tra & Bài tập ngắn (Phần B)
 
-**Câu 7.1.** Trong hệ thống đăng ký học phần, thao tác “mở đợt đăng ký” thuộc thành phần nào?
+**Câu 7.1.** Trong thành phần **Data** của môi trường hệ thống DBMS, **Siêu dữ liệu (*Metadata*)** khác biệt với **Dữ liệu nghiệp vụ (*Operational Data*)** ở phương diện nào?
 
-A. Procedures.  
-B. Metadata.  
-C. Hardware.  
-D. Data type.
+- A. Metadata là tập hợp các bản sao lưu lịch sử đã hết hiệu lực, còn Operational Data là dữ liệu phát sinh trong ngày hiện tại.
+- B. Metadata là dữ liệu mô tả cấu trúc lược đồ, kiểu dữ liệu, khóa và ràng buộc toàn vẹn (*"dữ liệu về dữ liệu"*), trong khi Operational Data là các bản ghi phản ánh giao dịch nghiệp vụ thực tế của tổ chức.
+- C. Metadata do người dùng cuối nhập trực tiếp qua biểu mẫu giao diện, còn Operational Data do hệ điều hành tự động sinh ra.
+- D. Metadata chỉ tồn tại trong hệ thống xử lý tệp truyền thống và không được sử dụng trong các hệ quản trị cơ sở dữ liệu.
 
-**Câu 7.2.** Student portal thuộc thành phần nào?
+<details>
+<summary>💡 Xem đáp án & giải thích</summary>
 
-A. Software.  
-B. People.  
-C. Hardware.  
-D. Operational data.
+- **Đáp án đúng:** **B**
+- **Giải thích:** DBMS lưu trữ tập trung *Metadata* trong *Data Dictionary / System Catalog* (ví dụ lược đồ `INFORMATION_SCHEMA`) để quản lý định nghĩa bảng, cột, kiểu dữ liệu và quyền truy cập, tách biệt với *Operational Data* lưu trong các bảng nghiệp vụ.
 
-**Câu 7.3.** Ai phù hợp nhất để quản lý vận hành database, backup và security?
+</details>
 
-A. Student.  
-B. Lecturer.  
-C. DBA.  
-D. Người xem thời khóa biểu.
+**Bài tập ngắn 7.1.** Xét hệ thống thông tin quản lý **Thư viện Đại học**, hãy xác định ngắn gọn: (1) Hai thành phần thuộc *Hardware*; (2) Hai thành phần thuộc *Software*; (3) Hai ví dụ thuộc *Operational Data* và một ví dụ thuộc *Metadata*; (4) Hai quy trình thuộc *Procedures*; và (5) Ba nhóm vai trò thuộc *People*.
+
+<details>
+<summary>💡 Xem gợi ý hướng giải</summary>
+
+- **Hardware:** Máy chủ cơ sở dữ liệu lưu trữ danh mục sách; thiết bị quét mã vạch / RFID tại quầy mượn trả.
+- **Software:** Hệ quản trị CSDL (MySQL/PostgreSQL); phần mềm cổng tra cứu thư viện trực tuyến (OPAC).
+- **Data:** *Operational Data* gồm thông tin đầu sách và phiếu mượn–trả của độc giả; *Metadata* gồm định nghĩa cột `isbn VARCHAR(13) NOT NULL` và ràng buộc khóa ngoại trong từ điển dữ liệu.
+- **Procedures:** Quy trình sao lưu định kỳ cơ sở dữ liệu hằng đêm; quy trình thu hồi quyền truy cập đối với tài khoản thủ thư chuyển công tác.
+- **People:** Quản trị viên CSDL (*DBA*), Thủ thư vận hành quầy mượn trả (*End User*), và Lập trình viên phát triển cổng thư viện (*Application Developer*).
+
+</details>
 
 
 ---
 
 # Phần C. Các loại DBMS
+
+<a id="sec-types"></a>
 
 ## 8. Phân loại DBMS
 
@@ -796,35 +768,51 @@ Cloud database có thể là relational, document, key-value, graph hoặc analy
 
 ![RDBMS và các mô hình NoSQL](images/image-3.png)
 
-![alt text](images/image-5.png)
+### 8.7. Câu hỏi tự kiểm tra & Bài tập ngắn (Mục 8)
 
-### Quiz
+**Câu 8.1.** Vì sao trong phân loại hệ quản trị cơ sở dữ liệu, **Cloud Database** được xếp vào nhóm **Mô hình triển khai (*Deployment Model*)** thay vì đặt đối lập với RDBMS hay NoSQL?
 
-**Câu 8.1.** Một hệ thống cần lưu session ngắn hạn của web application. Mô hình nào thường là lựa chọn tự nhiên nhất để cân nhắc đầu tiên?
+- A. Vì Cloud Database hoạt động hoàn toàn không cần thiết bị lưu trữ vật lý ở tầng hạ tầng.
+- B. Vì trên nền tảng đám mây có thể triển khai cả RDBMS (như Amazon RDS for MySQL, Cloud SQL) lẫn NoSQL (như MongoDB Atlas, DynamoDB); khái niệm Cloud phản ánh phương thức cung cấp hạ tầng dịch vụ chứ không quy định cấu trúc biểu diễn dữ liệu.
+- C. Vì Cloud Database không hỗ trợ ngôn ngữ truy vấn có cấu trúc.
+- D. Vì Cloud Database tự động loại bỏ yêu cầu thiết kế lược đồ và phân quyền người dùng.
 
-A. Key-value store.  
-B. Hierarchical database.  
-C. Chỉ dùng file Word.  
-D. Network database lịch sử.
+<details>
+<summary>💡 Xem đáp án & giải thích</summary>
 
-**Câu 8.2.** Phát biểu nào đúng nhất về cloud database?
+- **Đáp án đúng:** **B**
+- **Giải thích:** Tiêu chí *Data Model* phân loại theo cấu trúc tổ chức dữ liệu (bảng quan hệ, tài liệu JSON, khóa–giá trị, đồ thị), trong khi tiêu chí *Deployment Model* phân loại theo môi trường vận hành (*On-Premise* tự quản lý tại chỗ hay *Cloud Managed* trên hạ tầng đám mây).
 
-A. Cloud database luôn là NoSQL.  
-B. Cloud database chỉ chạy trên một laptop.  
-C. Cloud database mô tả cách triển khai/dịch vụ và có thể dùng nhiều data models khác nhau.  
-D. Cloud database không cần security.
+</details>
 
-**Câu 8.3.** Vì sao NoSQL không nên được hiểu là “không cần schema hoặc quy tắc dữ liệu”?
+**Bài tập ngắn 8.1.** Hãy lựa chọn nhóm/mô hình DBMS phù hợp nhất cho từng bài toán dưới đây:
 
-A. Vì mọi NoSQL database đều dùng bảng quan hệ.  
-B. Vì vẫn cần validation, data modeling và access control.  
-C. Vì NoSQL không thể lưu dữ liệu lớn.  
-D. Vì NoSQL chỉ dùng cho backup.
+| Bài toán ứng dụng | Nhóm / Mô hình cần đối chiếu |
+|---|---|
+| 1. Quản lý đơn đặt hàng, hóa đơn kế toán và giao dịch thanh toán | RDBMS / Key-Value / Document / Graph / Cloud Deployment? |
+| 2. Lưu trữ bộ nhớ đệm phiên đăng nhập (session cache) độ trễ cực thấp | RDBMS / Key-Value / Document / Graph / Cloud Deployment? |
+| 3. Danh mục sản phẩm đa ngành có tập thuộc tính biến đổi linh hoạt | RDBMS / Key-Value / Document / Graph / Cloud Deployment? |
+| 4. Truy vấn mạng lưới kết nối bạn bè hoặc phát hiện vòng tròn gian lận | RDBMS / Key-Value / Document / Graph / Cloud Deployment? |
+| 5. Vận hành MySQL dưới dạng dịch vụ được quản trị tự động hạ tầng từ xa | RDBMS / Key-Value / Document / Graph / Cloud Deployment? |
+
+<details>
+<summary>💡 Xem gợi ý hướng giải</summary>
+
+1. **Đơn hàng, hóa đơn, thanh toán:** **Relational DBMS (RDBMS)** — dữ liệu có cấu trúc rõ ràng, đòi hỏi ràng buộc khóa và giao dịch ACID nghiêm ngặt.
+2. **Session cache ứng dụng Web:** **NoSQL Key-Value** (ví dụ Redis) — tối ưu hóa cho thao tác đọc/ghi trực tiếp theo khóa trên bộ nhớ RAM.
+3. **Danh mục sản phẩm thuộc tính biến thiên:** **NoSQL Document** (ví dụ MongoDB) — linh hoạt lưu trữ các cấu trúc tài liệu JSON khác nhau theo từng nhóm hàng.
+4. **Mạng lưới kết nối xã hội / gian lận:** **NoSQL Graph** (ví dụ Neo4j) — biểu diễn trực tiếp thực thể bằng đỉnh và mối liên hệ bằng cạnh để duyệt đồ thị nhiều bậc hiệu quả.
+5. **MySQL dưới dạng dịch vụ quản trị từ xa:** **Relational DBMS triển khai theo mô hình Cloud Managed Service** (ví dụ Amazon RDS / Google Cloud SQL).
+
+</details>
+
 
 
 ---
 
 # Phần D. Nhóm thao tác dữ liệu ở mức khái quát
+
+<a id="sec-languages"></a>
 
 ## 9. Database languages
 
@@ -913,33 +901,31 @@ Khi chuyển tiền:
 Hai thay đổi cần được xử lý như một công việc thống nhất.
 ```
 
-### Quiz
+![Năm phân hệ thao tác trong ngôn ngữ cơ sở dữ liệu](images/image-5.png)
 
-**Câu 9.1.** Một nhân viên cần tạo báo cáo số lượng sinh viên theo khoa. Đây gần nhất là nhóm thao tác nào?
+### 9.6. Câu hỏi tự kiểm tra (Mục 9)
 
-A. Data query.  
-B. Data control.  
-C. Transaction control.  
-D. Data definition.
+**Câu 9.1.** Tổ hợp nào dưới đây mô tả chính xác chức năng của **5 phân hệ thao tác/ngôn ngữ dữ liệu** trong hệ quản trị cơ sở dữ liệu quan hệ?
 
-**Câu 9.2.** Một quản trị viên cấp quyền để giảng viên chỉ xem lớp của mình. Đây gần nhất là nhóm thao tác nào?
+- A. `DDL`: cấp quyền người dùng · `DML`: định nghĩa cấu trúc bảng · `DCL`: xác nhận giao dịch.
+- B. `DDL`: định nghĩa cấu trúc lược đồ · `DML`: thêm, sửa, xóa bản ghi · `DQL`: truy vấn trích xuất thông tin · `DCL`: kiểm soát phân quyền truy cập · `TCL`: điều khiển giao dịch (`COMMIT`/`ROLLBACK`).
+- C. `DQL`: xóa cấu trúc cơ sở dữ liệu · `TCL`: thiết kế giao diện phần mềm phía máy trạm.
+- D. Năm ký hiệu trên chỉ là các tên gọi tương đương của câu lệnh truy vấn `SELECT`.
 
-A. Data manipulation.  
-B. Data control.  
-C. Data query.  
-D. Data definition.
+<details>
+<summary>💡 Xem đáp án & giải thích</summary>
 
-**Câu 9.3.** Một chuỗi thay đổi cần hoặc cùng được lưu, hoặc cùng bị hoàn tác. Đây là mục tiêu của nhóm nào?
+- **Đáp án đúng:** **B**
+- **Giải thích:** Năm phân hệ chuẩn của SQL phân tách rõ phạm vi tác động: `DDL` tác động lên lược đồ và Metadata, `DML` biến đổi bản ghi nghiệp vụ, `DQL` truy xuất dữ liệu chỉ đọc, `DCL` quản trị đặc quyền bảo mật, và `TCL` bảo đảm tính nguyên tử của đơn vị giao dịch.
 
-A. Data definition.  
-B. Data query.  
-C. Transaction control.  
-D. Data control.
+</details>
 
 
 ---
 
 # Phần E. Ứng dụng của DBMS
+
+<a id="sec-applications"></a>
 
 ## 10. DBMS trong thực tế
 
@@ -1049,164 +1035,29 @@ Kết quả phân tích
 
 ![Ứng dụng của DBMS trong thực tế](images/image-4.png)
 
-### Quiz
+### 10.7. Câu hỏi tự kiểm tra (Mục 10)
 
-**Câu 10.1.** Trong lĩnh vực y tế, lý do quan trọng nhất để kiểm soát quyền truy cập là gì?
+**Câu 10.1.** Khi đối chiếu ứng dụng DBMS trong lĩnh vực **Y tế / Ngân hàng** với lĩnh vực **Phân tích dữ liệu & Khoa học dữ liệu (*Analytics*)**, sự khác biệt về trọng tâm quản trị dữ liệu thể hiện rõ nhất ở điểm nào?
 
-A. Hồ sơ bệnh nhân có tính nhạy cảm cao và cần được bảo vệ.  
-B. Dữ liệu y tế không bao giờ thay đổi.  
-C. Mọi người đều cần xem toàn bộ hồ sơ.  
-D. Không cần backup cho dữ liệu y tế.
+- A. Y tế và Ngân hàng không yêu cầu kiểm soát quyền truy cập, trong khi hệ thống Analytics chỉ lưu trữ dữ liệu trong một ngày duy nhất.
+- B. Hệ thống tác nghiệp Y tế / Ngân hàng ưu tiên tính chính xác giao dịch tức thời, bảo mật quyền riêng tư và kiểm toán truy cập trên từng hồ sơ; trong khi nền tảng Analytics tập trung lưu trữ và tổng hợp chuỗi dữ liệu lịch sử quy mô lớn theo thời gian để phát hiện xu hướng.
+- C. Hệ thống Analytics chỉ cho phép nhập dữ liệu thủ công bằng giấy, không sử dụng phần mềm DBMS.
+- D. Cả hai nhóm hệ thống đều không cần cơ chế sao lưu và phục hồi dữ liệu.
 
-**Câu 10.2.** Một e-commerce system cần quản lý đơn hàng, tồn kho và thanh toán. Điều này cho thấy DBMS cần hỗ trợ tốt nhất điều gì?
+<details>
+<summary>💡 Xem đáp án & giải thích</summary>
 
-A. Chỉ tạo hình ảnh sản phẩm.  
-B. Lưu trữ và phối hợp nhiều loại dữ liệu nghiệp vụ liên quan.  
-C. Chỉ gửi email marketing.  
-D. Chỉ đổi định dạng file.
+- **Đáp án đúng:** **B**
+- **Giải thích:** Các hệ thống giao dịch tác nghiệp (*OLTP*) đòi hỏi độ tin cậy giao dịch, tính bảo mật và tính toàn vẹn mức bản ghi theo thời gian thực, trong khi các nền tảng phân tích (*OLAP / Analytics*) khai thác khối lượng lớn dữ liệu tích lũy theo thời gian phục vụ thống kê và dự báo.
 
-**Câu 10.3.** Trong data analytics, dữ liệu lịch sử có giá trị chủ yếu vì sao?
-
-A. Nó giúp phân tích xu hướng, hành vi và các chỉ số theo thời gian.  
-B. Nó làm cho mọi dữ liệu mới không cần thiết.  
-C. Nó loại bỏ nhu cầu kiểm tra chất lượng dữ liệu.  
-D. Nó thay thế hoàn toàn application.
+</details>
 
 
 ---
 
-# Phần F. Tổng hợp
+# Phần F. Tổng kết Bài học
 
-## 11. Sơ đồ tư duy
-
-```text
-DBMS
-|
-+-- Mục đích
-|   +-- Lưu trữ dữ liệu
-|   +-- Cập nhật dữ liệu
-|   +-- Truy vấn và báo cáo
-|   +-- Bảo mật
-|   +-- Hỗ trợ nhiều người dùng
-|   +-- Backup và recovery
-|
-+-- Hạn chế của file rời rạc
-|   +-- Dữ liệu lặp
-|   +-- Dữ liệu không nhất quán
-|   +-- Khó tổng hợp
-|   +-- Bảo mật yếu
-|   +-- Xung đột nhiều người dùng
-|   +-- Khó khôi phục
-|
-+-- Thành phần
-|   +-- Hardware
-|   +-- Software
-|   +-- Data
-|   +-- Procedures
-|   +-- Access language
-|   +-- People
-|
-+-- Phân loại
-|   +-- Relational
-|   +-- NoSQL
-|   +-- Object-oriented
-|   +-- Hierarchical
-|   +-- Network
-|   +-- Cloud deployment
-|
-+-- Nhóm thao tác
-    +-- Định nghĩa dữ liệu
-    +-- Cập nhật dữ liệu
-    +-- Truy vấn dữ liệu
-    +-- Kiểm soát quyền
-    +-- Điều khiển transaction
-```
-
----
-
-## 12. Bài tập tổng hợp không dùng SQL
-
-### Bài 12.1. File system to DBMS
-
-Một trường có ba files:
-
-```text
-student_info.xlsx
-tuition.xlsx
-dormitory.xlsx
-```
-
-Cả ba đều chứa:
-
-```text
-student_id
-full_name
-email
-phone
-```
-
-Trả lời:
-
-1. Nêu hai rủi ro khi cùng thông tin xuất hiện trong ba files.
-2. Khi một sinh viên đổi email, điều gì có thể xảy ra nếu chỉ cập nhật một file?
-3. DBMS có thể giúp tổ chức quản lý thông tin này tốt hơn như thế nào?
-4. Nêu một loại người dùng nên có quyền xem học phí.
-5. Nêu một quy trình backup phù hợp trước đợt đăng ký học phần.
-6. Nêu một báo cáo mà DBMS có thể hỗ trợ tốt hơn file rời rạc.
-
-### Bài 12.2. Chọn loại DBMS ở mức khái quát
-
-Ghép mỗi use case với nhóm/mô hình có thể phù hợp để thảo luận ban đầu:
-
-| Use case | Gợi ý |
-|---|---|
-| Quản lý đơn hàng, hóa đơn, thanh toán | ? |
-| Session cache của web application | ? |
-| Product catalog có thuộc tính thay đổi nhiều | ? |
-| Phân tích mối quan hệ trong mạng xã hội | ? |
-| Organizational chart có hierarchy rõ | ? |
-| MySQL vận hành như managed service trên cloud | ? |
-
-### Bài 12.3. Vai trò và thành phần
-
-Với hệ thống thư viện, hãy nêu:
-
-1. Hai ví dụ hardware.
-2. Hai ví dụ software.
-3. Ba loại data cần lưu.
-4. Một metadata example.
-5. Hai procedures vận hành.
-6. Ba people/roles và trách nhiệm của từng vai trò.
-
----
-
-## 13. Quiz tổng kết
-
-**Câu 13.1.** Một tổ chức muốn giảm tình trạng nhiều file chứa các phiên bản khác nhau của cùng thông tin khách hàng. Lợi ích DBMS phù hợp nhất là gì?
-
-A. Quản lý dữ liệu tập trung và nhất quán hơn.  
-B. Loại bỏ hoàn toàn mọi quy trình vận hành.  
-C. Không cần backup nữa.  
-D. Không cần xác định quyền người dùng.
-
-**Câu 13.2.** Phát biểu nào đúng nhất về DBMS?
-
-A. DBMS chỉ dùng để lưu bảng điểm.  
-B. DBMS có thể hỗ trợ quản lý dữ liệu, bảo mật, truy vấn, backup và nhiều người dùng.  
-C. DBMS thay thế mọi application.  
-D. DBMS chỉ phù hợp khi dữ liệu rất nhỏ.
-
-**Câu 13.3.** Một hệ thống cloud managed database vẫn cần team sử dụng chịu trách nhiệm điều gì?
-
-A. Thiết kế dữ liệu và kiểm soát quyền truy cập phù hợp.  
-B. Không cần quan tâm chi phí.  
-C. Không cần xem xét backup/restore.  
-D. Không cần kiểm tra security.
-
-
----
-
-## 14. Tóm tắt
+## 11. Tóm tắt Bài học
 
 - Database là tập dữ liệu có tổ chức; DBMS là phần mềm quản lý database.
 - DBMS là cầu nối giữa ứng dụng/người dùng và dữ liệu.
@@ -1220,7 +1071,7 @@ D. Không cần kiểm tra security.
 
 ---
 
-## 15. Từ khóa chính
+## 12. Từ khóa Thuật ngữ
 
 - Data
 - Database
@@ -1258,86 +1109,4 @@ D. Không cần kiểm tra security.
 
 ---
 
-# Đáp án quiz
-
-Phần này tổng hợp đáp án và giải thích ngắn cho toàn bộ quiz trong bài.
-
-## Đáp án quiz Mục 2
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 2.1 | A | DBMS hỗ trợ nhiều người và nhiều vai trò làm việc trên cùng hệ thống dữ liệu. |
-| 2.2 | B | Recovery giúp giảm rủi ro dữ liệu bị cập nhật dở dang hoặc mất sau sự cố. |
-| 2.3 | D | DBMS vẫn cần application, người dùng và quy trình vận hành. |
-
-## Đáp án quiz Mục 3
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 3.1 | B | Database là dữ liệu có tổ chức; DBMS là phần mềm quản lý dữ liệu đó. |
-| 3.2 | C | MySQL là một hệ quản trị cơ sở dữ liệu. |
-| 3.3 | A | DBMS tiếp nhận yêu cầu từ ứng dụng/người dùng và quản lý truy cập tới dữ liệu. |
-
-## Đáp án quiz Mục 4
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 4.1 | A | Các file chứa cùng dữ liệu nhưng không được cập nhật đồng bộ. |
-| 4.2 | B | File rời rạc khiến việc ghép dữ liệu và kiểm tra độ đúng trở nên thủ công. |
-| 4.3 | A | Chương trình phụ thuộc vào vị trí cố định của cột trong file. |
-
-## Đáp án quiz Mục 5
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 5.1 | B | DBMS hỗ trợ implementation, nhưng không thay thế requirement analysis. |
-| 5.2 | C | Centralized control nói về quản lý thống nhất, không nói về đúng một máy vật lý. |
-| 5.3 | A | Quy tắc nghiệp vụ và quyền truy cập phải được con người xác định rõ. |
-
-## Đáp án quiz Mục 6
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 6.1 | B | Procedures là các quy trình vận hành, backup và xử lý sự cố. |
-| 6.2 | A | Metadata là dữ liệu mô tả dữ liệu. |
-| 6.3 | C | DBA thường chịu trách nhiệm về vận hành, performance, backup và recovery. |
-
-## Đáp án quiz Mục 7
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 7.1 | A | Đây là quy trình vận hành hệ thống. |
-| 7.2 | A | Portal là phần mềm mà người dùng tương tác. |
-| 7.3 | C | DBA phụ trách nhiều nhiệm vụ vận hành database. |
-
-## Đáp án quiz Mục 8
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 8.1 | A | Key-value stores thường phù hợp cho session/cache use cases. |
-| 8.2 | C | Cloud nói về deployment/service, không bắt buộc một data model. |
-| 8.3 | B | Schema flexibility không loại bỏ nhu cầu quản trị và kiểm soát dữ liệu. |
-
-## Đáp án quiz Mục 9
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 9.1 | A | Báo cáo và tổng hợp là hoạt động truy vấn dữ liệu. |
-| 9.2 | B | Quyền truy cập thuộc data control. |
-| 9.3 | C | Transaction control quản lý một chuỗi thay đổi liên quan. |
-
-## Đáp án quiz Mục 10
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 10.1 | A | Hồ sơ y tế nhạy cảm nên cần privacy và access control. |
-| 10.2 | B | DBMS giúp quản lý các dữ liệu nghiệp vụ liên quan trong cùng hệ thống. |
-| 10.3 | A | Analytics cần dữ liệu theo thời gian để tìm xu hướng và hỗ trợ dự báo. |
-
-## Đáp án quiz Mục 13
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 13.1 | A | DBMS giúp kiểm soát nguồn dữ liệu và giảm sai lệch giữa các bản sao. |
-| 13.2 | B | DBMS có nhiều vai trò ngoài việc lưu dữ liệu. |
-| 13.3 | A | Managed service không thay thế trách nhiệm thiết kế và quản trị dữ liệu của team dùng hệ thống. |
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)

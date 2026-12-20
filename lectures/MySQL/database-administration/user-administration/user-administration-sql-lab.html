@@ -19,7 +19,7 @@
   --green-sub: #f0fdf4;
   --red: #b91c1c;
   --red-sub: #fef2f2;
-  --code-bg: #0f172a;
+  --code-bg: #f8fafc;
   --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
   --shadow-lg: 0 10px 30px rgba(15, 23, 42, 0.1);
 }
@@ -379,6 +379,20 @@ footer {
   font-size: 12.5px;
   text-align: center;
 }
+
+/* Light Theme Overrides (SQL Code & Banners) */
+pre { background: #f8fafc !important; color: #152841 !important; border: 1px solid #dbe4f0 !important; }
+.code-editor { background: #ffffff !important; color: #152841 !important; border: 1.5px solid #cbd5e1 !important; }
+.hint-details pre { background: #f8fafc !important; color: #152841 !important; border: 1px solid #dbe4f0 !important; }
+header.hero, .hero { background: #ffffff !important; color: #0f172a !important; border-bottom: 1px solid #dbe4f0; box-shadow: none !important; }
+header.hero h1, .hero h1 { color: #0f172a !important; }
+header.hero p, .hero p { color: #475569 !important; }
+header.hero code, .hero code { background: #f1f5f9 !important; color: #0f172a !important; }
+header.hero .eyebrow, .hero .eyebrow, header.hero .kicker, .hero .kicker { color: #1d4ed8 !important; background: #eff6ff !important; border: 1px solid #bfdbfe !important; padding: 3px 10px; border-radius: 999px; display: inline-block; }
+header.hero .hero-tag, .hero .hero-tag { color: #1d4ed8 !important; background: #eff6ff !important; border: 1px solid #bfdbfe !important; }
+header.hero .hero-nav a, .hero .hero-nav a, header.hero .nav-back, .hero .nav-back { color: #1d4ed8 !important; background: #f8fafc !important; border: 1px solid #dbe4f0 !important; padding: 3px 9px; border-radius: 6px; }
+header.hero .hero-nav a:hover, .hero .hero-nav a:hover, header.hero .nav-back:hover, .hero .nav-back:hover { background: #eff6ff !important; color: #1e40af !important; }
+header.hero .hero-chip, .hero .hero-chip, header.hero .chip, .hero .chip, header.hero .tags span, .hero .tags span { background: #f8fafc !important; color: #334155 !important; border: 1px solid #dbe4f0 !important; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-wasm.js"></script>
 </head>
@@ -387,6 +401,8 @@ footer {
 <header class="hero">
   <div class="wrap">
     <div class="hero-nav">
+      <a href="../../../../index.html">← Trang chủ Khóa học</a>
+      <span style="opacity:0.5">•</span>
       <a href="../database-administration.html">← Trung tâm DBA Master Hub</a>
       <span style="opacity:0.5">•</span>
       <a href="user-administration.html">Lý thuyết Bài 04</a>

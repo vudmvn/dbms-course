@@ -11,6 +11,8 @@ prerequisites:
 summary: "Thực hành LOCK TABLES ... READ/WRITE và UNLOCK TABLES theo hai session; phân biệt explicit table locks, InnoDB row locks, locking reads và metadata locks; chẩn đoán lock waits/deadlocks trong schema table_locking_lab."
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)
+
 # Tutorial: MySQL Table Locking, InnoDB Locks và Lock Diagnosis
 
 ## Link tham khảo
@@ -2314,3 +2316,7 @@ Có thể block bạn học/application khác. Luôn dùng schema lab.
 - metadata_locks
 - sys.schema_table_lock_waits
 - table_locking_lab
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)

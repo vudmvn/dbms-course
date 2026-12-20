@@ -9,7 +9,7 @@
 :root{
  --bg:#f7f8fc;--surface:#fff;--surface2:#f0f4ff;--text:#182033;--muted:#5f6b7a;
  --primary:#2856d7;--accent:#7a3ff2;--green:#157a55;--orange:#c35a10;--red:#b42318;
- --cyan:#0d7490;--border:#dbe2ef;--code:#101827;
+ --cyan:#0d7490;--border:#dbe2ef;--code:#f8fafc;
 }
 body.dark{
  --bg:#0e1420;--surface:#151e2e;--surface2:#1a2740;--text:#eef3ff;--muted:#aab8ce;
@@ -51,6 +51,18 @@ svg.diagram{width:100%;height:auto;border:1px solid var(--border);border-radius:
 footer{max-width:1120px;margin:0 auto 3rem;padding:0 1.2rem;color:var(--muted)}
 @media(max-width:960px){.layout{grid-template-columns:1fr}.toc{position:static;max-height:none}.grid4{grid-template-columns:repeat(2,1fr)}}@media(max-width:700px){.grid2,.grid3,.grid4{grid-template-columns:1fr}}
 @media print{.top,aside{display:none}.hero{background:#fff;color:#111;padding:1rem 0}.hero p{color:#333}.layout{display:block;max-width:none;padding:0}section{border:0;padding:0;break-inside:avoid}}
+
+/* Light Theme Overrides (SQL Code & Banners) */
+pre { background: #f8fafc !important; color: #152841 !important; border: 1px solid #dbe4f0 !important; }
+header.hero, .hero { background: #ffffff !important; color: #0f172a !important; border-bottom: 1px solid #dbe4f0; box-shadow: none !important; }
+header.hero h1, .hero h1 { color: #0f172a !important; }
+header.hero p, .hero p { color: #475569 !important; }
+header.hero code, .hero code { background: #f1f5f9 !important; color: #0f172a !important; }
+header.hero .eyebrow, .hero .eyebrow, header.hero .kicker, .hero .kicker { color: #1d4ed8 !important; background: #eff6ff !important; border: 1px solid #bfdbfe !important; padding: 3px 10px; border-radius: 999px; display: inline-block; }
+header.hero .hero-tag, .hero .hero-tag { color: #1d4ed8 !important; background: #eff6ff !important; border: 1px solid #bfdbfe !important; }
+header.hero .hero-nav a, .hero .hero-nav a, header.hero .nav-back, .hero .nav-back { color: #1d4ed8 !important; background: #f8fafc !important; border: 1px solid #dbe4f0 !important; padding: 3px 9px; border-radius: 6px; }
+header.hero .hero-nav a:hover, .hero .hero-nav a:hover, header.hero .nav-back:hover, .hero .nav-back:hover { background: #eff6ff !important; color: #1e40af !important; }
+header.hero .hero-chip, .hero .hero-chip, header.hero .chip, .hero .chip, header.hero .tags span, .hero .tags span { background: #f8fafc !important; color: #334155 !important; border: 1px solid #dbe4f0 !important; }
 </style>
 </head>
 <body>
@@ -58,7 +70,7 @@ footer{max-width:1120px;margin:0 auto 3rem;padding:0 1.2rem;color:var(--muted)}
 <div id="progress"></div>
 <div class="top"><div class="topin"><b>DBMS Lecture · SQL Data Types</b>
 <div>
-<button class="btn" type="button" onclick="toggleTheme()">◐ Giao diện</button>
+<a class="btn" href="../../../../index.html">← Trang chủ Khóa học</a> <button class="btn" type="button" onclick="toggleTheme()">◐ Giao diện</button>
 <a class="btn" href="#choose">Chọn kiểu</a>
 <a class="btn" href="#lab">Lab</a>
 <a class="btn" href="#quiz">Quiz</a>

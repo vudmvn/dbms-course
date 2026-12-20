@@ -10,6 +10,8 @@ prerequisites:
 summary: "Thực hành Common Table Expression bằng WITH, nhiều CTE và WITH RECURSIVE trên cơ sở dữ liệu mẫu classicmodels."
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)
+
 # Lab: CTE và `WITH` trong MySQL với `classicmodels`
 
 ## 1. Mục tiêu học tập
@@ -741,3 +743,7 @@ ORDER BY level, employeeNumber;
 - `JOIN`
 - `GROUP BY`
 - `classicmodels`
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)

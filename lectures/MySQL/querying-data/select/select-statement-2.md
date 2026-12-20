@@ -11,6 +11,8 @@ prerequisites:
 summary: "Thực hành truy vấn dữ liệu bằng SELECT và kết hợp nhiều bảng bằng JOIN trên cơ sở dữ liệu mẫu classicmodels."
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)
+
 # Tutorial: Sử dụng câu lệnh `SELECT` và `JOIN` với `classicmodels`
 
 ## Link tham khảo
@@ -1545,3 +1547,7 @@ Các kiến thức chính trong tutorial:
 - employees
 - offices
 - classicmodels
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)

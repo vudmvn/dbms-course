@@ -3,6 +3,8 @@ layout: page
 title: "MySQL Storage Engines"
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)
+
 # MySQL Storage Engines
 
 **Cập nhật lần cuối:** 04/06/2026
@@ -937,3 +939,6 @@ Nên chọn `InnoDB` vì hệ thống cần giao dịch, rollback, khóa ngoại
 
 </details>
 
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)

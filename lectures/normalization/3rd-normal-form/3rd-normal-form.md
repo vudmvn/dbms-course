@@ -3,6 +3,8 @@ layout: page
 title: "Third Normal Form (3NF) trong DBMS"
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)
+
 # Third Normal Form (3NF) trong DBMS
 
 **Cập nhật lần cuối:** 25/07/2025
@@ -1503,3 +1505,7 @@ Tách thành:
 | Ví dụ | Ví dụ | Ví dụ |
 
 ---
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)

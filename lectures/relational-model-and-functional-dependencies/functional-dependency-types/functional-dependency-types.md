@@ -3,6 +3,8 @@ layout: page
 title: "Types of Functional Dependencies trong DBMS"
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)
+
 # Types of Functional Dependencies trong DBMS
 
 **Cập nhật lần cuối:** 05/03/2026
@@ -1426,3 +1428,7 @@ Có thể tách thành:
 | tu1001 | Gloves |
 
 ---
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)

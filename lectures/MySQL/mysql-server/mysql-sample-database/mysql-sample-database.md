@@ -1,10 +1,14 @@
 ---
 layout: page
-title: "MySQL Sample Database: classicmodels"
-permalink: /MySQL/mysql-sample-database/
+title: "MySQL Sample Database: classicmodels (Lược đồ & Hướng dẫn Nạp)"
+permalink: /lectures/MySQL/mysql-server/mysql-sample-database/
 ---
 
-# MySQL Sample Database: `classicmodels`
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)
+
+# MySQL Sample Database: `classicmodels` (Lược đồ 8 Bảng & Hướng dẫn Nạp)
+
+**Tệp SQL đi kèm sẵn trong kho học liệu:** [📥 Tải trực tiếp `classicmodels.sql`](classicmodels.sql) · **Slides PDF:** [VI](mysql-sample-database.pdf) / [EN](mysql-sample-database-en.pdf)
 
 **Nguồn tham khảo:** MySQL Tutorial - [MySQL Sample Database
 ](https://www.mysqltutorial.org/getting-started-with-mysql/mysql-sample-database/)
@@ -749,3 +753,58 @@ D. `productlines`
 - GROUP BY
 - Stored Procedure
 - View
+
+---
+
+## 20. Hướng dẫn Nạp CSDL Mẫu `classicmodels` vào MySQL Server (Lệnh `SOURCE`)
+
+### 20.1. Chuẩn bị tệp kịch bản SQL
+
+1. Tải trực tiếp tệp kịch bản SQL có sẵn tại đây: **[`classicmodels.sql`](classicmodels.sql)** (hoặc tải gói nén từ [MySQL Tutorial](https://www.mysqltutorial.org/getting-started-with-mysql/how-to-load-sample-database-into-mysql-database-server/)).
+2. Lưu tệp vào một thư mục có đường dẫn ngắn gọn, **không chứa dấu cách hay tiếng Việt có dấu** để tránh lỗi đường dẫn khi gọi từ CLI:
+   - Trên **Windows**: ví dụ `C:\temp\classicmodels.sql`
+   - Trên **Linux / macOS**: ví dụ `/tmp/classicmodels.sql`
+
+### 20.2. Quy trình 4 bước nạp qua MySQL Command-Line Client
+
+1. **Đăng nhập vào MySQL Server:**
+   ```bash
+   mysql -u root -p
+   ```
+2. **Thực thi kịch bản bằng lệnh `SOURCE` bên trong dấu nhắc `mysql>`:**
+   *(Lưu ý trên Windows: nên dùng dấu gạch chéo xuôi `/` thay cho `\`)*
+   ```sql
+   SOURCE c:/temp/classicmodels.sql;
+   ```
+   Lệnh `SOURCE` đọc toàn bộ tệp `.sql` và gửi tuần tự các câu lệnh `CREATE DATABASE classicmodels;`, `USE classicmodels;`, `CREATE TABLE ...` và `INSERT INTO ...` lên MySQL Server.
+3. **Xác minh Database và 8 bảng đã được khởi tạo đầy đủ:**
+   ```sql
+   SHOW DATABASES;
+   USE classicmodels;
+   SHOW TABLES;
+   ```
+4. **Kiểm tra nhanh dữ liệu mẫu:**
+   ```sql
+   SELECT customerNumber, customerName, country FROM customers LIMIT 10;
+   SELECT productCode, productName, productLine FROM products LIMIT 10;
+   ```
+
+*(Nếu dùng **MySQL Workbench**: vào menu **File → Open SQL Script...** → chọn `classicmodels.sql` → bấm biểu tượng tia sét ⚡ để chạy toàn bộ script, sau đó nhấn nút Refresh ở khung **Schemas**).*
+
+### 20.3. Xử lý các lỗi thường gặp khi nạp `classicmodels`
+
+| Tình huống lỗi | Nguyên nhân | Cách khắc phục |
+|---|---|---|
+| `Failed to open file ... error: 2` | Sai đường dẫn, sai tên file, dùng `\` bị hiểu nhầm hoặc đường dẫn có khoảng trắng | Chuyển file về `C:\temp\classicmodels.sql` và gõ `SOURCE c:/temp/classicmodels.sql;` |
+| `'source' is not recognized...` | Gõ lệnh `SOURCE` ở ngoài cửa sổ `cmd` / PowerShell thay vì bên trong `mysql>` | Chạy `mysql -u root -p` để vào dấu nhắc `mysql>` trước rồi mới gọi `SOURCE` |
+| `Access denied for user 'root'@'localhost'` | Nhập sai mật khẩu `root` hoặc thiếu cờ `-p` | Đăng nhập lại với `mysql -u root -p` và nhập đúng mật khẩu đã cấu hình |
+| `Can't connect to MySQL server (10061)` | Dịch vụ MySQL Server chưa chạy | Mở `services.msc` (hoặc `sc.exe query MySQL80`) để khởi động dịch vụ MySQL |
+
+### 20.4. Bài tập thực hành nạp dữ liệu
+
+1. Tải [`classicmodels.sql`](classicmodels.sql) về `C:\temp\classicmodels.sql`, đăng nhập `mysql -u root -p` và nạp bằng `SOURCE`.
+2. Chạy `USE classicmodels; SHOW TABLES;` và kiểm tra số dòng của bảng `customers`, `orders`, `orderdetails` bằng `SELECT COUNT(*) FROM ...;`.
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)

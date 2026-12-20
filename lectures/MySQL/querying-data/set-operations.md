@@ -10,6 +10,8 @@ prerequisites:
 summary: "Thực hành UNION, UNION ALL, EXCEPT và INTERSECT để kết hợp, so sánh và tìm phần chung giữa các result set trên classicmodels."
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)
+
 # Tutorial: Các phép toán tập hợp `UNION`, `EXCEPT` và `INTERSECT` trong MySQL
 
 ## Link tham khảo
@@ -1141,3 +1143,7 @@ ORDER BY customerNumber;
 - LIMIT
 - Parenthesized query expression
 - classicmodels
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)

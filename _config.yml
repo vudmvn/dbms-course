@@ -22,13 +22,20 @@ relative_links:
 include:
   - DBMS_Basic
   - lectures
+  - syllabus
 
 exclude:
   - TEMP_MARKDOWN_INPUT.md
+  - CONTENT_PHILOSOPHY.md
+  - LECTURE_MD_TEMPLATE.md
+  - templates
   - node_modules
   - exam
   - "*.log"
   - "*.aux"
   - "*.toc"
   - "*.out"
+  - "*.nav"
+  - "*.snm"
+  - "*.vrb"
   - "*.gz"

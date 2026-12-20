@@ -10,6 +10,8 @@ prerequisites:
 summary: "Thực hành nhiều trigger cùng table/event/timing bằng PRECEDES và FOLLOWS; quản lý metadata, security/definer, restrictions, test strategy và cleanup trigger_lab."
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)
+
 # Tutorial 3: MySQL Triggers — Multiple Triggers, Metadata, Restrictions và Best Practices
 
 ## Link tham khảo
@@ -843,3 +845,7 @@ DROP TABLE IF EXISTS trigger_lab.trigger_order_demo;
 - Audit retention
 - Outbox pattern
 - Migration
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)

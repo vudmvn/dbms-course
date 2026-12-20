@@ -10,6 +10,8 @@ prerequisites:
 summary: "Thực hành stored procedure cơ bản trong MySQL: delimiter, CREATE PROCEDURE, DROP PROCEDURE, biến cục bộ, tham số IN/OUT/INOUT, thay đổi và liệt kê procedure trên classicmodels."
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)
+
 # Lab: Stored Procedures cơ bản trong MySQL với `classicmodels`
 
 ## Link tham khảo
@@ -1680,3 +1682,7 @@ Các kiến thức chính trong lab:
 - SHOW CREATE PROCEDURE
 - INFORMATION_SCHEMA.ROUTINES
 - classicmodels
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)

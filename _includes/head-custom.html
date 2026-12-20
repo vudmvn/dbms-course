@@ -1,0 +1,71 @@
+<style>
+  .markdown-body p > a[href="/dbms-course/"],
+  .markdown-body p > a[href="/dbms-course"],
+  .markdown-body p > a[href$="index.md"] {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border: 1px solid #d0d7de;
+    border-radius: 6px;
+    background: #f6f8fa;
+    color: #0969da;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .markdown-body p > a[href="/dbms-course/"]:hover,
+  .markdown-body p > a[href="/dbms-course"]:hover,
+  .markdown-body p > a[href$="index.md"]:hover {
+    background: #ddf4ff;
+    border-color: #0969da;
+    text-decoration: none;
+  }
+</style>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const langRadios = document.querySelectorAll('input[name="dbms-lang"]');
+    const sylRadios = document.querySelectorAll('input[name="dbms-syllabus-vi"], input[name="dbms-syllabus-en"]');
+    if (!langRadios.length) {
+      return;
+    }
+
+    function applyLanguage(lang) {
+      const active = lang === "en" ? "en" : "vi";
+      langRadios.forEach(function (r) {
+        r.checked = r.value === active;
+      });
+      document.documentElement.lang = active;
+      localStorage.setItem("dbms-index-language", active);
+    }
+
+    function applySyllabus(key) {
+      const active = key === "neu" ? "neu" : "vnuis";
+      sylRadios.forEach(function (r) {
+        r.checked = r.value === active;
+      });
+      localStorage.setItem("dbms-index-syllabus", active);
+    }
+
+    langRadios.forEach(function (r) {
+      r.addEventListener("change", function () {
+        if (r.checked) {
+          applyLanguage(r.value);
+        }
+      });
+    });
+
+    sylRadios.forEach(function (r) {
+      r.addEventListener("change", function () {
+        if (r.checked) {
+          applySyllabus(r.value);
+        }
+      });
+    });
+
+    applyLanguage(localStorage.getItem("dbms-index-language") || "vi");
+    applySyllabus(localStorage.getItem("dbms-index-syllabus") || "vnuis");
+  });
+</script>

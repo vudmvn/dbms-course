@@ -10,6 +10,8 @@ prerequisites:
 summary: "Thực hành tạo, sử dụng, kiểm tra, đổi tên và xóa view; đồng thời hiểu thuật toán xử lý view, updatable view và WITH CHECK OPTION."
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)
+
 # Tutorial: Views trong MySQL
 
 ## Link tham khảo
@@ -1240,3 +1242,7 @@ DROP VIEW IF EXISTS
 - RENAME TABLE
 - DROP VIEW
 - classicmodels
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)

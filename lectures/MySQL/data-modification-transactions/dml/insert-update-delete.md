@@ -1,3 +1,5 @@
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)
+
 ﻿> **Ghi chú tổ chức nội dung:** Nội dung chính của bài này đã được hợp nhất vào [../modifying-data.md](../modifying-data.md). Bản được liên kết trong mục lục là bài tổng hợp để hạn chế trùng lặp.
 
 ---
@@ -13,6 +15,8 @@ summary: "Thực hành chèn, cập nhật và xóa dữ liệu bằng INSERT, U
 ---
 
 # Tutorial: Sử dụng câu lệnh `INSERT`, `UPDATE` và `DELETE` với `classicmodels`
+
+> **Lộ trình thực hành DML (2 cấp độ):** Bài thực hành này giúp bạn nắm vững thao tác `INSERT`, `UPDATE`, `DELETE` **cơ bản** trên `classicmodels`. Sau khi hoàn thành, hãy tiếp tục với bài **[Thao tác dữ liệu nâng cao (`INSERT ... SELECT`, `UPDATE ... JOIN`, `DELETE ... JOIN`, `ON DELETE CASCADE`, `REPLACE`)](../modifying-data.md)**.
 
 ## Link tham khảo
 
@@ -1224,3 +1228,7 @@ WHERE customerNumber = 900001;
 - ROLLBACK
 - ROW_COUNT()
 - classicmodels
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)

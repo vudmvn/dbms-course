@@ -4,6 +4,8 @@ title: "SQL Data Types"
 permalink: /MySQL/sql-data-types/
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)
+
 # SQL Data Types
 
 **Cập nhật lần cuối:** 07/06/2026
@@ -962,3 +964,7 @@ Bài giảng này có thể được dùng cho:
 3. Hoạt động thảo luận về lỗi thiết kế như dùng `FLOAT` cho tiền hoặc dùng `INT` cho số điện thoại.
 4. Bài tập so sánh kiểu dữ liệu giữa MySQL, SQL Server, PostgreSQL và SQLite.
 5. Kiểm tra nhanh cuối buổi bằng phần quiz và câu hỏi ôn tập.
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)

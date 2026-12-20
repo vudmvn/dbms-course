@@ -51,10 +51,17 @@ footer{border-top:1px solid var(--line);color:var(--muted);padding:22px 0 38px;m
 .quiz-option.is-wrong{border-color:#d92d20;background:#fff1f0}
 .quiz-option:has(input:focus-visible){outline:3px solid rgba(31,95,191,.22);outline-offset:2px}
 
+
+/* Light Theme Overrides (SQL Code & Banners) */
+header { background: #ffffff !important; color: #0f172a !important; border-bottom: 1px solid #dbe4f0; box-shadow: none !important; }
+header h1 { color: #0f172a !important; }
+header p { color: #475569 !important; }
+header .chip, header .tags span { background: #f8fafc !important; color: #334155 !important; border: 1px solid #dbe4f0 !important; }
 </style>
 </head>
 <body>
-<header><div class="wrap"><div style="font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.8rem">DBMS • SQL fundamentals</div><h1>SELECT và JOIN trong SQL</h1><p>Thực hành <b>SELECT</b>, <b>INNER JOIN</b>, <b>LEFT JOIN</b>, nối nhiều bảng và <b>SELF JOIN</b> trực tiếp trên trình duyệt với CSDL <b>classicmodels</b> thu gọn.</p><div class="chips"><span class="chip">SELECT</span><span class="chip">INNER JOIN</span><span class="chip">LEFT JOIN</span><span class="chip">ON</span><span class="chip">Multi-table JOIN</span><span class="chip">SELF JOIN</span></div></div></header>
+<header><div class="wrap">
+    <div style="margin-bottom:12px"><a href="../../../../index.html" style="display:inline-flex;align-items:center;gap:6px;color:#1d4ed8;font-size:12.5px;font-weight:600;text-decoration:none;background:#f8fafc;padding:4px 10px;border-radius:6px;border:1px solid #dbe4f0">← Trang chủ Khóa học</a></div><div style="font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.8rem">DBMS • SQL fundamentals</div><h1>SELECT và JOIN trong SQL</h1><p>Thực hành <b>SELECT</b>, <b>INNER JOIN</b>, <b>LEFT JOIN</b>, nối nhiều bảng và <b>SELF JOIN</b> trực tiếp trên trình duyệt với CSDL <b>classicmodels</b> thu gọn.</p><div class="chips"><span class="chip">SELECT</span><span class="chip">INNER JOIN</span><span class="chip">LEFT JOIN</span><span class="chip">ON</span><span class="chip">Multi-table JOIN</span><span class="chip">SELF JOIN</span></div></div></header>
 <nav><div class="wrap"><a href="#intro">Tổng quan</a><a href="#examples">Ví dụ</a><a href="#schema">Cấu trúc bảng</a><a href="#play">SQL Playground</a><a href="#practice">Bài tập</a></div></nav>
 <main class="wrap">
 <section id="intro"><div class="grid">

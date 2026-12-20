@@ -528,13 +528,28 @@ footer {
   font-size: 12.5px;
   text-align: center;
 }
+
+/* Light Theme Overrides (SQL Code & Banners) */
+pre { background: #f8fafc !important; color: #152841 !important; border: 1px solid #dbe4f0 !important; }
+header.hero, .hero { background: #ffffff !important; color: #0f172a !important; border-bottom: 1px solid #dbe4f0; box-shadow: none !important; }
+header.hero h1, .hero h1 { color: #0f172a !important; }
+header.hero p, .hero p { color: #475569 !important; }
+header.hero code, .hero code { background: #f1f5f9 !important; color: #0f172a !important; }
+header.hero .eyebrow, .hero .eyebrow, header.hero .kicker, .hero .kicker { color: #1d4ed8 !important; background: #eff6ff !important; border: 1px solid #bfdbfe !important; padding: 3px 10px; border-radius: 999px; display: inline-block; }
+header.hero .hero-tag, .hero .hero-tag { color: #1d4ed8 !important; background: #eff6ff !important; border: 1px solid #bfdbfe !important; }
+header.hero .hero-nav a, .hero .hero-nav a, header.hero .nav-back, .hero .nav-back { color: #1d4ed8 !important; background: #f8fafc !important; border: 1px solid #dbe4f0 !important; padding: 3px 9px; border-radius: 6px; }
+header.hero .hero-nav a:hover, .hero .hero-nav a:hover, header.hero .nav-back:hover, .hero .nav-back:hover { background: #eff6ff !important; color: #1e40af !important; }
+header.hero .hero-chip, .hero .hero-chip, header.hero .chip, .hero .chip, header.hero .tags span, .hero .tags span { background: #f8fafc !important; color: #334155 !important; border: 1px solid #dbe4f0 !important; }
+.congrats-card { background: #f0fdf4 !important; color: #14532d !important; border: 1px solid #bbf7d0 !important; box-shadow: 0 4px 16px rgba(15,23,42,0.06) !important; }
+.congrats-card p { color: #166534 !important; }
 </style>
 </head>
 <body>
 
 <header class="hero">
   <div class="wrap">
-    <a href="../normalization.html" style="display:inline-flex;align-items:center;gap:6px;color:#93c5fd;font-size:12.5px;font-weight:600;text-decoration:none;margin-bottom:12px;background:rgba(255,255,255,0.08);padding:4px 10px;border-radius:6px;border:1px solid rgba(255,255,255,0.15)">← Về Hub Chuẩn hóa Dữ liệu</a>
+    <a href="../../../index.html" style="display:inline-flex;align-items:center;gap:6px;color:#1d4ed8;font-size:12.5px;font-weight:600;text-decoration:none;background:#f8fafc;padding:4px 10px;border-radius:6px;border:1px solid #dbe4f0;margin-bottom:12px;margin-right:8px">← Trang chủ Khóa học</a>
+    <a href="../normalization.html" style="display:inline-flex;align-items:center;gap:6px;color:#1d4ed8;font-size:12.5px;font-weight:600;text-decoration:none;margin-bottom:12px;background:#f8fafc;padding:4px 10px;border-radius:6px;border:1px solid #dbe4f0">← Về Hub Chuẩn hóa Dữ liệu</a>
     <div class="eyebrow">DBMS · NORMALIZATION · BÀI HỌC TƯƠNG TÁC THEO CHẶNG</div>
     <h1>Bài 3: Dạng chuẩn 2 - Second Normal Form (2NF)</h1>
     <p>Khám phá bản chất của Dạng chuẩn 2 (2NF): Khái niệm Phụ thuộc hàm đầy đủ, phương pháp phát hiện & triệt tiêu Phụ thuộc hàm một phần (Partial Dependency), phân biệt Prime vs Non-prime và thuật toán phân rã bảng an toàn.</p>
@@ -582,8 +597,8 @@ footer {
     <h2>🎉 CHÚC MỪNG BẠN ĐÃ HOÀN THÀNH TẤT CẢ CÁC CHẶNG!</h2>
     <p>Bạn đã xuất sắc vượt qua toàn bộ 5 chặng bài học và kiểm tra checkpoint về Dạng chuẩn 2 (2NF).</p>
     <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap">
-      <button class="btn-primary" style="background:#fff;color:#0f4c81;font-size:14.5px;padding:9px 18px" onclick="exportScorePNG()">Tải Báo cáo Kết quả (.PNG)</button>
-      <button class="btn-secondary" style="background:rgba(255,255,255,0.2);color:#fff;border-color:#fff;font-size:14.5px;padding:9px 18px" onclick="exportScoreCSV()">Xuất file điểm (.CSV)</button>
+      <button class="btn-primary" style="background:#1d4ed8;color:#fff;font-size:14.5px;padding:9px 18px" onclick="exportScorePNG()">Tải Báo cáo Kết quả (.PNG)</button>
+      <button class="btn-secondary" style="background:#ffffff;color:#14532d;border-color:#86efac;font-size:14.5px;padding:9px 18px" onclick="exportScoreCSV()">Xuất file điểm (.CSV)</button>
       <a href="../3rd-normal-form/3rd-normal-form.html" class="btn-primary" style="background:#f59e0b;color:#fff;font-size:14.5px;padding:9px 18px;text-decoration:none;display:inline-flex;align-items:center">Học tiếp Bài 4: Dạng chuẩn 3 & BCNF ➔</a>
     </div>
   </div>

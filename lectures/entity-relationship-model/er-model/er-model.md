@@ -10,6 +10,8 @@ prerequisites:
 summary: "Bài giảng về Entity–Relationship Model: entity, attribute, relationship, weak entity, cardinality, participation, mapping ERD sang relational schema và quy trình mô hình hóa dựa trên business rules."
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)
+
 # Giới thiệu ER Model trong DBMS
 
 ## Tài liệu tham khảo
@@ -1010,3 +1012,7 @@ Dependent(dependent_name, date_of_birth, relationship)
 - Derived Attribute
 - Key Attribute
 - Relational Mapping
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)

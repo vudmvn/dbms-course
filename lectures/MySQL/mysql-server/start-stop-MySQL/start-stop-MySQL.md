@@ -1,8 +1,11 @@
 ---
 layout: page
 title: "How to Start & Stop MySQL Server on Windows and Linux"
+permalink: /lectures/MySQL/mysql-server/start-stop-MySQL/
 source: "https://www.geeksforgeeks.org/sql/how-to-stop-mysql-server-on-windows-and-linux/"
 ---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)
 
 # Bài giảng: Cách Start và Stop MySQL Server trên Windows và Linux
 
@@ -985,3 +988,13 @@ Sau đó kiểm tra PID tương ứng để xác định tiến trình đang chi
 ```bash
 mysqladmin -u root -p shutdown
 ```
+
+---
+
+## Tài liệu thực hành chuyên sâu tiếp nối
+
+- 👉 **[Tutorial thực hành: Quản lý Vòng đời MySQL Server, Graceful Shutdown và Chẩn đoán Error Log](server-lifecycle-lab.md)** — Đi sâu vào cơ chế flush dirty pages khi tắt server an toàn và quy trình đọc Error Log xử lý sự cố khởi động.
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)

@@ -1,0 +1,121 @@
+% Biên dịch bằng XeLaTeX:
+%   xelatex -interaction=nonstopmode ten_slide.tex
+%   xelatex -interaction=nonstopmode ten_slide.tex
+%   Xóa file tạm (.aux, .log, .nav, .out, .snm, .toc, .vrb) ngay sau khi build.
+% Quy chuẩn: 16 - 22 slides / bài · Văn phong học thuật chuẩn mực · Kết thúc bằng Slide Tổng kết Bài học
+
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage{../../../../assets/beamer/dbmsbeamer}
+\graphicspath{{../images/}{images/}}
+
+\title[Tên ngắn Bài giảng]{Tên Đầy đủ của Bài giảng}
+\subtitle{Khối X · Chủ đề trọng tâm 1 · Chủ đề trọng tâm 2 · Chủ đề trọng tâm 3}
+\author[Học phần CSDL \& DBMS]{Học phần: Hệ quản trị Cơ sở dữ liệu (DBMS)}
+\institute[VNUIS / NEU]{Tài liệu Bài giảng Đại học}
+\date{Năm học 2026--2027}
+
+\begin{document}
+
+% Slide 1: Trang tiêu đề
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% Slide 2: Đặt vấn đề học thuật
+\begin{frame}{Đặt vấn đề: Bối cảnh và Yêu cầu Kỹ thuật}
+  \begin{alertblock}{Thực trạng trong Hệ thống Thông tin}
+    Mô tả ngắn gọn bài toán thực tiễn (2--3 dòng) dẫn tới nhu cầu ra đời của khái niệm hoặc cơ chế kỹ thuật trong bài học.
+  \end{alertblock}
+  \vspace{0.3em}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Hạn chế của Cách tiếp cận Cũ}
+        \begin{itemize}\tightitems
+          \item Dữ liệu thiếu tính nhất quán giữa các phân hệ.
+          \item Xung đột khi nhiều tiến trình cập nhật đồng thời.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Mục tiêu Giải quyết}
+        Đảm bảo tính toàn vẹn dữ liệu, khả năng truy xuất đồng thời và an toàn thông tin ở quy mô lớn.
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Slide 3: Cấu trúc nội dung bài giảng
+\begin{frame}{Nội dung Trọng tâm của Bài giảng}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{1. Khái niệm \& Kiến trúc Nền tảng}
+        \begin{itemize}\tightitems
+          \item Nội dung cốt lõi thứ nhất.
+          \item Nội dung cốt lõi thứ hai.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{2. Phân loại \& Cơ chế Vận hành}
+        \begin{itemize}\tightitems
+          \item Nội dung cốt lõi thứ ba.
+          \item Nội dung cốt lõi thứ tư.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Slide 4: Sơ đồ kiến trúc TikZ
+\begin{frame}{Mô hình Kiến trúc Hệ thống}
+  \centering
+  \begin{tikzpicture}[node distance=1.1cm, >=Stealth]
+    \node[dbbox, minimum width=3.4cm] (app) {Ứng dụng / Người dùng};
+    \node[dbboxaccent, right=1.3cm of app, minimum width=3.4cm] (dbms) {\textbf{Hệ quản trị CSDL}};
+    \node[dbboxgreen, right=1.3cm of dbms, minimum width=3.4cm] (data) {Cơ sở dữ liệu \& Metadata};
+    \draw[dbarrow] (app) -- node[above, font=\scriptsize]{Truy vấn} (dbms);
+    \draw[dbarrow] (dbms) -- node[above, font=\scriptsize]{Kiểm soát truy xuất} (data);
+  \end{tikzpicture}
+  \vspace{0.5em}
+  \begin{block}{Nguyên lý Kiến trúc}
+    Các chương trình ứng dụng không thao tác trực tiếp trên tệp vật lý mà tương tác thông qua lớp trừu tượng của DBMS.
+  \end{block}
+\end{frame}
+
+% Slide 5: Câu hỏi thảo luận học thuật (Đặt NGAY SAU mục kiến thức vừa giảng, không dồn xuống cuối bài)
+\begin{frame}{Câu hỏi Thảo luận: Phân tích Tình huống thuộc Mục Vừa Học}
+  \begin{pollblock}{Tình huống Phân tích}
+    Khi nhiều nhân viên cùng truy cập và chỉnh sửa chung một tệp dữ liệu đơn lẻ trên mạng nội bộ, hạn chế kỹ thuật nào sẽ phát sinh đầu tiên đối với tính đúng đắn của dữ liệu?
+  \end{pollblock}
+  \vspace{0.3em}
+  \begin{itemize}\tightitems
+    \item \textbf{Phương án A:} Dung lượng lưu trữ trên đĩa từ tăng tuyến tính.
+    \item \textbf{Phương án B:} Thao tác lưu sau ghi đè làm mất kết quả cập nhật của thao tác lưu trước (\emph{Lost Update}).
+    \item \textbf{Phương án C:} Bộ mã ký tự văn bản bị thay đổi.
+  \end{itemize}
+\end{frame}
+
+% Slide cuối: Tổng kết Bài học (Thuần chuyên môn — không chèn liên kết ngoài lề)
+\begin{frame}{Tổng kết Bài học}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Khái niệm \& Nguyên lý Cốt lõi}
+        \begin{itemize}\tightitems
+          \item Luận điểm tổng kết học thuật thứ nhất.
+          \item Luận điểm tổng kết học thuật thứ hai.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Ý nghĩa trong Thiết kế \& Vận hành}
+        \begin{itemize}\tightitems
+          \item Luận điểm tổng kết học thuật thứ ba.
+          \item Nền tảng chuẩn bị cho nội dung chuyên đề kế tiếp.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}

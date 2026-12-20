@@ -1,717 +1,387 @@
+% Compile with XeLaTeX (18 frames · Academic University Style · Pure Lecture Summary on Final Frame)
 \documentclass[aspectratio=169,11pt]{beamer}
 
-% Compile with XeLaTeX
-\usepackage{fontspec}
-\setsansfont{DejaVu Sans}
-\setmonofont{DejaVu Sans Mono}
-\usepackage{polyglossia}
-\setdefaultlanguage{english}
-\usepackage{booktabs}
-\usepackage{array}
-\usepackage{tabularx}
-\usepackage{xcolor}
-\usepackage{ragged2e}
-\usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta,shapes.geometric}
+\usepackage{../../../../assets/beamer/dbmsbeamer}
+\graphicspath{{../images/}{images/}}
 
-% Graphics
-\usepackage{graphicx}
-\graphicspath{{images/}}
-
-\usetheme{Madrid}
-\usecolortheme{seahorse}
-\setbeamertemplate{navigation symbols}{}
-\setbeamertemplate{footline}[frame number]
-\setbeamertemplate{itemize items}[circle]
-\setbeamertemplate{enumerate items}[default]
-
-\definecolor{accent}{RGB}{0,90,150}
-\definecolor{softblue}{RGB}{220,235,250}
-\definecolor{softgreen}{RGB}{224,245,232}
-\definecolor{softorange}{RGB}{255,238,215}
-\definecolor{softred}{RGB}{252,225,225}
-\definecolor{darkblue}{RGB}{0,72,128}
-
-\newcommand{\keyword}[1]{\textcolor{accent}{\textbf{#1}}}
-\newcommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}}
-\newcommand{\qoption}[2]{\item[#1.] #2}
-
-\title[Types of DBMS Architecture]{Types of DBMS Architecture}
-\subtitle{1-Tier, 2-Tier, and 3-Tier Architecture}
-\author{Lecture material}
-\institute{Course: Database Systems}
-\date{Updated: 24/04/2026}
+\title[DBMS System Architecture]{Database Management System Deployment Architectures}
+\subtitle{Topic 01 $\cdot$ Lesson 02: 1-Tier, 2-Tier, 3-Tier, and Multi-Tier (N-Tier) Models}
+\author[DBMS Course]{Course: Database Management Systems (DBMS)}
+\institute[VNUIS / NEU]{University Lecture Slides}
+\date{Academic Year 2026--2027}
 
 \begin{document}
 
-%------------------------------------------------
+% 1. Title
 \begin{frame}
   \titlepage
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Learning Objectives}
-\small
-After completing this lesson, learners will be able to:
-\begin{enumerate}
-\tightlist
-  \item Explain the concept of \keyword{DBMS architecture}.
-  \item Distinguish among \keyword{1-tier}, \keyword{2-tier}, and \keyword{3-tier} architecture models.
-  \item Explain the role of each tier in a database system.
-  \item Analyze the advantages and disadvantages of each DBMS architecture.
-  \item Select an appropriate DBMS architecture for practical application scenarios.
-\end{enumerate}
+% 2. Problem Motivation
+\begin{frame}{Problem Motivation: Connection Scalability and Security Boundaries}
+  \begin{alertblock}{System Evolution Scenario}
+    An internal management application operates reliably with 20 desktop workstations connecting directly to a MySQL server. When exposed over the public Internet to serve 10,000 concurrent users under the same direct-connection model, the server suffers connection exhaustion and credential exposure risks.
+  \end{alertblock}
+  \vspace{0.15em}
+  \footnotesize
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Resulting Architectural Bottlenecks}
+        \begin{itemize}\tightitems
+          \item Exhaustion of stateful client connection slots on the database engine.
+          \item Direct exposure of the database network port to untrusted networks.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Architectural Design Objective}
+        Partition presentation, business logic, and data management layers according to concurrency scale and trust boundaries.
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{What is DBMS Architecture?}
-\small
-\begin{block}{Definition}
-\keyword{DBMS architecture} describes how users and applications interact with a database to \textbf{read}, \textbf{write}, \textbf{update}, or \textbf{query} information.
-\end{block}
-
-A well-designed DBMS architecture helps the system:
-\begin{itemize}
-\tightlist
-  \item Ensure data consistency.
-  \item Improve processing performance.
-  \item Strengthen data security.
-  \item Support multiple users and applications accessing data concurrently.
-  \item Make the system easier to maintain and scale.
-\end{itemize}
+% 3. Lecture Outline
+\begin{frame}{Lecture Outline}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{1. Foundations \& 1-Tier Architecture}
+        \begin{itemize}\tightitems
+          \item Three core functional layers of database applications.
+          \item Co-located execution and embedded engines (\emph{SQLite}).
+        \end{itemize}
+      \end{block}
+      \vspace{0.3em}
+      \begin{block}{2. 2-Tier Client--Server Architecture}
+        \begin{itemize}\tightitems
+          \item \emph{Fat Client} design, \code{ODBC/JDBC} drivers, and scaling limits.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{3. 3-Tier Enterprise Architecture}
+        \begin{itemize}\tightitems
+          \item Decoupled business logic tier and \emph{Connection Pooling}.
+        \end{itemize}
+      \end{block}
+      \vspace{0.3em}
+      \begin{block}{4. N-Tier Scaling \& Comparative Evaluation}
+        \begin{itemize}\tightitems
+          \item Load balancers, distributed caches, and read replicas.
+          \item Engineering criteria for architecture selection.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Schema in DBMS Architecture}
-\small
-\begin{block}{Schema}
-A \keyword{schema}, or \keyword{database schema}, is the blueprint that describes how data is organized in a system.
-\end{block}
-
-A schema usually describes:
-\begin{itemize}
-\tightlist
-  \item Data tables.
-  \item Data fields.
-  \item Data types.
-  \item Primary keys and foreign keys.
-  \item Relationships among tables.
-\end{itemize}
-
-\begin{exampleblock}{Remember}
-DBMS architecture describes how system components interact; schema describes how data is organized inside the database.
-\end{exampleblock}
+% 4. Three Functional Layers
+\begin{frame}{1. Three Functional Layers of a Database Application}
+  \centering
+  \begin{tikzpicture}[node distance=1.0cm, >=Stealth]
+    \node[dbbox, text width=3.5cm] (pres) {\textbf{Presentation Layer}\\User interface rendering \& input capture};
+    \node[dbboxwarn, right=0.85cm of pres, text width=3.7cm] (biz) {\textbf{Business Logic Layer}\\Domain rule validation, authorization \& workflow orchestration};
+    \node[dbboxgreen, right=0.85cm of biz, text width=3.7cm] (data) {\textbf{Data Management Layer}\\Query execution, ACID concurrency \& persistent storage};
+    \draw[dbarrow] (pres) -- (biz);
+    \draw[dbarrow] (biz) -- (data);
+  \end{tikzpicture}
+  \vspace{0.5em}
+  \begin{block}{Essence of 1-Tier $\cdot$ 2-Tier $\cdot$ 3-Tier $\cdot$ N-Tier Taxonomy}
+    Deployment architectures differ in how these three functional layers are \textbf{co-located or distributed across physical hosts and network boundaries}.
+  \end{block}
 \end{frame}
 
-%------------------------------------------------
-\section{1-Tier Architecture}
-
-\begin{frame}{1-Tier Architecture: Concept}
-\small
-In \keyword{1-tier architecture}, the user works directly with the database on the same system.
-
-\vspace{0.2cm}
-This means that the following components are located in the same application or on the same computer:
-\begin{itemize}
-\tightlist
-  \item User interface.
-  \item Processing logic.
-  \item Data.
-\end{itemize}
-
-The user can open the application, enter data, process data, and store data directly without requiring a separate server or network connection.
+% 5. 1-Tier Architecture
+\begin{frame}{2. Single-Tier (1-Tier) Architecture}
+  \centering
+  \begin{tikzpicture}[>=Stealth]
+    \node[draw=dbblue, fill=dblight!60, rounded corners=6pt, thick, minimum width=10.8cm, minimum height=2.5cm] (host) {};
+    \node[anchor=north west, font=\footnotesize\bfseries, text=dbblue] at ([xshift=8pt,yshift=-5pt]host.north west) {Single Local Computing Device (Workstation / Mobile Host)};
+    \node[dbbox, minimum width=2.8cm] at ([xshift=-3.4cm,yshift=-4pt]host.center) (u1) {Local Interface};
+    \node[dbboxwarn, minimum width=2.8cm] at ([xshift=0cm,yshift=-4pt]host.center) (b1) {Application Logic};
+    \node[dbboxaccent, minimum width=3.1cm] at ([xshift=3.45cm,yshift=-4pt]host.center) (d1) {DBMS \& Local Files};
+    \draw[dbarrow] (u1) -- (b1);
+    \draw[dbarrow] (b1) -- (d1);
+  \end{tikzpicture}
+  \vspace{0.35em}
+  \footnotesize
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Strengths \& Representative Use Cases}
+        \begin{itemize}\tightitems
+          \item Zero network latency; full offline capability; minimal infrastructure cost.
+          \item Examples: Embedded \textbf{SQLite} on mobile/IoT devices, single-user MS Access, local developer sandboxes.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{Structural Limitations}
+        \begin{itemize}\tightitems
+          \item Data remains isolated per device; unsuitable for real-time multi-user collaboration.
+          \item Vulnerable to local hardware loss without centralized backup governance.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{1-Tier Architecture Diagram}
-\centering
-\vfill
-\includegraphics[width=0.78\textwidth,height=0.68\textheight,keepaspectratio]{image-1.png}
-\vfill
-\vspace{0.25cm}
-\small \textit{The user interface, processing logic, and data are located on the same computer or within the same application.}
+% 6. 2-Tier Architecture
+\begin{frame}{3. Two-Tier (2-Tier Client--Server) Architecture}
+  \centering
+  \begin{tikzpicture}[node distance=1.4cm, >=Stealth]
+    \node[dbbox, text width=4.3cm] (c1) {\textbf{Tier 1: Client (Fat Client)}\\Presentation UI + \textbf{Business Logic}\\(Desktop C\#/Java/Python Application)};
+    \node[dbboxaccent, right=2.1cm of c1, text width=4.3cm] (s1) {\textbf{Tier 2: Database Server}\\SQL Execution, Row Locking, ACID Transactions \& Shared Storage};
+    \draw[dbarrow] ([yshift=4pt]c1.east) -- node[above, font=\scriptsize]{SQL Requests (\code{ODBC / JDBC})} ([yshift=4pt]s1.west);
+    \draw[dbarrow] ([yshift=-4pt]s1.west) -- node[below, font=\scriptsize]{Query Result Sets} ([yshift=-4pt]c1.east);
+  \end{tikzpicture}
+  \vspace{0.4em}
+  \begin{block}{Operational Profile}
+    Effective for small-to-medium departmental systems (10--50 workstations) operating inside a \textbf{trusted local-area network (LAN)}, such as campus libraries or laboratory tools.
+  \end{block}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Example of 1-Tier Architecture}
-\small
-\begin{block}{Common example}
-\keyword{Microsoft Access} is a common example of 1-tier architecture.
-\end{block}
-
-In MS Access:
-\begin{itemize}
-\tightlist
-  \item Users enter data directly.
-  \item The application processes calculations or queries.
-  \item Data is stored directly on the personal computer.
-  \item No separate database server is required.
-\end{itemize}
-
-\begin{exampleblock}{Suitable for}
-Personal applications, standalone applications, small practice projects, or small-scale systems.
-\end{exampleblock}
+% 7. Technical Limitations of 2-Tier at Scale
+\begin{frame}{Technical Limitations of 2-Tier Architecture at Scale}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{1. Direct Connection Exhaustion}
+        Each client typically holds a dedicated database session; scaling to hundreds of clients exhausts server memory and \code{max\_connections}.
+      \end{alertblock}
+      \vspace{0.25em}
+      \begin{alertblock}{2. Broad Security Attack Surface}
+        Clients connect directly to the database port and store connection credentials, making public Internet deployment unsafe.
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{3. Tight Coupling \& Update Friction}
+        Business rules reside inside each \emph{Fat Client}; modifying pricing or validation rules requires redeploying software across every workstation.
+      \end{alertblock}
+      \vspace{0.25em}
+      \begin{exampleblock}{Architectural Motivation}
+        Decoupling business rules and connection multiplexing into an intermediate server tier leads to \textbf{3-Tier Architecture}.
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{1-Tier Architecture: Advantages}
-\small
-\begin{itemize}
-\tightlist
-  \item \keyword{Simple}: only one computer is needed for installation, operation, and maintenance.
-  \item \keyword{Low cost}: no server, network infrastructure, or complex hardware is required.
-  \item \keyword{Easy to deploy}: suitable for small projects, individual practice, or simple internal applications.
-  \item \keyword{No network dependency}: users can work directly on their personal computer.
-\end{itemize}
+% 8. Discussion Question 1 (Placed immediately after 2-Tier section)
+\begin{frame}{Discussion Question 1: Evaluating an Internal 2-Tier System}
+  \begin{pollblock}{Technical Case Analysis}
+    An enterprise runs a desktop billing client across 180 workstations connecting directly to an internal PostgreSQL server. Whenever discount rules change, IT needs two days to update binaries on all 180 machines, during which unpatched machines issue invoices under outdated rules. What is the primary architectural cause?
+  \end{pollblock}
+  \vspace{0.3em}
+  \begin{itemize}\tightitems
+    \item \textbf{Hypothesis A:} PostgreSQL lacks native fixed-point numeric types for discount calculations.
+    \item \textbf{Hypothesis B:} The \textbf{2-Tier Fat Client model} embeds business logic on end-user workstations rather than centralizing it in an intermediate application service tier.
+    \item \textbf{Hypothesis C:} The JDBC driver alters arithmetic expressions during packet transmission.
+  \end{itemize}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{1-Tier Architecture: Disadvantages}
-\small
-\begin{itemize}
-\tightlist
-  \item \keyword{Suitable mainly for a single user}: not ideal for teamwork or multi-user environments.
-  \item \keyword{Weak security}: the application and data are located on the same machine.
-  \item \keyword{No centralized control}: data is stored locally, making centralized management and backup difficult.
-  \item \keyword{Difficult data sharing}: data is stored on one computer, so sharing it across devices is inconvenient.
-\end{itemize}
+% 9. 3-Tier Architecture
+\begin{frame}{4. Three-Tier (3-Tier) Architecture}
+  \centering
+  \begin{tikzpicture}[node distance=0.85cm, >=Stealth]
+    \node[dbbox, text width=3.3cm] (p3) {\textbf{1. Presentation Tier}\\(Thin Client)\\Web Browser / Mobile UI\\Zero DB Credentials};
+    \node[dbboxwarn, right=0.95cm of p3, text width=3.8cm] (a3) {\textbf{2. Application Tier}\\(Business Logic / API)\\Auth, Domain Rules \& \textbf{Connection Pool}};
+    \node[dbboxaccent, right=0.95cm of a3, text width=3.5cm] (d3) {\textbf{3. Database Tier}\\(Private Subnet)\\Accepts traffic only from Application Tier};
+
+    \draw[dbarrow] ([yshift=3pt]p3.east) -- node[above, font=\scriptsize]{HTTPS / JSON} ([yshift=3pt]a3.west);
+    \draw[dbarrow] ([yshift=-3pt]a3.west) -- ([yshift=-3pt]p3.east);
+    \draw[dbarrow] ([yshift=3pt]a3.east) -- node[above, font=\scriptsize]{SQL Pool} ([yshift=3pt]d3.west);
+    \draw[dbarrow] ([yshift=-3pt]d3.west) -- ([yshift=-3pt]a3.east);
+  \end{tikzpicture}
+  \vspace{0.45em}
+  \begin{exampleblock}{Defense-in-Depth Isolation}
+    End-user devices \textbf{never} communicate directly with the database server; every request undergoes authentication, authorization, and business validation at the application tier.
+  \end{exampleblock}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Quiz: 1-Tier Architecture}
-\small
-\textbf{Question 1.} In 1-tier architecture, which components are usually located on the same machine?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Only the database}
-  \qoption{B}{Only the user interface}
-  \qoption{C}{The user interface, processing logic, and data}
-  \qoption{D}{Only the application server}
-\end{enumerate}
-
-\textbf{Question 2.} Which example best fits 1-tier architecture?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{A large e-commerce system}
-  \qoption{B}{An MS Access application running on a personal computer}
-  \qoption{C}{An online banking system}
-  \qoption{D}{A social networking system}
-\end{enumerate}
+% 10. Connection Pooling
+\begin{frame}{Connection Multiplexing via Connection Pooling}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      \begin{block}{The Cost of Raw Database Sessions}
+        Establishing a fresh TCP handshake and DBMS authentication context per HTTP request incurs high CPU and memory overhead.
+      \end{block}
+      \vspace{0.25em}
+      \begin{exampleblock}{Application-Tier Pooling Mechanism}
+        \begin{itemize}\tightitems
+          \item The application server maintains a pre-warmed pool of persistent database connections (e.g., \code{30--50} sockets).
+          \item Thousands of short-lived HTTP requests borrow a connection for a few milliseconds of SQL execution and immediately return it to the pool.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \centering
+      \begin{tikzpicture}[node distance=0.55cm, >=Stealth]
+        \node[dbbox, minimum width=2.8cm] (u) {5,000 HTTP Clients};
+        \node[dbboxwarn, below=0.55cm of u, minimum width=3.2cm] (pool) {App Tier + Pool (40 conn)};
+        \node[dbboxaccent, below=0.55cm of pool, minimum width=2.8cm] (db) {Database Server};
+        \draw[dbarrow] (u) -- node[right, font=\scriptsize]{Multiplexed} (pool);
+        \draw[dbarrow] (pool) -- node[right, font=\scriptsize]{40 warm connections} (db);
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Quiz: 1-Tier Architecture (cont.)}
-\small
-\textbf{Question 3.} What is a major disadvantage of 1-tier architecture?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{It is too complex}
-  \qoption{B}{It cannot store data}
-  \qoption{C}{It is difficult to support multiple users}
-  \qoption{D}{It cannot run on a personal computer}
-\end{enumerate}
+% 11. Layer Responsibility Mapping
+\begin{frame}{Layer Responsibilities in an E-Commerce Transaction}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{>{\bfseries\color{dbblue}}l l X}
+    \toprule
+    Architectural Tier & Runtime Environment & Engineering Responsibilities \\
+    \midrule
+    Presentation Tier & Web Browser, iOS/Android Apps & Render catalog and cart views; perform basic input formatting checks; transmit HTTPS requests. \\
+    Application Tier & Backend API Cluster (Java, Go, Python, Node.js) & Verify user session tokens; validate promotional codes; compute shipping fees; coordinate transactions over the Connection Pool. \\
+    Database Tier & RDBMS Cluster in Private Subnet & Enforce foreign-key constraints; acquire row locks (\code{FOR UPDATE}); persist order records under ACID guarantees. \\
+    \bottomrule
+  \end{tabularx}
+  \vspace{0.35em}
+  \begin{block}{Omnichannel Maintainability}
+    Updating shipping or promotional logic at the \textbf{Application Tier} takes effect uniformly and instantaneously across Web, iOS, and Android clients.
+  \end{block}
 \end{frame}
 
-%------------------------------------------------
-\section{2-Tier Architecture}
+% 12. Multi-Tier (N-Tier) Expansion
+\begin{frame}{5. Scaling Further: Multi-Tier (N-Tier) Architecture}
+  \centering
+  \resizebox{0.96\textwidth}{!}{%
+  \begin{tikzpicture}[node distance=0.7cm, >=Stealth]
+    \node[dbbox, text width=2.2cm] (cli) {\textbf{Clients}\\Web / Mobile};
+    \node[dbboxwarn, right=0.6cm of cli, text width=2.4cm] (lb) {\textbf{Edge / Gateway}\\Load Balancer\\API Gateway};
+    \node[dbboxwarn, right=0.6cm of lb, text width=2.6cm] (app) {\textbf{App Cluster}\\Stateless Services\\(Auto-scaling)};
+    \node[dbboxgreen, above right=0.15cm and 0.7cm of app, text width=2.8cm] (cache) {\textbf{Cache Tier}\\Redis / Memcached\\(In-memory Reads)};
+    \node[dbboxaccent, right=0.7cm of app, text width=2.8cm] (pri) {\textbf{Primary DB}\\ACID Write Transactions};
+    \node[dbbox, below right=0.15cm and 0.7cm of app, text width=2.8cm] (rep) {\textbf{Read Replicas}\\Horizontal Read \& Reporting Scale};
 
-\begin{frame}{2-Tier Architecture: Concept}
-\small
-\keyword{2-tier architecture} is similar to a basic \keyword{client-server} model.
-
-\vspace{0.2cm}
-In this model:
-\begin{itemize}
-\tightlist
-  \item \keyword{Client}: runs the user interface and application program.
-  \item \keyword{Database Server}: stores and processes data.
-\end{itemize}
-
-The client-side application communicates directly with the database on the server side. APIs such as \keyword{ODBC} and \keyword{JDBC} are often used to support the connection.
+    \draw[dbarrow] (cli) -- (lb);
+    \draw[dbarrow] (lb) -- (app);
+    \draw[dbarrow] (app.north east) -- (cache.west);
+    \draw[dbarrow] (app.east) -- (pri.west);
+    \draw[dbarrow] (app.south east) -- (rep.west);
+    \draw[dbarrow, dashed] (pri.south) -- node[right, font=\tiny]{Replication} (rep.north);
+  \end{tikzpicture}%
+  }
+  \vspace{0.35em}
+  \footnotesize \emph{N-Tier architectures isolate specialized workloads using load balancers, distributed RAM caches, and primary--replica database topologies.}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{2-Tier Architecture Diagram}
-\centering
-\vfill
-\includegraphics[width=0.78\textwidth,height=0.68\textheight,keepaspectratio]{image-2.png}
-\vfill
-\vspace{0.5cm}
-\small The client connects directly to the database server to send queries and receive results.
+% 13. Comparative Matrix
+\begin{frame}{Comparative Evaluation of DBMS Deployment Architectures}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{>{\bfseries}l X X X}
+    \toprule
+    Criterion & 1-Tier Architecture & 2-Tier Architecture & 3-Tier / N-Tier Architecture \\
+    \midrule
+    Component Topology & UI, logic \& DBMS co-located on 1 host & Fat Client $\leftrightarrow$ Database Server & Thin Client $\leftrightarrow$ App Tier (+ Cache/LB) $\leftrightarrow$ DB Tier \\
+    Database Access Path & Direct local file/process call & Direct network driver (\code{ODBC/JDBC}) & Mediated via API \& \emph{Connection Pool} \\
+    Concurrency Scale & Low (single local user) & Moderate (bounded by DB connections) & High / Very High (horizontal scaling) \\
+    Network Security & Bound to physical device security & Suitable inside trusted private LANs & High (database isolated in private subnet) \\
+    Logic Maintenance & Local single-host update & Requires updating all client machines & Centralized deployment at application tier \\
+    Cost \& Complexity & Minimal & Moderate & Higher (multi-tier operations \& observability) \\
+    \bottomrule
+  \end{tabularx}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Example: Library Management System}
-\small
-\begin{columns}[T]
-\column{0.48\textwidth}
-\begin{block}{Client tier}
-A desktop application allows library staff or users to:
-\begin{itemize}
-\tightlist
-  \item Search for books.
-  \item Borrow books.
-  \item Return books.
-  \item Check due dates.
-\end{itemize}
-\end{block}
-
-\column{0.48\textwidth}
-\begin{block}{Database tier}
-The database server stores:
-\begin{itemize}
-\tightlist
-  \item Book information.
-  \item User information.
-  \item Borrowing and returning history.
-  \item Transaction logs.
-\end{itemize}
-\end{block}
-\end{columns}
+% 14. Discussion Question 2 (Placed immediately after 3-Tier / N-Tier comparison)
+\begin{frame}{Discussion Question 2: Latency Hop vs Scalability Trade-offs}
+  \begin{pollblock}{Engineering Trade-off Analysis}
+    In a single-user LAN micro-benchmark, a query routed through a 3-Tier API completes in \code{6 ms}, whereas a direct 2-Tier client query completes in \code{2 ms}. Based on this measurement, should an engineering team remove the application tier for a public Web portal serving 50,000 concurrent users?
+  \end{pollblock}
+  \vspace{0.3em}
+  \begin{alertblock}{Academic Conclusion}
+    \textbf{No.} Adding a few milliseconds for an internal network hop is a deliberate engineering trade-off that enables \textbf{connection multiplexing for tens of thousands of users, private-subnet database isolation, and centralized business governance}.
+  \end{alertblock}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{2-Tier Architecture: Advantages}
-\small
-\begin{itemize}
-\tightlist
-  \item \keyword{Fast data access}: the client can send queries directly to the server.
-  \item \keyword{Lower cost than 3-tier}: no intermediate application tier is required.
-  \item \keyword{Easy to deploy}: the model consists only of client and database server.
-  \item \keyword{Simple}: suitable for small or medium systems within an internal network.
-\end{itemize}
+% 15. Architecture Selection Framework
+\begin{frame}{6. Decision Framework for Architecture Selection}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{When to Select 1-Tier or 2-Tier}
+        \begin{itemize}\tightitems
+          \item \textbf{Select 1-Tier:} Offline-first mobile or embedded applications (\emph{SQLite}), personal desktop utilities, local developer environments.
+          \item \textbf{Select 2-Tier:} Small internal tools (10--30 workstations) confined strictly within a trusted corporate LAN with stable business rules.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{When 3-Tier / N-Tier Is Mandatory}
+        \begin{itemize}\tightitems
+          \item Systems accessed over untrusted public networks or across multiple client platforms (Web + Mobile).
+          \item Domains with frequently evolving business rules and strict security compliance.
+          \item High-concurrency workloads requiring horizontal elasticity.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{2-Tier Architecture: Disadvantages}
-\small
-\begin{itemize}
-\tightlist
-  \item \keyword{Limited scalability}: the server may become overloaded as the number of clients increases.
-  \item \keyword{Security issues}: clients connect directly to the database.
-  \item \keyword{Tight coupling}: when the database changes, the client often needs to be updated.
-  \item \keyword{Difficult maintenance}: updates, bug fixes, and feature additions become harder as the number of clients grows.
-\end{itemize}
+% 16. Common Architectural Anti-Patterns
+\begin{frame}{Common Architectural Anti-Patterns to Avoid}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{1. Publicly Exposed Database Ports}
+        Binding port \code{3306} (MySQL) or \code{5432} (PostgreSQL) directly to a public IP instead of restricting ingress solely to the application tier.
+      \end{alertblock}
+      \vspace{0.25em}
+      \begin{alertblock}{2. Client-Embedded DB Credentials}
+        Shipping database usernames and passwords inside frontend JavaScript or mobile app bundles where they can be trivially extracted.
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{3. Unpooled Application Connections}
+        Opening and tearing down physical database connections on every HTTP request rather than utilizing an application-tier connection pool.
+      \end{alertblock}
+      \vspace{0.25em}
+      \begin{alertblock}{4. Premature Over-Engineering}
+        Deploying complex distributed multi-tier clusters for single-user offline utilities that an embedded 1-Tier engine solves cleanly.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Quiz: 2-Tier Architecture}
-\small
-\textbf{Question 1.} What are the two main tiers in 2-tier architecture?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Client and database server}
-  \qoption{B}{Client and web browser}
-  \qoption{C}{Database and operating system}
-  \qoption{D}{Application and text file}
-\end{enumerate}
-
-\textbf{Question 2.} In 2-tier architecture, which technologies are often used by the client to communicate with the database?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{HTML and CSS}
-  \qoption{B}{ODBC or JDBC}
-  \qoption{C}{Bluetooth}
-  \qoption{D}{FTP}
-\end{enumerate}
+% 17. Deployment Architecture vs Schema Abstraction
+\begin{frame}{Distinguishing Two Architectural Perspectives in DBMS}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{>{\bfseries\color{dbblue}}l X X}
+    \toprule
+    Architectural Perspective & Primary Question Addressed & Constituent Tiers / Levels \\
+    \midrule
+    System Deployment Architecture (Lesson 02) & How are software components \textbf{distributed across hosts and networks} between clients and servers? & \textbf{1-Tier}, \textbf{2-Tier} (Client--Server), \textbf{3-Tier}, and \textbf{N-Tier}. \\
+    ANSI/SPARC Three-Schema Architecture (Lesson 03) & How are data structures \textbf{abstracted inside the DBMS} to insulate applications from physical storage details? & \textbf{Internal / Physical Level}, \textbf{Conceptual / Logical Level}, and \textbf{External / View Level}. \\
+    \bottomrule
+  \end{tabularx}
+  \vspace{0.35em}
+  \begin{block}{Complementary Relationship}
+    A Web platform deployed externally as a \textbf{3-Tier network system} simultaneously relies on the \textbf{ANSI/SPARC 3-schema abstraction} internally within its DBMS tier.
+  \end{block}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Quiz: 2-Tier Architecture (cont.)}
-\small
-\textbf{Question 3.} What is a security disadvantage of 2-tier architecture?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{It cannot store data}
-  \qoption{B}{The client connects directly to the database}
-  \qoption{C}{It has no user interface}
-  \qoption{D}{It cannot process queries}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\section{3-Tier Architecture}
-
-\begin{frame}{3-Tier Architecture: Concept}
-\small
-In \keyword{3-tier architecture}, an intermediate layer is added between the client and the database server.
-
-\vspace{0.2cm}
-The three main tiers are:
-\begin{enumerate}
-\tightlist
-  \item \keyword{Presentation Layer}.
-  \item \keyword{Application / Business Logic Layer}.
-  \item \keyword{Database Layer}.
-\end{enumerate}
-
-The client does not communicate directly with the database. Instead, the client sends requests to the application server.
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{3-Tier Architecture Diagram}
-\centering
-\vfill
-\includegraphics[width=0.78\textwidth,height=0.68\textheight,keepaspectratio]{image-3.png}
-\vfill
-\vspace{0.5cm}
-\small The application tier acts as an intermediary that controls business logic and data access.
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Processing Flow in 3-Tier Architecture}
-\small
-\begin{enumerate}
-\tightlist
-  \item The client sends a request to the application server.
-  \item The application server processes business logic.
-  \item The application server sends a query to the database server when needed.
-  \item The database server returns data to the application server.
-  \item The application server processes the result and sends a response back to the client.
-\end{enumerate}
-
-\begin{block}{Common applications}
-3-tier architecture is often used in large web applications, enterprise systems, e-commerce platforms, online banking, and systems with many concurrent users.
-\end{block}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Example: E-Commerce Store}
-\small
-\begin{columns}[T]
-\column{0.33\textwidth}
-\begin{block}{User}
-\begin{itemize}
-\tightlist
-  \item Visits the website.
-  \item Searches for products.
-  \item Adds items to the cart.
-\end{itemize}
-\end{block}
-
-\column{0.33\textwidth}
-\begin{block}{Processing tier}
-\begin{itemize}
-\tightlist
-  \item Checks inventory.
-  \item Calculates total price.
-  \item Applies discounts.
-  \item Authenticates accounts.
-\end{itemize}
-\end{block}
-
-\column{0.33\textwidth}
-\begin{block}{Data tier}
-\begin{itemize}
-\tightlist
-  \item Products.
-  \item Customers.
-  \item Shopping carts.
-  \item Orders.
-\end{itemize}
-\end{block}
-\end{columns}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{3-Tier Architecture: Advantages}
-\small
-\begin{itemize}
-\tightlist
-  \item \keyword{Better scalability}: the application tier can be distributed across multiple servers.
-  \item \keyword{Improved data integrity}: the middle tier validates data before sending it to the database.
-  \item \keyword{Better security}: clients do not access the database directly.
-  \item \keyword{Easier maintenance}: business logic is placed in the application tier.
-  \item \keyword{Suitable for large applications}: supports many users, many functions, and high security requirements.
-\end{itemize}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{3-Tier Architecture: Disadvantages}
-\small
-\begin{itemize}
-\tightlist
-  \item \keyword{More complex}: it has an additional middle tier compared with 2-tier architecture.
-  \item \keyword{More difficult communication design}: data must pass through multiple tiers.
-  \item \keyword{Response time may be slower}: requests must go through the application server.
-  \item \keyword{Higher cost}: more hardware, software, and specialized personnel are required.
-\end{itemize}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Quiz: 3-Tier Architecture}
-\small
-\textbf{Question 1.} What are the three main tiers in 3-tier architecture?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{File, folder, disk}
-  \qoption{B}{Client, application server, database server}
-  \qoption{C}{RAM, CPU, hard disk}
-  \qoption{D}{User, password, table}
-\end{enumerate}
-
-\textbf{Question 2.} In 3-tier architecture, does the client connect directly to the database?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Yes}
-  \qoption{B}{No}
-  \qoption{C}{Only when the database is small}
-  \qoption{D}{Only when using MS Access}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Quiz: 3-Tier Architecture (cont.)}
-\small
-\textbf{Question 3.} What is the main security benefit of 3-tier architecture?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{No password is needed}
-  \qoption{B}{The client does not access the database directly}
-  \qoption{C}{No server is needed}
-  \qoption{D}{Data is stored on paper}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\section{Comparison and Selection}
-
-\begin{frame}{Quick Comparison of Three Architectures}
-\scriptsize
-\begin{tabularx}{\textwidth}{p{0.20\textwidth} X X X}
-\toprule
-\textbf{Criterion} & \textbf{1-Tier} & \textbf{2-Tier} & \textbf{3-Tier} \\
-\midrule
-Number of tiers & 1 & 2 & 3 \\
-Components & Application and data on the same machine & Client and database server & Client, application server, database server \\
-Data access & Directly on the local machine & Client directly to database server & Through application server \\
-Example & Personal MS Access app & Small library management system & E-commerce website \\
-Scalability & Low & Medium & High \\
-Security & Low & Medium & Better \\
-\bottomrule
-\end{tabularx}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{When Should Each Architecture Be Used?}
-\small
-\begin{columns}[T]
-\column{0.32\textwidth}
-\begin{block}{1-Tier}
-\begin{itemize}
-\tightlist
-  \item Personal applications.
-  \item Small data.
-  \item Single user.
-  \item Low cost.
-\end{itemize}
-\end{block}
-
-\column{0.32\textwidth}
-\begin{block}{2-Tier}
-\begin{itemize}
-\tightlist
-  \item Small or medium organizations.
-  \item Internal network.
-  \item Desktop applications.
-  \item Client connects to DB.
-\end{itemize}
-\end{block}
-
-\column{0.32\textwidth}
-\begin{block}{3-Tier}
-\begin{itemize}
-\tightlist
-  \item Large web applications.
-  \item Many users.
-  \item High security.
-  \item Easy scalability.
-\end{itemize}
-\end{block}
-\end{columns}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Review Questions: Multiple Choice 1-3}
-\small
-\textbf{Question 1.} What does DBMS architecture describe?
-\begin{enumerate}\tightlist
-  \qoption{A}{How to design graphical interfaces}
-  \qoption{B}{How users and applications interact with the database}
-  \qoption{C}{How to assemble computer hardware}
-  \qoption{D}{How to format documents}
-\end{enumerate}
-
-\textbf{Question 2.} Which architecture is most suitable for a personal application that does not need a network?
-\begin{enumerate}\tightlist
-  \qoption{A}{1-tier} \qoption{B}{2-tier} \qoption{C}{3-tier} \qoption{D}{Multi-tier}
-\end{enumerate}
-
-\textbf{Question 3.} In 2-tier architecture, what does the client tier usually contain?
-\begin{enumerate}\tightlist
-  \qoption{A}{User interface and application program}
-  \qoption{B}{Only raw data}
-  \qoption{C}{Only hard disk}
-  \qoption{D}{Only operating system}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Review Questions: Multiple Choice 4-6}
-\small
-\textbf{Question 4.} In 3-tier architecture, which tier usually processes business logic?
-\begin{enumerate}\tightlist
-  \qoption{A}{Presentation tier}
-  \qoption{B}{Application tier}
-  \qoption{C}{Database tier}
-  \qoption{D}{Physical storage tier}
-\end{enumerate}
-
-\textbf{Question 5.} What is the main disadvantage of 1-tier architecture?
-\begin{enumerate}\tightlist
-  \qoption{A}{It cannot store data}
-  \qoption{B}{It is difficult to support multiple users and has weak security}
-  \qoption{C}{It always requires many servers}
-  \qoption{D}{It cannot be used for small applications}
-\end{enumerate}
-
-\textbf{Question 6.} Why does 3-tier architecture usually provide better security?
-\begin{enumerate}\tightlist
-  \qoption{A}{Because it does not need a database}
-  \qoption{B}{Because the client does not access the database directly}
-  \qoption{C}{Because data is not stored}
-  \qoption{D}{Because there is no application tier}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Review Questions: Multiple Choice 7-8}
-\small
-\textbf{Question 7.} Which example best fits 3-tier architecture?
-\begin{enumerate}\tightlist
-  \qoption{A}{An Excel file stored on a personal computer}
-  \qoption{B}{MS Access used by one person}
-  \qoption{C}{An e-commerce website}
-  \qoption{D}{A text file stored on a USB drive}
-\end{enumerate}
-
-\textbf{Question 8.} In 2-tier architecture, what problem may occur when the number of users increases significantly?
-\begin{enumerate}\tightlist
-  \qoption{A}{The server may be overloaded by many direct connections}
-  \qoption{B}{The client loses its interface}
-  \qoption{C}{The database disappears automatically}
-  \qoption{D}{Tables cannot be created}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Review Questions: Multiple Choice 9-10}
-\small
-\textbf{Question 9.} In which architecture are ODBC and JDBC commonly used?
-\begin{enumerate}\tightlist
-  \qoption{A}{1-tier}
-  \qoption{B}{2-tier}
-  \qoption{C}{3-tier}
-  \qoption{D}{Unrelated to DBMS}
-\end{enumerate}
-
-\textbf{Question 10.} Which architecture is usually most suitable for large enterprise systems?
-\begin{enumerate}\tightlist
-  \qoption{A}{1-tier}
-  \qoption{B}{2-tier}
-  \qoption{C}{3-tier}
-  \qoption{D}{File-based system}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Review Questions: Short Answers}
-\small
-\begin{enumerate}\tightlist
-  \item Why is 1-tier architecture not suitable for systems with many users?
-  \item Distinguish between 2-tier and 3-tier architecture in terms of how the client accesses the database.
-  \item Why is 3-tier architecture commonly used for large web applications?
-  \item Give one real-world example for each type of DBMS architecture.
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Practice Exercise 1}
-\small
-\begin{block}{Scenario}
-A small store wants to manage its product list and sales revenue on a personal computer. The store has only one system user.
-\end{block}
-
-\begin{exampleblock}{Task}
-Suggest a suitable DBMS architecture and explain your reasoning.
-\end{exampleblock}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Practice Exercise 2}
-\small
-\begin{block}{Scenario}
-A school library wants to build a desktop application that allows multiple staff members to search for books and update borrowing and returning information. The data is stored on a server in the internal network.
-\end{block}
-
-\begin{exampleblock}{Task}
-Suggest a suitable DBMS architecture and explain your reasoning.
-\end{exampleblock}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Practice Exercise 3}
-\small
-\begin{block}{Scenario}
-A company wants to build an e-commerce website serving thousands of concurrent users. The system needs security, order processing, inventory checking, and purchase history storage.
-\end{block}
-
-\begin{exampleblock}{Task}
-Suggest a suitable DBMS architecture and explain your reasoning.
-\end{exampleblock}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Lesson Summary}
-\small
-\begin{itemize}
-\tightlist
-  \item DBMS architecture describes how users, applications, and databases interact.
-  \item 1-tier architecture is simple and low-cost but has weak scalability and security.
-  \item 2-tier architecture includes a client and database server and is suitable for small or medium systems.
-  \item 3-tier architecture adds an application server, improving security, scalability, and maintainability.
-  \item The choice of architecture depends on system size, number of users, security requirements, cost, and scalability.
-\end{itemize}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Key Terms}
-\small
-\begin{columns}[T]
-\column{0.5\textwidth}
-\begin{itemize}\tightlist
-  \item DBMS Architecture
-  \item 1-Tier Architecture
-  \item 2-Tier Architecture
-  \item 3-Tier Architecture
-  \item Client
-  \item Server
-  \item Database Server
-  \item Application Server
-\end{itemize}
-
-\column{0.5\textwidth}
-\begin{itemize}\tightlist
-  \item Presentation Layer
-  \item Business Logic Layer
-  \item Database Layer
-  \item ODBC
-  \item JDBC
-  \item Scalability
-  \item Security
-  \item Data Integrity
-\end{itemize}
-\end{columns}
+% 18. Lecture Summary (Pure Academic Synthesis)
+\begin{frame}{Lecture Summary}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{1. Local \& Departmental Topologies}
+        \begin{itemize}\tightitems
+          \item \textbf{1-Tier:} Co-locates UI, logic, and DBMS on one host; optimal for offline embedded databases (\emph{SQLite}) and single-user tools.
+          \item \textbf{2-Tier:} Connects \emph{Fat Clients} directly to a \emph{Database Server} via \code{ODBC/JDBC}; viable for small private LANs but constrained in scaling and Internet security.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{2. Enterprise 3-Tier \& N-Tier Topologies}
+        \begin{itemize}\tightitems
+          \item Separates \emph{Presentation}, \emph{Business Logic}, and \emph{Database} tiers; isolates data in private subnets and multiplexes sessions via \emph{Connection Pooling}.
+          \item Scales elastically with load balancers, distributed caches, and \emph{Read Replicas}.
+        \end{itemize}
+      \end{block}
+      \vspace{0.25em}
+      \begin{exampleblock}{Next Lecture (Lesson 03)}
+        ANSI/SPARC Three-Schema Architecture, Schemas vs Instances, and Data Independence.
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 \end{document}

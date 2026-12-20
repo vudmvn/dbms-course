@@ -10,6 +10,8 @@ prerequisites:
 summary: "Thực hành chọn database bằng USE, tạo database bằng CREATE DATABASE và xóa database bằng DROP DATABASE; kèm charset, collation, privilege, metadata và backup checklist."
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)
+
 # Tutorial: Quản lý Database trong MySQL
 
 ## Link tham khảo
@@ -1264,3 +1266,7 @@ Database-specific grants và account lifecycle cần review riêng.
 - Backup
 - Restore test
 - database_management_lab
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)

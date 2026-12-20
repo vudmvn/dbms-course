@@ -3,259 +3,169 @@ layout: page
 title: "Tên bài học"
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)
+
 # Tên bài học
 
-**Cập nhật lần cuối:** DD/MM/YYYY
+**Cập nhật lần cuối:** DD/MM/YYYY · **Nhóm bài học:** Tên khối kiến thức
 
-**Nhóm bài học:** Tên nhóm/chủ đề
+> **Tài liệu học tập liên quan:**  
+> **[Bài tập Tương tác & Phân tích Tình huống (HTML)](ten-bai-hoc.html)** · **Slides Bài giảng:** **[Tiếng Việt](slides/ten-slide-vi.pdf)** / **[English](slides/ten-slide-en.pdf)**
 
 **Nguồn tham khảo:**
-
-- [Tên tài liệu hoặc bài viết](URL)
-- [Tên tài liệu hoặc bài viết](URL)
+- [Tên tài liệu chính thống 1](URL)
+- [Tên tài liệu chính thống 2](URL)
 
 ---
+
+<a id="sec-objectives"></a>
 
 ## 1. Mục tiêu học tập
 
 Sau khi hoàn thành bài học này, người học có thể:
 
-1. Trình bày được các khái niệm cốt lõi của chủ đề.
-2. Giải thích được vai trò, ý nghĩa hoặc bối cảnh sử dụng của chủ đề.
-3. Phân biệt được các thành phần, loại, bước hoặc trường hợp liên quan.
-4. Vận dụng kiến thức vào ví dụ, bài tập hoặc tình huống thực tế.
-5. Nhận diện được ưu điểm, hạn chế, lưu ý hoặc lỗi thường gặp.
+1. Trình bày được các khái niệm cốt lõi và bối cảnh xuất hiện của chủ đề.
+2. Phân biệt được các thành phần, phân loại hoặc cơ chế vận hành liên quan.
+3. Vận dụng kiến thức để thiết kế, viết truy vấn hoặc phân tích tình huống kỹ thuật.
+4. Nhận diện và phòng tránh được các hạn chế, sai sót thường gặp trong triển khai.
 
 ---
 
-## 2. Bối cảnh và ý tưởng chính
+<a id="sec-overview"></a>
 
-Giới thiệu ngắn gọn chủ đề, vấn đề mà chủ đề giải quyết và lý do người học cần nắm nội dung này.
+## 2. Đặt vấn đề & Ý tưởng cốt lõi
 
-Gợi ý triển khai:
+Trình bày bài toán thực tiễn trong hệ thống thông tin mà chủ đề này giải quyết và lý do kỹ thuật cần nghiên cứu nội dung bài học.
 
-- Chủ đề này là gì?
-- Chủ đề này xuất hiện trong bối cảnh nào?
-- Vấn đề chính cần giải quyết là gì?
-- Người học sẽ dùng kiến thức này để làm gì?
-
-![Mô tả hình minh họa](images/image-1.png)
+![Mô tả hình minh họa tổng quan](images/overview.png)
 
 ---
+
+<a id="sec-concepts"></a>
 
 ## 3. Khái niệm nền tảng
 
 ### 3.1. Khái niệm 1
 
-Viết định nghĩa ngắn gọn, rõ ràng.
+Định nghĩa học thuật chuẩn xác, đầy đủ (đây là nguồn tra cứu chính thức — *Single Source of Truth*).
 
-**Ví dụ:**
-
-- Ví dụ minh họa 1.
-- Ví dụ minh họa 2.
-
-### 3.2. Khái niệm 2
-
-Giải thích khái niệm liên quan, điểm giống và khác so với khái niệm trước.
-
-### 3.3. Lưu ý quan trọng
-
-- Lưu ý 1.
-- Lưu ý 2.
-- Lưu ý 3.
-
----
-
-## 4. Cấu trúc, quy trình hoặc cách hoạt động
-
-Mô tả cách chủ đề được tổ chức hoặc vận hành. Có thể chọn một trong các hướng sau tùy nội dung bài học:
-
-- **Cấu trúc:** các thành phần chính và mối quan hệ giữa chúng.
-- **Quy trình:** các bước xử lý từ đầu vào đến đầu ra.
-- **Cách hoạt động:** nguyên lý, luồng dữ liệu, điều kiện hoặc quy tắc vận hành.
-
-### 4.1. Các bước hoặc thành phần chính
-
-1. **Bước/thành phần 1:** Mô tả ngắn gọn.
-2. **Bước/thành phần 2:** Mô tả ngắn gọn.
-3. **Bước/thành phần 3:** Mô tả ngắn gọn.
-4. **Bước/thành phần 4:** Mô tả ngắn gọn.
-
-![Mô tả sơ đồ hoặc quy trình](images/image-2.png)
-
----
-
-## 5. Phân loại, biến thể hoặc trường hợp sử dụng
-
-Nếu chủ đề có nhiều loại, biến thể hoặc cách áp dụng, trình bày trong phần này.
-
-| Nhóm/loại | Mô tả ngắn | Khi nào dùng | Ví dụ |
-|---|---|---|---|
-| Nhóm 1 | Mô tả | Bối cảnh phù hợp | Ví dụ |
-| Nhóm 2 | Mô tả | Bối cảnh phù hợp | Ví dụ |
-| Nhóm 3 | Mô tả | Bối cảnh phù hợp | Ví dụ |
-
----
-
-## 6. Ví dụ minh họa
-
-Trình bày một hoặc nhiều ví dụ để người học thấy cách áp dụng kiến thức.
-
-### Ví dụ 1
-
-**Bối cảnh:** Mô tả tình huống.
-
-**Cách phân tích hoặc thực hiện:**
-
-1. Bước phân tích 1.
-2. Bước phân tích 2.
-3. Kết luận hoặc kết quả.
-
-### Ví dụ 2
-
-**Bối cảnh:** Mô tả tình huống.
-
-**Cách phân tích hoặc thực hiện:**
-
-1. Bước phân tích 1.
-2. Bước phân tích 2.
-3. Kết luận hoặc kết quả.
-
----
-
-## 7. So sánh hoặc đánh giá
-
-Dùng phần này khi cần so sánh các khái niệm, phương án, mô hình, công cụ hoặc cách tiếp cận.
-
-| Tiêu chí | Phương án 1 | Phương án 2 |
-|---|---|---|
-| Mục đích | Mô tả | Mô tả |
-| Ưu điểm | Mô tả | Mô tả |
-| Hạn chế | Mô tả | Mô tả |
-| Trường hợp phù hợp | Mô tả | Mô tả |
-
----
-
-## 8. Ứng dụng thực tế
-
-Nêu các tình huống, lĩnh vực hoặc bài toán thực tế có thể áp dụng nội dung bài học.
-
-1. **Ứng dụng 1:** Mô tả ngắn gọn.
-2. **Ứng dụng 2:** Mô tả ngắn gọn.
-3. **Ứng dụng 3:** Mô tả ngắn gọn.
-
----
-
-## 9. Lỗi thường gặp và lưu ý
-
-- **Lỗi/lưu ý 1:** Mô tả vấn đề và cách tránh.
-- **Lỗi/lưu ý 2:** Mô tả vấn đề và cách tránh.
-- **Lỗi/lưu ý 3:** Mô tả vấn đề và cách tránh.
-
----
-
-## 10. Quiz nhanh
-
-**Câu 1.** Câu hỏi kiểm tra khái niệm cơ bản?
-
-A. Phương án A  
-B. Phương án B  
-C. Phương án C  
-D. Phương án D  
-
-**Câu 2.** Câu hỏi kiểm tra cách áp dụng?
-
-A. Phương án A  
-B. Phương án B  
-C. Phương án C  
-D. Phương án D  
-
-**Câu 3.** Câu hỏi kiểm tra khả năng phân biệt hoặc đánh giá?
-
-A. Phương án A  
-B. Phương án B  
-C. Phương án C  
-D. Phương án D  
-
----
-
-## 11. Bài tập vận dụng
-
-### Bài tập 1
-
-Mô tả tình huống hoặc yêu cầu thực hành.
-
-**Yêu cầu:** Người học phân tích vấn đề và đưa ra câu trả lời, giải pháp hoặc sản phẩm phù hợp.
-
-### Bài tập 2
-
-Mô tả tình huống hoặc yêu cầu thực hành nâng cao hơn.
-
-**Yêu cầu:** Người học so sánh, thiết kế, chứng minh, triển khai hoặc đánh giá một phương án.
-
----
-
-## 12. Tóm tắt
-
-- Ý chính 1.
-- Ý chính 2.
-- Ý chính 3.
-- Ý chính 4.
-- Ý chính 5.
-
----
-
-## 13. Từ khóa chính
-
-- Từ khóa 1
-- Từ khóa 2
-- Từ khóa 3
-- Từ khóa 4
-- Từ khóa 5
-
----
-
-## 14. Đáp án và gợi ý trả lời
-
-### Quiz nhanh
-
-- **Câu 1:** Đáp án.
-- **Câu 2:** Đáp án.
-- **Câu 3:** Đáp án.
-
-### Bài tập vận dụng
-
-#### Bài tập 1
-
-**Gợi ý trả lời:** Nêu hướng phân tích, các bước thực hiện và kết luận chính.
-
-#### Bài tập 2
-
-**Gợi ý trả lời:** Nêu tiêu chí đánh giá, phương án đề xuất và lý do lựa chọn.
-
----
-
-## Gợi ý sử dụng template
-
-Khi tạo bài học mới:
-
-1. Thay tên bài học, nhóm bài học, ngày cập nhật và nguồn tham khảo.
-2. Giữ lại các phần phù hợp với chủ đề, xóa các phần không cần dùng.
-3. Đổi tên tiêu đề phụ để khớp với nội dung thực tế.
-4. Đặt hình minh họa trong thư mục `images`.
-5. Dùng đường dẫn ảnh tương đối:
-
-```markdown
-![Mô tả hình ảnh](images/image-1.png)
-```
-
-6. Với đoạn mã, luôn dùng code block có khai báo ngôn ngữ:
+**Ví dụ minh họa:**
 
 ```sql
-SELECT *
-FROM table_name;
+SELECT column_name
+FROM table_name
+WHERE condition;
 ```
 
-```python
-print("Hello, world!")
-```
+### 3.2. Khái niệm 2 & Đối chiếu
+
+| Tiêu chí đánh giá | Phương án / Khái niệm A | Phương án / Khái niệm B |
+|---|---|---|
+| Bản chất kỹ thuật | Mô tả | Mô tả |
+| Ưu điểm | Mô tả | Mô tả |
+| Hạn chế | Mô tả | Mô tả |
+| Phạm vi áp dụng | Bối cảnh phù hợp | Bối cảnh phù hợp |
+
+### Câu hỏi tự kiểm tra (Mục 3)
+
+**Câu 3.1.** Câu hỏi kiểm tra mức độ nắm vững định nghĩa hoặc phân biệt khái niệm cốt lõi vừa trình bày ở Mục 3?
+
+- A. Phương án A
+- B. Phương án B
+- C. Phương án C
+- D. Phương án D
+
+<details>
+<summary>💡 Xem đáp án & giải thích</summary>
+
+- **Đáp án đúng:** **B**
+- **Giải thích:** Giải thích học thuật ngắn gọn lý do phương án B chính xác và điểm khác biệt với các phương án nhiễu.
+
+</details>
+
+---
+
+<a id="sec-mechanism"></a>
+
+## 4. Kiến trúc, Quy trình hoặc Cơ chế hoạt động
+
+Trình bày chi tiết từng bước vận hành, luồng dữ liệu hoặc thuật toán xử lý:
+
+1. **Bước 1:** Mô tả đầu vào và điều kiện kiểm tra.
+2. **Bước 2:** Mô tả quá trình biến đổi / thực thi.
+3. **Bước 3:** Mô tả kết quả đầu ra và tác động lên trạng thái cơ sở dữ liệu.
+
+![Mô tả sơ đồ quy trình hoặc kiến trúc](images/mechanism.png)
+
+### Câu hỏi tự kiểm tra & Bài tập ngắn (Mục 4)
+
+**Câu 4.1.** Câu hỏi kiểm tra sự hiểu biết về cơ chế vận hành hoặc trình tự xử lý vừa nêu ở Mục 4?
+
+- A. Phương án A
+- B. Phương án B
+- C. Phương án C
+- D. Phương án D
+
+<details>
+<summary>💡 Xem đáp án & giải thích</summary>
+
+- **Đáp án đúng:** **A**
+- **Giải thích:** Giải thích ngắn gọn nguyên lý kỹ thuật dẫn tới đáp án A.
+
+</details>
+
+**Bài tập ngắn 4.1.** Mô tả yêu cầu phân tích ngắn gắn trực tiếp với cơ chế ở Mục 4 (không để dồn xuống cuối bài).
+
+<details>
+<summary>💡 Xem gợi ý hướng giải</summary>
+
+- Nêu các bước phân tích và kết luận kỹ thuật trọng tâm.
+
+</details>
+
+---
+
+<a id="sec-practice"></a>
+
+## 5. Ví dụ Ứng dụng & Lưu ý Kỹ thuật
+
+### 5.1. Tình huống ứng dụng thực tiễn
+
+Trình bày kịch bản áp dụng đầy đủ trên CSDL mẫu (ví dụ `classicmodels`) hoặc hệ thống thông tin tổ chức.
+
+### 5.2. Hạn chế và lỗi kỹ thuật thường gặp
+
+- **Lưu ý 1:** Nguyên nhân kỹ thuật $\rightarrow$ Biện pháp khắc phục chuẩn.
+- **Lưu ý 2:** Nguyên nhân kỹ thuật $\rightarrow$ Biện pháp khắc phục chuẩn.
+
+### Câu hỏi tự kiểm tra (Mục 5)
+
+**Câu 5.1.** Câu hỏi kiểm tra điều kiện áp dụng hoặc nhận diện lỗi kỹ thuật thuộc Mục 5?
+
+- A. Phương án A
+- B. Phương án B
+- C. Phương án C
+- D. Phương án D
+
+<details>
+<summary>💡 Xem đáp án & giải thích</summary>
+
+- **Đáp án đúng:** **C**
+- **Giải thích:** Giải thích ngắn gọn lý do chọn C.
+
+</details>
+
+---
+
+## 6. Tóm tắt & Từ khóa cốt lõi
+
+*(Lưu ý: Phần cuối bài chỉ tổng hợp luận điểm cốt lõi và danh mục thuật ngữ; không đặt câu hỏi quiz hay bài tập ngắn ở cuối bài).*
+
+- **Luận điểm 1:** Tóm tắt 1 câu cô đọng.
+- **Luận điểm 2:** Tóm tắt 1 câu cô đọng.
+- **Luận điểm 3:** Tóm tắt 1 câu cô đọng.
+- **Từ khóa chính:** `Keyword 1` · `Keyword 2` · `Keyword 3` · `Keyword 4`
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)

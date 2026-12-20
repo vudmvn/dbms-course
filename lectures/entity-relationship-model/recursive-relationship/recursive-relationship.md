@@ -4,6 +4,8 @@ title: "Recursive Relationships in ER Diagrams"
 permalink: /Data-Modeling/recursive-relationship/
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)
+
 # Bài giảng: Quan hệ đệ quy trong sơ đồ ER
 
 ## 1. Tóm tắt bài học
@@ -751,3 +753,7 @@ Các điểm cần nhớ:
 - Khi truy vấn, self join giúp lấy dữ liệu giữa các bản ghi trong cùng một bảng.
 
 Nguồn tham khảo: [Recursive Relationships in ER diagrams - GeeksforGeeks](https://www.geeksforgeeks.org/dbms/recursive-relationships-in-er-diagrams/)
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)

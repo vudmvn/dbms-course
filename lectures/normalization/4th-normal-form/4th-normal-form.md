@@ -3,6 +3,8 @@ layout: page
 title: "Fourth Normal Form (4NF) trong DBMS"
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)
+
 # Fourth Normal Form (4NF) trong DBMS
 
 **Cập nhật lần cuối:** 25/07/2025
@@ -1408,3 +1410,7 @@ Tách thành:
 | S01 | South |
 
 ---
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)

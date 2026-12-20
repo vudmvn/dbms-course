@@ -1,666 +1,33 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bài 4: Tiêu chí Lựa chọn Hệ quản trị CSDL phù hợp | DBMS Interactive</title>
-<meta name="description" content="Xây dựng khung tư duy chiến lược lựa chọn DBMS: Ma trận phân tích, phân biệt thấu đáo OLTP vs OLAP, bản chất định lý CAP, đánh đổi ACID vs BASE và kiến trúc Polyglot Persistence.">
-<style>
-:root {
-  --bg: #f5f8fc;
-  --panel: #ffffff;
-  --line: #dce4f0;
-  --ink: #17263c;
-  --muted: #627289;
-  --blue: #1c52b8;
-  --blue-sub: #edf3fe;
-  --green: #0f845a;
-  --green-sub: #e9f7f1;
-  --amber: #b45309;
-  --amber-sub: #fef3c7;
-  --red: #c02b2b;
-  --red-sub: #fdf2f2;
-  --shadow: 0 8px 24px rgba(18, 38, 63, 0.06);
-}
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body {
-  margin: 0;
-  color: var(--ink);
-  background: var(--bg);
-  font: 15px/1.6 system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
-}
-a { color: var(--blue); text-decoration: none; }
-button, input { font: inherit; }
-
-.wrap {
-  max-width: 980px;
-  margin: auto;
-  padding: 0 20px;
-}
-
-/* Hero Banner */
-.hero {
-  background: linear-gradient(112deg, #112b53 0%, #204ea8 100%);
-  color: #fff;
-  padding: 32px 0 28px;
-}
-.eyebrow {
-  font-size: 11.5px;
-  letter-spacing: 0.12em;
-  font-weight: 750;
-  opacity: 0.88;
-  text-transform: uppercase;
-}
-.hero h1 {
-  font-size: clamp(24px, 4vw, 36px);
-  line-height: 1.2;
-  margin: 8px 0 10px;
-}
-.hero p {
-  margin: 0;
-  max-width: 820px;
-  color: #e4eeff;
-  font-size: 14.5px;
-}
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 14px;
-}
-.tags span {
-  padding: 3px 10px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 20px;
-  font-size: 12px;
-}
-
-/* Sticky Score & Progress Bar */
-.sticky-bar {
-  background: rgba(255, 255, 255, 0.96);
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  border-bottom: 1px solid var(--line);
-  backdrop-filter: blur(8px);
-  padding: 12px 0;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.03);
-}
-.scorecard {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  flex-wrap: wrap;
-}
-.student-inputs {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-.student-inputs input {
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  padding: 7px 10px;
-  font-size: 13.5px;
-  color: var(--ink);
-  background: #fff;
-}
-.student-inputs input:focus {
-  outline: 2px solid var(--blue);
-}
-.stats-group {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-.stat-pill {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13.5px;
-  background: var(--blue-sub);
-  padding: 5px 11px;
-  border-radius: 20px;
-  color: #1a428a;
-  font-weight: 600;
-}
-.stat-pill.success {
-  background: var(--green-sub);
-  color: var(--green);
-}
-.btn-group {
-  display: flex;
-  gap: 7px;
-  flex-wrap: wrap;
-}
-button {
-  cursor: pointer;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  padding: 7px 13px;
-  font-weight: 650;
-  font-size: 13px;
-  transition: all 0.15s ease;
-}
-button:hover:not(:disabled) { filter: brightness(0.96); }
-button:disabled { opacity: 0.45; cursor: not-allowed; }
-.btn-primary { background: var(--blue); color: #fff; }
-.btn-secondary { background: #fff; border-color: #cbd5e1; color: var(--ink); }
-.btn-success { background: var(--green); color: #fff; }
-.btn-danger { background: #fff4f2; border-color: #fca5a5; color: var(--red); }
-
-.progress-track {
-  height: 6px;
-  background: #e2e8f0;
-  border-radius: 10px;
-  overflow: hidden;
-  margin-top: 10px;
-}
-.progress-fill {
-  height: 100%;
-  width: 0%;
-  background: linear-gradient(90deg, #1c52b8, #0f845a);
-  transition: width 0.4s ease;
-}
-
-/* Stage Stepper Breadcrumb */
-.stage-nav {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding: 14px 0 6px;
-  scrollbar-width: thin;
-}
-.nav-pill {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: 20px;
-  border: 1px solid var(--line);
-  background: #fff;
-  font-size: 12.5px;
-  font-weight: 650;
-  color: var(--muted);
-  white-space: nowrap;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-.nav-pill.active {
-  border-color: var(--blue);
-  color: var(--blue);
-  background: var(--blue-sub);
-}
-.nav-pill.completed {
-  border-color: var(--green);
-  color: var(--green);
-  background: var(--green-sub);
-}
-.nav-pill.locked {
-  opacity: 0.55;
-  cursor: not-allowed;
-  background: #f1f5f9;
-}
-
-/* Stages Content */
-main { padding: 24px 0 40px; }
-
-.stage {
-  border: 1px solid var(--line);
-  background: var(--panel);
-  border-radius: 16px;
-  padding: 24px;
-  margin-bottom: 24px;
-  position: relative;
-  transition: all 0.3s ease;
-  box-shadow: var(--shadow);
-}
-.stage.active {
-  border-left: 6px solid var(--blue);
-}
-.stage.completed {
-  border-left: 6px solid var(--green);
-}
-.stage.locked {
-  background: #fbfcfe;
-}
-.stage.locked .stage-content {
-  filter: blur(4px);
-  opacity: 0.22;
-  pointer-events: none;
-  user-select: none;
-}
-
-/* Stage Lock Banner */
-.stage-lock-banner {
-  display: none;
-}
-.stage.locked .stage-lock-banner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid #cbd5e1;
-  border-radius: 14px;
-  padding: 22px 30px;
-  box-shadow: 0 10px 32px rgba(15, 30, 60, 0.12);
-  z-index: 5;
-  text-align: center;
-  max-width: 90%;
-  width: 420px;
-}
-.stage-lock-banner .lock-icon {
-  font-size: 32px;
-  margin-bottom: 8px;
-}
-.stage-lock-banner h3 {
-  margin: 0 0 6px;
-  font-size: 17px;
-  color: #1e293b;
-}
-.stage-lock-banner p {
-  margin: 0;
-  font-size: 13.5px;
-  color: var(--muted);
-}
-
-/* Stage Header */
-.stage-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 14px;
-  margin-bottom: 18px;
-}
-.stage-head h2 {
-  font-size: 19px;
-  margin: 0;
-  color: var(--ink);
-}
-.stage-badge {
-  font-size: 12px;
-  padding: 4px 10px;
-  border-radius: 14px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.stage-badge.locked { background: #f1f5f9; color: #64748b; }
-.stage-badge.in-progress { background: var(--blue-sub); color: var(--blue); }
-.stage-badge.done { background: var(--green-sub); color: var(--green); }
-
-/* Concept box */
-.concept-box {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 16px 18px;
-  margin-bottom: 22px;
-  font-size: 14.5px;
-}
-.concept-box h4 {
-  margin: 0 0 10px;
-  font-size: 15px;
-  color: #1e3a6e;
-}
-.concept-box ul, .concept-box ol {
-  margin: 0;
-  padding-left: 20px;
-}
-.concept-box li {
-  margin-bottom: 6px;
-}
-.notice {
-  margin-top: 12px;
-  padding: 10px 14px;
-  border-radius: 8px;
-  background: var(--blue-sub);
-  border-left: 4px solid var(--blue);
-  font-size: 13.5px;
-  color: #1e3a6e;
-}
-.notice.ok {
-  background: var(--green-sub);
-  border-left-color: var(--green);
-  color: #0b593a;
-}
-.grid-2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-@media(max-width: 640px) {
-  .grid-2 { grid-template-columns: 1fr; }
-}
-.card-mini {
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  padding: 11px 13px;
-  font-size: 13.5px;
-}
-
-/* Enhanced Media & Figures */
-.stage-figure {
-  margin: 18px 0 20px;
-  background: #ffffff;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 14px;
-  box-shadow: 0 4px 14px rgba(15, 30, 60, 0.05);
-  text-align: center;
-}
-.stage-img {
-  max-width: 100%;
-  max-height: 480px;
-  height: auto;
-  border-radius: 8px;
-  display: block;
-  margin: 0 auto;
-  object-fit: contain;
-}
-figcaption {
-  margin-top: 10px;
-  font-size: 13px;
-  color: #475569;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
-figcaption::before {
-  content: "📊 ";
-}
-
-/* Callouts */
-.callout {
-  border-radius: 10px;
-  padding: 12px 16px;
-  margin: 14px 0;
-  font-size: 13.5px;
-  line-height: 1.55;
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-}
-.callout-icon {
-  font-size: 20px;
-  line-height: 1;
-  flex-shrink: 0;
-}
-.callout.tip {
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
-  border-left: 5px solid #16a34a;
-  color: #14532d;
-}
-.callout.warn {
-  background: #fffbeb;
-  border: 1px solid #fde68a;
-  border-left: 5px solid #d97706;
-  color: #78350f;
-}
-.callout.info {
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  border-left: 5px solid #2563eb;
-  color: #1e3a8a;
-}
-
-/* Comparison Table */
-.compare-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin: 16px 0;
-  font-size: 13.5px;
-  background: #fff;
-  border-radius: 10px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  box-shadow: 0 2px 8px rgba(0,0,0,0.03);
-}
-.compare-table th {
-  background: #1e3a6e;
-  color: #fff;
-  padding: 10px 14px;
-  text-align: left;
-  font-weight: 650;
-}
-.compare-table td {
-  padding: 10px 14px;
-  border-bottom: 1px solid #eef2f7;
-  vertical-align: top;
-}
-.compare-table tr:last-child td {
-  border-bottom: none;
-}
-.compare-table tr:nth-child(even) td {
-  background: #f8fafc;
-}
-.compare-table tr:hover td {
-  background: #f1f5f9;
-}
-
-/* Codebox */
-.codebox {
-  background: #0f172a;
-  color: #e2e8f0;
-  border-radius: 10px;
-  padding: 14px 16px;
-  margin: 14px 0;
-  font-family: Consolas, Monaco, "Courier New", monospace;
-  font-size: 13.5px;
-  line-height: 1.6;
-  overflow-x: auto;
-  border: 1px solid #334155;
-  box-shadow: inset 0 2px 6px rgba(0,0,0,0.3);
-}
-.codebox-title {
-  font-size: 11.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #94a3b8;
-  margin-bottom: 10px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid #334155;
-  display: flex;
-  justify-content: space-between;
-  font-family: system-ui, -apple-system, sans-serif;
-  font-weight: 650;
-}
-.codebox-code, .codebox pre {
-  margin: 0;
-  padding: 0;
-  font-family: inherit;
-  font-size: inherit;
-  line-height: inherit;
-  white-space: pre-wrap;
-  word-break: break-word;
-  overflow-x: auto;
-  color: inherit;
-  background: transparent;
-  border: none;
-}
-.codebox-code code, .codebox pre code {
-  font-family: inherit;
-  font-size: inherit;
-  color: inherit;
-  background: transparent;
-  padding: 0;
-}
-.codebox .kw { color: #38bdf8; font-weight: bold; }
-.codebox .tbl { color: #f472b6; }
-.codebox .str { color: #a3e635; }
-.codebox .cm { color: #64748b; font-style: italic; }
-.codebox .fn { color: #fbbf24; }
-
-/* Checkpoint Box */
-.checkpoint-box {
-  background: #fff;
-  border: 1.5px solid #cbd5e1;
-  border-radius: 12px;
-  padding: 20px;
-  margin-top: 18px;
-}
-.checkpoint-box.passed {
-  border-color: var(--green);
-  background: #fbfdfc;
-}
-.checkpoint-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 14px;
-}
-.checkpoint-title h3 {
-  margin: 0;
-  font-size: 16px;
-  color: #0f2d59;
-}
-.question-item {
-  border-top: 1px dashed #e2e8f0;
-  padding: 14px 0 10px;
-}
-.question-item:first-of-type {
-  border-top: none;
-  padding-top: 0;
-}
-.q-text {
-  font-weight: 650;
-  margin-bottom: 10px;
-  font-size: 14.5px;
-  color: #1e293b;
-}
-.options-list {
-  display: grid;
-  gap: 8px;
-}
-.option-label {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  background: #f8fafc;
-  border: 1px solid #cbd5e1;
-  border-radius: 9px;
-  padding: 10px 14px;
-  cursor: pointer;
-  font-size: 14px;
-  transition: all 0.15s;
-}
-.option-label:hover {
-  background: #f1f5f9;
-  border-color: #94a3b8;
-}
-.option-label input {
-  margin-top: 3px;
-  accent-color: var(--blue);
-}
-.option-label.selected {
-  background: var(--blue-sub);
-  border-color: var(--blue);
-  color: #0f3274;
-}
-.option-label.is-correct {
-  background: var(--green-sub) !important;
-  border-color: var(--green) !important;
-  color: #0b593a !important;
-  font-weight: 600;
-}
-.option-label.is-wrong {
-  background: var(--red-sub) !important;
-  border-color: var(--red) !important;
-  color: #991b1b !important;
-}
-.feedback-box {
-  display: none;
-  margin-top: 10px;
-  padding: 10px 14px;
-  border-radius: 8px;
-  font-size: 13.5px;
-}
-.feedback-box.show {
-  display: block;
-}
-.feedback-box.correct {
-  background: var(--green-sub);
-  color: #0b593a;
-  border-left: 4px solid var(--green);
-}
-.feedback-box.incorrect {
-  background: var(--red-sub);
-  color: #991b1b;
-  border-left: 4px solid var(--red);
-}
-
-/* Action buttons at stage bottom */
-.stage-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  margin-top: 18px;
-  padding-top: 12px;
-  border-top: 1px solid #e2e8f0;
-}
-
-/* Final Celebration Modal / Section */
-.congrats-card {
-  display: none;
-  background: linear-gradient(135deg, #0f4c81 0%, #0f845a 100%);
-  color: #fff;
-  border-radius: 16px;
-  padding: 30px;
-  text-align: center;
-  margin-top: 30px;
-  box-shadow: 0 12px 36px rgba(15, 132, 90, 0.2);
-}
-.congrats-card.show {
-  display: block;
-}
-.congrats-card h2 {
-  font-size: 26px;
-  margin: 0 0 10px;
-}
-.congrats-card p {
-  font-size: 15px;
-  margin: 0 0 20px;
-  color: #e2fdf1;
-}
-
-footer {
-  border-top: 1px solid var(--line);
-  padding: 20px 0 35px;
-  color: var(--muted);
-  font-size: 12.5px;
-  text-align: center;
-}
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 4: Phân loại và Lựa chọn DBMS Phù hợp — Bài tập Tương tác | DBMS</title>
+<meta name="description" content="Bài học tương tác và phân tích tình huống Bài 4: Mô phỏng lựa chọn DBMS theo Workload (OLTP, OLAP, Cache, Time-Series, Graph), đánh đổi CAP/ACID/BASE và kiến trúc Polyglot Persistence.">
+<link rel="icon" href="../../../favicon.ico" type="image/x-icon">
+<link rel="stylesheet" href="../../../assets/interactive/dbms-interactive.css">
 </head>
 <body>
 
 <header class="hero">
   <div class="wrap">
-    <a href="../introduction.html" style="display:inline-flex;align-items:center;gap:6px;color:#93c5fd;font-size:12.5px;font-weight:600;text-decoration:none;margin-bottom:12px;background:rgba(255,255,255,0.08);padding:4px 10px;border-radius:6px;border:1px solid rgba(255,255,255,0.15)">← Trung tâm Bài học Nhập môn DBMS</a>
-    <div class="eyebrow">DBMS · ĐÁNH GIÁ & QUYẾT ĐỊNH · BÀI HỌC TƯƠNG TÁC THEO CHẶNG</div>
-    <h1>Bài 4: Tiêu chí Lựa chọn Hệ quản trị CSDL phù hợp</h1>
-    <p>Xây dựng khung tư duy chiến lược lựa chọn DBMS: Ma trận phân tích, phân biệt thấu đáo OLTP vs OLAP, bản chất định lý CAP, đánh đổi ACID vs BASE và kiến trúc Polyglot Persistence.</p>
+    <div class="hero-nav-row">
+      <a href="../../../index.html" class="nav-pill-link">← Trang chủ Khóa học</a>
+      <a href="../introduction.html" class="nav-pill-link">← Trung tâm Chương 1</a>
+      <a href="choose-right-dbms.md" class="nav-pill-link nav-pill-alt">📖 Giáo trình Lý thuyết (.md)</a>
+      <a href="slides/choose-right-dbms-vi.pdf" class="nav-pill-link">📊 Slides VI (.pdf)</a>
+      <a href="slides/choose-right-dbms-en.pdf" class="nav-pill-link">📊 Slides EN (.pdf)</a>
+    </div>
+    <div class="eyebrow">DBMS · KHỐI 01: TỔNG QUAN HỆ CSDL · MÔ PHỎNG &amp; RA QUYẾT ĐỊNH KIẾN TRÚC</div>
+    <h1>Bài 4: Phân loại và Lựa chọn Hệ quản trị CSDL Phù hợp</h1>
+    <p>Hệ thống hóa khung tiêu chí ra quyết định lựa chọn DBMS theo 5 chặng (kèm liên kết tra cứu sâu về giáo trình <code>.md</code>), kết hợp <b>2 mô hình tư vấn kiến trúc theo Workload &amp; Polyglot Persistence</b> cùng <b>10 câu hỏi phân tích tình huống</b>.</p>
     <div class="tags">
-      <span>Tương tác từng phần</span>
-      <span>Khóa &amp; Mở chặng</span>
-      <span>Tự chấm điểm Quiz</span>
-      <span>Xuất báo cáo kết quả PNG</span>
-      <span>Lưu tiến trình Local</span>
+      <span>Tóm tắt Trọng tâm</span>
+      <span>Mô phỏng Chọn DBMS</span>
+      <span>10 Câu hỏi Phân tích (5 Chặng)</span>
+      <span>Đồng bộ Tiến độ Chương</span>
+      <span>Xuất Báo cáo PNG &amp; CSV</span>
     </div>
   </div>
 </header>
@@ -669,608 +36,440 @@ footer {
   <div class="wrap">
     <div class="scorecard">
       <div class="student-inputs">
-        <label for="studentId" style="font-size:12.5px;font-weight:700">Sinh viên:</label>
-        <input type="text" id="studentId" placeholder="MSSV (tùy chọn)" maxlength="30" style="width:130px">
-        <input type="text" id="studentName" placeholder="Họ và tên (tùy chọn)" maxlength="80" style="width:170px">
+        <label for="studentId">Sinh viên:</label>
+        <input type="text" id="studentId" placeholder="MSSV (tùy chọn)" maxlength="30">
+        <input type="text" id="studentName" placeholder="Họ và tên (tùy chọn)" maxlength="80">
       </div>
       <div class="stats-group">
         <div class="stat-pill" id="stageStat">Chặng: 0 / 5</div>
-        <div class="stat-pill" id="scoreStat">Điểm: 0 / 10</div>
+        <div class="stat-pill" id="scoreStat">Điểm: 0 / 10 (0%)</div>
       </div>
       <div class="btn-group">
-        <button class="btn-secondary" id="exportPng" title="Xuất kết quả báo cáo học tập ảnh PNG">Xuất PNG</button>
-        <button class="btn-secondary" id="exportCsv" title="Xuất kết quả chi tiết file CSV">Xuất CSV</button>
-        <button class="btn-danger" id="resetProg" title="Làm lại từ đầu">Làm lại</button>
+        <button class="btn-secondary" id="exportPng" type="button">📷 Xuất PNG</button>
+        <button class="btn-secondary" id="exportCsv" type="button">📊 Xuất CSV</button>
+        <button class="btn-danger" id="resetProg" type="button">🔄 Làm lại</button>
       </div>
     </div>
-    <div class="progress-track">
-      <div class="progress-fill" id="progressBar"></div>
-    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
     <div class="stage-nav" id="stageNav"></div>
   </div>
 </div>
 
-<main class="wrap" id="stagesContainer">
-  <!-- Stages injected by JS -->
-</main>
+<main class="wrap" id="stagesContainer"></main>
 
 <div class="wrap">
   <div class="congrats-card" id="congratsCard">
-    <h2>🎉 CHÚC MỪNG BẠN ĐÃ HOÀN THÀNH TẤT CẢ CÁC CHẶNG!</h2>
-    <p>Bạn đã xuất sắc vượt qua toàn bộ các nội dung và bài kiểm tra checkpoint của bài học.</p>
-    <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap">
-      <button class="btn-primary" style="background:#fff;color:#0f4c81;font-size:14.5px;padding:9px 18px" onclick="exportScorePNG()">Tải Báo cáo Kết quả (.PNG)</button>
-      <button class="btn-secondary" style="background:rgba(255,255,255,0.2);color:#fff;border-color:#fff;font-size:14.5px;padding:9px 18px" onclick="exportScoreCSV()">Xuất file điểm (.CSV)</button>
+    <h2>HOÀN THÀNH TOÀN BỘ NỘI DUNG BÀI HỌC</h2>
+    <p>Bạn đã hoàn thành các mô phỏng ra quyết định kiến trúc và trả lời chính xác cả 10 câu hỏi phân tích tình huống của Bài 4. Kết quả đã được đồng bộ với Trung tâm Chương 1.</p>
+    <div class="congrats-actions">
+      <button class="btn-primary" type="button" onclick="DBMSInteractive.exportScorePNG()">📷 Tải Báo cáo Kết quả (.PNG)</button>
+      <button class="btn-secondary" type="button" onclick="DBMSInteractive.exportScoreCSV()">📊 Xuất Bảng điểm (.CSV)</button>
+      <a href="../introduction.html" class="btn-link-hub">Xem Tiến độ tại Trung tâm Chương 1 →</a>
     </div>
   </div>
 </div>
 
 <footer>
   <div class="wrap">
-    DBMS Interactive Learning Series · 04-choosing-the-right-dbms. Bài 4: Tiêu chí Lựa chọn Hệ quản trị CSDL phù hợp · Khoa Công nghệ Thông tin
+    Hệ thống Học liệu Hệ quản trị Cơ sở dữ liệu (DBMS) · Khối 01 — Bài 04: Choosing the Right DBMS
   </div>
 </footer>
 
+<script src="../../../assets/interactive/dbms-interactive.js"></script>
 <script>
-const STAGES = [{"id": "stage-1", "num": 1, "title": "Chặng 1: Ma trận & Khung quyết định Lựa chọn DBMS", "takeaway": "Ma trận 6 tiêu chí chọn DBMS: Mô hình dữ liệu, Khối lượng & Tốc độ tăng trưởng, Tính nhất quán, TCO, Nhân lực và Hạ tầng.", "summary": "\n        <h4>1.1. Tầm quan trọng của việc chọn đúng DBMS</h4>\n        <p>Lựa chọn hệ quản trị CSDL là một trong những quyết định kiến trúc quan trọng và tốn kém nhất trong vòng đời dự án phần mềm. Chọn sai DBMS sẽ dẫn tới nghẽn hiệu năng khi quy mô tăng, chi phí bản quyền đắt đỏ, và có thể phải đập bỏ viết lại toàn bộ hệ thống (Re-architecture).</p>\n\n        <figure class=\"stage-figure\">\n            <img class=\"stage-img\" src=\"images/choose-your-right-database.webp\" alt=\"Sơ đồ cây quyết định lựa chọn Database\">\n            <figcaption>Hình 4.1: Cây quyết định lựa chọn DBMS phù hợp theo đặc thù dữ liệu nghiệp vụ</figcaption>\n        </figure>\n\n        <h4>1.2. Sáu tiêu chí cốt lõi trong Ma trận Quyết định</h4>\n        <ol>\n            <li><b>1. Cấu trúc mô hình dữ liệu (Data Model):</b>\n                <ul>\n                    <li>Dữ liệu dạng bảng có cấu trúc chặt chẽ, ràng buộc khóa ngoại phức tạp? &rarr; <b>RDBMS</b> (PostgreSQL, MySQL).</li>\n                    <li>Dữ liệu dạng tài liệu JSON lồng nhau, cấu trúc động thay đổi thường xuyên? &rarr; <b>Document Store</b> (MongoDB).</li>\n                    <li>Mạng lưới liên kết nhiều tầng phức tạp (bạn của bạn, phát hiện gian lận)? &rarr; <b>Graph DB</b> (Neo4j).</li>\n                </ul>\n            </li>\n            <li><b>2. Khối lượng và Tốc độ tăng trưởng dữ liệu (Volume & Growth):</b>\n                <ul>\n                    <li>Vài Gigabytes đến vài Terabytes trên một máy chủ? &rarr; RDBMS truyền thống với mở rộng dọc (Vertical Scaling / Scale-up).</li>\n                    <li>Hàng trăm Terabytes đến Petabytes mở rộng ngang trên hàng chục máy chủ (Horizontal Scaling / Scale-out)? &rarr; Distributed NoSQL hoặc NewSQL (Spanner, CockroachDB).</li>\n                </ul>\n            </li>\n            <li><b>3. Yêu cầu về Tính nhất quán (Consistency Requirements):</b>\n                <ul>\n                    <li>Giao dịch tài chính, sổ cái ngân hàng đòi hỏi đúng tuyệt đối từng xu (ACID 100%)? &rarr; Bắt buộc dùng RDBMS/NewSQL có hỗ trợ giao dịch mạnh mẽ.</li>\n                    <li>Mạng xã hội (lượt like, bình luận) chấp nhận dữ liệu hiển thị chậm vài giây (Eventual Consistency)? &rarr; Tận dụng NoSQL để tối đa hóa tốc độ.</li>\n                </ul>\n            </li>\n            <li><b>4. Chi phí sở hữu tổng thể (TCO - Total Cost of Ownership):</b>\n                <ul>\n                    <li>Mã nguồn mở miễn phí bản quyền (Open-source: PostgreSQL, MySQL, MariaDB) giúp tiết kiệm hàng tỷ đồng tiền giấy phép.</li>\n                    <li>Bản quyền thương mại doanh nghiệp (Enterprise: Oracle, MS SQL Server) có chi phí đắt đỏ tính theo CPU core nhưng có hỗ trợ kỹ thuật 24/7 từ hãng.</li>\n                </ul>\n            </li>\n            <li><b>5. Hệ sinh thái và Năng lực đội ngũ (Ecosystem & Talent):</b>\n                <ul>\n                    <li>Đội ngũ lập trình viên đã thành thạo SQL hay có kinh nghiệm vận hành cụm phân tán NoSQL? Có cộng đồng hỏi đáp lớn trên StackOverflow không?</li>\n                </ul>\n            </li>\n            <li><b>6. Hạ tầng triển khai (Deployment Model):</b>\n                <ul>\n                    <li>On-premise (Tự quản lý phần cứng trong trung tâm dữ liệu riêng) hay Cloud-managed DB (AWS RDS, Aurora, Google Cloud SQL tự động sao lưu, nâng cấp)?</li>\n                </ul>\n            </li>\n        </ol>\n\n        <div class=\"callout tip\">\n            <div class=\"callout-icon\">💡</div>\n            <div>\n                <b>Quy tắc thực tế:</b> Đối với 85% các dự án phần mềm khởi nghiệp và doanh nghiệp vừa và nhỏ, một hệ CSDL quan hệ mã nguồn mở mạnh mẽ như <b>PostgreSQL</b> hoặc <b>MySQL</b> luôn là lựa chọn an toàn, chuẩn mực và tiết kiệm chi phí nhất để bắt đầu.\n            </div>\n        </div>\n        ", "questions": [{"qid": "q1_1", "text": "Câu 1.1: Một startup công nghệ phát triển ứng dụng ví điện tử thanh toán tiền, nơi các giao dịch trừ tiền người gửi và cộng tiền người nhận phải đảm bảo chính xác 100% không được sai lệch dù một xu. Nhóm kỹ sư nên ưu tiên tiêu chí nào hàng đầu khi chọn DBMS?", "options": ["Chọn loại DB nào có giao diện quản trị màu mè đẹp nhất.", "Ưu tiên tính nhất quán giao dịch nghiêm ngặt (ACID Compliance) qua hệ quản trị RDBMS/NewSQL có cam kết giao dịch mạnh mẽ.", "Chọn DB nào có khả năng lưu trữ không cần định nghĩa kiểu dữ liệu.", "Chọn DB nào ra đời mới nhất trong tuần qua."], "correct": 1, "explanation": "Chính xác! Giao dịch tiền bạc bắt buộc phải đảm bảo thuộc tính ACID và tính nhất quán giao dịch tuyệt đối, đây là thế mạnh của RDBMS."}, {"qid": "q1_2", "text": "Câu 1.2: Thuật ngữ 'TCO' (Total Cost of Ownership) khi cân nhắc đầu tư hệ thống DBMS cho doanh nghiệp bao gồm các khoản chi phí nào?", "options": ["Chỉ duy nhất tiền mua đĩa cài đặt phần mềm ban đầu.", "Bao gồm phí bản quyền (License), chi phí phần cứng máy chủ, chi phí đào tạo/lương của đội ngũ DBA vận hành, và chi phí bảo trì hỗ trợ kỹ thuật lâu dài.", "Chỉ tính tiền cước Internet hàng tháng của văn phòng.", "Tiền điện tiêu thụ của màn hình máy tính người dùng."], "correct": 1, "explanation": "Chính xác! TCO đo lường toàn bộ chi phí từ giấy phép bản quyền, hạ tầng phần cứng, bảo trì, đến chi phí nhân sự vận hành trong suốt vòng đời hệ thống."}]}, {"id": "stage-2", "num": 2, "title": "Chặng 2: OLTP vs OLAP — Hai thế giới Xử lý Dữ liệu đối lập", "takeaway": "Phân định OLTP vs OLAP: OLTP phục vụ giao dịch ghi/đọc dòng nhanh (< 10ms); OLAP quét hàng triệu dòng theo cột (Columnar) phục vụ BI.", "summary": "\n        <h4>2.1. Bản chất phân định giữa OLTP và OLAP</h4>\n        <p>Trong kiến trúc dữ liệu doanh nghiệp hiện đại, bạn tuyệt đối không được dùng chung một cơ sở dữ liệu vừa để phục vụ khách mua hàng, vừa để giám đốc chạy báo cáo phân tích nặng nề. Hai tác vụ này thuộc về hai thế giới hoàn toàn khác biệt:</p>\n\n        <div class=\"grid-2\">\n            <div class=\"card-mini\">\n                <b style=\"color:#0f845a\">Hệ thống OLTP (Online Transaction Processing):</b><br>\n                • <b>Mục tiêu:</b> Xử lý hàng nghìn đến hàng triệu giao dịch tác nghiệp hàng ngày (thêm đơn hàng, thanh toán, chuyển khoản, đặt chỗ).<br>\n                • <b>Đặc điểm truy vấn:</b> Rất nhiều thao tác ghi/đọc nhanh (CRUD) tác động lên một vài dòng dữ liệu cụ thể (Row-oriented).<br>\n                • <b>Thời gian phản hồi:</b> Tính bằng mili-giây (&lt; 10ms).\n            </div>\n            <div class=\"card-mini\">\n                <b style=\"color:#1c52b8\">Hệ thống OLAP (Online Analytical Processing):</b><br>\n                • <b>Mục tiêu:</b> Khai phá dữ liệu lịch sử để tìm quy luật kinh doanh, dự báo doanh thu và lập báo cáo quản trị (BI / Data Warehousing).<br>\n                • <b>Đặc điểm truy vấn:</b> Đọc quét hàng triệu đến hàng trăm triệu dòng bản ghi và thực thi các phép tính tổng hợp phức tạp (SUM, AVG, COUNT, GROUP BY).<br>\n                • <b>Thời gian phản hồi:</b> Tính bằng vài giây đến vài phút.\n            </div>\n        </div>\n\n        <h4>2.2. Bảng so sánh toàn diện: OLTP vs OLAP</h4>\n        <table class=\"compare-table\">\n            <thead>\n                <tr>\n                    <th>Tiêu chuẩn so sánh</th>\n                    <th>Hệ thống OLTP</th>\n                    <th>Hệ thống OLAP</th>\n                </tr>\n            </thead>\n            <tbody>\n                <tr>\n                    <td><b>Người dùng chính</b></td>\n                    <td>Khách hàng cuối, nhân viên bán hàng, giao dịch viên</td>\n                    <td>Ban giám đốc, chuyên viên phân tích dữ liệu (Data Analysts)</td>\n                </tr>\n                <tr>\n                    <td><b>Bản chất thao tác</b></td>\n                    <td>Đọc và Ghi liên tục (INSERT, UPDATE, DELETE)</td>\n                    <td>Chủ yếu là Đọc quy mô lớn (Heavy SELECT/Aggregations)</td>\n                </tr>\n                <tr>\n                    <td><b>Thiết kế lược đồ</b></td>\n                    <td>Chuẩn hóa cao (3NF) để tránh trùng lặp dữ liệu</td>\n                    <td>Phi chuẩn hóa (Star Schema, Snowflake Schema)</td>\n                </tr>\n                <tr>\n                    <td><b>Phạm vi dữ liệu</b></td>\n                    <td>Dữ liệu hiện hành, tức thời (Current Snapshot)</td>\n                    <td>Dữ liệu lịch sử tích lũy qua nhiều năm từ nhiều nguồn (ETL)</td>\n                </tr>\n                <tr>\n                    <td><b>Tổ chức lưu trữ</b></td>\n                    <td>Lưu trữ theo dòng (Row-oriented storage)</td>\n                    <td>Lưu trữ theo cột (Columnar storage: Parquet, ClickHouse)</td>\n                </tr>\n                <tr>\n                    <td><b>Công nghệ tiêu biểu</b></td>\n                    <td>MySQL InnoDB, PostgreSQL, SQL Server, Oracle</td>\n                    <td>Snowflake, Google BigQuery, ClickHouse, Amazon Redshift</td>\n                </tr>\n            </tbody>\n        </table>\n\n        <div class=\"codebox\">\n            <div class=\"codebox-title\">\n                <span>So sánh trực quan: Câu lệnh truy vấn OLTP vs Câu lệnh phân tích OLAP</span>\n                <span>Workload Query Comparison</span>\n            </div>\n            <pre class=\"codebox-code\"><code><span class=\"cm\">-- [TRUY VẤN OLTP]: Lấy thông tin 1 đơn hàng cụ thể (Thời gian thực thi: 1.2 ms)</span>\n<span class=\"kw\">SELECT</span> ma_don, ngay_tao, tong_tien, trang_thai \n<span class=\"kw\">FROM</span> <span class=\"tbl\">don_hang</span> \n<span class=\"kw\">WHERE</span> ma_don = 104921;\n\n<span class=\"cm\">-- [TRUY VẤN OLAP]: Quét 80 triệu dòng tính tốc độ tăng trưởng doanh thu theo nhóm hàng trong 3 năm</span>\n<span class=\"kw\">SELECT</span> \n    t.nam, \n    t.quy, \n    sp.nganh_hang, \n    <span class=\"fn\">SUM</span>(f.doanh_so) <span class=\"kw\">AS</span> tong_doanh_so,\n    <span class=\"fn\">AVG</span>(f.ty_suat_loi_nhuan) <span class=\"kw\">AS</span> loi_nhuan_tb\n<span class=\"kw\">FROM</span> <span class=\"tbl\">fact_ban_hang</span> f\n<span class=\"kw\">JOIN</span> <span class=\"tbl\">dim_thoi_gian</span> t <span class=\"kw\">ON</span> f.time_id = t.time_id\n<span class=\"kw\">JOIN</span> <span class=\"tbl\">dim_san_pham</span> sp <span class=\"kw\">ON</span> f.san_pham_id = sp.san_pham_id\n<span class=\"kw\">GROUP BY</span> t.nam, t.quy, sp.nganh_hang\n<span class=\"kw\">ORDER BY</span> t.nam <span class=\"kw\">DESC</span>, tong_doanh_so <span class=\"kw\">DESC</span>;</code></pre>\n        </div>\n\n        <div class=\"callout warn\">\n            <div class=\"callout-icon\">⚠️</div>\n            <div>\n                <b>Cảnh báo tai nạn kinh điển:</b> Nếu bạn cho phép bộ phận phân tích chạy câu lệnh OLAP quét hàng trăm triệu bản ghi trực tiếp trên máy chủ OLTP của website bán hàng, câu lệnh đó sẽ chiếm dụng toàn bộ CPU và khóa bảng dữ liệu, khiến khách hàng không thể ấn nút \"Mua hàng\" và làm sập website!\n            </div>\n        </div>\n        ", "questions": [{"qid": "q2_1", "text": "Câu 2.1: Nhận định nào sau đây mô tả chuẩn xác nhất sự khác biệt về khối lượng công việc (Workload) giữa OLTP và OLAP?", "options": ["OLTP phục vụ các giao dịch nghiệp vụ thường nhật đọc/ghi nhanh trên vài dòng; OLAP phục vụ các câu truy vấn phân tích quét khối lượng lớn dữ liệu lịch sử.", "OLTP là phần mềm miễn phí, còn OLAP là phần mềm phải trả phí bản quyền.", "OLTP chỉ dùng cho ngôn ngữ Python, còn OLAP chỉ dùng cho Java.", "OLTP và OLAP là hai phiên bản nối tiếp nhau của cùng một phần mềm MySQL."], "correct": 0, "explanation": "Chính xác! OLTP tối ưu cho giao dịch ngắn, nhanh theo thời gian thực; OLAP tối ưu cho quét khối lượng lớn dữ liệu để tổng hợp phân tích báo cáo."}, {"qid": "q2_2", "text": "Câu 2.2: Tại sao các hệ quản trị CSDL chuyên biệt cho OLAP (như ClickHouse, Snowflake, BigQuery) lại ưu tiên lưu trữ dữ liệu theo cột (Columnar Storage) thay vì lưu trữ theo dòng (Row-oriented) như MySQL thông thường?", "options": ["Vì lưu theo cột giúp màn hình máy tính hiển thị đẹp hơn.", "Vì các câu truy vấn phân tích thường chỉ cần tính toán trên một số cột nhất định (như Giá bán, Số lượng), lưu theo cột giúp ổ đĩa chỉ cần đọc đúng các cột đó mà không phải quét toàn bộ các cột khác.", "Vì lưu theo cột làm dung lượng CSDL tăng lên gấp 10 lần.", "Vì hệ điều hành Windows không hỗ trợ lưu theo dòng."], "correct": 1, "explanation": "Chính xác! Columnar Storage cho phép đọc chính xác các cột cần tính toán tổng hợp (I/O cực thấp) và đạt tỷ lệ nén dữ liệu cực kỳ cao."}]}, {"id": "stage-3", "num": 3, "title": "Chặng 3: Định lý CAP & Đánh đổi ACID vs BASE trong Hệ thống Phân tán", "takeaway": "Định lý CAP trong hệ thống phân tán: Đánh đổi bắt buộc giữa CP vs AP khi mạng phân vùng; So sánh mô hình ACID vs BASE.", "summary": "\n        <h4>3.1. Định lý CAP (Brewer's Theorem)</h4>\n        <p>Được giáo sư Eric Brewer đề xuất năm 2000, <b>Định lý CAP</b> khẳng định một chân lý toán học trong điện toán phân tán: <i>Trong một hệ thống cơ sở dữ liệu phân tán kết nối qua mạng, bạn chỉ có thể thỏa mãn tối đa 2 trong 3 thuộc tính sau cùng một lúc</i>:</p>\n\n        <ul>\n            <li><b>1. C (Consistency - Tính nhất quán tuyệt đối):</b> Mọi nút máy chủ trong cụm đều thấy cùng một dữ liệu mới nhất tại cùng một thời điểm. Một lệnh đọc gửi tới bất kỳ node nào cũng nhận được giá trị ghi thành công gần nhất.</li>\n            <li><b>2. A (Availability - Tính sẵn sàng):</b> Mọi yêu cầu gửi tới các nút máy chủ không bị lỗi đều phải nhận được phản hồi thành công (không bị trả về lỗi hoặc timeout chờ đợi).</li>\n            <li><b>3. P (Partition Tolerance - Khả năng chịu sự cố phân vùng mạng):</b> Hệ thống vẫn tiếp tục duy trì hoạt động ngay cả khi đường dây mạng kết nối giữa các cụm máy chủ bị đứt đoạn, mất gói tin hoặc chậm trễ.</li>\n        </ul>\n\n        <h4>3.2. Sự lựa chọn bắt buộc: CP hay AP?</h4>\n        <p>Trong thế giới thực, sự cố mạng (Partitioning - P) là điều <b>chắc chắn sẽ xảy ra</b> (đứt cáp quang biển, switch mạng bị cháy). Do đó, P là thuộc tính bắt buộc phải có. Các kiến trúc sư bắt buộc phải lựa chọn giữa 2 con đường:</p>\n\n        <div class=\"grid-2\">\n            <div class=\"card-mini\">\n                <b style=\"color:#c02b2b\">Lựa chọn CP (Consistency + Partition Tolerance):</b><br>\n                • <i>Chiến lược:</i> Khi mạng giữa các node bị đứt đoạn, hệ thống <b>từ chối nhận lệnh ghi</b> hoặc khóa tài khoản để bảo vệ dữ liệu không bị sai lệch giữa hai bờ phân vùng.<br>\n                • <i>Đánh đổi:</i> Hy sinh Availability (hệ thống tạm thời báo bận để bảo toàn tiền bạc khách hàng).<br>\n                • <i>Đại diện:</i> Google Cloud Spanner, MongoDB (với majority write), HBase.\n            </div>\n            <div class=\"card-mini\">\n                <b style=\"color:#0f845a\">Lựa chọn AP (Availability + Partition Tolerance):</b><br>\n                • <i>Chiến lược:</i> Khi mạng đứt, mọi node vẫn tiếp tục nhận lệnh ghi từ người dùng cục bộ. Khi mạng thông trở lại, hệ thống sẽ tự động đồng bộ gộp dữ liệu sau (Reconciliation).<br>\n                • <i>Đánh đổi:</i> Hy sinh Consistency tức thời (chấp nhận người dùng ở hai nơi thấy hai phiên bản tạm thời khác nhau).<br>\n                • <i>Đại diện:</i> Apache Cassandra, Amazon DynamoDB, Couchbase.\n            </div>\n        </div>\n\n        <h4>3.3. So sánh triết lý: ACID vs BASE</h4>\n        <table class=\"compare-table\">\n            <thead>\n                <tr>\n                    <th>Tiêu chí</th>\n                    <th>Mô hình ACID (RDBMS kinh điển)</th>\n                    <th>Mô hình BASE (NoSQL phân tán)</th>\n                </tr>\n            </thead>\n            <tbody>\n                <tr>\n                    <td><b>Triết lý cốt lõi</b></td>\n                    <td>Nhất quán tức thời, bi quan, không chấp nhận sai số</td>\n                    <td>Sẵn sàng cao, lạc quan, chấp nhận trễ đồng bộ</td>\n                </tr>\n                <tr>\n                    <td><b>Viết tắt của</b></td>\n                    <td><b>A</b>tomicity, <b>C</b>onsistency, <b>I</b>solation, <b>D</b>urability</td>\n                    <td><b>B</b>asically <b>A</b>vailable, <b>S</b>oft state, <b>E</b>ventual consistency</td>\n                </tr>\n                <tr>\n                    <td><b>Thời điểm nhất quán</b></td>\n                    <td>Ngay lập tức sau câu lệnh <code>COMMIT</code></td>\n                    <td>Nhất quán cuối cùng (Eventual Consistency sau vài giây)</td>\n                </tr>\n                <tr>\n                    <td><b>Ứng dụng phù hợp</b></td>\n                    <td>Ngân hàng, tài chính, thanh toán, kho hàng chính xác</td>\n                    <td>Mạng xã hội, tin nhắn chat, giỏ hàng tạm, telemetry</td>\n                </tr>\n            </tbody>\n        </table>\n        ", "questions": [{"qid": "q3_1", "text": "Câu 3.1: Theo Định lý CAP, tại sao một hệ thống CSDL phân tán qua mạng Internet trong thế giới thực KHÔNG THỂ đồng thời đạt được cả 3 thuộc tính Consistency, Availability và Partition Tolerance?", "options": ["Vì chi phí mua máy chủ phân tán quá đắt đỏ.", "Vì sự cố mạng phân vùng (Network Partition) là không thể tránh khỏi trong thực tế; khi mạng bị đứt, hệ thống buộc phải chọn giữa việc dừng phục vụ để giữ nhất quán (CP) hoặc tiếp tục phục vụ nhưng chấp nhận dữ liệu chưa đồng bộ (AP).", "Vì ngôn ngữ SQL không cho phép viết quá 3 mệnh đề trong một câu lệnh.", "Vì định lý CAP chỉ áp dụng cho máy tính lượng tử."], "correct": 1, "explanation": "Chính xác! Khi phân vùng mạng xảy ra, hệ thống bắt buộc phải đánh đổi giữa việc từ chối phản hồi để giữ dữ liệu đúng (CP) hoặc tiếp tục trả lời nhưng dữ liệu bị lệch (AP)."}, {"qid": "q3_2", "text": "Câu 3.2: Khái niệm 'Eventual Consistency' (Nhất quán cuối cùng) trong mô hình BASE của các hệ thống NoSQL phân tán được hiểu như thế nào?", "options": ["Dữ liệu sẽ không bao giờ được đồng bộ và sẽ bị mất hoàn toàn.", "Hệ thống không cam kết dữ liệu trên mọi nút giống nhau ngay lập tức, nhưng đảm bảo sau một khoảng thời gian nhất định (nếu không có cập nhật mới), tất cả các nút sẽ đồng nhất trạng thái.", "Dữ liệu được mã hóa thành chuỗi ngẫu nhiên không thể đọc được.", "Người dùng chỉ được phép đọc dữ liệu vào ngày cuối cùng của tháng."], "correct": 1, "explanation": "Chính xác! Eventual consistency chấp nhận độ trễ đồng bộ nhất định, nhưng cam kết cuối cùng mọi nút phân tán sẽ hội tụ về cùng một phiên bản dữ liệu."}]}, {"id": "stage-4", "num": 4, "title": "Chặng 4: Khảo sát các Dòng Database Chuyên biệt (Specialized DBs)", "takeaway": "Khảo sát các dòng Database chuyên biệt: RDBMS, Document (MongoDB), Key-Value (Redis), Graph (Neo4j), Time-Series (InfluxDB).", "summary": "\n        <h4>4.1. Phổ phân loại các Dòng CSDL Hiện đại</h4>\n        <p>Bên cạnh RDBMS truyền thống, làn sóng dữ liệu lớn (Big Data) đã khai sinh ra các họ CSDL chuyên biệt để giải quyết từng bài toán cụ thể:</p>\n\n        <figure class=\"stage-figure\">\n            <img class=\"stage-img\" src=\"images/types-of-databases.webp\" alt=\"Phân loại các dòng CSDL hiện đại\">\n            <figcaption>Hình 4.2: Các dòng cơ sở dữ liệu chuyên biệt: Relational, Document, Key-Value, Graph, Time-Series</figcaption>\n        </figure>\n\n        <div class=\"grid-2\">\n            <div class=\"card-mini\">\n                <b style=\"color:#0f4c81\">1. Document Databases (MongoDB, CouchDB):</b><br>\n                • Lưu trữ dữ liệu dạng tài liệu JSON/BSON linh hoạt, không cần định nghĩa trước schema cố định.<br>\n                • <i>Thích hợp nhất:</i> Danh mục sản phẩm e-commerce (mỗi mặt hàng có thuộc tính riêng: áo có size/màu, điện thoại có RAM/pin), hệ quản trị nội dung (CMS).\n            </div>\n            <div class=\"card-mini\">\n                <b style=\"color:#c02b2b\">2. Key-Value Stores (Redis, Memcached, DynamoDB):</b><br>\n                • Lưu cặp Khóa - Giá trị với tốc độ đọc/ghi siêu tốc trên bộ nhớ RAM (độ trễ dưới 1ms).<br>\n                • <i>Thích hợp nhất:</i> Caching tầng đệm, quản lý phiên đăng nhập người dùng (Session Storage), bộ đếm giới hạn tốc độ (Rate Limiter).\n            </div>\n            <div class=\"card-mini\">\n                <b style=\"color:#0f845a\">3. Graph Databases (Neo4j, Amazon Neptune):</b><br>\n                • Dữ liệu tổ chức thành các Đỉnh (Nodes) và Cạnh quan hệ (Edges) có thuộc tính.<br>\n                • <i>Thích hợp nhất:</i> Mạng xã hội (gợi ý bạn bè), phát hiện đường dây gian lận rửa tiền ngân hàng, công cụ tìm đường đi tối ưu trong logistics.\n            </div>\n            <div class=\"card-mini\">\n                <b style=\"color:#b45309\">4. Time-Series Databases (InfluxDB, TimescaleDB):</b><br>\n                • Tối ưu chuyên biệt cho chuỗi dữ liệu gắn liền với dấu mốc thời gian (Timestamp).<br>\n                • <i>Thích hợp nhất:</i> Thu thập cảm biến IoT công nghiệp, theo dõi số liệu máy chủ (CPU/RAM metrics), bảng giá chứng khoán thời gian thực.\n            </div>\n        </div>\n\n        <h4>4.2. Bảng ma trận so sánh ứng dụng các dòng CSDL</h4>\n        <table class=\"compare-table\">\n            <thead>\n                <tr>\n                    <th>Loại Database</th>\n                    <th>Định dạng dữ liệu</th>\n                    <th>Điểm mạnh nổi bật</th>\n                    <th>Sản phẩm tiêu biểu</th>\n                </tr>\n            </thead>\n            <tbody>\n                <tr>\n                    <td><b>Relational (RDBMS)</b></td>\n                    <td>Bảng 2 chiều (Hàng & Cột)</td>\n                    <td>Quan hệ logic chặt chẽ, ACID toàn vẹn, SQL chuẩn</td>\n                    <td>PostgreSQL, MySQL, Oracle</td>\n                </tr>\n                <tr>\n                    <td><b>Document</b></td>\n                    <td>Tài liệu JSON / BSON</td>\n                    <td>Lược đồ linh hoạt, phát triển phần mềm nhanh</td>\n                    <td>MongoDB, Couchbase</td>\n                </tr>\n                <tr>\n                    <td><b>Key-Value</b></td>\n                    <td>Cặp Khóa - Giá trị</td>\n                    <td>Tốc độ đọc trên RAM cực nhanh, độ trễ cực thấp</td>\n                    <td>Redis, AWS DynamoDB</td>\n                </tr>\n                <tr>\n                    <td><b>Graph</b></td>\n                    <td>Đỉnh (Nodes) & Cạnh (Edges)</td>\n                    <td>Truy vấn quan hệ nhiều tầng cực kỳ hiệu quả</td>\n                    <td>Neo4j, ArangoDB</td>\n                </tr>\n                <tr>\n                    <td><b>Time-Series</b></td>\n                    <td>Mốc thời gian (Timestamped)</td>\n                    <td>Nén dữ liệu thời gian cao, truy vấn khoảng thời gian</td>\n                    <td>InfluxDB, TimescaleDB</td>\n                </tr>\n            </tbody>\n        </table>\n        ", "questions": [{"qid": "q4_1", "text": "Câu 4.1: Một ứng dụng mạng xã hội cần triển khai tính năng: 'Tìm bạn chung của bạn bè' và 'Gợi ý những người bạn có thể quen' qua mạng lưới quan hệ 3-4 tầng. Loại cơ sở dữ liệu nào giải quyết bài toán này với hiệu năng vượt trội nhất?", "options": ["Key-Value Store (Redis).", "Graph Database (như Neo4j).", "Time-Series Database (InfluxDB).", "Hệ thống tệp văn bản CSV."], "correct": 1, "explanation": "Chính xác! Graph Database lưu trữ các mối quan hệ dưới dạng các cạnh liên kết trực tiếp, duyệt qua nhiều bậc quan hệ cực nhanh mà không cần các phép JOIN đắt đỏ."}, {"qid": "q4_2", "text": "Câu 4.2: Một nhà máy thông minh lắp đặt 10.000 cảm biến nhiệt độ và độ ẩm, mỗi cảm biến gửi dữ liệu về máy chủ 5 giây một lần liên tục trong 5 năm. Dòng CSDL nào là sự lựa chọn tối ưu nhất cho khối lượng công việc này?", "options": ["Time-Series Database (như InfluxDB hoặc TimescaleDB).", "Graph Database (như Neo4j).", "Document Database chỉ chạy trên điện thoại.", "Một tệp Microsoft Word duy nhất."], "correct": 0, "explanation": "Chính xác! Time-Series Database tối ưu cho các luồng ghi liên tục kèm mốc thời gian, nén dữ liệu dung lượng cao và truy vấn theo khoảng thời gian cực nhanh."}]}, {"id": "stage-5", "num": 5, "title": "Chặng 5: Kiến trúc Đa CSDL (Polyglot Persistence) & Tổng kết", "takeaway": "Chiến lược Đa CSDL (Polyglot Persistence): Kết hợp các công nghệ chuyên biệt để giải quyết tối ưu từng bài toán nghiệp vụ.", "summary": "\n        <h4>5.1. Khái niệm Polyglot Persistence</h4>\n        <p>Trong thực tế phát triển phần mềm hiện đại của các tập đoàn lớn (như Shopee, Grab, Netflix, Amazon), <b>không có một hệ CSDL duy nhất nào có thể đáp ứng hoàn hảo mọi nhu cầu</b>. Khái niệm <b>Polyglot Persistence (Đa CSDL chuyên biệt)</b> ra đời:</p>\n        <p style=\"font-style:italic;color:#1e3a6e\">\"Sử dụng đúng loại cơ sở dữ liệu cho đúng tác vụ nghiệp vụ mà nó làm tốt nhất trong cùng một hệ thống tổng thể.\"</p>\n\n        <div class=\"codebox\">\n            <div class=\"codebox-title\">\n                <span>Case Study: Kiến trúc Polyglot Persistence trong nền tảng Thương mại điện tử</span>\n                <span>Production Architecture</span>\n            </div>\n            <pre class=\"codebox-code\"><code><span class=\"cm\">┌────────────────────────────────────────────────────────────────────────┐</span>\n<span class=\"cm\">│                HỆ SINH THÁI ỨNG DỤNG E-COMMERCE HIỆN ĐẠI               │</span>\n<span class=\"cm\">└────────────────────────────────────────────────────────────────────────┘</span>\n  │\n  ├── <b>[1. PostgreSQL / MySQL]</b>: Quản lý Tài khoản người dùng, Đơn hàng, Thanh toán tiền (ACID tuyệt đối)\n  │\n  ├── <b>[2. Redis (Key-Value RAM)]</b>: Lưu Session đăng nhập, Giỏ hàng mua sắm tạm thời, Token xác thực JWT\n  │\n  ├── <b>[3. MongoDB (Document Store)]</b>: Lưu Danh mục hàng triệu sản phẩm với các thuộc tính linh hoạt\n  │\n  ├── <b>[4. Elasticsearch / OpenSearch]</b>: Công cụ tìm kiếm sản phẩm toàn văn thông minh (Fuzzy Search, Auto-complete)\n  │\n  ├── <b>[5. Neo4j (Graph DB)]</b>: Động cơ phát hiện gian lận hoàn tiền và gợi ý sản phẩm mua kèm\n  │\n  └── <b>[6. ClickHouse / BigQuery (OLAP)]</b>: Kho dữ liệu phân tích doanh thu và xu hướng thị trường cho Ban giám đốc</code></pre>\n        </div>\n\n        <div class=\"callout tip\">\n            <div class=\"callout-icon\">🎯</div>\n            <div>\n                <b>Chúc mừng bạn đã hoàn thành trọn vẹn cả 4 bài học Nhập môn CSDL!</b> Bạn đã trang bị nền tảng kiến thức vững chắc từ khái niệm CSDL, kiến trúc hệ thống, kiến trúc 3 mức ANSI/SPARC đến tư duy chiến lược lựa chọn công nghệ CSDL. Hãy làm câu hỏi cuối cùng và xuất chứng nhận PNG!\n            </div>\n        </div>\n        ", "questions": [{"qid": "q5_1", "text": "Câu 5.1: Thuật ngữ 'Polyglot Persistence' trong thiết kế hệ thống phần mềm hiện đại thể hiện triết lý kỹ thuật nào sau đây?", "options": ["Bắt buộc tất cả các bảng dữ liệu trong toàn công ty phải viết bằng tiếng Pháp.", "Kết hợp sử dụng nhiều loại CSDL chuyên biệt khác nhau (RDBMS, Cache, Document, Graph, Search engine) trong cùng một hệ sinh thái để mỗi công nghệ giải quyết bài toán mà nó làm tốt nhất.", "Chỉ sử dụng duy nhất một loại CSDL MySQL từ đầu đến cuối cho mọi tác vụ.", "Xóa bỏ hoàn toàn cơ sở dữ liệu và chỉ lưu dữ liệu trong bộ nhớ RAM tạm thời."], "correct": 1, "explanation": "Chính xác! Polyglot Persistence là sự kết hợp linh hoạt các công nghệ CSDL chuyên biệt để đạt hiệu năng tối ưu trên từng phân hệ nghiệp vụ."}, {"qid": "q5_2", "text": "Câu 5.2: Trong kiến trúc Polyglot của một ứng dụng thương mại điện tử, công nghệ CSDL nào thường được chọn để đảm nhận chức năng 'Tìm kiếm sản phẩm toàn văn gõ sai chính tả vẫn tìm ra' (Full-text / Fuzzy search)?", "options": ["Elasticsearch / OpenSearch.", "SQLite phiên bản 1-Tier.", "MS Access chạy offline trên máy để bàn.", "Chỉ mục B-Tree cơ bản của bảng tạm thời."], "correct": 0, "explanation": "Chính xác! Elasticsearch/OpenSearch là các công cụ tìm kiếm và phân tích phân tán chuyên dụng dựa trên Apache Lucene, tối ưu cho tìm kiếm toàn văn và mờ (fuzzy search)."}]}];
-const STORAGE_KEY = 'dbms_intro_l4_v2';
-const LESSON_TITLE = 'Bài 4: Tiêu chí Lựa chọn Hệ quản trị CSDL phù hợp';
-const LESSON_CODE = '04-choosing-the-right-dbms';
-const TOTAL_QUESTIONS = 10;
-
-let state = {
-  studentId: '',
-  studentName: '',
-  unlockedUntil: 1, // stage number unlocked (1 to STAGES.length)
-  completedStages: [], // list of completed stage numbers
-  answers: {}, // { qid: selectedOptionIndex }
-  scores: {} // { qid: isCorrectBoolean }
-};
-
-function loadState() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      state = Object.assign(state, parsed);
-    }
-  } catch (e) { console.warn('Could not load localStorage', e); }
-  const idEl = document.getElementById('studentId');
-  const nameEl = document.getElementById('studentName');
-  if (idEl) idEl.value = state.studentId || '';
-  if (nameEl) nameEl.value = state.studentName || '';
-}
-
-function saveState() {
-  try {
-    state.studentId = (document.getElementById('studentId')?.value || '').trim();
-    state.studentName = (document.getElementById('studentName')?.value || '').trim();
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch (e) {}
-}
-
-function calculateTotalScore() {
-  let correct = 0;
-  for (const s of STAGES) {
-    for (const q of (s.questions || [])) {
-      if (state.scores[q.qid] === true) correct++;
-    }
-  }
-  return correct;
-}
-
-function updateScorecard() {
-  const completedCount = state.completedStages.length;
-  const totalStages = STAGES.length;
-  const correctScore = calculateTotalScore();
-
-  document.getElementById('stageStat').textContent = `Chặng: ${completedCount} / ${totalStages}`;
-  document.getElementById('stageStat').className = 'stat-pill' + (completedCount === totalStages ? ' success' : '');
-  
-  const pct = Math.round((completedCount / totalStages) * 100);
-  const scorePct = TOTAL_QUESTIONS > 0 ? Math.round((correctScore / TOTAL_QUESTIONS) * 100) : 0;
-  document.getElementById('scoreStat').textContent = `Điểm: ${correctScore} / ${TOTAL_QUESTIONS} (${scorePct}%)`;
-  document.getElementById('progressBar').style.width = pct + '%';
-
-  // Toggle congrats card
-  const congrats = document.getElementById('congratsCard');
-  if (congrats) {
-    if (completedCount === totalStages && totalStages > 0) congrats.classList.add('show');
-    else congrats.classList.remove('show');
-  }
-
-  // Update stage nav pills
-  renderStageNav();
-}
-
-function renderStageNav() {
-  const nav = document.getElementById('stageNav');
-  nav.innerHTML = '';
-  STAGES.forEach((s) => {
-    const pill = document.createElement('div');
-    const isCompleted = state.completedStages.includes(s.num);
-    const isUnlocked = s.num <= state.unlockedUntil;
-    const isActive = s.num === state.unlockedUntil && !isCompleted;
-
-    let cls = 'nav-pill';
-    if (isCompleted) cls += ' completed';
-    else if (isActive) cls += ' active';
-    else if (!isUnlocked) cls += ' locked';
-
-    pill.className = cls;
-    pill.textContent = `${isCompleted ? '✓ ' : (isUnlocked ? '● ' : '🔒 ')}Chặng ${s.num}`;
-    
-    if (isUnlocked) {
-      pill.onclick = () => scrollToStage(s.num);
-    }
-    nav.appendChild(pill);
-  });
-}
-
-function renderStages() {
-  const container = document.getElementById('stagesContainer');
-  container.innerHTML = '';
-
-  STAGES.forEach((s) => {
-    const isCompleted = state.completedStages.includes(s.num);
-    const isUnlocked = s.num <= state.unlockedUntil;
-    const isActive = s.num === state.unlockedUntil && !isCompleted;
-
-    const stageEl = document.createElement('section');
-    stageEl.id = `stage-${s.num}`;
-    stageEl.className = `stage ${isCompleted ? 'completed' : (isActive ? 'active' : 'locked')}`;
-
-    // Stage Header
-    let badgeText = 'Đang khóa 🔒';
-    let badgeClass = 'stage-badge locked';
-    if (isCompleted) {
-      badgeText = '✓ Đã hoàn thành';
-      badgeClass = 'stage-badge done';
-    } else if (isUnlocked) {
-      badgeText = '● Đang thực hiện';
-      badgeClass = 'stage-badge in-progress';
-    }
-
-    let questionsHtml = '';
-    (s.questions || []).forEach((q, qIdx) => {
-      let optionsHtml = '';
-      const userAns = state.answers[q.qid];
-      const isAnswered = typeof userAns !== 'undefined';
-      const isCorrect = state.scores[q.qid] === true;
-
-      q.options.forEach((opt, optIdx) => {
-        let optCls = 'option-label';
-        let checked = userAns === optIdx ? 'checked' : '';
-        if (isAnswered) {
-          if (optIdx === q.correct) optCls += ' is-correct';
-          else if (userAns === optIdx) optCls += ' is-wrong';
+window.DBMS_LESSON_CONFIG = {
+  storageKey: 'dbms_intro_l4_v2',
+  oldKeys: ['dbms_intro_l4_v1'],
+  lessonCode: '04-choosing-the-right-dbms',
+  lessonTitle: 'Bài 4: Phân loại và Lựa chọn DBMS phù hợp',
+  mdPath: 'choose-right-dbms.md',
+  stages: [
+    {
+      num: 1,
+      title: 'Chặng 1: Phân tích Workload Trước Khi Lựa chọn Sản phẩm DBMS',
+      mdAnchor: 'sec-workload',
+      mdSectionLabel: 'Mục 2–4 — Phân tích Workload & RPO/RTO',
+      cheatSheet: [
+        '<b>Ba khái niệm tách biệt:</b> <code>Data Model</code> (quan hệ, tài liệu, đồ thị...) &ne; <code>DBMS Engine</code> (MySQL, PostgreSQL, MongoDB...) &ne; <code>Deployment Model</code> (Self-managed vs Cloud Managed).',
+        '<b>Tiếp cận hướng tải (Workload-Driven):</b> Đo lường tỷ lệ Đọc/Ghi, mẫu truy vấn quan trọng nhất, yêu cầu toàn vẹn giao dịch và ngưỡng phục hồi <code>RPO / RTO</code> trước khi chọn công nghệ.',
+        '<b>Nguyên tắc chẩn đoán:</b> Hệ thống truy vấn chậm thường xuất phát từ thiết kế lược đồ, thiếu chỉ mục hoặc trộn lẫn OLTP/OLAP hơn là do bản thân phần mềm DBMS không đủ năng lực.'
+      ],
+      figure: {
+        src: 'images/choose-your-right-database.png',
+        alt: 'Khung tiêu chí lựa chọn cơ sở dữ liệu theo yêu cầu hệ thống',
+        caption: 'Lựa chọn DBMS là một quyết định kiến trúc bắt nguồn từ đặc trưng dữ liệu, tải truy xuất và năng lực vận hành'
+      },
+      questions: [
+        {
+          qid: 'q1_1',
+          text: 'Câu 1.1: Một hệ thống quản lý đơn hàng đang dùng PostgreSQL với bảng Orders chứa 8 triệu dòng gặp hiện tượng trang tra cứu đơn hàng theo số điện thoại phản hồi mất 4,5 giây. Chưa phân tích kế hoạch thực thi truy vấn (EXPLAIN), một thành viên đề xuất hủy bỏ toàn bộ RDBMS để viết lại hệ thống sang NoSQL phân tán. Quy trình kỹ thuật nào hợp lý hơn trước khi ra quyết định thay đổi DBMS?',
+          options: [
+            'Đồng ý thay đổi ngay sang bất kỳ cơ sở dữ liệu mới nào vừa xuất hiện trên các diễn đàn công nghệ.',
+            'Kiểm tra kế hoạch thực thi truy vấn, xác minh cột số điện thoại đã được đánh chỉ mục B+Tree phù hợp hay chưa và đánh giá xem có truy vấn báo cáo nặng nào đang chạy đè lên hệ thống giao dịch hay không.',
+            'Giảm dung lượng RAM của máy chủ cơ sở dữ liệu xuống một nửa để buộc hệ thống chạy nhanh hơn.',
+            'Tắt toàn bộ quy trình sao lưu dự phòng để giải phóng CPU.'
+          ],
+          correct: 1,
+          optionFeedback: [
+            'Chưa chính xác: Thay đổi nền tảng CSDL theo xu hướng mà không đo lường nguyên nhân gốc gây tốn kém chi phí chuyển đổi và rủi ro lỗi dữ liệu rất lớn.',
+            '',
+            'Chưa chính xác: Giảm RAM làm thu hẹp Buffer Pool, khiến hệ thống càng phải đọc đĩa vật lý chậm hơn.',
+            'Chưa chính xác: Hủy sao lưu đặt tổ chức vào rủi ro mất trắng dữ liệu mà không giải quyết được lỗi quét toàn bảng (Full Table Scan).'
+          ],
+          explanation: 'Với quy mô 8 triệu dòng, việc truy vấn mất 4,5 giây hầu hết bắt nguồn từ thiếu chỉ mục phù hợp (gây quét toàn bảng) hoặc tranh chấp tải báo cáo; tối ưu chỉ mục và lược đồ giải quyết dứt điểm với chi phí thấp hơn hàng trăm lần so với thay DBMS.'
+        },
+        {
+          qid: 'q1_2',
+          text: 'Câu 1.2: Hợp đồng mức dịch vụ (SLA) của một nền tảng thanh toán quy định: khi xảy ra sự cố trung tâm dữ liệu, hệ thống không được phép mất bất kỳ giao dịch nào đã xác nhận (RPO = 0) và phải khôi phục hoạt động trong vòng tối đa 60 giây (RTO <= 60s). Yêu cầu này tác động trực tiếp thế nào tới kiến trúc triển khai DBMS?',
+          options: [
+            'Chỉ cần sao lưu thủ công tệp dữ liệu ra băng từ vào mỗi tối Chủ nhật hằng tuần là đủ đáp ứng.',
+            'Bắt buộc thiết kế cơ chế nhân bản đồng bộ (Synchronous Replication) sang nút dự phòng khác vùng sự cố kèm cơ chế chuyển đổi dự phòng tự động (Automated Failover).',
+            'Cho phép lưu tạm toàn bộ giao dịch trên bộ nhớ RAM không ghi nhật ký xuống đĩa.',
+            'Không cần quan tâm đến cơ chế nhật ký giao dịch của DBMS.'
+          ],
+          correct: 1,
+          optionFeedback: [
+            'Chưa chính xác: Sao lưu hằng tuần có RPO lên tới 7 ngày — mất toàn bộ dữ liệu phát sinh từ đầu tuần khi gặp sự cố.',
+            '',
+            'Chưa chính xác: Dữ liệu chỉ nằm trên RAM sẽ mất sạch khi sập nguồn, vi phạm trực tiếp yêu cầu RPO = 0.',
+            'Chưa chính xác: Nhật ký giao dịch (WAL/Redo Log) và cơ chế nhân bản là nền tảng bắt buộc để đạt RPO = 0.'
+          ],
+          explanation: 'Chỉ số RPO = 0 đòi hỏi mọi giao dịch COMMIT phải được ghi bền vững đồng bộ sang ít nhất một bản sao dự phòng; chỉ số RTO <= 60 giây đòi hỏi cơ chế phát hiện lỗi và chuyển hướng kết nối tự động không chờ thao tác thủ công.'
         }
-
-        optionsHtml += `
-          <label class="${optCls}" data-qid="${q.qid}" data-idx="${optIdx}" onclick="selectOption('${q.qid}', ${optIdx}, ${s.num})">
-            <input type="radio" name="radio_${q.qid}" value="${optIdx}" ${checked} ${!isUnlocked ? 'disabled' : ''}>
-            <span>${opt}</span>
-          </label>
-        `;
-      });
-
-      let feedbackCls = 'feedback-box';
-      let feedbackText = '';
-      if (isAnswered) {
-        feedbackCls += ' show ' + (isCorrect ? 'correct' : 'incorrect');
-        feedbackText = (isCorrect ? '✓ ' : '✕ ') + q.explanation;
-      }
-
-      questionsHtml += `
-        <div class="question-item" id="qitem_${q.qid}">
-          <div class="q-text">${q.text}</div>
-          <div class="options-list">${optionsHtml}</div>
-          <div class="${feedbackCls}" id="fb_${q.qid}">${feedbackText}</div>
-        </div>
-      `;
-    });
-
-    stageEl.innerHTML = `
-      <div class="stage-lock-banner">
-        <div class="lock-icon">🔒</div>
-        <h3>Chặng này đang bị khóa</h3>
-        <p>Hãy hoàn thành xuất sắc các câu hỏi Checkpoint của <b>Chặng ${s.num - 1}</b> để mở khóa chặng tiếp theo.</p>
-      </div>
-
-      <div class="stage-content">
-        <div class="stage-head">
-          <h2>${s.title}</h2>
-          <span class="${badgeClass}" id="badge_s_${s.num}">${badgeText}</span>
-        </div>
-
-        <div class="concept-box">
-          ${s.summary}
-        </div>
-
-        <div class="checkpoint-box ${isCompleted ? 'passed' : ''}" id="cp_box_${s.num}">
-          <div class="checkpoint-title">
-            <h3>⚡ Nhiệm vụ Vượt Ải Checkpoint (${(s.questions || []).length} câu hỏi tự chấm)</h3>
-            <span style="font-size:12.5px;color:var(--muted)">Trả lời đúng toàn bộ để mở khóa</span>
-          </div>
-          ${questionsHtml}
-        </div>
-
-        <div class="stage-actions">
-          <button class="btn-primary" id="btn_check_${s.num}" onclick="checkStage(${s.num})" ${!isUnlocked ? 'disabled' : ''}>
-            ${isCompleted ? 'Làm lại bài tập chặng này' : 'Kiểm tra & Mở khóa chặng tiếp ➔'}
-          </button>
-        </div>
-      </div>
-    `;
-
-    container.appendChild(stageEl);
-  });
-}
-
-function selectOption(qid, optIndex, stageNum) {
-  state.answers[qid] = optIndex;
-  saveState();
-
-  const qItem = document.getElementById(`qitem_${qid}`);
-  if (qItem) {
-    qItem.querySelectorAll('.option-label').forEach((el) => {
-      const idx = parseInt(el.getAttribute('data-idx'));
-      if (idx === optIndex) el.classList.add('selected');
-      else el.classList.remove('selected');
-    });
-  }
-}
-
-function checkStage(stageNum) {
-  const stage = STAGES.find(s => s.num === stageNum);
-  if (!stage) return;
-
-  let allAnswered = true;
-  let allCorrect = true;
-
-  (stage.questions || []).forEach(q => {
-    const userAns = state.answers[q.qid];
-    if (typeof userAns === 'undefined') {
-      allAnswered = false;
-      allCorrect = false;
-    } else if (userAns === q.correct) {
-      state.scores[q.qid] = true;
-    } else {
-      state.scores[q.qid] = false;
-      allCorrect = false;
+      ]
+    },
+    {
+      num: 2,
+      title: 'Chặng 2: Đánh đổi Tính Nhất quán (ACID / CAP) và Chiến lược Mở rộng',
+      mdAnchor: 'sec-consistency-scale',
+      mdSectionLabel: 'Mục 5–6 — Tính nhất quán, Độ trễ & Mở rộng',
+      cheatSheet: [
+        '<b>Định lý CAP khi xảy ra phân vùng mạng (Network Partition — P):</b> Hệ thống phân tán buộc phải cân nhắc đánh đổi giữa <b>Consistency (C — trả về dữ liệu mới nhất hoặc từ chối ghi sai lệch)</b> và <b>Availability (A — vẫn chấp nhận phản hồi nhưng có thể tạm thời chưa đồng bộ)</b>.',
+        '<b>Mở rộng dọc (Vertical Scaling / Scale-up):</b> Nâng cấp CPU, RAM, NVMe trên một nút — giữ nguyên đơn giản giao dịch ACID, không phát sinh giao dịch phân tán.',
+        '<b>Mở rộng ngang (Horizontal Scaling / Scale-out):</b> Phân mảnh dữ liệu (<i>Sharding</i>) qua nhiều nút khi vượt trần phần cứng đơn lẻ, đổi lại tăng mạnh độ phức tạp nối bảng liên phân mảnh và đồng bộ giao dịch.'
+      ],
+      questions: [
+        {
+          qid: 'q2_1',
+          text: 'Câu 2.1: Trên cùng một siêu ứng dụng, đội ngũ kiến trúc cần thiết kế hai tính năng: (1) Trừ số dư ví điện tử khi người dùng thanh toán hóa đơn; và (2) Hiển thị bộ đếm tổng số lượt thích (likes) trên bài đăng tin tức cộng đồng. Chiến lược lựa chọn mức độ nhất quán nào phù hợp nhất về mặt kỹ thuật và hiệu năng?',
+          options: [
+            'Áp dụng Eventual Consistency (nhất quán cuối cùng) cho số dư ví điện tử, và Strong Consistency khóa toàn cục cho bộ đếm lượt thích.',
+            'Áp dụng Strong Consistency với giao dịch ACID nghiêm ngặt cho số dư ví điện tử để ngăn chi tiêu vượt số dư; và chấp nhận Eventual Consistency cho bộ đếm lượt thích để tối ưu thông lượng và độ trễ thấp.',
+            'Bỏ qua hoàn toàn kiểm soát tính nhất quán ở cả hai tính năng để đạt tốc độ cao nhất.',
+            'Khóa toàn bộ bảng bài viết trong 10 giây mỗi khi có một người bấm thích.'
+          ],
+          correct: 1,
+          optionFeedback: [
+            'Chưa chính xác: Áp dụng Eventual Consistency cho số dư ví điện tử sẽ cho phép người dùng lợi dụng độ trễ đồng bộ để chi tiêu cùng một số tiền hai lần (Double-spending).',
+            '',
+            'Chưa chính xác: Bỏ kiểm soát nhất quán ở ví điện tử gây thất thoát tài chính nghiêm trọng.',
+            'Chưa chính xác: Khóa toàn bảng cho bộ đếm lượt thích sẽ làm tê liệt hoàn toàn khả năng tương tác của hàng triệu người dùng.'
+          ],
+          explanation: 'Mức độ nhất quán phải gắn với rủi ro nghiệp vụ: dữ liệu tiền tệ không dung thứ sai lệch tạm thời (bắt buộc Strong Consistency / ACID), trong khi số lượt thích hiển thị trễ 1–2 giây không gây thiệt hại nghiệp vụ nên ưu tiên Availability và tốc độ.'
+        },
+        {
+          qid: 'q2_2',
+          text: 'Câu 2.2: Cơ sở dữ liệu MySQL của một doanh nghiệp phần mềm B2B hiện có dung lượng 180 GB, chạy trên máy chủ 4 vCPU / 16 GB RAM và bắt đầu đạt ngưỡng 85% RAM vào giờ hành chính. Phương án mở rộng nào nên được ưu tiên thực hiện đầu tiên để đạt hiệu quả chi phí và độ an toàn vận hành cao nhất?',
+          options: [
+            'Lập tức phân mảnh ngang (Sharding) toàn bộ 90 bảng ra 16 máy chủ vật lý khác nhau và viết lại toàn bộ tầng truy vấn liên phân mảnh.',
+            'Tối ưu hóa truy vấn/chỉ mục kết hợp Mở rộng dọc (Scale-up lên cấu hình 16 vCPU / 64–128 GB RAM) và tách bản sao đọc (Read Replica) nếu cần — giữ nguyên toàn vẹn giao dịch ACID đơn giản.',
+            'Chuyển toàn bộ bảng kế toán sang lưu trữ tệp văn bản không cấu trúc.',
+            'Xóa bớt các khóa ngoại và khóa chính để giảm mức tiêu thụ RAM.'
+          ],
+          correct: 1,
+          optionFeedback: [
+            'Chưa chính xác: Phân mảnh ngang (Sharding) ở quy mô chỉ 180 GB là thiết kế quá mức (premature sharding), làm mất khả năng JOIN/ACID đơn giản và tăng chi phí bảo trì gấp nhiều lần.',
+            '',
+            'Chưa chính xác: Tệp văn bản làm mất hoàn toàn khả năng truy vấn, chỉ mục và toàn vẹn dữ liệu.',
+            'Chưa chính xác: Xóa khóa chính/khóa ngoại phá hủy tính toàn vẹn dữ liệu và thực chất còn làm các phép tìm kiếm không có khóa chính chậm hơn.'
+          ],
+          explanation: 'Máy chủ hiện đại dễ dàng quản lý hàng Terabyte dữ liệu trong một cụm Primary + Read Replicas; tối ưu chỉ mục kết hợp Scale-up giữ kiến trúc đơn giản, tin cậy trước khi thực sự chạm ngưỡng bắt buộc phải Sharding.'
+        }
+      ]
+    },
+    {
+      num: 3,
+      title: 'Chặng 3: Đối chiếu Hệ Quản trị Quan hệ (RDBMS) và Các Hệ Chuyên biệt',
+      mdAnchor: 'sec-specialized',
+      mdSectionLabel: 'Phần A & B — RDBMS, Document & Specialized Stores',
+      cheatSheet: [
+        '<b>RDBMS (MySQL, PostgreSQL):</b> Lựa chọn nền tảng mặc định cho dữ liệu nghiệp vụ có quan hệ rõ, ràng buộc khóa và giao dịch ACID (hỗ trợ cả cột <code>JSON</code> khi cần mở rộng linh hoạt vừa phải).',
+        '<b>Document (MongoDB) &amp; Key-Value (Redis):</b> Document tối ưu cho tổ hợp thực thể lồng nhau đọc/ghi trọn gói; Key-Value tối ưu cho bộ nhớ đệm và tra cứu khóa đơn độ trễ dưới mili-giây.',
+        '<b>Time-Series, Columnar OLAP &amp; Graph:</b> Time-Series chuyên trị chuỗi đo cảm biến/metrics theo thời gian; Columnar chuyên quét tổng hợp kho dữ liệu lớn; Graph chuyên duyệt mạng lưới liên kết nhiều bậc.'
+      ],
+      figure: {
+        src: 'images/types-of-databases.png',
+        alt: 'Phân loại các nhóm hệ quản trị cơ sở dữ liệu phổ biến',
+        caption: 'Bản đồ các họ hệ quản trị cơ sở dữ liệu tương ứng với cấu trúc dữ liệu và mẫu truy vấn đặc thù'
+      },
+      widgetId: 'dbms-advisor-sim',
+      questions: [
+        {
+          qid: 'q3_1',
+          text: 'Câu 3.1: Một ngân hàng thương mại xây dựng phân hệ chống gian lận tài chính chuyên truy vết các đường đi chuyển tiền vòng tròn qua 5 đến 9 tài khoản trung gian, các thiết bị dùng chung địa chỉ IP và số điện thoại liên kết chéo để phát hiện mạng lưới rửa tiền trong thời gian thực. Mô hình cơ sở dữ liệu chuyên biệt nào phù hợp nhất cho riêng tác vụ truy vết liên kết đa chặng này?',
+          options: [
+            'Graph Database (Cơ sở dữ liệu Đồ thị biểu diễn tài khoản/thiết bị là đỉnh và giao dịch/liên kết là cạnh).',
+            'Hệ thống tệp phẳng CSV xuất ra đĩa mỗi cuối tháng.',
+            'Key-Value Store chỉ cho phép tra cứu một khóa đơn lẻ không có liên kết.',
+            'Cơ sở dữ liệu nhúng 1 tầng đặt rời rạc trên điện thoại của từng khách hàng.'
+          ],
+          correct: 0,
+          optionFeedback: [
+            '',
+            'Chưa chính xác: Tệp CSV phẳng không thể thực hiện truy vấn duyệt đường đi nhiều bậc trong thời gian thực.',
+            'Chưa chính xác: Key-Value Store không lưu cấu trúc cạnh liên kết để duyệt đồ thị đa chặng.',
+            'Chưa chính xác: Dữ liệu cô lập trên điện thoại từng cá nhân không thể phân tích được mạng lưới giao dịch liên tài khoản toàn hệ thống.'
+          ],
+          explanation: 'Truy vấn tìm đường đi vòng tròn hoặc cụm liên kết độ sâu biến thiên (5–9 bậc) trên RDBMS đòi hỏi nhiều phép tự nối (self-joins) đệ quy tốn kém, trong khi Graph Database được thiết kế tối ưu để duyệt lân cận theo con trỏ cạnh.'
+        },
+        {
+          qid: 'q3_2',
+          text: 'Câu 3.2: Nhà máy điện mặt trời thu thập thông số điện áp, dòng điện và nhiệt độ từ 40.000 tấm pin định kỳ mỗi giây (hơn 3,4 tỷ điểm dữ liệu mới mỗi ngày, chỉ ghi nối tiếp theo mốc thời gian, truy vấn chủ yếu lấy trung bình/cực đại theo khung 5 phút và tự động nén hoặc xóa dữ liệu chi tiết sau 90 ngày). Hệ lưu trữ nào tối ưu nhất cho luồng dữ liệu đo đạc này?',
+          options: [
+            'Time-Series Database (Cơ sở dữ liệu Chuỗi thời gian có phân vùng theo thời gian, nén cột số đo và chính sách lưu giữ tự động).',
+            'Lưu mỗi giây thành một tệp tài liệu Word riêng biệt trên máy chủ.',
+            'Dùng Graph Database tạo đỉnh mới cho từng phép đo nhiệt độ mỗi giây.',
+            'Chỉ lưu dữ liệu trong bộ nhớ phiên trình duyệt của kỹ sư trực ca.'
+          ],
+          correct: 0,
+          optionFeedback: [
+            '',
+            'Chưa chính xác: Tạo hàng tỷ tệp tài liệu mỗi ngày làm sập hoàn toàn hệ thống tệp của hệ điều hành.',
+            'Chưa chính xác: Dữ liệu cảm biến tuần tự theo thời gian không phải bài toán duyệt mạng lưới đỉnh–cạnh, dùng Graph DB sẽ gây phình bộ nhớ không cần thiết.',
+            'Chưa chính xác: Bộ nhớ trình duyệt không thể lưu trữ hàng tỷ bản ghi telemetry của nhà máy.'
+          ],
+          explanation: 'Time-Series Database tối ưu hóa chuyên biệt cho tải ghi nối tiếp (append-only) tốc độ cực cao gắn nhãn thời gian, hỗ trợ hàm tổng hợp cửa sổ thời gian (time-bucket aggregation), nén dữ liệu cao và tự động hết hạn dữ liệu cũ (retention policy).'
+        }
+      ]
+    },
+    {
+      num: 4,
+      title: 'Chặng 4: Mô hình Vận hành (Managed vs Self-Managed) & Polyglot Persistence',
+      mdAnchor: 'sec-polyglot',
+      mdSectionLabel: 'Phần C — Managed DB & Polyglot Persistence',
+      cheatSheet: [
+        '<b>Cloud Managed DBMS vs Self-Managed:</b> Dịch vụ Managed giảm gánh nặng vận hành hạ tầng/bản vá/failover cho đội ngũ tinh gọn; Self-Managed phù hợp khi có yêu cầu kiểm soát phần cứng sâu, quy định lưu trú dữ liệu nội bộ (On-Premise) và đội ngũ DBA chuyên trách.',
+        '<b>Polyglot Persistence có kỷ luật:</b> Phối hợp RDBMS (nguồn chân lý giao dịch) với các tầng bổ trợ (Cache, Search, Warehouse) qua cơ chế đồng bộ rõ ràng — tuyệt đối không coi Cache là nguồn dữ liệu gốc mặc định.',
+        '<b>Database-per-Service trong Microservices:</b> Nhằm cô lập biên giới lược đồ giữa các dịch vụ, <b>không</b> có nghĩa bắt buộc mỗi dịch vụ phải dùng một hãng phần mềm DBMS khác nhau.'
+      ],
+      widgetId: 'polyglot-architect-sim',
+      questions: [
+        {
+          qid: 'q4_1',
+          text: 'Câu 4.1: Trong kiến trúc thương mại điện tử sử dụng kết hợp MySQL (lưu đơn hàng và tồn kho chuẩn) cùng Redis (lưu đệm thông tin sản phẩm nóng), một lập trình viên đề xuất khi khách đặt mua hàng chỉ cần trừ số lượng tồn kho trên Redis cho nhanh và không cần ghi hay kiểm tra ràng buộc xuống MySQL nữa. Hậu quả kỹ thuật nghiêm trọng nhất của đề xuất này là gì?',
+          options: [
+            'Tốc độ đọc danh mục sản phẩm trên trang chủ bị chậm đi.',
+            'Biến bộ nhớ đệm khả biến thành nguồn dữ liệu gốc duy nhất: khi nút Redis khởi động lại, trục xuất khóa (eviction) do đầy RAM hoặc mất đồng bộ, trạng thái tồn kho và lịch sử giao dịch chính xác bị mất hoặc sai lệch nghiêm trọng.',
+            'MySQL tự động gỡ bỏ cài đặt khỏi máy chủ ứng dụng.',
+            'Trình duyệt người dùng không thể gửi yêu cầu HTTPS.'
+          ],
+          correct: 1,
+          optionFeedback: [
+            'Chưa chính xác: Việc bỏ ghi xuống MySQL không làm chậm thao tác đọc trên Redis, nhưng gây rủi ro mất toàn vẹn dữ liệu cốt lõi.',
+            '',
+            'Chưa chính xác: Phần mềm MySQL không tự động gỡ bỏ vì thay đổi trong mã nguồn ứng dụng.',
+            'Chưa chính xác: Giao thức HTTPS ở tầng giao vận độc lập với logic ghi cơ sở dữ liệu.'
+          ],
+          explanation: 'Cache trên RAM không được thiết kế làm System of Record mặc định cho bất biến tài chính/tồn kho; mọi giao dịch chốt tồn kho và đơn hàng bắt buộc phải được ghi bền vững và kiểm chứng nguyên tử trên RDBMS.'
+        },
+        {
+          qid: 'q4_2',
+          text: 'Câu 4.2: Khi chuyển đổi sang kiến trúc Microservices với 8 dịch vụ nghiệp vụ, một kiến trúc sư hiểu quy tắc "Database per Service" nghĩa là bắt buộc phải dùng 8 phần mềm DBMS khác hẳn nhau (dịch vụ 1 dùng MySQL, dịch vụ 2 dùng PostgreSQL, dịch vụ 3 dùng Oracle, dịch vụ 4 dùng MongoDB...). Nhận xét kỹ thuật nào chỉnh đốn đúng nhất cách hiểu này?',
+          options: [
+            'Cách hiểu đó hoàn toàn đúng vì luật Microservices cấm hai dịch vụ dùng chung một loại phần mềm DBMS.',
+            'Cách hiểu đó sai lầm: "Database per Service" chỉ yêu cầu tách biệt không gian lược đồ/cơ sở dữ liệu riêng để các dịch vụ không truy vấn chéo trực tiếp bảng của nhau; cả 8 dịch vụ hoàn toàn có thể cùng sử dụng chuẩn PostgreSQL hoặc MySQL để tối ưu năng lực vận hành và bảo trì.',
+            'Trong Microservices, cả 8 dịch vụ bắt buộc phải đọc và ghi trực tiếp vào chung một bảng duy nhất.',
+            'Microservices không được phép lưu trữ dữ liệu vào cơ sở dữ liệu.'
+          ],
+          correct: 1,
+          optionFeedback: [
+            'Chưa chính xác: Việc ép dùng 8 công nghệ DBMS khác nhau gây phân mảnh kỹ năng vận hành, giám sát, sao lưu và bảo mật cực kỳ tốn kém.',
+            '',
+            'Chưa chính xác: Dùng chung bảng trực tiếp giữa nhiều dịch vụ tạo ra sự phụ thuộc chặt (shared-database coupling) làm mất tính độc lập triển khai.',
+            'Chưa chính xác: Các dịch vụ nghiệp vụ vẫn cần tầng lưu trữ trạng thái bền vững.'
+          ],
+          explanation: 'Nguyên tắc Database-per-Service hướng tới cô lập biên giới sở hữu dữ liệu (mỗi dịch vụ sở hữu schema/instance logic riêng và giao tiếp qua API/Events), trong khi việc chuẩn hóa trên một nền tảng DBMS chủ đạo giúp giảm thiểu rủi ro và chi phí vận hành.'
+        }
+      ]
+    },
+    {
+      num: 5,
+      title: 'Chặng 5: Quy trình Kiểm chứng (PoC, ADR) & Phòng tránh Sai lầm Kiến trúc',
+      mdAnchor: 'sec-decision-process',
+      mdSectionLabel: 'Mục 15–17 — Quy trình lựa chọn & Lỗi thường gặp',
+      cheatSheet: [
+        '<b>Quy trình 6 bước chuẩn:</b> (1) Xác định yêu cầu bất biến (<i>Non-negotiables</i>) &rarr; (2) Lập ma trận Workload &rarr; (3) Chọn phương án tối giản nhất đáp ứng được &rarr; (4) Phân tích kịch bản lỗi (<i>Failure modes</i>) &rarr; (5) Thực nghiệm <code>PoC</code> &rarr; (6) Lưu hồ sơ <code>ADR</code>.',
+        '<b>Kiểm thử khôi phục thực tế:</b> Một tiến trình sao lưu báo "Thành công" chưa có giá trị đảm bảo cho tới khi đội ngũ thực hiện thành công bài diễn tập <b>khôi phục thử (Restore Drill)</b> đúng ngưỡng RTO/RPO.',
+        '<b>Tránh bẫy kiến trúc theo trào lưu (Resume-Driven Development):</b> Luôn đo đạc bằng dữ liệu và truy vấn đại diện của chính hệ thống trước khi đưa công nghệ mới vào vận hành chính thức.'
+      ],
+      questions: [
+        {
+          qid: 'q5_1',
+          text: 'Câu 5.1: Trước khi chốt lựa chọn DBMS cho hệ thống đối soát giao dịch mới, nhóm kỹ thuật tiến hành giai đoạn Proof of Concept (PoC) trong 2 tuần. Thiết kế kịch bản thực nghiệm PoC nào dưới đây mang lại bằng chứng kỹ thuật đáng tin cậy nhất?',
+          options: [
+            'Chỉ chạy câu lệnh chèn 100 dòng dữ liệu mẫu trên máy tính cá nhân và đọc bảng điểm benchmark quảng cáo trên trang chủ nhà cung cấp.',
+            'Mô phỏng tập dữ liệu có kích thước và phân phối sát thực tế dự kiến trong 18–24 tháng, chạy đồng thời hỗn hợp truy vấn đọc/ghi đỉnh điểm và chủ động giả lập sự cố ngắt nút mạng/khôi phục từ bản backup để đo độ trễ p99 cùng RTO/RPO thực tế.',
+            'Chỉ đánh giá dựa trên giao diện trang quản trị có nhiều biểu đồ màu sắc đẹp hay không.',
+            'Bỏ qua toàn bộ kiểm thử khi gặp lỗi vì giả định phần cứng đám mây không bao giờ gặp sự cố.'
+          ],
+          correct: 1,
+          optionFeedback: [
+            'Chưa chính xác: Tập dữ liệu 100 dòng nằm gọn trong bộ nhớ đệm CPU nên không bộc lộ được bất kỳ điểm nghẽn I/O, khóa đồng thời hay phân mảnh chỉ mục nào.',
+            '',
+            'Chưa chính xác: Hình thức giao diện quản trị không phản ánh tính đúng đắn giao dịch hay hiệu năng chịu tải của bộ máy lưu trữ.',
+            'Chưa chính xác: Mọi hạ tầng vật lý và đám mây đều có xác suất gặp sự cố; không kiểm thử failure modes sẽ dẫn tới tê liệt khi vận hành thật.'
+          ],
+          explanation: 'Một PoC chuẩn mực phải kiểm chứng cả hiệu năng ở quy mô dữ liệu mục tiêu (đặc biệt độ trễ đuôi p95/p99 dưới tải đồng thời) lẫn hành vi chịu lỗi và quy trình khôi phục dữ liệu thực tế.'
+        },
+        {
+          qid: 'q5_2',
+          text: 'Câu 5.2: Hệ thống cơ sở dữ liệu của công ty có lịch chạy script sao lưu tự động mỗi đêm và suốt 1 năm đều nhận email báo trạng thái "Backup Job Completed". Tuy nhiên, khi xảy ra sự cố xóa nhầm dữ liệu, đội kỹ thuật phát hiện tệp sao lưu bị thiếu khóa giải mã và bản dump bị lỗi cấu trúc nên không thể khôi phục được. Sai lầm quản trị cốt lõi nằm ở đâu?',
+          options: [
+            'Do thực hiện sao lưu vào ban đêm thay vì ban ngày.',
+            'Do đồng nhất việc "chạy xong tiến trình tạo bản sao lưu" với khả năng phục hồi thực tế mà không tổ chức kiểm thử khôi phục định kỳ (Periodic Restore Testing) trên môi trường độc lập.',
+            'Do sử dụng ngôn ngữ truy vấn SQL có cấu trúc.',
+            'Do lưu trữ siêu dữ liệu trong từ điển dữ liệu của DBMS.'
+          ],
+          correct: 1,
+          optionFeedback: [
+            'Chưa chính xác: Thời điểm sao lưu ban đêm là hợp lý để giảm tải; lỗi nằm ở việc không kiểm chứng tính khả dụng của bản sao lưu.',
+            '',
+            'Chưa chính xác: Ngôn ngữ SQL không phải nguyên nhân làm hỏng quy trình quản lý khóa giải mã và kiểm định bản sao lưu.',
+            'Chưa chính xác: Lưu trữ Metadata trong System Catalog là cơ chế chuẩn của mọi DBMS.'
+          ],
+          explanation: 'Nguyên tắc vàng trong quản trị dữ liệu: "Một bản backup chưa từng được restore thử nghiệm thành công thì chưa được coi là một bản backup hợp lệ." Định kỳ diễn tập restore là bước bắt buộc trong vận hành DBMS.'
+        }
+      ]
     }
+  ],
 
-    // Render feedback
-    const fb = document.getElementById(`fb_${q.qid}`);
-    const qItem = document.getElementById(`qitem_${q.qid}`);
-    if (fb && qItem) {
-      if (typeof userAns !== 'undefined') {
-        const isCor = userAns === q.correct;
-        fb.className = 'feedback-box show ' + (isCor ? 'correct' : 'incorrect');
-        fb.textContent = (isCor ? '✓ ' : '✕ ') + q.explanation;
+  widgets: {
+    'dbms-advisor-sim': function (mountEl) {
+      const profiles = [
+        {
+          btn: '1. Đơn hàng, Thanh toán & Tồn kho',
+          rec: 'Relational DBMS (MySQL / PostgreSQL)',
+          why: 'Dữ liệu có cấu trúc thực thể – liên kết rõ ràng, bắt buộc giao dịch ACID đa bảng, khóa dòng chính xác và toàn vẹn tham chiếu (PK/FK).',
+          caution: 'Không trộn các truy vấn báo cáo quét lịch sử nhiều năm chạy trực tiếp trên nút giao dịch chính.'
+        },
+        {
+          btn: '2. Cache phiên đăng nhập (< 1 ms)',
+          rec: 'In-Memory Key-Value Store (Redis)',
+          why: 'Truy xuất trực tiếp O(1) theo khóa session_id trên bộ nhớ RAM, hỗ trợ cơ chế tự động hết hạn (TTL) cho phiên tạm thời.',
+          caution: 'Luôn coi đây là tầng tốc độ bổ trợ, không dùng làm nguồn lưu trữ gốc duy nhất cho dữ liệu kế toán bền vững.'
+        },
+        {
+          btn: '3. Catalog sản phẩm đa thuộc tính lồng nhau',
+          rec: 'Document DBMS (MongoDB) hoặc RDBMS + Cột JSONB',
+          why: 'Mỗi mặt hàng (điện thoại, quần áo, sách) có tập thuộc tính con lồng nhau khác biệt được đọc/ghi trọn gói theo mã sản phẩm.',
+          caution: 'Vẫn phải kiểm định lược đồ ở tầng ứng dụng/validator (Schema Validation), tránh lưu dữ liệu tùy tiện không quy chuẩn.'
+        },
+        {
+          btn: '4. Chuỗi đo cảm biến IoT & Giám sát hạ tầng',
+          rec: 'Time-Series Database (TimescaleDB / InfluxDB)',
+          why: 'Tối ưu cho luồng ghi nối tiếp liên tục gắn nhãn thời gian, nén dữ liệu số đo hiệu quả và tự động dọn dữ liệu cũ theo Retention Policy.',
+          caution: 'Dữ liệu danh mục thiết bị và hợp đồng khách hàng vẫn nên quản lý bằng bảng quan hệ chuẩn.'
+        },
+        {
+          btn: '5. Kho phân tích lịch sử hàng trăm triệu dòng',
+          rec: 'Columnar Data Warehouse / OLAP (ClickHouse / BigQuery)',
+          why: 'Lưu trữ hướng cột chỉ đọc đúng các cột cần tính SUM/AVG trên tập dữ liệu khổng lồ với tỷ lệ nén và tốc độ quét vượt trội.',
+          caution: 'Không sử dụng kho lưu trữ hướng cột OLAP để xử lý các thao tác UPDATE từng dòng đơn lẻ của giao dịch trực tuyến.'
+        }
+      ];
 
-        qItem.querySelectorAll('.option-label').forEach(lbl => {
-          const idx = parseInt(lbl.getAttribute('data-idx'));
-          lbl.classList.remove('is-correct', 'is-wrong');
-          if (idx === q.correct) lbl.classList.add('is-correct');
-          else if (idx === userAns) lbl.classList.add('is-wrong');
+      mountEl.innerHTML =
+        '<div class="sim-box">' +
+          '<div class="sim-head">' +
+            '<span>Mô hình Tư vấn Lựa chọn Họ DBMS theo Đặc trưng Workload</span>' +
+            '<span class="sim-badge">Phân tích Workload</span>' +
+          '</div>' +
+          '<div class="sim-controls" id="advBtns"></div>' +
+          '<div id="advOut"></div>' +
+        '</div>';
+
+      const btns = mountEl.querySelector('#advBtns');
+      const out = mountEl.querySelector('#advOut');
+
+      function renderAdv(i) {
+        const p = profiles[i];
+        btns.querySelectorAll('button').forEach(function (b, idx) {
+          b.className = 'sim-btn' + (idx === i ? ' active' : '');
         });
+        out.innerHTML =
+          '<div class="sim-grid-2">' +
+            '<div class="sim-panel good"><h4>Khuyến nghị chính: ' + p.rec + '</h4><div>' + p.why + '</div></div>' +
+            '<div class="sim-panel bad"><h4>Lưu ý Ràng buộc Kiến trúc</h4><div>' + p.caution + '</div></div>' +
+          '</div>';
       }
-    }
-  });
 
-  if (!allAnswered) {
-    alert('Vui lòng chọn đáp án cho tất cả các câu hỏi trắc nghiệm của chặng này!');
-    return;
-  }
+      profiles.forEach(function (p, i) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'sim-btn';
+        b.textContent = p.btn;
+        b.onclick = function () { renderAdv(i); };
+        btns.appendChild(b);
+      });
+      renderAdv(0);
+    },
 
-  saveState();
-
-  if (allCorrect) {
-    if (!state.completedStages.includes(stageNum)) {
-      state.completedStages.push(stageNum);
-    }
-    if (state.unlockedUntil <= stageNum && stageNum < STAGES.length) {
-      state.unlockedUntil = stageNum + 1;
-    }
-    saveState();
-    updateScorecard();
-
-    const cpBox = document.getElementById(`cp_box_${stageNum}`);
-    if (cpBox) cpBox.classList.add('passed');
-
-    const badge = document.getElementById(`badge_s_${stageNum}`);
-    if (badge) {
-      badge.className = 'stage-badge done';
-      badge.textContent = '✓ Đã hoàn thành';
-    }
-
-    const currentStageEl = document.getElementById(`stage-${stageNum}`);
-    if (currentStageEl) {
-      currentStageEl.className = 'stage completed';
-    }
-
-    if (stageNum < STAGES.length) {
-      const nextStageEl = document.getElementById(`stage-${stageNum + 1}`);
-      if (nextStageEl) {
-        nextStageEl.className = 'stage active';
-        const nextBadge = document.getElementById(`badge_s_${stageNum + 1}`);
-        if (nextBadge) {
-          nextBadge.className = 'stage-badge in-progress';
-          nextBadge.textContent = '● Đang thực hiện';
+    'polyglot-architect-sim': function (mountEl) {
+      const stages = [
+        {
+          btn: 'Giai đoạn 1: Khởi đầu (MVP — 5.000 người dùng)',
+          arch: 'Kiến trúc Tối giản Đơn nguồn: 1 Managed RDBMS (MySQL / PostgreSQL)',
+          rationale: 'Ở quy mô khởi đầu, một RDBMS được đánh chỉ mục tốt dư sức xử lý cả giao dịch, tìm kiếm cơ bản và báo cáo quản trị; giúp đội ngũ nhỏ tránh gánh nặng đồng bộ đa hệ thống.'
+        },
+        {
+          btn: 'Giai đoạn 2: Tăng trưởng (100.000 người dùng — Nóng tải đọc)',
+          arch: 'RDBMS Primary + Read Replica + Tầng Bộ nhớ đệm Redis Cache',
+          rationale: 'Bổ sung Redis để hấp thụ tải phiên đăng nhập/trang danh mục nóng và dùng Read Replica tách truy vấn báo cáo nội bộ khỏi nút ghi giao dịch chính.'
+        },
+        {
+          btn: 'Giai đoạn 3: Quy mô lớn (Đa tải chuyên biệt rõ rệt)',
+          arch: 'Polyglot Persistence Có Kiểm soát: RDBMS (System of Record) + Redis (Cache) + Columnar Warehouse (BI)',
+          rationale: 'RDBMS vẫn giữ vai trò nguồn chân lý duy nhất cho đơn hàng/thanh toán; luồng CDC/ETL đồng bộ bất đồng bộ sang Kho dữ liệu hướng cột phục vụ phân tích chiến lược nhiều năm.'
         }
-        const nextBtn = document.getElementById(`btn_check_${stageNum + 1}`);
-        if (nextBtn) nextBtn.disabled = false;
-        nextStageEl.querySelectorAll('input[type="radio"]').forEach(r => r.disabled = false);
+      ];
+
+      mountEl.innerHTML =
+        '<div class="sim-box">' +
+          '<div class="sim-head">' +
+            '<span>Mô phỏng Lộ trình Tiến hóa Kiến trúc Dữ liệu theo Quy mô Tổ chức</span>' +
+            '<span class="sim-badge">Lộ trình Tiến hóa</span>' +
+          '</div>' +
+          '<div class="sim-controls" id="polyBtns"></div>' +
+          '<div id="polyOut"></div>' +
+        '</div>';
+
+      const btns = mountEl.querySelector('#polyBtns');
+      const out = mountEl.querySelector('#polyOut');
+
+      function showStage(i) {
+        const st = stages[i];
+        btns.querySelectorAll('button').forEach(function (b, idx) {
+          b.className = 'sim-btn' + (idx === i ? ' active' : '');
+        });
+        out.innerHTML =
+          '<div class="sim-panel good">' +
+            '<h4>Cấu hình kiến trúc: ' + st.arch + '</h4>' +
+            '<div>' + st.rationale + '</div>' +
+          '</div>';
       }
-      setTimeout(() => scrollToStage(stageNum + 1), 350);
-    } else {
-      updateScorecard();
-      setTimeout(() => {
-        const congrats = document.getElementById('congratsCard');
-        if (congrats) congrats.scrollIntoView({ behavior: 'smooth' });
-      }, 350);
+
+      stages.forEach(function (st, i) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'sim-btn';
+        b.textContent = st.btn;
+        b.onclick = function () { showStage(i); };
+        btns.appendChild(b);
+      });
+      showStage(0);
     }
-  } else {
-    updateScorecard();
-    alert('Một số câu hỏi trả lời chưa chính xác. Vui lòng xem giải thích chi tiết màu đỏ bên dưới từng câu và thử lại!');
   }
-}
-
-function scrollToStage(stageNum) {
-  const el = document.getElementById(`stage-${stageNum}`);
-  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-function resetProgress() {
-  if (confirm('Bạn có chắc chắn muốn xóa toàn bộ tiến trình học tập và làm lại từ đầu không?')) {
-    localStorage.removeItem(STORAGE_KEY);
-    state = {
-      studentId: document.getElementById('studentId')?.value || '',
-      studentName: document.getElementById('studentName')?.value || '',
-      unlockedUntil: 1,
-      completedStages: [],
-      answers: {},
-      scores: {}
-    };
-    saveState();
-    renderStages();
-    updateScorecard();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-}
-
-function exportScoreCSV() {
-  saveState();
-  const mssv = (document.getElementById('studentId')?.value || '').trim();
-  const name = (document.getElementById('studentName')?.value || '').trim();
-  const rows = [
-    ['MSSV', 'HoTen', 'BaiHoc', 'ChangSo', 'TenChang', 'CauHoiID', 'TrangThai', 'Diem']
-  ];
-
-  STAGES.forEach(s => {
-    (s.questions || []).forEach(q => {
-      const isCor = state.scores[q.qid] === true;
-      rows.push([
-        mssv,
-        name,
-        LESSON_TITLE,
-        String(s.num),
-        s.title,
-        q.qid,
-        isCor ? 'Dung' : 'ChuaDung',
-        isCor ? '1' : '0'
-      ]);
-    });
-  });
-
-  const csvContent = String.fromCharCode(0xFEFF) + rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join(String.fromCharCode(10));
-  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `diem_${LESSON_CODE}_${mssv || 'sv'}.csv`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-function exportScorePNG() {
-  saveState();
-  const mssv = (document.getElementById('studentId')?.value || '').trim() || '(Chưa điền)';
-  const name = (document.getElementById('studentName')?.value || '').trim() || '(Chưa điền)';
-  const score = calculateTotalScore();
-  const total = TOTAL_QUESTIONS;
-  const pct = total > 0 ? Math.round((score / total) * 100) : 0;
-  const completedParts = state.completedStages.length;
-  const totalParts = STAGES.length;
-  const partsPct = totalParts > 0 ? Math.round((completedParts / totalParts) * 100) : 0;
-  const dateStr = new Date().toLocaleString('vi-VN');
-
-  // Kích thước chuẩn: Rộng 880px, chiều cao tính theo số chặng
-  const W = 880;
-  const rowH = 46;
-  const rowGap = 8;
-  const H = 340 + (STAGES.length * (rowH + rowGap)) + 40;
-
-  const canvas = document.createElement('canvas');
-  canvas.width = W * 2;
-  canvas.height = H * 2;
-  const ctx = canvas.getContext('2d');
-  ctx.scale(2, 2);
-
-  function drawRoundedRect(c, x, y, w, h, r, fillColor, strokeColor, lineWidth) {
-    c.save();
-    c.beginPath();
-    if (typeof r === 'number') {
-      r = [r, r, r, r];
-    } else if (!r) {
-      r = [0, 0, 0, 0];
-    }
-    const [tl, tr, br, bl] = r;
-    c.moveTo(x + tl, y);
-    c.lineTo(x + w - tr, y);
-    if (tr > 0) c.quadraticCurveTo(x + w, y, x + w, y + tr);
-    c.lineTo(x + w, y + h - br);
-    if (br > 0) c.quadraticCurveTo(x + w, y + h, x + w - br, y + h);
-    c.lineTo(x + bl, y + h);
-    if (bl > 0) c.quadraticCurveTo(x, y + h, x, y + h - bl);
-    c.lineTo(x, y + tl);
-    if (tl > 0) c.quadraticCurveTo(x, y, x + tl, y);
-    c.closePath();
-    if (fillColor) {
-      c.fillStyle = fillColor;
-      c.fill();
-    }
-    if (strokeColor) {
-      c.strokeStyle = strokeColor;
-      c.lineWidth = lineWidth || 1;
-      c.stroke();
-    }
-    c.restore();
-  }
-
-  // Khung nền chính
-  ctx.fillStyle = '#f6f8fc';
-  ctx.fillRect(0, 0, W, H);
-
-  // Thẻ chứa viền bo góc
-  drawRoundedRect(ctx, 16, 16, W - 32, H - 32, 16, '#ffffff', '#dae3f0', 1.5);
-
-  // Header Gradient Banner
-  const grad = ctx.createLinearGradient(16, 16, W - 16, 16);
-  grad.addColorStop(0, '#102c59');
-  grad.addColorStop(1, '#235cba');
-  drawRoundedRect(ctx, 16, 16, W - 32, 96, [16, 16, 0, 0], grad, null, 0);
-
-  ctx.save();
-  ctx.fillStyle = '#9cb8e8';
-  ctx.font = '600 12px Arial, sans-serif';
-  ctx.fillText('HỆ QUẢN TRỊ CƠ SỞ DỮ LIỆU (DBMS) · BÁO CÁO KẾT QUẢ HỌC TẬP', 40, 48);
-
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 22px Arial, sans-serif';
-  ctx.fillText(LESSON_TITLE, 40, 80);
-  ctx.restore();
-
-  // Card Thông tin Sinh viên (Trái)
-  const cardY = 132;
-  drawRoundedRect(ctx, 40, cardY, 460, 115, 10, '#f8fafc', '#e2e8f0', 1);
-
-  ctx.save();
-  ctx.font = '13px Arial, sans-serif';
-  ctx.fillStyle = '#64748b';
-  ctx.fillText('Họ và tên:', 56, cardY + 30);
-  ctx.fillText('Mã số sinh viên (MSSV):', 56, cardY + 62);
-  ctx.fillText('Thời gian xuất kết quả:', 56, cardY + 94);
-
-  ctx.font = 'bold 14px Arial, sans-serif';
-  ctx.fillStyle = '#0f172a';
-  ctx.fillText(name, 220, cardY + 30);
-  ctx.fillText(mssv, 220, cardY + 62);
-  ctx.font = '13px Arial, sans-serif';
-  ctx.fillStyle = '#334155';
-  ctx.fillText(dateStr, 220, cardY + 94);
-  ctx.restore();
-
-  // Card Tổng kết Tiến độ & Điểm số (Phải)
-  const scoreBoxX = 520;
-  const scoreBoxW = 320;
-  const isDoneAll = completedParts === totalParts && totalParts > 0;
-  drawRoundedRect(ctx, scoreBoxX, cardY, scoreBoxW, 115, 10, isDoneAll ? '#f0fdf4' : '#eff6ff', isDoneAll ? '#bbf7d0' : '#bfdbfe', 1);
-
-  ctx.save();
-  ctx.fillStyle = isDoneAll ? '#166534' : '#1e40af';
-  ctx.font = 'bold 12px Arial, sans-serif';
-  ctx.fillText('TIẾN ĐỘ HOÀN THÀNH TOÀN BÀI', scoreBoxX + 18, cardY + 28);
-
-  ctx.fillStyle = '#0f172a';
-  ctx.font = 'bold 22px Arial, sans-serif';
-  ctx.fillText(`${completedParts} / ${totalParts} phần`, scoreBoxX + 18, cardY + 58);
-
-  ctx.font = 'bold 13px Arial, sans-serif';
-  ctx.fillStyle = isDoneAll ? '#15803d' : '#2563eb';
-  ctx.fillText(`Tổng điểm: ${score} / ${total} câu (${pct}%)`, scoreBoxX + 18, cardY + 80);
-  ctx.restore();
-
-  // Thanh tiến độ đồ họa
-  drawRoundedRect(ctx, scoreBoxX + 18, cardY + 92, scoreBoxW - 36, 10, 5, '#cbd5e1', null, 0);
-  if (completedParts > 0 && totalParts > 0) {
-    const fillW = Math.max(10, (scoreBoxW - 36) * (completedParts / totalParts));
-    drawRoundedRect(ctx, scoreBoxX + 18, cardY + 92, fillW, 10, 5, isDoneAll ? '#16a34a' : '#2563eb', null, 0);
-  }
-
-  // Tiêu đề bảng chi tiết điểm từng phần
-  let y = 274;
-  ctx.save();
-  ctx.fillStyle = '#1e293b';
-  ctx.font = 'bold 15px Arial, sans-serif';
-  ctx.fillText(`Chi tiết kết quả theo từng phần bài học (${STAGES.length} phần):`, 40, y);
-  ctx.restore();
-  y += 18;
-
-  // Render từng phần bài học
-  STAGES.forEach((s) => {
-    const isStageDone = state.completedStages.includes(s.num);
-    const qCount = (s.questions || []).length;
-    let sCorrect = 0;
-    (s.questions || []).forEach(q => { if (state.scores[q.qid]) sCorrect++; });
-
-    drawRoundedRect(ctx, 40, y, W - 80, rowH, 8, '#ffffff', isStageDone ? '#bbf7d0' : '#e2e8f0', isStageDone ? 1.5 : 1);
-
-    ctx.save();
-    ctx.fillStyle = '#1e293b';
-    ctx.font = 'bold 13.5px Arial, sans-serif';
-    const label = s.title.length > 56 ? s.title.slice(0, 55) + '…' : s.title;
-    ctx.fillText(label, 56, y + 28);
-
-    ctx.textAlign = 'right';
-    if (isStageDone) {
-      ctx.fillStyle = '#16a34a';
-      ctx.font = 'bold 12.5px Arial, sans-serif';
-      ctx.fillText(`✓ ĐÃ HOÀN THÀNH  ·  Điểm: ${sCorrect}/${qCount}`, W - 56, y + 28);
-    } else {
-      ctx.fillStyle = '#64748b';
-      ctx.font = 'bold 12.5px Arial, sans-serif';
-      ctx.fillText(`⏳ CHƯA HOÀN THÀNH  ·  Điểm: ${sCorrect}/${qCount}`, W - 56, y + 28);
-    }
-    ctx.restore();
-
-    y += rowH + rowGap;
-  });
-
-  // Footer ghi chú
-  y += 14;
-  ctx.save();
-  ctx.fillStyle = '#94a3b8';
-  ctx.font = '11.5px Arial, sans-serif';
-  ctx.fillText('Báo cáo kết quả bài học tương tác DBMS · Dữ liệu được xác thực tự động trên thiết bị người học.', 40, y);
-  ctx.textAlign = 'right';
-  ctx.fillText('Hệ thống học tập DBMS', W - 40, y);
-  ctx.restore();
-
-  // Kích hoạt tải ảnh PNG
-  const a = document.createElement('a');
-  const safeMssv = (mssv && mssv !== '(Chưa điền)' ? mssv : 'sv').replace(/[^a-zA-Z0-9_-]+/g, '_');
-  a.download = `bao_cao_${LESSON_CODE}_${safeMssv}.png`;
-  a.href = canvas.toDataURL('image/png');
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-}
-
-window.addEventListener('DOMContentLoaded', () => {
-  loadState();
-  renderStages();
-  updateScorecard();
-
-  document.getElementById('exportPng')?.addEventListener('click', exportScorePNG);
-  document.getElementById('exportCsv')?.addEventListener('click', exportScoreCSV);
-  document.getElementById('resetProg')?.addEventListener('click', resetProgress);
-  document.getElementById('studentId')?.addEventListener('input', saveState);
-  document.getElementById('studentName')?.addEventListener('input', saveState);
-});
+};
 </script>
 </body>
 </html>

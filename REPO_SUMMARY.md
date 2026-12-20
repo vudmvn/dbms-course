@@ -1,6 +1,6 @@
 # Repository Summary
 
-Last reviewed: 2026-10-28
+Last reviewed: 2026-12-19
 
 This file is a quick map of the repository so future updates do not need to
 rescan the whole folder before making small changes.
@@ -29,7 +29,7 @@ Important Jekyll settings:
 - `baseurl`: `/dbms-course`
 - `markdown`: `kramdown`
 - `permalink`: `pretty`
-- Explicitly included folders: `DBMS_Basic`, `lectures`
+- Explicitly included folders: `DBMS_Basic`, `lectures`, `syllabus`
 - Course content is organized under `lectures/` (`lectures/introduction/`, `lectures/entity-relationship-model/`, `lectures/relational-model-and-functional-dependencies/`, `lectures/normalization/`, and `lectures/MySQL/`) and covered by the Pages workflow trigger paths (`lectures/**`).
 - Excluded temporary/build files include `TEMP_MARKDOWN_INPUT.md`, `node_modules`,
   and common LaTeX/log output files.
@@ -43,8 +43,18 @@ Important Jekyll settings:
 
 - `assets/`
   - Shared site assets.
-  - `assets/files/` contains course files such as the syllabus PDF.
   - `assets/images/` contains shared images such as book covers.
+  - `assets/interactive/` (`dbms-interactive.css` & `dbms-interactive.js`) provides the shared DRY stage-locked assessment, simulator mount, Master Hub `localStorage` sync, CSV report, and 2x High-DPI Canvas PNG certificate engine for interactive `.html` lessons.
+  - `assets/beamer/dbmsbeamer.sty` provides the shared XeLaTeX Beamer theme, brand colors, SQL `listings`, TikZ styles, and classroom poll macros for lecture slide decks.
+
+- `CONTENT_PHILOSOPHY.md`, `LECTURE_MD_TEMPLATE.md`, and `templates/`
+  - `CONTENT_PHILOSOPHY.md` defines the Orthogonal 3-Format Learning Triad ("Read in `.md` · Do in `.html` · Teach in `Slides`"), Bloom-stratified zero-overlap quizzes (`<details>` Concept Checks in `.md` vs Applied/Diagnostic Checkpoints & Simulators in `.html` vs Live Class Polls in `Slides`), and Technical DRY rules.
+  - `LECTURE_MD_TEMPLATE.md`, `templates/LECTURE_HTML_TEMPLATE.html`, and `templates/SLIDE_BEAMER_TEMPLATE.tex` provide the canonical authoring templates for the 3 formats (excluded from Jekyll publishing).
+
+- `syllabus/`
+  - Dedicated storage folder for official course syllabi (original documents and Markdown conversions):
+    - `syllabus/syllabus-vnuis.md` & `syllabus/Syllabus_Database_VNUIS.pdf` (VNU-IS `INS2080`).
+    - `syllabus/syllabus-neu.md` & `syllabus/27-DatabaseManagementSystem_221103.docx` (NEU `EP03.CNTT1152`).
 
 - `lectures/`
   - Contains all lecture modules:
@@ -58,7 +68,8 @@ Important Jekyll settings:
 
 - `index.md`
   - Homepage and manual navigation index.
-  - Supports a Vietnamese/English language switcher on the same page.
+  - Supports a Vietnamese/English language switcher and an interactive VNUIS/NEU syllabus tab switcher on the same page.
+  - Organizes course materials into 12 thematic blocks where MySQL practice is interleaved alongside database theory (without weekly divisions).
   - When adding a new published lesson, add its link here.
 
 - `DEPLOYMENT_RULES.md`
@@ -74,10 +85,11 @@ Important Jekyll settings:
 
 ## Content Inventory
 
-Current homepage sections:
+Current homepage sections (12 interleaved Theory & MySQL thematic blocks):
 
-- Course syllabus
-  - `assets/files/Syllabus_Database_VNUIS.pdf`
+- Course syllabus (`syllabus/` — interactive tabs for VNUIS & NEU syllabi)
+  - `syllabus/syllabus-vnuis.md` & `syllabus/Syllabus_Database_VNUIS.pdf`
+  - `syllabus/syllabus-neu.md` & `syllabus/27-DatabaseManagementSystem_221103.docx`
 
 - Reference books
   - Shared cover images in `assets/images/`
@@ -132,11 +144,11 @@ Current homepage sections:
 - MySQL Server
   - `MySQL/mysql-server/mysql-server.html`
     - Central interactive hub aggregating 5 canonical lessons, 25 stages, 50 checkpoint questions, real-time aggregate score tracking, and master certificate export.
-  - `MySQL/mysql-server/gioi-thieu-mysql/gioi-thieu-mysql.md` & `.html`
-  - `MySQL/mysql-server/installation-and-connection/installation-and-connection.md` & `.html`
-  - `MySQL/mysql-server/start-stop-MySQL/start-stop-MySQL.md` & `.html`
-  - `MySQL/mysql-server/configuration-and-datadir/configuration-and-datadir.md` & `.html`
-  - `MySQL/mysql-server/storage-engine/storage-engine.md` & `.html`
+  - `MySQL/mysql-server/gioi-thieu-mysql/gioi-thieu-mysql.md`, `exploring-mysqld-architecture.md` & `.html`
+  - `MySQL/mysql-server/installation-and-connection/installation-and-connection.md` (consolidated with 48 step-by-step screenshots) & `.html`
+  - `MySQL/mysql-server/start-stop-MySQL/start-stop-MySQL.md`, `server-lifecycle-lab.md` & `.html`
+  - `MySQL/mysql-server/configuration-and-datadir/configuration-and-datadir.md` (consolidated full option-file & `datadir` tutorial) & `.html`
+  - `MySQL/mysql-server/storage-engine/storage-engine.md` & `.html`, paired with `MySQL/mysql-server/mysql-sample-database/mysql-sample-database.md` (8-table `classicmodels` schema + `SOURCE` import guide + `classicmodels.sql`)
 
 - MySQL Database Administration
   - `MySQL/database-administration/database-administration.html`
@@ -162,28 +174,20 @@ Current homepage sections:
   - `MySQL/programmability/`
 ## Canonical Lessons and Duplicate Reduction
 
-Some older focused lessons remain in the repository for source preservation, but the homepage links to broader canonical lessons to reduce duplicated navigation content.
+Superseded single-topic folders (`create-database`, `select-database`, `drop-database`, `sql-create-table`, `load-sample-database`, the 4 separate `huong_dan_*` setup folders, loose `exploring-mysql-server-*.md` files, and the old `introduction/introduction.md` redirect stub) have been consolidated into canonical lesson folders and removed so `lectures/` has zero unlinked/orphan `.md` files:
 
 - `relational-model-and-functional-dependencies/functional-dependency/` is the canonical lesson integrating formal functional dependencies, Armstrong's axioms, attribute closure algorithms, and candidate key discovery.
 - `relational-model-and-functional-dependencies/functional-dependency-types/` is the canonical lesson integrating FD classifications, minimal cover (canonical cover) algorithms, and the bridge to normalization forms.
 - `MySQL/database-administration/database/create-use-drop-database.md` is the canonical lesson for creating, selecting, and dropping databases.
-  - Supersedes the separate `create-database`, `select-database`, and `drop-database` lessons in the homepage navigation.
+- `MySQL/database-administration/show-command/show-command.md` focuses cleanly on `SHOW` statements and `INFORMATION_SCHEMA`/`performance_schema`, while `MySQL/database-administration/backup-and-recovery/backup-and-recovery.md` contains the full `SHOW PROCESSLIST`, `KILL`, and `mysqldump` backup/restore tutorial.
 - `MySQL/data-definition/create-table-statement.md` and `MySQL/data-definition/table/tables.md` are the canonical lessons for `CREATE TABLE`, constraints, and table lifecycle topics.
-  - Supersedes the separate basic `sql-create-table` homepage entry.
-- `MySQL/data-modification-transactions/modifying-data.md` is the canonical lesson for INSERT, UPDATE, DELETE, and advanced modification topics.
-  - Supersedes the separate `insert-update-delete` homepage entry.
-- `MySQL/mysql-server/` is reorganized into 5 canonical lessons with stage-locked interactive learning HTML modules and a central Master Hub:
-  - `gioi-thieu-mysql/` integrates MySQL overview, RDBMS characteristics, and server architecture (supersedes loose `exploring-mysql-server-1.md` in navigation).
-  - `installation-and-connection/` integrates server setup, MySQL Workbench, CLI client, and VS Code (supersedes individual setup guides in navigation).
-  - `start-stop-MySQL/` integrates service management, graceful shutdown, and error log diagnosis (supersedes loose `exploring-mysql-server-2.md` in navigation).
-  - `configuration-and-datadir/` integrates option files, system variables, and data directory structure (supersedes loose `exploring-mysql-server-3.md` in navigation).
-  - `storage-engine/` integrates Pluggable Storage Engines and classicmodels sample database schema (supersedes separate `load-sample-database` in navigation).
-- `MySQL/database-administration/` is reorganized into 5 canonical lessons with stage-locked interactive learning HTML modules and a central Master Hub:
-  - `database/create-use-drop-database` integrates database creation, selection, drop operations, charset/collation standards, and production safeguard checklists (supersedes separate `create-database`, `select-database`, and `drop-database` folders in navigation).
-  - `show-command/` integrates `SHOW` metadata inspection, server metrics, LIKE patterns, and data dictionaries (`information_schema`/`performance_schema`).
-  - `backup-and-recovery/` integrates thread monitoring with `SHOW PROCESSLIST`/`KILL`, `mysqldump` logical backup options, and CLI restore pipelines.
-  - `user-administration/` integrates host matching syntax, `CREATE USER`, privilege management with `GRANT/REVOKE`, data dictionary inspection via `mysql.user`, and RBAC roles.
-  - `security/encryption-decryption` integrates encoding vs one-way hashing with salt, two-way AES encryption/decryption, key management best practices, and data-at-rest protection.
+- `MySQL/data-modification-transactions/dml/insert-update-delete.md` (Beginner `classicmodels` DML lab) and `MySQL/data-modification-transactions/modifying-data.md` (Intermediate cross-table DML, `ON DELETE CASCADE`, `REPLACE`) form a two-stage DML progression on the homepage.
+- `MySQL/mysql-server/` is organized into clean canonical lesson folders with zero loose root `.md` files:
+  - `gioi-thieu-mysql/` (`gioi-thieu-mysql.md` + `exploring-mysqld-architecture.md`)
+  - `installation-and-connection/` (`installation-and-connection.md` integrating Windows Installer, Workbench, CLI options, and VS Code setup with 48 screenshots)
+  - `start-stop-MySQL/` (`start-stop-MySQL.md` + `server-lifecycle-lab.md`)
+  - `configuration-and-datadir/` (`configuration-and-datadir.md` integrating full `my.ini`/`my.cnf` precedence, system variables, and `datadir` inspection)
+  - `storage-engine/` (`storage-engine.md`) paired with `mysql-sample-database/` (`mysql-sample-database.md`, `classicmodels.sql`, ERD, and VI/EN PDFs)
 ## Deployment Flow
 
 Current working branch and push target:
@@ -246,12 +250,16 @@ General content flow:
 Workflow trigger paths:
 
 - `lectures/**`
+- `syllabus/**`
 - `index.md`
+- `favicon.ico`
 - `_config.yml`
 - `DEPLOYMENT_RULES.md`
 - `.github/workflows/pages.yml`
 
 ## Update Notes
+
+- 2026-12-19: Consolidated official course syllabi into dedicated `syllabus/` folder (`Syllabus_Database_VNUIS.pdf` + `syllabus-vnuis.md` for VNU-IS `INS2080`, and `27-DatabaseManagementSystem_221103.docx` + `syllabus-neu.md` for NEU `EP03.CNTT1152`), added `syllabus` to `_config.yml` and GitHub Pages workflow paths. Restructured bilingual `index.md` with an interactive VNUIS/NEU syllabus switcher, a 12-topic quick roadmap interleaving database theory with progressive MySQL practice (including Topic 12 roadmap for Distributed DBMS, BI & Data Warehouses, and Big Data & NoSQL), fixed English translation gaps, and linked missing PDF slide decks (`MySQL_Window_Functions_Beamer.pdf`, `select_statement_2_beamer.pdf`, `mysql-sample-database.pdf`).
 
 - 2026-11-24: Created dedicated interactive Index Performance & Benchmark Lab (`lectures/MySQL/index-optimization/index/classicmodels-index-performance-lab.html`) powered by SQLite WebAssembly with the complete full dataset of Classicmodels (all 8 tables, 3,864 records). Features side-by-side before/after index performance measurement (microseconds/ms over 500 iterations), visual EXPLAIN QUERY PLAN diff, speedup multiplier, scan reduction calculation, covering index tests, filesort elimination inspection, live data/index catalog browser, and 10 auto-grading challenges. Updated index interactive labs and `index.md`.
 

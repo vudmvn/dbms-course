@@ -11,6 +11,8 @@ prerequisites:
 summary: "Thực hành cursor để xử lý từng dòng trong result set và prepared statement để thực thi truy vấn tham số hóa hoặc dynamic SQL một cách có kiểm soát trong MySQL."
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)
+
 # Lab: Cursors và Prepared Statements trong MySQL Stored Procedures với `classicmodels`
 
 ## Link tham khảo
@@ -1993,3 +1995,7 @@ Các kiến thức chính trong lab:
 - Whitelist
 - SQL Injection
 - classicmodels
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)

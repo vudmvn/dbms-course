@@ -251,12 +251,26 @@ footer {
   font-size: 13px;
   text-align: center;
 }
+
+/* Light Theme Overrides (SQL Code & Banners) */
+header.hero, .hero { background: #ffffff !important; color: #0f172a !important; border-bottom: 1px solid #dbe4f0; box-shadow: none !important; }
+header.hero h1, .hero h1 { color: #0f172a !important; }
+header.hero p, .hero p { color: #475569 !important; }
+header.hero code, .hero code { background: #f1f5f9 !important; color: #0f172a !important; }
+header.hero .eyebrow, .hero .eyebrow, header.hero .kicker, .hero .kicker { color: #1d4ed8 !important; background: #eff6ff !important; border: 1px solid #bfdbfe !important; padding: 3px 10px; border-radius: 999px; display: inline-block; }
+header.hero .hero-tag, .hero .hero-tag { color: #1d4ed8 !important; background: #eff6ff !important; border: 1px solid #bfdbfe !important; }
+header.hero .hero-nav a, .hero .hero-nav a, header.hero .nav-back, .hero .nav-back { color: #1d4ed8 !important; background: #f8fafc !important; border: 1px solid #dbe4f0 !important; padding: 3px 9px; border-radius: 6px; }
+header.hero .hero-nav a:hover, .hero .hero-nav a:hover, header.hero .nav-back:hover, .hero .nav-back:hover { background: #eff6ff !important; color: #1e40af !important; }
+header.hero .hero-chip, .hero .hero-chip, header.hero .chip, .hero .chip, header.hero .tags span, .hero .tags span { background: #f8fafc !important; color: #334155 !important; border: 1px solid #dbe4f0 !important; }
+.hub-banner-summary { background: #ffffff !important; color: #0f172a !important; border: 1px solid #dbe4f0 !important; box-shadow: 0 4px 16px rgba(15,23,42,0.06) !important; }
+.hub-banner-summary p { color: #475569 !important; }
 </style>
 </head>
 <body>
 
 <header class="hero">
   <div class="wrap">
+    <div style="margin-bottom:12px"><a href="../../index.html" style="display:inline-flex;align-items:center;gap:6px;color:#1d4ed8;font-size:12.5px;font-weight:600;text-decoration:none;background:#f8fafc;padding:4px 10px;border-radius:6px;border:1px solid #dbe4f0">← Trang chủ Khóa học</a></div>
     <div class="eyebrow">HỆ QUẢN TRỊ CƠ SỞ DỮ LIỆU · KHÓA HỌC TƯƠNG TÁC THEO CHẶNG</div>
     <h1>Introduction to DBMS — Trung tâm Bài học Tương tác</h1>
     <p>Hệ thống tự động lưu tiến trình học tập và kết quả trắc nghiệm Checkpoint của bạn qua 4 bài giảng nền tảng. Bạn có thể xuất giấy chứng nhận kết quả ảnh PNG cho từng bài riêng biệt hoặc xuất chứng nhận tổng quan toàn chương bên dưới.</p>
@@ -293,7 +307,7 @@ footer {
       <p>Chức năng xuất ảnh PNG tổng hợp sẽ tự động trích xuất thông tin tóm tắt, số chặng đã mở khóa và điểm số của từng bài học (Bài 1, Bài 2, Bài 3, Bài 4).</p>
     </div>
     <div>
-      <button class="btn-primary" style="background:#fff;color:#0f3567;padding:10px 18px" onclick="exportMasterCertificatePNG()">Tải Chứng nhận PNG ➔</button>
+      <button class="btn-primary" style="background:#1d4ed8;color:#fff;padding:10px 18px" onclick="exportMasterCertificatePNG()">Tải Chứng nhận PNG ➔</button>
     </div>
   </div>
 

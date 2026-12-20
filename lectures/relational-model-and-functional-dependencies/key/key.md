@@ -9,6 +9,8 @@ prerequisites:
 summary: "Bài giảng về super key, candidate key, primary key, alternate key, foreign key, composite key, unique constraint, partial key, secondary key, natural key và surrogate key; có ví dụ thiết kế và quiz tình huống."
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)
+
 # Các loại khóa trong mô hình quan hệ
 
 ## Tài liệu tham khảo
@@ -1453,3 +1455,7 @@ product_name có thể trùng.
 - NULL
 - Index
 - Delete Action
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)

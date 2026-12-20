@@ -2,6 +2,8 @@
 title: "Solution: ERD cho công ty Hot Water"
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../index.md)
+
 # Solution: Thiết kế ERD cho công ty Hot Water
 
 ## 1. Tóm tắt bài toán
@@ -343,3 +345,7 @@ VALUES
 2. `MaThuongHieu` được thêm vào vì đề bài chỉ nêu tên thương hiệu, nhưng khóa thay thế dạng số giúp mô hình ổn định hơn.
 3. Nếu muốn cho phép hai nhà sản xuất có thương hiệu trùng tên, thay ràng buộc `UNIQUE (TenThuongHieu)` bằng `UNIQUE (MaNSX, TenThuongHieu)`.
 4. Các ràng buộc `CHECK` giúp đảm bảo số vòi phun, số động cơ, giá bán, trọng lượng, dung tích và số chỗ ngồi hợp lệ.
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../index.md)

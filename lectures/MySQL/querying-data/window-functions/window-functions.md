@@ -10,6 +10,8 @@ prerequisites:
 summary: "Bài giảng thực hành về OVER, PARTITION BY, ORDER BY, ROWS/RANGE frames, ranking, LAG/LEAD, value/distribution functions, named windows và top-N theo nhóm; mỗi ví dụ quan trọng có mục tiêu, cách hoạt động và cách đọc kết quả mẫu."
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)
+
 # Tutorial: MySQL Window Functions
 
 ## Link tham khảo
@@ -3021,3 +3023,7 @@ DROP DATABASE IF EXISTS window_function_lab;
 - Top-N per Group
 - MySQL 8.0
 - window_function_lab
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)

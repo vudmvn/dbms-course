@@ -9,8 +9,20 @@
 
 .fd-formula{margin:10px 0 14px;border:1px solid #b9d2e9;background:#eff6fe;padding:15px 10px;text-align:center;border-radius:10px;font:700 clamp(14px,2.2vw,20px)/1.6 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
 .fd-vocab>div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:9px 0}.fd-vocab>div span{font-size:13px;color:var(--muted);text-align:right}.fd-vocab code{font-weight:800;white-space:nowrap}.fd-check-grid{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:14px 0}.fd-check-grid label{display:grid;gap:5px;min-width:160px}.fd-check-grid .select{width:100%}.fd-highlight{background:#ffefcd;color:#723a06;font-weight:800}.fd-row-bad{background:#fff6e9}@media(max-width:500px){.fd-check-grid>*{flex:1 1 100%}.fd-vocab>div{display:grid}.fd-vocab>div span{text-align:left}}
+
+/* Light Theme Overrides (SQL Code & Banners) */
+header.hero, .hero { background: #ffffff !important; color: #0f172a !important; border-bottom: 1px solid #dbe4f0; box-shadow: none !important; }
+header.hero h1, .hero h1 { color: #0f172a !important; }
+header.hero p, .hero p { color: #475569 !important; }
+header.hero code, .hero code { background: #f1f5f9 !important; color: #0f172a !important; }
+header.hero .eyebrow, .hero .eyebrow, header.hero .kicker, .hero .kicker { color: #1d4ed8 !important; background: #eff6ff !important; border: 1px solid #bfdbfe !important; padding: 3px 10px; border-radius: 999px; display: inline-block; }
+header.hero .hero-tag, .hero .hero-tag { color: #1d4ed8 !important; background: #eff6ff !important; border: 1px solid #bfdbfe !important; }
+header.hero .hero-nav a, .hero .hero-nav a, header.hero .nav-back, .hero .nav-back { color: #1d4ed8 !important; background: #f8fafc !important; border: 1px solid #dbe4f0 !important; padding: 3px 9px; border-radius: 6px; }
+header.hero .hero-nav a:hover, .hero .hero-nav a:hover, header.hero .nav-back:hover, .hero .nav-back:hover { background: #eff6ff !important; color: #1e40af !important; }
+header.hero .hero-chip, .hero .hero-chip, header.hero .chip, .hero .chip, header.hero .tags span, .hero .tags span { background: #f8fafc !important; color: #334155 !important; border: 1px solid #dbe4f0 !important; }
 </style></head><body>
-<header class="hero"><div class="container"><div class="eyebrow">DBMS • DATA MODELING • INTERACTIVE TUTORIAL</div><h1>Chuẩn hóa dữ liệu</h1><p>Bắt đầu với <b>phụ thuộc hàm (FD)</b> và khóa, sau đó thực hành chuẩn hóa từ <b>1NF → 2NF → 3NF → BCNF → 4NF</b>. Tự chấm quiz, nhận diện phụ thuộc và xây dựng các bảng sau phân rã.</p><div class="tags"><span>Tiếng Việt</span><span>Không cần cài phần mềm</span><span>Chạy offline</span><span>Phân rã lược đồ tự chấm</span></div></div></header>
+<header class="hero"><div class="container">
+    <div style="margin-bottom:12px"><a href="../../../index.html" style="display:inline-flex;align-items:center;gap:6px;color:#1d4ed8;font-size:12.5px;font-weight:600;text-decoration:none;background:#f8fafc;padding:4px 10px;border-radius:6px;border:1px solid #dbe4f0">← Trang chủ Khóa học</a></div><div class="eyebrow">DBMS • DATA MODELING • INTERACTIVE TUTORIAL</div><h1>Chuẩn hóa dữ liệu</h1><p>Bắt đầu với <b>phụ thuộc hàm (FD)</b> và khóa, sau đó thực hành chuẩn hóa từ <b>1NF → 2NF → 3NF → BCNF → 4NF</b>. Tự chấm quiz, nhận diện phụ thuộc và xây dựng các bảng sau phân rã.</p><div class="tags"><span>Tiếng Việt</span><span>Không cần cài phần mềm</span><span>Chạy offline</span><span>Phân rã lược đồ tự chấm</span></div></div></header>
 <nav aria-label="Điều hướng"><div class="container"><a href="#fdintro">Phụ thuộc hàm</a><a href="#concepts">Kiến thức</a><a href="#examples">Ví dụ trực quan</a><a href="#closure">Bao đóng & khóa</a><a href="#practice">Bài tập tự chấm</a><a href="#sources">Tài liệu</a></div></nav>
 <main class="container">
 <section id="fdintro">

@@ -4,6 +4,8 @@ title: "Generalization, Specialization và Aggregation trong ER Model"
 permalink: /Data-Modeling/generalization-specialization-aggregation/
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)
+
 # Bài giảng: Generalization, Specialization và Aggregation trong ER Model
 
 **Cập nhật lần cuối:** 15/06/2026
@@ -891,3 +893,7 @@ Aggregate `(Employee -- Works_For -- Project)` vì machinery gắn với một l
 **Gợi ý trả lời:**
 
 Aggregate `(Student -- Enrolls -- Course)`, sau đó liên kết aggregation này với `Advisor` qua `Approved_By`. Có thể tạo `Enrolls(student_id, course_id, ...)` và `Approved_By(student_id, course_id, advisor_id, approved_at)`.
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)

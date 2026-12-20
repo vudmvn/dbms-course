@@ -12,6 +12,8 @@ prerequisites:
 summary: "Đề bài và các bước chính để xây dựng ERD Crow's Foot và lược đồ quan hệ cho bài United Helpers."
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../index.md)
+
 # Lab: Xây dựng ERD cho United Helpers
 
 ## 1. Mục tiêu học tập
@@ -156,3 +158,7 @@ Cần kiểm tra:
 3. Nhiệm vụ không phải loại đóng gói thì thuộc tính liên quan đến danh sách đóng gói nên xử lý thế nào?
 4. Một mặt hàng chưa từng xuất hiện trong gói nào có được lưu trong hệ thống không?
 5. Làm thế nào để thể hiện yêu cầu mỗi gói hàng phải có ít nhất một mặt hàng?
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../index.md)

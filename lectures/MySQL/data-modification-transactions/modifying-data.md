@@ -10,6 +10,8 @@ prerequisites:
 summary: "Thực hành INSERT, INSERT multiple rows, INSERT INTO SELECT, INSERT IGNORE, DATE/DATETIME, UPDATE, UPDATE JOIN, DELETE, ON DELETE CASCADE, DELETE JOIN và REPLACE trong MySQL."
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)
+
 # Tutorial: Thao tác dữ liệu nâng cao trong MySQL
 
 ## Link tham khảo
@@ -1701,3 +1703,7 @@ Các kiến thức chính trong tutorial:
 - ROW_COUNT()
 - SHOW WARNINGS
 - classicmodels
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)

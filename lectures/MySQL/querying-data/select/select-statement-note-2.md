@@ -10,6 +10,8 @@ prerequisites:
 summary: "So sánh Subquery và CTE trong SQL/MySQL: cách viết, ưu điểm, nhược điểm, tình huống sử dụng và ví dụ thực hành trên classicmodels."
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)
+
 # Tutorial: CTE vs Subquery trong MySQL
 
 ## 1. Mục tiêu học tập
@@ -1037,3 +1039,7 @@ Các ý chính trong tutorial:
 - Query readability
 - Query maintainability
 - `classicmodels`
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)

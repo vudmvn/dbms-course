@@ -10,6 +10,8 @@ prerequisites:
 summary: "Thực hành truy vấn con trong WHERE, SELECT, FROM, subquery tương quan, IN, NOT IN, EXISTS và NOT EXISTS trên cơ sở dữ liệu mẫu classicmodels."
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)
+
 # Lab: Subquery trong MySQL với `classicmodels`
 
 ## Link tham khảo
@@ -762,3 +764,7 @@ WHERE totalPayment > 100000;
 - `NOT EXISTS`
 - Derived table
 - `classicmodels`
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)

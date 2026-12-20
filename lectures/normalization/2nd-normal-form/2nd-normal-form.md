@@ -3,6 +3,8 @@ layout: page
 title: "Second Normal Form (2NF) trong DBMS"
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)
+
 # Second Normal Form (2NF) trong DBMS
 
 **Cập nhật lần cuối:** 12/07/2025
@@ -1533,3 +1535,7 @@ Tách thành:
 | E01 | P02 | 15 |
 
 ---
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)

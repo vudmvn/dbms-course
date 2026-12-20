@@ -10,6 +10,8 @@ prerequisites:
 summary: "Thực hành transaction trong MySQL với START TRANSACTION, COMMIT, ROLLBACK, SAVEPOINT, autocommit và các lưu ý về ACID, storage engine, DDL và implicit commit."
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)
+
 # Tutorial: Transaction trong MySQL
 
 ## Link tham khảo
@@ -1473,3 +1475,7 @@ Các kiến thức chính trong tutorial:
 - Lock
 - Foreign Key
 - classicmodels
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)

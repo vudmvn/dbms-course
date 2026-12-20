@@ -12,6 +12,8 @@ prerequisites:
 summary: "Hướng dẫn từng bước xây dựng ERD Crow's Foot và lược đồ quan hệ cho bài United Helpers."
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../index.md)
+
 # Tutorial: Xây dựng ERD cho United Helpers
 
 ## 1. Mục tiêu học tập
@@ -622,3 +624,7 @@ Hai điểm cần chú ý nhất là:
 
 - `ThoiGianBatDau`, `ThoiGianKetThuc` thuộc về `PHAN_CONG`.
 - `SoLuongThucTe` thuộc về `CHI_TIET_GOI_HANG`.
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../index.md)

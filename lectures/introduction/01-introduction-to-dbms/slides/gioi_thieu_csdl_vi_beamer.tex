@@ -1,975 +1,411 @@
-﻿\documentclass[aspectratio=169,11pt]{beamer}
+﻿% Biên dịch bằng XeLaTeX (18 frames · Văn phong học thuật chuẩn mực · Kết thúc bằng Slide Tổng kết Bài học)
+\documentclass[aspectratio=169,11pt]{beamer}
 
-% Compile with XeLaTeX
-\usepackage{fontspec}
-\setsansfont{DejaVu Sans}
-\setmonofont{DejaVu Sans Mono}
-\usepackage{polyglossia}
-\setdefaultlanguage{vietnamese}
-\usepackage{booktabs}
-\usepackage{array}
-\usepackage{tabularx}
-\usepackage{listings}
-\usepackage{xcolor}
-\usepackage{ragged2e}
+\usepackage{../../../../assets/beamer/dbmsbeamer}
+\graphicspath{{../images/}{images/}}
 
-% Graphics
-\usepackage{graphicx}
-\graphicspath{{images/}}
-
-\usetheme{Madrid}
-\usecolortheme{seahorse}
-\setbeamertemplate{navigation symbols}{}
-\setbeamertemplate{footline}[frame number]
-\setbeamertemplate{itemize items}[circle]
-\setbeamertemplate{enumerate items}[default]
-
-\definecolor{codebg}{RGB}{248,248,248}
-\definecolor{codekw}{RGB}{0,72,160}
-\definecolor{codestr}{RGB}{150,60,30}
-\definecolor{accent}{RGB}{0,90,150}
-
-\lstset{
-  basicstyle=\ttfamily\scriptsize,
-  keywordstyle=\color{codekw}\bfseries,
-  stringstyle=\color{codestr},
-  backgroundcolor=\color{codebg},
-  frame=single,
-  breaklines=true,
-  columns=fullflexible,
-  showstringspaces=false,
-  keepspaces=true,
-  language=SQL
-}
-
-\newcommand{\keyword}[1]{\textcolor{accent}{\textbf{#1}}}
-\newcommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}}
-\newcommand{\qoption}[2]{\item[#1.] #2}
-
-\title[Giới thiệu về CSDL]{Giới thiệu về Cơ sở dữ liệu}
-\subtitle{Database, DBMS, RDBMS, NoSQL và ACID}
-\author{Tài liệu bài giảng}
-\institute{Môn học: Cơ sở dữ liệu}
-\date{Cập nhật: 28/04/2026}
+\title[Giới thiệu CSDL \& DBMS]{Giới thiệu về Cơ sở dữ liệu và Hệ quản trị Cơ sở dữ liệu}
+\subtitle{Khối 01 $\cdot$ Bài 01: Khái niệm Nền tảng $\cdot$ Hệ thống Tệp và DBMS $\cdot$ 6 Thành phần $\cdot$ Ngôn ngữ SQL}
+\author[Học phần CSDL \& DBMS]{Học phần: Hệ quản trị Cơ sở dữ liệu (DBMS)}
+\institute[VNUIS / NEU]{Tài liệu Bài giảng Đại học}
+\date{Năm học 2026--2027}
 
 \begin{document}
 
-%------------------------------------------------
+% 1. Trang tiêu đề
 \begin{frame}
   \titlepage
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Mục tiêu bài giảng}
-\small
-Sau bài học này, người học có thể:
-\begin{enumerate}
-\tightlist
-  \item Giải thích khái niệm \keyword{dữ liệu} và \keyword{cơ sở dữ liệu}.
-  \item Trình bày vai trò của \keyword{DBMS} trong lưu trữ, truy xuất và quản lý dữ liệu.
-  \item Mô tả các thành phần chính của một cơ sở dữ liệu.
-  \item Phân biệt \keyword{Relational Database} và \keyword{NoSQL Database}.
-  \item Giải thích ý nghĩa của các tính chất \keyword{ACID}.
-  \item Nhận diện ứng dụng thực tế của cơ sở dữ liệu trong nhiều lĩnh vực.
-  \item Lựa chọn loại cơ sở dữ liệu phù hợp cho một số miền công nghệ.
-\end{enumerate}
+% 2. Đặt vấn đề học thuật
+\begin{frame}{Đặt vấn đề: Hạn chế của Lưu trữ bằng Hệ thống Tệp Rời rạc}
+  \begin{alertblock}{Bối cảnh trong Hệ thống Thông tin Tổ chức}
+    Một cơ sở đào tạo quản lý dữ liệu sinh viên trên ba tệp độc lập theo từng đơn vị: \code{daotao.xlsx}, \code{hocphi.csv} và \code{thuvien.dat}. Tại cùng một thời điểm, hai cán bộ tài vụ cùng mở tệp học phí để cập nhật giao dịch cho sinh viên \code{SV01}.
+  \end{alertblock}
+  \vspace{0.15em}
+  \footnotesize
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Các Bất cập Kỹ thuật Phát sinh}
+        \begin{itemize}\tightitems
+          \item Thao tác ghi sau đè lên kết quả của thao tác ghi trước, gây mất cập nhật (\emph{Lost Update}).
+          \item Dữ liệu liên hệ được sửa ở một đơn vị nhưng không đồng bộ sang các tệp còn lại.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Yêu cầu Kỹ thuật Đặt ra}
+        Cần một lớp phần mềm hệ thống điều phối truy cập đồng thời, bảo đảm tính toàn vẹn, phân quyền chi tiết và khôi phục an toàn sau sự cố.
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Dữ liệu và thông tin}
-\small
-\begin{block}{Dữ liệu}
-Dữ liệu là các sự kiện, con số hoặc thông tin thô, chưa được tổ chức và chưa có nhiều ý nghĩa nếu đứng riêng lẻ.
-\end{block}
-
-\begin{columns}[T]
-\column{0.48\textwidth}
-Ví dụ dữ liệu:
-\begin{itemize}
-\tightlist
-  \item Tên khách hàng
-  \item Số điện thoại
-  \item Mã sinh viên
-  \item Điểm thi
-  \item Ngày giao dịch
-  \item Ảnh, video, âm thanh
-\end{itemize}
-
-\column{0.48\textwidth}
-\begin{block}{Thông tin}
-Khi dữ liệu được xử lý, sắp xếp và phân tích, nó tạo ra thông tin có ý nghĩa phục vụ ra quyết định.
-\end{block}
-\end{columns}
+% 3. Cấu trúc nội dung bài giảng
+\begin{frame}{Cấu trúc Nội dung Bài giảng}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{1. Khái niệm \& Vai trò Trung gian của DBMS}
+        \begin{itemize}\tightitems
+          \item Chuỗi khái niệm: \keyword{Data} $\rightarrow$ \keyword{Information} $\rightarrow$ \keyword{Database}.
+          \item Phân định \keyword{Database}, \keyword{DBMS} và \keyword{RDBMS}.
+        \end{itemize}
+      \end{block}
+      \vspace{0.3em}
+      \begin{block}{2. Hệ thống Tệp Truyền thống và DBMS}
+        \begin{itemize}\tightitems
+          \item Phân tích các hạn chế cấu trúc của hệ thống xử lý tệp.
+          \item Phạm vi ứng dụng phù hợp của từng mô hình lưu trữ.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{3. Môi trường Hệ thống DBMS (6 Thành phần)}
+        \begin{itemize}\tightitems
+          \item Hardware $\cdot$ Software $\cdot$ Data $\cdot$ Procedures $\cdot$ Language $\cdot$ People.
+          \item Vai trò của \keyword{Metadata} và \keyword{DBA}.
+        \end{itemize}
+      \end{block}
+      \vspace{0.3em}
+      \begin{block}{4. Phân loại DBMS \& Các Phân hệ SQL}
+        \begin{itemize}\tightitems
+          \item Phân loại theo mô hình dữ liệu và mô hình triển khai.
+          \item Năm phân hệ \code{DDL}, \code{DML}, \code{DQL}, \code{DCL}, \code{TCL} và \keyword{ACID}.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Cơ sở dữ liệu là gì?}
-\small
-\begin{block}{Định nghĩa}
-Cơ sở dữ liệu là một hệ thống có cấu trúc dùng để \textbf{lưu trữ}, \textbf{quản lý}, \textbf{truy xuất} và \textbf{cập nhật} dữ liệu một cách hiệu quả cho nhiều người dùng và nhiều ứng dụng.
-\end{block}
-
-Cơ sở dữ liệu quan trọng vì:
-\begin{itemize}
-\tightlist
-  \item \keyword{Scalability}: xử lý khối lượng dữ liệu lớn.
-  \item \keyword{Data Integrity}: duy trì độ chính xác bằng quy tắc và ràng buộc.
-  \item \keyword{Security}: bảo vệ dữ liệu bằng quyền truy cập và phân quyền.
-  \item \keyword{Analytics}: hỗ trợ phân tích và ra quyết định.
-\end{itemize}
+% 4. Data -> Information -> Database
+\begin{frame}{1. Dữ liệu, Thông tin và Cơ sở dữ liệu}
+  \centering
+  \begin{tikzpicture}[node distance=1.1cm, >=Stealth]
+    \node[dbbox, text width=3.4cm] (data) {\textbf{Dữ liệu (Data)}\\Sự kiện, ký hiệu thô chưa qua xử lý\\\code{"SV01"}, \code{9.2}, \code{"INS2080"}};
+    \node[dbboxwarn, right=0.9cm of data, text width=3.7cm] (info) {\textbf{Thông tin (Information)}\\Dữ liệu đã xử lý và gắn ngữ cảnh\\``SV01 đạt 9.2 học phần INS2080''};
+    \node[dbboxgreen, right=0.9cm of info, text width=3.8cm] (db) {\textbf{Cơ sở dữ liệu (Database)}\\Tập hợp dữ liệu có cấu trúc và liên kết logic, lưu trữ lâu dài};
+    \draw[dbarrow] (data) -- node[above, font=\scriptsize]{Xử lý} (info);
+    \draw[dbarrow] (info) -- node[above, font=\scriptsize]{Tổ chức} (db);
+  \end{tikzpicture}
+  \vspace{0.55em}
+  \begin{block}{Định nghĩa Khái quát}
+    \textbf{Cơ sở dữ liệu (Database)} là một tập hợp dữ liệu có tổ chức và có mối liên hệ logic với nhau, được quản lý thống nhất nhằm phục vụ nhu cầu khai thác của nhiều người dùng và ứng dụng.
+  \end{block}
 \end{frame}
 
-\begin{frame}{Minh họa: Vì sao cơ sở dữ liệu quan trọng}
-\centering
-\vfill
-\includegraphics[width=0.78\textwidth,height=0.68\textheight,keepaspectratio]{image-4.png}
-\vfill
+% 5. Vai trò trung gian của DBMS
+\begin{frame}{Vai trò Lớp Trung gian của Hệ quản trị Cơ sở dữ liệu (DBMS)}
+  \centering
+  \begin{tikzpicture}[node distance=0.9cm, >=Stealth]
+    \node[dbbox, minimum width=2.8cm] (web) {Ứng dụng Web};
+    \node[dbbox, below=0.35cm of web, minimum width=2.8cm] (mob) {Ứng dụng Di động};
+    \node[dbbox, below=0.35cm of mob, minimum width=2.8cm] (bi) {Hệ thống Phân tích};
+
+    \node[dbboxaccent, right=1.35cm of mob, text width=4.3cm, minimum height=2.5cm] (dbms) {
+      \textbf{Hệ quản trị CSDL (DBMS)}\\
+      \scriptsize (MySQL / PostgreSQL / Oracle)\\[3pt]
+      \scriptsize $\bullet$ Phân tích và tối ưu hóa truy vấn\\
+      \scriptsize $\bullet$ Kiểm soát truy cập và bảo mật\\
+      \scriptsize $\bullet$ Điều phối giao dịch đồng thời\\
+      \scriptsize $\bullet$ Quản lý nhật ký và khôi phục sự cố
+    };
+
+    \node[dbboxgreen, right=1.35cm of dbms, text width=3.2cm, minimum height=2.5cm] (store) {
+      \textbf{Tầng Lưu trữ}\\
+      \scriptsize $\bullet$ Dữ liệu nghiệp vụ\\
+      \scriptsize $\bullet$ Từ điển dữ liệu (Metadata)\\
+      \scriptsize $\bullet$ Chỉ mục và Nhật ký (Logs)
+    };
+
+    \draw[dbarrow] (web.east) -- (dbms.west);
+    \draw[dbarrow] (mob.east) -- node[above, font=\scriptsize]{Truy vấn SQL} (dbms.west);
+    \draw[dbarrow] (bi.east) -- (dbms.west);
+    \draw[dbarrow] (dbms.east) -- node[above, font=\scriptsize]{Truy xuất có kiểm soát} (store.west);
+  \end{tikzpicture}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Quiz: Khái niệm dữ liệu và cơ sở dữ liệu}
-\small
-\textbf{Câu 1.} Dữ liệu là gì?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Thông tin đã được phân tích hoàn chỉnh}
-  \qoption{B}{Các sự kiện, con số hoặc thông tin thô chưa được xử lý}
-  \qoption{C}{Một phần mềm quản lý dữ liệu}
-  \qoption{D}{Một dạng ngôn ngữ lập trình}
-\end{enumerate}
-
-\textbf{Câu 2.} Cơ sở dữ liệu được dùng chủ yếu để làm gì?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Thiết kế giao diện người dùng}
-  \qoption{B}{Lưu trữ, quản lý và truy xuất dữ liệu}
-  \qoption{C}{Chỉ để viết chương trình Python}
-  \qoption{D}{Chỉ để lưu ảnh}
-\end{enumerate}
+% 6. Database vs DBMS vs RDBMS
+\begin{frame}{Phân định Khái niệm: Database $\cdot$ DBMS $\cdot$ RDBMS}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Database và DBMS}
+        \begin{itemize}\tightitems
+          \item \keyword{Database:} Tập dữ liệu có cấu trúc được lưu trữ (ví dụ: CSDL đào tạo \code{university\_db}, CSDL mẫu \code{classicmodels}).
+          \item \keyword{DBMS:} Hệ thống phần mềm tạo lập, lưu trữ, truy vấn và bảo vệ các cơ sở dữ liệu đó (ví dụ: \code{MySQL}, \code{PostgreSQL}, \code{MongoDB}).
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Hệ quản trị CSDL Quan hệ (RDBMS)}
+        \begin{itemize}\tightitems
+          \item Dựa trên mô hình dữ liệu quan hệ do E.F. Codd đề xuất (1970).
+          \item Biểu diễn dữ liệu thành các \textbf{Quan hệ / Bảng} gồm Bộ (\emph{Tuple/Row}) và Thuộc tính (\emph{Attribute/Column}), liên kết qua khóa (\code{PK} $\rightarrow$ \code{FK}).
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+  \vspace{0.35em}
+  \begin{alertblock}{Lưu ý Thuật ngữ Chuyên ngành}
+    Trong tài liệu kỹ thuật cần phân biệt rõ: \textbf{MySQL} là phần mềm hệ quản trị cơ sở dữ liệu (\emph{RDBMS}), không phải bản thân cơ sở dữ liệu nghiệp vụ được quản lý bên trong.
+  \end{alertblock}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Quiz: Khái niệm dữ liệu và cơ sở dữ liệu (tiếp)}
-\small
-\textbf{Câu 3.} Đặc điểm nào giúp cơ sở dữ liệu xử lý khối lượng dữ liệu lớn?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Security}
-  \qoption{B}{Scalability}
-  \qoption{C}{Isolation}
-  \qoption{D}{Durability}
-\end{enumerate}
+% 7. Hạn chế của Hệ thống Tệp
+\begin{frame}{2. Các Hạn chế Cấu trúc của Hệ thống Xử lý Tệp Truyền thống}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{1. Dư thừa \& Không nhất quán Dữ liệu}
+        Việc lưu trữ trùng lặp cùng một thực thể trên nhiều tệp độc lập dẫn tới mâu thuẫn giá trị khi cập nhật không đồng bộ.
+      \end{alertblock}
+      \vspace{0.25em}
+      \begin{alertblock}{2. Phụ thuộc Chương trình vào Dữ liệu}
+        Cấu trúc vật lý của tệp gắn chặt với mã nguồn ứng dụng; khi thay đổi định dạng cột phải chỉnh sửa các chương trình đọc tệp.
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{3. Dị thường Truy cập Đồng thời}
+        Thiếu cơ chế khóa mức bản ghi khiến các tiến trình cập nhật song song ghi đè lên kết quả của nhau (\emph{Lost Update}).
+      \end{alertblock}
+      \vspace{0.25em}
+      \begin{alertblock}{4. Hạn chế về Phân quyền \& Phục hồi}
+        Phân quyền mức tệp của hệ điều hành không đáp ứng được kiểm soát tới từng thuộc tính; rủi ro hỏng dữ liệu khi mất nguồn đột ngột.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Cách cơ sở dữ liệu hoạt động}
-\small
-Cơ sở dữ liệu tổ chức và lưu trữ thông tin theo dạng có cấu trúc hoặc phi cấu trúc, cho phép người dùng dễ dàng:
-\begin{itemize}
-\tightlist
-  \item Truy cập, tìm kiếm và truy xuất dữ liệu.
-  \item Cập nhật, xóa và quản lý dữ liệu.
-  \item Quản lý quyền truy cập.
-\end{itemize}
-
-\begin{block}{Vai trò trung tâm của DBMS}
-DBMS là lớp phần mềm trung gian giữa người dùng và dữ liệu thô. Người dùng tương tác với DBMS thông qua câu lệnh truy vấn hoặc ứng dụng, thay vì làm việc trực tiếp với chi tiết lưu trữ vật lý.
-\end{block}
+% 8. Bảng đối chiếu File System vs DBMS
+\begin{frame}{So sánh Hệ thống Xử lý Tệp và Hệ quản trị Cơ sở dữ liệu}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{>{\bfseries}l X X}
+    \toprule
+    Tiêu chí đánh giá & Hệ thống Xử lý Tệp (File System) & Hệ quản trị CSDL (DBMS) \\
+    \midrule
+    Tính độc lập dữ liệu & Thấp (mã nguồn phụ thuộc cấu trúc tệp) & Cao (tách biệt lược đồ logic và lưu trữ vật lý) \\
+    Dư thừa \& Toàn vẹn & Dư thừa cao, thiếu cưỡng chế ràng buộc & Giảm thiểu dư thừa qua chuẩn hóa \& ràng buộc \\
+    Kiểm soát đồng thời & Hạn chế hoặc khóa toàn bộ tệp & Khóa hạt mịn mức dòng (\emph{Row-level Locking}) \\
+    Cơ chế bảo mật & Phân quyền ở mức thư mục/tệp & Phân quyền chi tiết tới bảng, cột, khung nhìn \\
+    Khôi phục sau sự cố & Dễ phát sinh trạng thái ghi dở dang & Tự động hoàn tác/phục hồi qua nhật ký (\emph{WAL}) \\
+    \bottomrule
+  \end{tabularx}
+  \vspace{0.2em}
+  \footnotesize
+  \begin{exampleblock}{Phạm vi Ứng dụng Phù hợp của Hệ thống Tệp / Object Storage}
+    Phù hợp khi lưu trữ các tệp đa phương tiện dung lượng lớn (video, hình ảnh gốc trên CDN/S3), tệp cấu hình tĩnh của phần mềm hoặc nhật ký hệ thống tuần tự đơn giản.
+  \end{exampleblock}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Quy trình xử lý yêu cầu trong DBMS}
-\small
-\begin{enumerate}
-\tightlist
-  \item Người dùng hoặc ứng dụng gửi yêu cầu đến DBMS.
-  \item DBMS kiểm tra cú pháp, quyền truy cập và tối ưu hóa truy vấn.
-  \item DBMS truy cập dữ liệu liên quan từ bảng, chỉ mục hoặc tệp lưu trữ.
-  \item DBMS trả kết quả về cho người dùng hoặc ứng dụng.
-\end{enumerate}
-
-\vspace{0.2cm}
-DBMS còn cung cấp:
-\begin{itemize}
-\tightlist
-  \item Sao lưu và khôi phục dữ liệu.
-  \item Tối ưu hiệu năng.
-  \item Quản lý giao dịch.
-  \item Kiểm soát truy cập.
-  \item Quản lý đồng thời nhiều người dùng.
-\end{itemize}
+% 9. Câu hỏi thảo luận học thuật 1
+\begin{frame}{Câu hỏi Thảo luận 1: Phân tích Xung đột Truy cập Đồng thời}
+  \begin{pollblock}{Tình huống Phân tích Kỹ thuật}
+    Một hệ thống bán lẻ lưu trữ số lượng hàng tồn kho trên tệp bảng tính chia sẻ qua mạng nội bộ. Khi quy mô vận hành tăng lên 30 quầy giao dịch hoạt động đồng thời, hệ thống thường xuyên ghi nhận số lượng xuất bán vượt quá tồn kho thực tế. Nguyên nhân kỹ thuật cốt lõi là gì?
+  \end{pollblock}
+  \vspace{0.3em}
+  \begin{itemize}\tightitems
+    \item \textbf{Nhận định A:} Băng thông đường truyền mạng cục bộ không đáp ứng được tốc độ đồng bộ tệp.
+    \item \textbf{Nhận định B:} Thiếu cơ chế \textbf{giao dịch nguyên tử và điều phối khóa đồng thời} giữa bước kiểm tra số lượng tồn và bước cập nhật trừ kho.
+    \item \textbf{Nhận định C:} Tệp bảng tính chưa được thiết lập cơ chế mã hóa bảo mật cấp hệ điều hành.
+  \end{itemize}
 \end{frame}
 
-\begin{frame}{Minh họa: Quy trình xử lý yêu cầu trong DBMS}
-\centering
-\vfill
-\includegraphics[width=0.80\textwidth,height=0.66\textheight,keepaspectratio]{image-5.png}
-\vfill
+% 10. 6 Thành phần của Môi trường Hệ thống DBMS
+\begin{frame}{3. Sáu Thành phần của Môi trường Hệ thống DBMS}
+  \centering
+  \resizebox{0.94\textwidth}{!}{%
+  \begin{tikzpicture}[node distance=0.55cm, >=Stealth]
+    \node[dbboxaccent, minimum width=4.2cm, minimum height=0.85cm] (core) {\textbf{Môi trường Hệ thống DBMS}};
+    \node[dbbox, above left=0.5cm and 0.45cm of core, minimum width=3.2cm] (hw) {1. \textbf{Hardware} (Máy chủ, RAM, Lưu trữ)};
+    \node[dbbox, left=0.65cm of core, minimum width=3.2cm] (sw) {2. \textbf{Software} (DBMS, HĐH, Ứng dụng)};
+    \node[dbboxgreen, below left=0.5cm and 0.45cm of core, minimum width=3.2cm] (dt) {3. \textbf{Data} (Nghiệp vụ \& Metadata)};
+    \node[dbboxwarn, above right=0.5cm and 0.45cm of core, minimum width=3.2cm] (pr) {4. \textbf{Procedures} (Quy trình vận hành/DR)};
+    \node[dbbox, right=0.65cm of core, minimum width=3.2cm] (lg) {5. \textbf{Access Language} (Ngôn ngữ SQL)};
+    \node[dbboxgreen, below right=0.5cm and 0.45cm of core, minimum width=3.2cm] (pp) {6. \textbf{People} (DBA, Thiết kế, Lập trình, User)};
+
+    \draw[dbarrow] (hw.east) -- (core.north west);
+    \draw[dbarrow] (sw.east) -- (core.west);
+    \draw[dbarrow] (dt.east) -- (core.south west);
+    \draw[dbarrow] (pr.west) -- (core.north east);
+    \draw[dbarrow] (lg.west) -- (core.east);
+    \draw[dbarrow] (pp.west) -- (core.south east);
+  \end{tikzpicture}%
+  }
+  \vspace{0.3em}
+  \footnotesize \emph{Sự ổn định của hệ thống CSDL đòi hỏi tính đồng bộ giữa hạ tầng kỹ thuật, cấu trúc dữ liệu, quy trình vận hành và nhân sự quản trị.}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Quiz: Cách cơ sở dữ liệu hoạt động}
-\small
-\textbf{Câu 1.} DBMS đóng vai trò gì trong hệ thống cơ sở dữ liệu?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Là lớp trung gian giữa người dùng và dữ liệu}
-  \qoption{B}{Là thiết bị phần cứng dùng để lưu trữ dữ liệu}
-  \qoption{C}{Là ngôn ngữ lập trình thay thế SQL}
-  \qoption{D}{Là phần mềm chỉ dùng để vẽ biểu đồ}
-\end{enumerate}
-
-\textbf{Câu 2.} Khi người dùng gửi truy vấn, DBMS thường làm gì?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Bỏ qua truy vấn}
-  \qoption{B}{Xử lý truy vấn, tìm dữ liệu phù hợp và trả kết quả}
-  \qoption{C}{Luôn xóa dữ liệu trước khi trả kết quả}
-  \qoption{D}{Chỉ lưu truy vấn vào tệp văn bản}
-\end{enumerate}
+% 11. Dữ liệu nghiệp vụ, Metadata và Vai trò nhân sự
+\begin{frame}{Phân loại Dữ liệu và Phân công Vai trò Nhân sự}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Hai Nhóm trong Thành phần Dữ liệu (Data)}
+        \begin{itemize}\tightitems
+          \item \keyword{Operational Data:} Dữ liệu nghiệp vụ phản ánh hoạt động của tổ chức (hồ sơ sinh viên, đơn đặt hàng, giao dịch).
+          \item \keyword{Metadata (Siêu dữ liệu):} Dữ liệu mô tả cấu trúc lược đồ, kiểu dữ liệu, ràng buộc và quyền hạn --- được quản lý trong \textbf{Data Dictionary / System Catalog}.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Bốn Nhóm Vai trò Nhân sự (People)}
+        \begin{itemize}\tightitems
+          \item \keyword{Database Designer:} Phân tích và thiết kế lược đồ CSDL.
+          \item \keyword{DBA (Quản trị viên CSDL):} Quản lý bảo mật, tối ưu hiệu năng, sao lưu và khôi phục.
+          \item \keyword{Application Developer:} Xây dựng phần mềm tương tác với CSDL.
+          \item \keyword{End User:} Khai thác thông tin qua giao diện ứng dụng.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Quiz: Cách cơ sở dữ liệu hoạt động (tiếp)}
-\small
-\textbf{Câu 3.} Chức năng nào sau đây là chức năng quan trọng của DBMS?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Sao lưu và khôi phục dữ liệu}
-  \qoption{B}{Chỉ phát nhạc}
-  \qoption{C}{Chỉ chỉnh sửa ảnh}
-  \qoption{D}{Chỉ biên dịch chương trình C++}
-\end{enumerate}
+% 12. Phân loại DBMS
+\begin{frame}{4. Phân loại Hệ quản trị Cơ sở dữ liệu}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.56\textwidth}
+      \begin{block}{Phân loại theo Mô hình Dữ liệu (Data Model)}
+        \begin{itemize}\tightitems
+          \item \keyword{RDBMS (Quan hệ):} Bảng có lược đồ chặt chẽ, truy vấn SQL, đảm bảo ACID (\emph{MySQL, PostgreSQL, Oracle, SQL Server}).
+          \item \keyword{NoSQL Key-Value:} Truy xuất khóa--giá trị tốc độ cao trên bộ nhớ chính (\emph{Redis}).
+          \item \keyword{NoSQL Document:} Lưu trữ tài liệu bán cấu trúc JSON/BSON (\emph{MongoDB}).
+          \item \keyword{NoSQL Graph:} Biểu diễn đỉnh và cạnh cho mạng lưới liên kết phức tạp (\emph{Neo4j}).
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      \begin{alertblock}{Theo Mô hình Triển khai}
+        \begin{itemize}\tightitems
+          \item \textbf{On-Premise:} Tổ chức tự triển khai và vận hành hạ tầng máy chủ tại chỗ.
+          \item \textbf{Cloud Managed DBMS:} Dịch vụ quản trị trên hạ tầng đám mây (\emph{AWS RDS, Cloud SQL}), có thể vận hành cả RDBMS hoặc NoSQL.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-%------------------------------------------------
-
-\begin{frame}{Các thành phần của một cơ sở dữ liệu}
-\small
-Một cơ sở dữ liệu bao gồm nhiều thành phần phối hợp với nhau để lưu trữ, tổ chức, quản lý và truy xuất dữ liệu hiệu quả.
-
-\vspace{0.25cm}
-\begin{tabularx}{\textwidth}{>{\bfseries}p{0.24\textwidth} X}
-\toprule
-Thành phần & Vai trò chính \\
-\midrule
-Dữ liệu & Thông tin thực tế được lưu trong cơ sở dữ liệu. \\
-Schema & Bản thiết kế mô tả cách dữ liệu được tổ chức. \\
-DBMS & Phần mềm quản lý các hoạt động của cơ sở dữ liệu. \\
-Query & Chỉ dẫn dùng để lấy, thêm, cập nhật hoặc xóa dữ liệu. \\
-Người dùng & Cá nhân hoặc hệ thống tương tác với cơ sở dữ liệu. \\
-\bottomrule
-\end{tabularx}
+% 13. Câu hỏi thảo luận học thuật 2 (Đặt ngay sau mục Phân loại & Cloud DBMS)
+\begin{frame}{Câu hỏi Thảo luận 2: Mô hình Chia sẻ Trách nhiệm trên Cloud DBMS}
+  \begin{pollblock}{Nhận định cần Đánh giá}
+    ``Khi tổ chức chuyển sang sử dụng dịch vụ cơ sở dữ liệu được quản trị trên đám mây (\emph{Cloud Managed DBMS}), nhà cung cấp dịch vụ đã tự động đảm bảo toàn bộ tính đúng đắn của dữ liệu, chính sách phân quyền người dùng và quy trình khôi phục nghiệp vụ.'' --- Hãy phân tích tính đúng/sai của nhận định trên.
+  \end{pollblock}
+  \vspace{0.3em}
+  \begin{alertblock}{Kết luận Học thuật}
+    Hạ tầng đám mây chỉ tự động hóa việc vận hành phần cứng và bản vá hệ thống; tổ chức sử dụng vẫn chịu trách nhiệm toàn diện đối với \textbf{thiết kế lược đồ, khai báo ràng buộc nghiệp vụ, phân quyền tối thiểu (\emph{Least Privilege}) và kiểm thử phục hồi dữ liệu}.
+  \end{alertblock}
 \end{frame}
 
-\begin{frame}{Minh họa: Thành phần cơ sở dữ liệu}
-\centering
-\vfill
-\includegraphics[width=0.84\textwidth,height=0.62\textheight,keepaspectratio]{image-6.png}
-\vfill
+% 14. 5 Phân hệ ngôn ngữ SQL
+\begin{frame}{Năm Phân hệ Ngôn ngữ Truy cập Dữ liệu (SQL)}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{>{\bfseries\color{dbblue}}l l X l}
+    \toprule
+    Phân hệ & Thuật ngữ tiếng Anh & Chức năng trong Hệ quản trị CSDL & Câu lệnh tiêu biểu \\
+    \midrule
+    DDL & Data Definition & Định nghĩa và sửa đổi cấu trúc lược đồ, Metadata & \code{CREATE}, \code{ALTER}, \code{DROP}, \code{TRUNCATE} \\
+    DML & Data Manipulation & Thêm mới, cập nhật và xóa các bản ghi nghiệp vụ & \code{INSERT}, \code{UPDATE}, \code{DELETE} \\
+    DQL & Data Query & Truy xuất, lọc và tổng hợp dữ liệu thành thông tin & \code{SELECT ... FROM ... WHERE} \\
+    DCL & Data Control & Quản lý cấp phát và thu hồi quyền truy cập & \code{GRANT}, \code{REVOKE} \\
+    TCL & Transaction Control & Xác nhận hoặc hoàn tác các thao tác trong giao dịch & \code{COMMIT}, \code{ROLLBACK}, \code{SAVEPOINT} \\
+    \bottomrule
+  \end{tabularx}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Thành phần 1: Dữ liệu}
-\small
-\begin{block}{Khái niệm}
-\keyword{Dữ liệu} là thông tin thực tế được lưu trong cơ sở dữ liệu.
-\end{block}
-
-Dữ liệu có thể là:
-\begin{itemize}
-\tightlist
-  \item Văn bản, số, ngày tháng.
-  \item Hình ảnh, tệp tin, âm thanh, video.
-  \item Dữ liệu cảm biến hoặc dữ liệu sinh ra từ hệ thống.
-\end{itemize}
-
-\begin{exampleblock}{Ví dụ}
-Trong hệ thống quản lý sinh viên, dữ liệu có thể gồm mã sinh viên, họ tên, ngày sinh, lớp, điểm thi và trạng thái học tập.
-\end{exampleblock}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Thành phần 2: Lược đồ cơ sở dữ liệu}
-\small
-\begin{block}{Schema}
-\keyword{Schema} hay \keyword{lược đồ cơ sở dữ liệu} là bản thiết kế mô tả cách dữ liệu được tổ chức.
-\end{block}
-
-Lược đồ có thể mô tả:
-\begin{itemize}
-\tightlist
-  \item Các bảng và các trường dữ liệu.
-  \item Kiểu dữ liệu của từng trường.
-  \item Khóa chính và khóa ngoại.
-  \item Quan hệ giữa các bảng.
-  \item Các ràng buộc dữ liệu.
-\end{itemize}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Ví dụ về lược đồ cơ sở dữ liệu}
-\small
-Trong cơ sở dữ liệu quản lý bán hàng, lược đồ có thể gồm các bảng:
-
-\begin{itemize}
-\tightlist
-  \item \texttt{Customers}: lưu thông tin khách hàng.
-  \item \texttt{Orders}: lưu thông tin đơn hàng.
-  \item \texttt{Products}: lưu thông tin sản phẩm.
-  \item \texttt{OrderDetails}: lưu chi tiết từng dòng sản phẩm trong đơn hàng.
-\end{itemize}
-
-\begin{block}{Ý nghĩa}
-Schema giúp hệ thống biết dữ liệu được tổ chức như thế nào, các bảng liên kết ra sao và dữ liệu cần tuân thủ những ràng buộc nào.
-\end{block}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Thành phần 3: Hệ quản trị cơ sở dữ liệu}
-\small
-\begin{block}{DBMS}
-\keyword{DBMS} là phần mềm quản lý các hoạt động của cơ sở dữ liệu.
-\end{block}
-
-DBMS hỗ trợ các chức năng như:
-\begin{itemize}
-\tightlist
-  \item Lưu trữ, truy xuất, cập nhật và xóa dữ liệu.
-  \item Quản lý bảo mật và người dùng.
-  \item Quản lý giao dịch.
-  \item Sao lưu và khôi phục dữ liệu.
-\end{itemize}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Ví dụ về DBMS}
-\small
-Một số hệ quản trị cơ sở dữ liệu phổ biến:
-
-\begin{columns}[T]
-\column{0.5\textwidth}
-\begin{itemize}
-\tightlist
-  \item MySQL.
-  \item PostgreSQL.
-  \item Oracle.
-\end{itemize}
-
-\column{0.5\textwidth}
-\begin{itemize}
-\tightlist
-  \item Microsoft SQL Server.
-  \item MongoDB.
-\end{itemize}
-\end{columns}
-
-\vspace{0.25cm}
-\begin{block}{Ghi nhớ}
-DBMS không chỉ lưu dữ liệu mà còn kiểm soát cách dữ liệu được truy cập, bảo vệ, cập nhật và phục hồi khi có sự cố.
-\end{block}
-\end{frame}
-
-\begin{frame}{Minh họa: Hệ quản trị cơ sở dữ liệu}
-\centering
-\vfill
-\includegraphics[width=0.84\textwidth,height=0.62\textheight,keepaspectratio]{image-7.png}
-\vfill
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}[fragile]{Thành phần 4: Truy vấn}
-\small
-\begin{block}{Query}
-\keyword{Query} hay \keyword{truy vấn} là chỉ dẫn dùng để lấy, thêm, cập nhật hoặc xóa dữ liệu trong cơ sở dữ liệu.
-\end{block}
-
-Trong cơ sở dữ liệu quan hệ, truy vấn thường được viết bằng \keyword{SQL}.
-
+% 14. Minh họa 5 phân hệ SQL
+\begin{frame}[fragile]{Minh họa Năm Phân hệ SQL trong Quản lý Tài khoản}
 \begin{lstlisting}
-SELECT * FROM Students
-WHERE major = 'Data Science';
+-- [1. DDL] Dinh nghia cau truc luoc do bang tai khoan
+CREATE TABLE accounts (acc_id INT PRIMARY KEY, owner VARCHAR(80), balance DECIMAL(14,2));
+
+-- [2. DML] Bo sung ban ghi nghiep vu & [3. DQL] Truy van du lieu theo dieu kien
+INSERT INTO accounts VALUES (101, 'Nguyen Van A', 5000000.00);
+SELECT acc_id, owner, balance FROM accounts WHERE balance >= 1000000;
+
+-- [4. TCL] Dieu khien giao dich chuyen khoan bao dam tinh nguyen tu
+START TRANSACTION;
+UPDATE accounts SET balance = balance - 1000000 WHERE acc_id = 101;
+UPDATE accounts SET balance = balance + 1000000 WHERE acc_id = 102;
+COMMIT; -- Khi xay ra loi nghiep vu hoac he thong: thuc thi ROLLBACK;
+
+-- [5. DCL] Cap quyen truy xuat chi doc cho vai tro kiem toan
+GRANT SELECT ON accounts TO 'auditor'@'localhost';
 \end{lstlisting}
-
-Truy vấn trên dùng để lấy danh sách sinh viên thuộc ngành \textit{Data Science}.
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Thành phần 5: Người dùng}
-\small
-Người dùng là những cá nhân hoặc hệ thống tương tác với cơ sở dữ liệu.
-
-\vspace{0.15cm}
-Một số nhóm người dùng phổ biến:
-\begin{itemize}
-\tightlist
-  \item Quản trị viên cơ sở dữ liệu.
-  \item Lập trình viên.
-  \item Nhà phân tích dữ liệu.
-  \item Người dùng cuối.
-  \item Ứng dụng phần mềm.
-  \item Hệ thống tự động.
-\end{itemize}
-
-\begin{block}{Phân quyền}
-Mỗi nhóm người dùng có thể có quyền truy cập khác nhau tùy theo vai trò.
-\end{block}
+% 15. Tính chất ACID
+\begin{frame}{Các Tính chất ACID trong Quản lý Giao dịch}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{\textbf{A} --- Atomicity (Tính Nguyên tử)}
+        Một giao dịch là đơn vị công việc không thể chia cắt: hoặc toàn bộ thao tác đều hoàn tất, hoặc toàn bộ được hoàn tác về trạng thái ban đầu.
+      \end{block}
+      \vspace{0.25em}
+      \begin{block}{\textbf{C} --- Consistency (Tính Nhất quán)}
+        Quá trình thực thi giao dịch luôn chuyển cơ sở dữ liệu từ một trạng thái hợp lệ sang một trạng thái hợp lệ khác, bảo toàn mọi ràng buộc.
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{\textbf{I} --- Isolation (Tính Cô lập)}
+        Kết quả trung gian chưa xác nhận của một giao dịch đang thực thi không gây ảnh hưởng sai lệch tới các giao dịch đồng thời khác.
+      \end{block}
+      \vspace{0.25em}
+      \begin{block}{\textbf{D} --- Durability (Tính Bền vững)}
+        Sau khi giao dịch được xác nhận (\code{COMMIT}), kết quả cập nhật được lưu giữ bền vững ngay cả khi hệ thống gặp sự cố mất nguồn.
+      \end{block}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Hai nhóm cơ sở dữ liệu phổ biến}
-\small
-\begin{columns}[T]
-\column{0.48\textwidth}
-\begin{block}{Relational Database}
-\begin{itemize}
-\tightlist
-  \item Tổ chức dữ liệu thành bảng.
-  \item Có hàng, cột, khóa chính, khóa ngoại.
-  \item Dùng SQL phổ biến.
-  \item Phù hợp dữ liệu có cấu trúc.
-\end{itemize}
-\end{block}
-
-\column{0.48\textwidth}
-\begin{block}{NoSQL Database}
-\begin{itemize}
-\tightlist
-  \item Linh hoạt hơn về mô hình dữ liệu.
-  \item Phù hợp dữ liệu phi cấu trúc hoặc bán cấu trúc.
-  \item Hỗ trợ mở rộng ngang tốt.
-  \item Gồm document, key-value, wide-column, graph.
-\end{itemize}
-\end{block}
-\end{columns}
+% 16. Ứng dụng thực tiễn OLTP vs OLAP
+\begin{frame}{Ứng dụng Thực tiễn: Xử lý Giao dịch (OLTP) và Phân tích (OLAP)}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Xử lý Giao dịch Trực tuyến (OLTP)}
+        \begin{itemize}\tightitems
+          \item \textbf{Tài chính -- Ngân hàng:} Xử lý thanh toán và chuyển khoản tuân thủ nghiêm ngặt ACID.
+          \item \textbf{Hàng không \& Viễn thông:} Kiểm soát đặt chỗ và ghi cước đồng thời với độ trễ thấp.
+          \item \textbf{Y tế \& Giáo dục:} Quản trị hồ sơ định danh và kiểm soát quyền truy cập nghiêm ngặt.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Phân tích Dữ liệu \& Hỗ trợ Quyết định (OLAP)}
+        \begin{itemize}\tightitems
+          \item \textbf{Thương mại \& Khoa học dữ liệu:} Tổng hợp dữ liệu lịch sử quy mô lớn để phân tích xu hướng.
+          \item \textbf{Nguyên tắc kiến trúc:} Tách biệt tải truy vấn phân tích sang bản sao đọc (\emph{Read Replica}) hoặc Kho dữ liệu (\emph{Data Warehouse}) nhằm duy trì hiệu năng cho hệ thống OLTP.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Cơ sở dữ liệu quan hệ}
-\small
-\keyword{Relational Database} tổ chức dữ liệu thành các bảng. Mỗi bảng gồm:
-\begin{itemize}
-\tightlist
-  \item \textbf{Rows/Records}: các bản ghi cụ thể.
-  \item \textbf{Columns/Fields}: các thuộc tính của bản ghi.
-\end{itemize}
-
-\begin{table}[]
-\centering
-\scriptsize
-\begin{tabular}{llll}
-\toprule
-StudentID & FullName & Major & GPA \\
-\midrule
-S001 & Nguyễn An & Data Science & 3.4 \\
-S002 & Trần Bình & AI & 3.7 \\
-S003 & Lê Chi & Information Systems & 3.2 \\
-\bottomrule
-\end{tabular}
-\end{table}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Đặc điểm của cơ sở dữ liệu quan hệ}
-\small
-\begin{itemize}
-\tightlist
-  \item \textbf{Schema chặt chẽ}: bảng, cột, kiểu dữ liệu và ràng buộc được định nghĩa trước.
-  \item \textbf{Primary key}: định danh duy nhất mỗi bản ghi trong bảng.
-  \item \textbf{Foreign key}: biểu diễn quan hệ giữa các bảng.
-  \item \textbf{ACID}: đảm bảo giao dịch đáng tin cậy.
-  \item \textbf{Dữ liệu có cấu trúc}: phù hợp với kế toán, ngân hàng, sinh viên, bán hàng.
-\end{itemize}
-
-Ví dụ RDBMS: MySQL, PostgreSQL, Oracle, Microsoft SQL Server.
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Quiz: Cơ sở dữ liệu quan hệ}
-\small
-\textbf{Câu 1.} Cơ sở dữ liệu quan hệ tổ chức dữ liệu chủ yếu dưới dạng nào?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Đồ thị}
-  \qoption{B}{Bảng gồm hàng và cột}
-  \qoption{C}{Tệp âm thanh}
-  \qoption{D}{Chuỗi khối}
-\end{enumerate}
-
-\textbf{Câu 2.} Primary key dùng để làm gì?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Định danh duy nhất mỗi bản ghi trong bảng}
-  \qoption{B}{Xóa toàn bộ cơ sở dữ liệu}
-  \qoption{C}{Mã hóa hình ảnh}
-  \qoption{D}{Tạo giao diện người dùng}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Quiz: Cơ sở dữ liệu quan hệ (tiếp)}
-\small
-\textbf{Câu 3.} Ví dụ nào sau đây là RDBMS?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{PostgreSQL}
-  \qoption{B}{Redis}
-  \qoption{C}{Neo4j}
-  \qoption{D}{IPFS}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Cơ sở dữ liệu NoSQL}
-\small
-\keyword{NoSQL} là viết tắt của \textit{Not Only SQL}. NoSQL được thiết kế để xử lý dữ liệu phi cấu trúc hoặc bán cấu trúc như:
-\begin{itemize}
-\tightlist
-  \item Văn bản, hình ảnh, video.
-  \item Dữ liệu cảm biến.
-  \item Log hệ thống.
-  \item Dữ liệu mạng xã hội.
-  \item Dữ liệu thời gian thực.
-\end{itemize}
-
-Khác với RDBMS, NoSQL không nhất thiết lưu dữ liệu dưới dạng bảng cố định.
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Các loại NoSQL chính}
-\small
-\begin{tabularx}{\textwidth}{>{\bfseries}p{0.24\textwidth} X p{0.22\textwidth}}
-\toprule
-Loại & Mô tả & Ví dụ \\
-\midrule
-Document & Lưu dữ liệu dạng tài liệu giống JSON & MongoDB \\
-Key-value & Lưu cặp khóa - giá trị, tra cứu nhanh & Redis \\
-Wide-column & Lưu dữ liệu theo cột, phù hợp big data & Cassandra \\
-Graph & Lưu nút và quan hệ giữa các nút & Neo4j \\
-\bottomrule
-\end{tabularx}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Quiz: Cơ sở dữ liệu NoSQL}
-\small
-\textbf{Câu 1.} NoSQL là viết tắt của cụm từ nào?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{No Software Query Language}
-  \qoption{B}{Not Only SQL}
-  \qoption{C}{New Online SQL}
-  \qoption{D}{Normal SQL}
-\end{enumerate}
-
-\textbf{Câu 2.} Loại NoSQL nào lưu dữ liệu dưới dạng cặp khóa - giá trị?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Document database}
-  \qoption{B}{Key-value store}
-  \qoption{C}{Graph database}
-  \qoption{D}{Relational database}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Quiz: Cơ sở dữ liệu NoSQL (tiếp)}
-\small
-\textbf{Câu 3.} Neo4j là ví dụ của loại cơ sở dữ liệu nào?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Graph database}
-  \qoption{B}{Key-value store}
-  \qoption{C}{RDBMS}
-  \qoption{D}{File system}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{ACID là gì?}
-\small
-\keyword{ACID} gồm bốn tính chất quan trọng giúp giao dịch cơ sở dữ liệu đáng tin cậy, chính xác và an toàn.
-
-\begin{tabularx}{\textwidth}{>{\bfseries}p{0.22\textwidth} X}
-\toprule
-Tính chất & Ý nghĩa \\
-\midrule
-Atomicity & Giao dịch phải được thực hiện toàn bộ hoặc không thực hiện gì cả. \\
-Consistency & CSDL chuyển từ trạng thái hợp lệ sang trạng thái hợp lệ khác. \\
-Isolation & Nhiều giao dịch đồng thời không gây ảnh hưởng sai lệch cho nhau. \\
-Durability & Sau khi giao dịch hoàn tất, thay đổi được lưu bền vững. \\
-\bottomrule
-\end{tabularx}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Ví dụ ACID: chuyển tiền ngân hàng}
-\small
-Khi chuyển tiền từ tài khoản A sang tài khoản B:
-\begin{enumerate}
-\tightlist
-  \item Trừ tiền tài khoản A.
-  \item Cộng tiền vào tài khoản B.
-\end{enumerate}
-
-\begin{itemize}
-\tightlist
-  \item \textbf{Atomicity}: nếu bước 2 thất bại, bước 1 phải bị hủy.
-  \item \textbf{Consistency}: số dư sau giao dịch vẫn hợp lệ.
-  \item \textbf{Isolation}: giao dịch đồng thời không làm sai lệch dữ liệu.
-  \item \textbf{Durability}: giao dịch thành công phải được lưu bền vững.
-\end{itemize}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Quiz: Tính chất ACID}
-\small
-\textbf{Câu 1.} ACID gồm những tính chất nào?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Accuracy, Control, Integrity, Design}
-  \qoption{B}{Atomicity, Consistency, Isolation, Durability}
-  \qoption{C}{Access, Cache, Index, Data}
-  \qoption{D}{Application, Cloud, Internet, Database}
-\end{enumerate}
-
-\textbf{Câu 2.} Tính chất nào đảm bảo giao dịch được thực hiện toàn bộ hoặc không thực hiện gì cả?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Atomicity}
-  \qoption{B}{Consistency}
-  \qoption{C}{Isolation}
-  \qoption{D}{Durability}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Quiz: Tính chất ACID (tiếp)}
-\small
-\textbf{Câu 3.} Tính chất nào đảm bảo dữ liệu vẫn được lưu sau khi giao dịch đã hoàn tất?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Atomicity}
-  \qoption{B}{Consistency}
-  \qoption{C}{Isolation}
-  \qoption{D}{Durability}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Ứng dụng thực tế của cơ sở dữ liệu}
-\small
-\begin{tabularx}{\textwidth}{>{\bfseries}p{0.23\textwidth} X}
-\toprule
-Lĩnh vực & Dữ liệu thường được quản lý \\
-\midrule
-Ngân hàng & Giao dịch, tài khoản, khoản vay, thông tin khách hàng. \\
-Giao thông & Đặt vé, lịch trình, tuyến đường, phương tiện, hành khách. \\
-Giáo dục & Hồ sơ sinh viên, điểm số, lịch học, học phí. \\
-Bán lẻ & Tồn kho, đơn hàng, khách hàng, khuyến mãi, doanh thu. \\
-Mạng xã hội & Người dùng, bài đăng, tin nhắn, ảnh, video, tương tác. \\
-\bottomrule
-\end{tabularx}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Quiz: Ứng dụng cơ sở dữ liệu}
-\small
-\textbf{Câu 1.} Trong ngân hàng, cơ sở dữ liệu thường dùng để lưu gì?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Giao dịch và tài khoản}
-  \qoption{B}{Chỉ hình nền máy tính}
-  \qoption{C}{Chỉ mã nguồn chương trình}
-  \qoption{D}{Chỉ tệp âm thanh}
-\end{enumerate}
-
-\textbf{Câu 2.} Trong giáo dục, cơ sở dữ liệu có thể dùng để quản lý gì?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Hồ sơ sinh viên và điểm số}
-  \qoption{B}{Tốc độ quạt máy tính}
-  \qoption{C}{Tín hiệu điều khiển tivi}
-  \qoption{D}{Màu sắc giao diện}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Quiz: Ứng dụng cơ sở dữ liệu (tiếp)}
-\small
-\textbf{Câu 3.} Trong bán lẻ, cơ sở dữ liệu có thể hỗ trợ quản lý gì?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Tồn kho và đơn hàng}
-  \qoption{B}{Chỉ video cá nhân}
-  \qoption{C}{Chỉ địa chỉ IP router}
-  \qoption{D}{Chỉ trình phát nhạc}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Cơ sở dữ liệu trong các lĩnh vực công nghệ}
-\small
-\begin{itemize}
-\tightlist
-  \item \textbf{Web Development}: MySQL, PostgreSQL, MongoDB, Firebase.
-  \item \textbf{Mobile Development}: SQLite, Realm, Firebase Realtime Database.
-  \item \textbf{DevOps}: PostgreSQL, Redis, InfluxDB, Cassandra.
-  \item \textbf{Data Engineering}: HDFS, Cassandra, Redshift, BigQuery.
-  \item \textbf{Data Science}: PostgreSQL, MongoDB, Hive, Snowflake.
-  \item \textbf{AI}: MongoDB, Cassandra, BigQuery, AWS S3.
-  \item \textbf{Cloud}: Aurora, Cloud Spanner, Azure Cosmos DB.
-  \item \textbf{Blockchain/Web3}: BigchainDB, IPFS, Ethereum, Chainlink.
-\end{itemize}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Quiz: Cơ sở dữ liệu theo lĩnh vực công nghệ}
-\small
-\textbf{Câu 1.} Cơ sở dữ liệu nào thường được dùng trong ứng dụng di động vì nhẹ và phù hợp lưu trữ cục bộ?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{SQLite}
-  \qoption{B}{Oracle RAC}
-  \qoption{C}{HDFS}
-  \qoption{D}{Ethereum}
-\end{enumerate}
-
-\textbf{Câu 2.} Google BigQuery thường phù hợp với lĩnh vực nào?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Data Engineering và phân tích dữ liệu lớn}
-  \qoption{B}{Chỉ chỉnh sửa ảnh}
-  \qoption{C}{Lập trình game offline nhỏ}
-  \qoption{D}{Điều khiển bàn phím}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Quiz: Cơ sở dữ liệu theo lĩnh vực công nghệ (tiếp)}
-\small
-\textbf{Câu 3.} IPFS thường liên quan đến lĩnh vực nào?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Blockchain/Web3}
-  \qoption{B}{Quản lý lớp học truyền thống}
-  \qoption{C}{Chỉ ứng dụng desktop cá nhân}
-  \qoption{D}{Hệ điều hành Windows}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{So sánh Relational Database và NoSQL}
-\scriptsize
-\begin{tabularx}{\textwidth}{>{\bfseries}p{0.20\textwidth} X X}
-\toprule
-Tiêu chí & Relational Database & NoSQL Database \\
-\midrule
-Cấu trúc & Bảng, hàng, cột & Tài liệu, key-value, cột rộng, đồ thị \\
-Lược đồ & Thường cố định và chặt chẽ & Linh hoạt hơn \\
-Ngôn ngữ & SQL & Tùy hệ quản trị \\
-Quan hệ & Khóa chính, khóa ngoại, join & Tùy mô hình dữ liệu \\
-Mở rộng & Thường mạnh về mở rộng dọc & Thường mạnh về mở rộng ngang \\
-Phù hợp & Dữ liệu có cấu trúc & Dữ liệu phi cấu trúc/bán cấu trúc \\
-Ví dụ & MySQL, PostgreSQL, Oracle & MongoDB, Redis, Cassandra, Neo4j \\
-\bottomrule
-\end{tabularx}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Câu hỏi ôn tập: trắc nghiệm}
-\small
-\textbf{Câu 1.} Cơ sở dữ liệu là gì?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Một hệ thống dùng để lưu trữ, quản lý và truy xuất dữ liệu}
-  \qoption{B}{Một trình duyệt web}
-  \qoption{C}{Một hệ điều hành}
-  \qoption{D}{Một thiết bị nhập liệu}
-\end{enumerate}
-
-\textbf{Câu 2.} DBMS là gì?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Phần mềm quản lý cơ sở dữ liệu}
-  \qoption{B}{Một loại màn hình}
-  \qoption{C}{Một giao thức mạng xã hội}
-  \qoption{D}{Một phần mềm chỉ dùng để vẽ ảnh}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Câu hỏi ôn tập: trắc nghiệm (tiếp)}
-\small
-\textbf{Câu 3.} Thành phần nào mô tả cấu trúc bảng, trường và quan hệ?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Schema}
-  \qoption{B}{User}
-  \qoption{C}{Query}
-  \qoption{D}{File ảnh}
-\end{enumerate}
-
-\textbf{Câu 4.} Cơ sở dữ liệu quan hệ tổ chức dữ liệu thành gì?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Bảng}
-  \qoption{B}{Video}
-  \qoption{C}{Tin nhắn thoại}
-  \qoption{D}{Chuỗi bit ngẫu nhiên không có cấu trúc}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Câu hỏi ôn tập: trắc nghiệm (tiếp)}
-\small
-\textbf{Câu 5.} NoSQL phù hợp với loại dữ liệu nào?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Phi cấu trúc hoặc bán cấu trúc}
-  \qoption{B}{Chỉ dữ liệu dạng bảng cứng nhắc}
-  \qoption{C}{Chỉ số nguyên nhỏ}
-  \qoption{D}{Chỉ dữ liệu in trên giấy}
-\end{enumerate}
-
-\textbf{Câu 6.} Tính chất Isolation trong ACID có ý nghĩa gì?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Giao dịch đồng thời không làm sai lệch lẫn nhau}
-  \qoption{B}{Dữ liệu không bao giờ được lưu}
-  \qoption{C}{Mỗi bảng phải có ảnh minh họa}
-  \qoption{D}{Truy vấn phải viết bằng tiếng Việt}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Câu hỏi ôn tập: trắc nghiệm (tiếp)}
-\small
-\textbf{Câu 7.} MongoDB là ví dụ của loại cơ sở dữ liệu nào?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Document database}
-  \qoption{B}{Graph database}
-  \qoption{C}{Key-value store}
-  \qoption{D}{Relational database truyền thống}
-\end{enumerate}
-
-\textbf{Câu 8.} Redis thường được dùng trong trường hợp nào?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Cache hoặc tra cứu nhanh key-value}
-  \qoption{B}{Thiết kế slide trình chiếu}
-  \qoption{C}{Vẽ mô hình 3D}
-  \qoption{D}{Chỉ lưu video dài}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Câu hỏi ôn tập: trắc nghiệm (tiếp)}
-\small
-\textbf{Câu 9.} Neo4j phù hợp với bài toán nào?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Phân tích quan hệ và đồ thị}
-  \qoption{B}{Tính toán bảng lương bằng giấy}
-  \qoption{C}{Lưu file nhạc cục bộ đơn giản}
-  \qoption{D}{Chỉ chỉnh sửa văn bản}
-\end{enumerate}
-
-\textbf{Câu 10.} Trong AI, cơ sở dữ liệu có thể được dùng để làm gì?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Lưu tập dữ liệu huấn luyện và phản hồi mô hình}
-  \qoption{B}{Chỉ tạo màu nền cho ứng dụng}
-  \qoption{C}{Thay thế hoàn toàn thuật toán học máy}
-  \qoption{D}{Chỉ quản lý chuột và bàn phím}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Câu hỏi ôn tập: tự luận ngắn}
-\small
-\begin{enumerate}
-\tightlist
-  \item Phân biệt dữ liệu và thông tin.
-  \item Giải thích vai trò của DBMS trong hệ thống cơ sở dữ liệu.
-  \item Vì sao cơ sở dữ liệu quan hệ phù hợp với dữ liệu có cấu trúc?
-  \item Vì sao NoSQL phù hợp với dữ liệu lớn, dữ liệu phi cấu trúc hoặc dữ liệu thay đổi nhanh?
-  \item Trình bày ý nghĩa của bốn tính chất ACID bằng một ví dụ thực tế.
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Bài tập vận dụng}
-\small
-\begin{block}{Bài tập 1}
-Một trường đại học muốn xây dựng hệ thống quản lý sinh viên, gồm thông tin sinh viên, lớp học, môn học, điểm số và học phí. Hãy đề xuất loại cơ sở dữ liệu phù hợp và giải thích.
-\end{block}
-
-\begin{block}{Bài tập 2}
-Một mạng xã hội cần lưu hồ sơ người dùng, bài viết, bình luận, hình ảnh, video và quan hệ bạn bè. Hãy đề xuất một hoặc nhiều loại cơ sở dữ liệu phù hợp.
-\end{block}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Bài tập vận dụng tiếp theo}
-\small
-\begin{block}{Bài tập 3}
-Một ứng dụng thương mại điện tử cần lưu sản phẩm, đơn hàng, khách hàng, thanh toán và lịch sử mua hàng. Có nên kết hợp Relational Database và NoSQL không? Vì sao?
-\end{block}
-
-\begin{block}{Bài tập 4}
-Một hệ thống AI cần lưu tập dữ liệu huấn luyện gồm văn bản, hình ảnh và phản hồi người dùng theo thời gian thực. Hãy đề xuất kiến trúc lưu trữ dữ liệu phù hợp.
-\end{block}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Tóm tắt bài học}
-\small
-\begin{itemize}
-\tightlist
-  \item Dữ liệu là thông tin thô; cơ sở dữ liệu giúp tổ chức và quản lý dữ liệu hiệu quả.
-  \item DBMS là phần mềm trung gian giúp người dùng và ứng dụng tương tác với dữ liệu.
-  \item Một cơ sở dữ liệu gồm dữ liệu, schema, DBMS, query và users.
-  \item RDBMS tổ chức dữ liệu dạng bảng và phù hợp với dữ liệu có cấu trúc.
-  \item NoSQL phù hợp với dữ liệu phi cấu trúc, bán cấu trúc và hệ thống cần mở rộng ngang.
-  \item ACID giúp đảm bảo giao dịch cơ sở dữ liệu đáng tin cậy, chính xác và an toàn.
-\end{itemize}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Từ khóa chính}
-\small
-\begin{columns}[T]
-\column{0.48\textwidth}
-\begin{itemize}
-\tightlist
-  \item Data, Information, Database
-  \item DBMS, Schema, Query, SQL
-  \item Relational Database, RDBMS
-  \item NoSQL, Document Database
-  \item Key-Value Store
-  \item Wide-Column Database
-\end{itemize}
-\column{0.48\textwidth}
-\begin{itemize}
-\tightlist
-  \item Graph Database
-  \item ACID
-  \item Atomicity, Consistency
-  \item Isolation, Durability
-  \item Data Engineering, Data Science
-  \item AI, Cloud, Blockchain, Web3
-\end{itemize}
-\end{columns}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}
-\centering
-\Huge Cảm ơn!\\[0.5cm]
-\Large Thảo luận và câu hỏi
+% 18. Tổng kết Bài học (Thuần chuyên môn học thuật)
+\begin{frame}{Tổng kết Bài học}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{1. Khái niệm \& Ưu thế của DBMS}
+        \begin{itemize}\tightitems
+          \item \textbf{Database} là tập dữ liệu có tổ chức; \textbf{DBMS} là lớp phần mềm trung gian quản trị truy xuất dữ liệu.
+          \item Khắc phục các hạn chế của hệ thống tệp về dư thừa, bất nhất, phụ thuộc chương trình--dữ liệu và xung đột đồng thời.
+        \end{itemize}
+      \end{block}
+      \vspace{0.25em}
+      \begin{block}{2. Môi trường Hệ thống 6 Thành phần}
+        \begin{itemize}\tightitems
+          \item Phối hợp đồng bộ giữa \emph{Hardware, Software, Data (Operational \& Metadata), Procedures, Access Language} và \emph{People}.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{3. Phân loại DBMS \& Ngôn ngữ SQL}
+        \begin{itemize}\tightitems
+          \item Lựa chọn mô hình (\emph{RDBMS, Key-Value, Document, Graph}) và phương thức triển khai phù hợp với đặc trưng tải (\emph{OLTP / OLAP}).
+          \item Tương tác chuẩn hóa qua 5 phân hệ: \code{DDL}, \code{DML}, \code{DQL}, \code{DCL}, \code{TCL} cùng bộ tính chất giao dịch \textbf{ACID}.
+        \end{itemize}
+      \end{block}
+      \vspace{0.25em}
+      \begin{exampleblock}{Nội dung Tiếp nối (Bài 02)}
+        Phân tích kiến trúc triển khai hệ thống DBMS theo mô hình đa tầng (\emph{1-Tier, 2-Tier, 3-Tier và N-Tier}).
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 \end{document}
-

@@ -1,10 +1,20 @@
 node_modules/
-*.log
 .vscode/
 __pycache__/
-*.aux
-*.toc
-*.out
-*.gz
 .DS_Store
 exam/
+
+# LaTeX / Beamer temporary build artifacts
+*.aux
+*.log
+*.toc
+*.out
+*.nav
+*.snm
+*.vrb
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+*.gz

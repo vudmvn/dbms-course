@@ -9,6 +9,8 @@ prerequisites:
 summary: "Bài giảng về functional dependency, cách kiểm tra và phân loại FD, partial/transitive dependency, multivalued dependency và mối liên hệ với chuẩn hóa 2NF–4NF."
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)
+
 # Functional Dependencies và các loại phụ thuộc trong DBMS
 
 ## Tài liệu tham khảo
@@ -1227,3 +1229,7 @@ Giả sử một instructor có nhiều skills và nhiều programming languages
 - Normalization
 - Redundancy
 - Update Anomaly
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)

@@ -1,3 +1,11 @@
+---
+layout: page
+title: "Bài giảng: Giới thiệu về MySQL"
+permalink: /lectures/MySQL/mysql-server/gioi-thieu-mysql/
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)
+
 # Bài giảng: Giới thiệu về MySQL
 
 **Cập nhật lần cuối:** 13/03/2026
@@ -1019,3 +1027,13 @@ VALUES
 
 SELECT * FROM books;
 ```
+
+---
+
+## Tài liệu thực hành chuyên sâu tiếp nối
+
+- 👉 **[Tutorial thực hành: Khám phá Kiến trúc MySQL Server và Tiến trình `mysqld`](exploring-mysqld-architecture.md)** — Phân tích luồng xử lý truy vấn ở góc độ vận hành và thực hành các câu lệnh kiểm tra trạng thái server an toàn.
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài X: Tên Bài Học Tương Tác | DBMS</title>
+<!-- Điều chỉnh số cấp ../ theo độ sâu thư mục bài học so với thư mục gốc repo -->
+<link rel="icon" href="../../../favicon.ico" type="image/x-icon">
+<link rel="stylesheet" href="../../../assets/interactive/dbms-interactive.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-nav-row">
+      <a href="../../../index.html" class="nav-pill-link">← Trang chủ Khóa học</a>
+      <a href="../chapter-hub.html" class="nav-pill-link">← Về Trung tâm Chương</a>
+      <a href="lesson-slug.md" class="nav-pill-link nav-pill-alt">📖 Giáo trình Lý thuyết (.md)</a>
+    </div>
+    <div class="eyebrow">DBMS · TÊN KHỐI KIẾN THỨC · BÀI HỌC TƯƠNG TÁC &amp; PHÂN TÍCH TÌNH HUỐNG</div>
+    <h1>Bài X: Tên Bài Học Tương Tác</h1>
+    <p>Hệ thống hóa ngắn gọn các nguyên lý trọng tâm (kèm liên kết tra cứu sâu về giáo trình <code>.md</code>), kết hợp mô phỏng trực quan và hệ thống câu hỏi phân tích tình huống kỹ thuật.</p>
+    <div class="tags">
+      <span>Tóm tắt Trọng tâm</span>
+      <span>Mô phỏng Trực quan</span>
+      <span>10 Câu hỏi Phân tích Tình huống</span>
+      <span>Đồng bộ Tiến độ Chương</span>
+      <span>Xuất Báo cáo PNG &amp; CSV</span>
+    </div>
+  </div>
+</header>
+
+<div class="sticky-bar">
+  <div class="wrap">
+    <div class="scorecard">
+      <div class="student-inputs">
+        <label for="studentId">Sinh viên:</label>
+        <input type="text" id="studentId" placeholder="MSSV (tùy chọn)" maxlength="30">
+        <input type="text" id="studentName" placeholder="Họ và tên (tùy chọn)" maxlength="80">
+      </div>
+      <div class="stats-group">
+        <div class="stat-pill" id="stageStat">Chặng: 0 / 5</div>
+        <div class="stat-pill" id="scoreStat">Điểm: 0 / 10 (0%)</div>
+      </div>
+      <div class="btn-group">
+        <button class="btn-secondary" id="exportPng" type="button">📷 Xuất PNG</button>
+        <button class="btn-secondary" id="exportCsv" type="button">📊 Xuất CSV</button>
+        <button class="btn-danger" id="resetProg" type="button">🔄 Làm lại</button>
+      </div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
+    <div class="stage-nav" id="stageNav"></div>
+  </div>
+</div>
+
+<main class="wrap" id="stagesContainer"></main>
+
+<div class="wrap">
+  <div class="congrats-card" id="congratsCard">
+    <h2>HOÀN THÀNH TOÀN BỘ NỘI DUNG BÀI HỌC</h2>
+    <p>Bạn đã hoàn thành các mô phỏng và trả lời chính xác toàn bộ câu hỏi phân tích tình huống của bài học.</p>
+    <div class="congrats-actions">
+      <button class="btn-primary" type="button" onclick="DBMSInteractive.exportScorePNG()">📷 Tải Báo cáo Kết quả (.PNG)</button>
+      <button class="btn-secondary" type="button" onclick="DBMSInteractive.exportScoreCSV()">📊 Xuất Bảng điểm (.CSV)</button>
+      <a href="../chapter-hub.html" class="btn-link-hub">🏆 Xem Tiến độ tại Trung tâm Chương →</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    DBMS Interactive Learning Ecosystem · Tuân thủ Kiến trúc Học liệu 3 Định dạng Không Trùng lặp
+  </div>
+</footer>
+
+<script src="../../../assets/interactive/dbms-interactive.js"></script>
+<script>
+window.DBMS_LESSON_CONFIG = {
+  storageKey: 'dbms_chapter_l1_v1',
+  lessonCode: '01-lesson-slug',
+  lessonTitle: 'Bài X: Tên Bài Học Tương Tác',
+  mdPath: 'lesson-slug.md',
+  stages: [
+    {
+      num: 1,
+      title: 'Chặng 1: Tên Chặng Ngắn Gọn',
+      mdAnchor: 'sec-concepts',
+      mdSectionLabel: 'Mục 3 — Khái niệm nền tảng',
+      cheatSheet: [
+        '<b>Quy tắc 1:</b> Tóm tắt tối đa 1 dòng súc tích — tuyệt đối không chép đoạn văn dài từ file .md.',
+        '<b>Quy tắc 2:</b> Đối chiếu công thức / từ khóa cốt lõi cần nhớ để làm bài tập tình huống.',
+        '<b>Bẫy thực tế:</b> Điểm sai lầm phổ biến nhất cần cảnh giác khi chẩn đoán hệ thống.'
+      ],
+      widgetId: 'demo-simulator',
+      questions: [
+        {
+          qid: 'q1_1',
+          text: 'Câu 1.1 (Tình huống Vận dụng / Chẩn đoán L3–L5 — KHÔNG trùng câu hỏi đọc hiểu của file .md): Mô tả kịch bản thực tế cần phân tích...',
+          options: [
+            'Phương án nhiễu A',
+            'Phương án đúng B giải quyết gốc rễ vấn đề',
+            'Phương án nhiễu C',
+            'Phương án nhiễu D'
+          ],
+          correct: 1,
+          explanation: 'Giải thích vì sao B giải quyết đúng bản chất kỹ thuật và vì sao các hướng xử lý còn lại gây lỗi.'
+        }
+      ]
+    }
+  ],
+  widgets: {
+    'demo-simulator': function(mountEl) {
+      mountEl.innerHTML = '<div class="sim-box"><div class="sim-head">🧪 Mô phỏng Tương tác</div><p>Gắn logic mô phỏng đặc thù của bài học tại đây.</p></div>';
+    }
+  }
+};
+</script>
+</body>
+</html>

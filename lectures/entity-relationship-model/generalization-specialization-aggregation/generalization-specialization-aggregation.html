@@ -500,11 +500,11 @@ figcaption::before {
   background: transparent;
   padding: 0;
 }
-.codebox .kw { color: #38bdf8; font-weight: bold; }
-.codebox .tbl { color: #f472b6; }
-.codebox .str { color: #a3e635; }
+.codebox .kw { color: #1d4ed8; font-weight: bold; }
+.codebox .tbl { color: #be185d; }
+.codebox .str { color: #15803d; }
 .codebox .cm { color: #64748b; font-style: italic; }
-.codebox .fn { color: #fbbf24; }
+.codebox .fn { color: #b45309; }
 
 /* Checkpoint Box */
 .checkpoint-box {
@@ -645,13 +645,30 @@ footer {
   font-size: 12.5px;
   text-align: center;
 }
+
+/* Light Theme Overrides (SQL Code & Banners) */
+pre { background: #f8fafc !important; color: #152841 !important; border: 1px solid #dbe4f0 !important; }
+.codebox { background: #f8fafc !important; color: #152841 !important; border: 1px solid #dbe4f0 !important; }
+.codebox-title { color: #475569 !important; border-bottom-color: #dbe4f0 !important; }
+header.hero, .hero { background: #ffffff !important; color: #0f172a !important; border-bottom: 1px solid #dbe4f0; box-shadow: none !important; }
+header.hero h1, .hero h1 { color: #0f172a !important; }
+header.hero p, .hero p { color: #475569 !important; }
+header.hero code, .hero code { background: #f1f5f9 !important; color: #0f172a !important; }
+header.hero .eyebrow, .hero .eyebrow, header.hero .kicker, .hero .kicker { color: #1d4ed8 !important; background: #eff6ff !important; border: 1px solid #bfdbfe !important; padding: 3px 10px; border-radius: 999px; display: inline-block; }
+header.hero .hero-tag, .hero .hero-tag { color: #1d4ed8 !important; background: #eff6ff !important; border: 1px solid #bfdbfe !important; }
+header.hero .hero-nav a, .hero .hero-nav a, header.hero .nav-back, .hero .nav-back { color: #1d4ed8 !important; background: #f8fafc !important; border: 1px solid #dbe4f0 !important; padding: 3px 9px; border-radius: 6px; }
+header.hero .hero-nav a:hover, .hero .hero-nav a:hover, header.hero .nav-back:hover, .hero .nav-back:hover { background: #eff6ff !important; color: #1e40af !important; }
+header.hero .hero-chip, .hero .hero-chip, header.hero .chip, .hero .chip, header.hero .tags span, .hero .tags span { background: #f8fafc !important; color: #334155 !important; border: 1px solid #dbe4f0 !important; }
+.congrats-card { background: #f0fdf4 !important; color: #14532d !important; border: 1px solid #bbf7d0 !important; box-shadow: 0 4px 16px rgba(15,23,42,0.06) !important; }
+.congrats-card p { color: #166534 !important; }
 </style>
 </head>
 <body>
 
 <header class="hero">
   <div class="wrap">
-    <a href="../entity-relationship-model.html" style="display:inline-flex;align-items:center;gap:6px;color:#93c5fd;font-size:12.5px;font-weight:600;text-decoration:none;margin-bottom:12px;background:rgba(255,255,255,0.08);padding:4px 10px;border-radius:6px;border:1px solid rgba(255,255,255,0.15)">← Trung tâm Mô hình Thực thể - Liên kết (ER & EER)</a>
+    <a href="../../../index.html" style="display:inline-flex;align-items:center;gap:6px;color:#1d4ed8;font-size:12.5px;font-weight:600;text-decoration:none;background:#f8fafc;padding:4px 10px;border-radius:6px;border:1px solid #dbe4f0;margin-bottom:12px;margin-right:8px">← Trang chủ Khóa học</a>
+    <a href="../entity-relationship-model.html" style="display:inline-flex;align-items:center;gap:6px;color:#1d4ed8;font-size:12.5px;font-weight:600;text-decoration:none;margin-bottom:12px;background:#f8fafc;padding:4px 10px;border-radius:6px;border:1px solid #dbe4f0">← Trung tâm Mô hình Thực thể - Liên kết (ER & EER)</a>
     <div class="eyebrow">DBMS · MÔ HÌNH THỰC THỂ - LIÊN KẾT (ER & EER) · BÀI HỌC TƯƠNG TÁC THEO CHẶNG</div>
     <h1>Bài 4: Generalization, Specialization và Aggregation trong ER Model</h1>
     <p>Mở rộng khả năng trừu tượng hóa cho mô hình ER: Phân biệt cách tiếp cận Từ dưới lên (Generalization) và Từ trên xuống (Specialization), cơ chế kế thừa IS-A, và mô hình hóa mối quan hệ cấp cao với Aggregation ('Has-a' / quan hệ lồng quan hệ).</p>
@@ -699,8 +716,8 @@ footer {
     <h2>🎉 CHÚC MỪNG BẠN ĐÃ HOÀN THÀNH TẤT CẢ CÁC CHẶNG!</h2>
     <p>Bạn đã xuất sắc vượt qua toàn bộ các nội dung và bài kiểm tra checkpoint của bài học.</p>
     <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap">
-      <button class="btn-primary" style="background:#fff;color:#0f4c81;font-size:14.5px;padding:9px 18px" onclick="exportScorePNG()">Tải Báo cáo Kết quả (.PNG)</button>
-      <button class="btn-secondary" style="background:rgba(255,255,255,0.2);color:#fff;border-color:#fff;font-size:14.5px;padding:9px 18px" onclick="exportScoreCSV()">Xuất file điểm (.CSV)</button>
+      <button class="btn-primary" style="background:#1d4ed8;color:#fff;font-size:14.5px;padding:9px 18px" onclick="exportScorePNG()">Tải Báo cáo Kết quả (.PNG)</button>
+      <button class="btn-secondary" style="background:#ffffff;color:#14532d;border-color:#86efac;font-size:14.5px;padding:9px 18px" onclick="exportScoreCSV()">Xuất file điểm (.CSV)</button>
     </div>
   </div>
 </div>

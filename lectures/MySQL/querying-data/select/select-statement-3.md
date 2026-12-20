@@ -10,6 +10,8 @@ prerequisites:
 summary: "Thực hành các nhóm hàm SQL thường dùng trong MySQL: hàm chuỗi, hàm số học, hàm ngày tháng, hàm xử lý NULL, hàm điều kiện và hàm tổng hợp trên cơ sở dữ liệu classicmodels."
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)
+
 # Lab: Thực hành các hàm SQL với `classicmodels`
 
 ## 1. Mục tiêu học tập
@@ -1121,3 +1123,7 @@ LIMIT number;
 - `MIN`
 - `MAX`
 - `classicmodels`
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)

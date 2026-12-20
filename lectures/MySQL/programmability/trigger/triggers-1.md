@@ -10,6 +10,8 @@ prerequisites:
 summary: "Giới thiệu MySQL row-level triggers; thực hành tạo, gọi, kiểm tra và xóa trigger; xây dựng BEFORE INSERT trigger duy trì summary table và AFTER INSERT trigger ghi audit log."
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)
+
 # Tutorial 1: MySQL Triggers — Nền tảng, `CREATE`/`DROP`/`SHOW` và `INSERT` Triggers
 
 ## Link tham khảo
@@ -1038,3 +1040,7 @@ ORDER BY EVENT_OBJECT_TABLE,
 - Audit log
 - Summary table
 - Trigger definer
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)

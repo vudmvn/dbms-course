@@ -1,975 +1,411 @@
+% Compile with XeLaTeX (18 frames · Academic University Style · Pure Lecture Summary on Final Frame)
 \documentclass[aspectratio=169,11pt]{beamer}
 
-% Compile with XeLaTeX
-\usepackage{fontspec}
-\setsansfont{DejaVu Sans}
-\setmonofont{DejaVu Sans Mono}
-\usepackage{polyglossia}
-\setdefaultlanguage{vietnamese}
-\usepackage{booktabs}
-\usepackage{array}
-\usepackage{tabularx}
-\usepackage{listings}
-\usepackage{xcolor}
-\usepackage{ragged2e}
+\usepackage{../../../../assets/beamer/dbmsbeamer}
+\graphicspath{{../images/}{images/}}
 
-% Graphics
-\usepackage{graphicx}
-\graphicspath{{images/}}
-
-\usetheme{Madrid}
-\usecolortheme{seahorse}
-\setbeamertemplate{navigation symbols}{}
-\setbeamertemplate{footline}[frame number]
-\setbeamertemplate{itemize items}[circle]
-\setbeamertemplate{enumerate items}[default]
-
-\definecolor{codebg}{RGB}{248,248,248}
-\definecolor{codekw}{RGB}{0,72,160}
-\definecolor{codestr}{RGB}{150,60,30}
-\definecolor{accent}{RGB}{0,90,150}
-
-\lstset{
-  basicstyle=\ttfamily\scriptsize,
-  keywordstyle=\color{codekw}\bfseries,
-  stringstyle=\color{codestr},
-  backgroundcolor=\color{codebg},
-  frame=single,
-  breaklines=true,
-  columns=fullflexible,
-  showstringspaces=false,
-  keepspaces=true,
-  language=SQL
-}
-
-\newcommand{\keyword}[1]{\textcolor{accent}{\textbf{#1}}}
-\newcommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}}
-\newcommand{\qoption}[2]{\item[#1.] #2}
-
-\title[Introduction to Databases]{Introduction to Databases}
-\subtitle{Database, DBMS, RDBMS, NoSQL, and ACID}
-\author{Lecture Notes}
-\institute{Course: Databases}
-\date{Updated: 28/04/2026}
+\title[Intro to Databases \& DBMS]{Introduction to Databases and Database Management Systems}
+\subtitle{Topic 01 $\cdot$ Lesson 01: Core Concepts $\cdot$ File Systems vs DBMS $\cdot$ 6 Components $\cdot$ SQL Sub-languages}
+\author[DBMS Course]{Course: Database Management Systems (DBMS)}
+\institute[VNUIS / NEU]{University Lecture Slides}
+\date{Academic Year 2026--2027}
 
 \begin{document}
 
-%------------------------------------------------
+% 1. Title
 \begin{frame}
   \titlepage
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Learning Objectives}
-\small
-After this lesson, learners will be able to:
-\begin{enumerate}
-\tightlist
-  \item Explain the concepts of \keyword{data} and \keyword{database}.
-  \item Describe the role of a \keyword{DBMS} in storing, retrieving, and managing data.
-  \item Describe the main components of a database.
-  \item Distinguish between \keyword{Relational Databases} and \keyword{NoSQL Databases}.
-  \item Explain the meaning of the \keyword{ACID} properties.
-  \item Identify real-world applications of databases in different domains.
-  \item Select suitable database types for selected technology domains.
-\end{enumerate}
+% 2. Problem Motivation
+\begin{frame}{Problem Motivation: Limitations of Scattered File Storage}
+  \begin{alertblock}{Organizational Information System Scenario}
+    A university maintains student records across three independent departmental files: \code{registrar.xlsx}, \code{tuition.csv}, and \code{library.dat}. Concurrently, two accounting officers open the tuition file to record transactions for student \code{SV01}.
+  \end{alertblock}
+  \vspace{0.15em}
+  \footnotesize
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Resulting Technical Anomalies}
+        \begin{itemize}\tightitems
+          \item The later write overwrites the earlier write, causing a \emph{Lost Update} anomaly.
+          \item Contact modifications in one department remain unsynchronized across other files.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{System Engineering Requirement}
+        A mediating software layer is required to coordinate concurrency, enforce integrity constraints, provide granular authorization, and guarantee crash recovery.
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Data and Information}
-\small
-\begin{block}{Data}
-Data consists of raw facts, figures, or information that has not yet been organized and has little meaning when considered alone.
-\end{block}
-
-\begin{columns}[T]
-\column{0.48\textwidth}
-Examples of data:
-\begin{itemize}
-\tightlist
-  \item Customer name
-  \item Phone number
-  \item Student ID
-  \item Exam score
-  \item Transaction date
-  \item Images, videos, and audio
-\end{itemize}
-
-\column{0.48\textwidth}
-\begin{block}{Information}
-When data is processed, organized, and analyzed, it becomes meaningful information that supports decision-making.
-\end{block}
-\end{columns}
+% 3. Lecture Structure
+\begin{frame}{Lecture Outline}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{1. Core Concepts \& The Mediating DBMS Layer}
+        \begin{itemize}\tightitems
+          \item Conceptual hierarchy: \keyword{Data} $\rightarrow$ \keyword{Information} $\rightarrow$ \keyword{Database}.
+          \item Formal distinction among \keyword{Database}, \keyword{DBMS}, and \keyword{RDBMS}.
+        \end{itemize}
+      \end{block}
+      \vspace{0.3em}
+      \begin{block}{2. File-Processing Systems vs DBMS}
+        \begin{itemize}\tightitems
+          \item Structural limitations of traditional file systems.
+          \item Appropriate architectural use cases for each paradigm.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{3. The 6-Component DBMS Environment}
+        \begin{itemize}\tightitems
+          \item Hardware $\cdot$ Software $\cdot$ Data $\cdot$ Procedures $\cdot$ Language $\cdot$ People.
+          \item Role of the \keyword{Metadata Catalog} and the \keyword{DBA}.
+        \end{itemize}
+      \end{block}
+      \vspace{0.3em}
+      \begin{block}{4. DBMS Taxonomy \& SQL Sub-languages}
+        \begin{itemize}\tightitems
+          \item Classification by data model and deployment model.
+          \item \code{DDL}, \code{DML}, \code{DQL}, \code{DCL}, \code{TCL}, and \keyword{ACID} properties.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{What is a database?}
-\small
-\begin{block}{Definition}
-A database is a structured system used to \textbf{store}, \textbf{manage}, \textbf{retrieve}, and \textbf{update} data efficiently for multiple users and applications.
-\end{block}
-
-Databases are important because:
-\begin{itemize}
-\tightlist
-  \item \keyword{Scalability}: handles large volumes of data.
-  \item \keyword{Data Integrity}: maintains accuracy through rules and constraints.
-  \item \keyword{Security}: protects data through access rights and permissions.
-  \item \keyword{Analytics}: supports analysis and decision-making.
-\end{itemize}
+% 4. Data -> Information -> Database
+\begin{frame}{1. Data, Information, and Database}
+  \centering
+  \begin{tikzpicture}[node distance=1.1cm, >=Stealth]
+    \node[dbbox, text width=3.4cm] (data) {\textbf{Data}\\Raw, unprocessed facts and symbols\\\code{"SV01"}, \code{9.2}, \code{"INS2080"}};
+    \node[dbboxwarn, right=0.9cm of data, text width=3.7cm] (info) {\textbf{Information}\\Processed data placed in context\\``SV01 achieved 9.2 in INS2080''};
+    \node[dbboxgreen, right=0.9cm of info, text width=3.8cm] (db) {\textbf{Database}\\Structured, logically related persistent data collection};
+    \draw[dbarrow] (data) -- node[above, font=\scriptsize]{Process} (info);
+    \draw[dbarrow] (info) -- node[above, font=\scriptsize]{Organize} (db);
+  \end{tikzpicture}
+  \vspace{0.55em}
+  \begin{block}{Formal Definition}
+    A \textbf{Database} is a shared, logically related collection of structured data managed systematically to serve multiple users and applications concurrently.
+  \end{block}
 \end{frame}
 
-\begin{frame}{Illustration: Why Databases Matter}
-\centering
-\vfill
-\includegraphics[width=0.78\textwidth,height=0.68\textheight,keepaspectratio]{image-4.png}
-\vfill
+% 5. DBMS as Mediating Layer
+\begin{frame}{Architectural Role of the Database Management System (DBMS)}
+  \centering
+  \begin{tikzpicture}[node distance=0.9cm, >=Stealth]
+    \node[dbbox, minimum width=2.8cm] (web) {Web Application};
+    \node[dbbox, below=0.35cm of web, minimum width=2.8cm] (mob) {Mobile Client};
+    \node[dbbox, below=0.35cm of mob, minimum width=2.8cm] (bi) {Analytics / BI};
+
+    \node[dbboxaccent, right=1.35cm of mob, text width=4.3cm, minimum height=2.5cm] (dbms) {
+      \textbf{DBMS Software Layer}\\
+      \scriptsize (MySQL / PostgreSQL / Oracle)\\[3pt]
+      \scriptsize $\bullet$ Query Parsing \& Optimization\\
+      \scriptsize $\bullet$ Authentication \& Authorization\\
+      \scriptsize $\bullet$ Concurrency \& Transaction Control\\
+      \scriptsize $\bullet$ Write-Ahead Logging \& Recovery
+    };
+
+    \node[dbboxgreen, right=1.35cm of dbms, text width=3.2cm, minimum height=2.5cm] (store) {
+      \textbf{Storage Layer}\\
+      \scriptsize $\bullet$ Operational Data\\
+      \scriptsize $\bullet$ System Catalog (Metadata)\\
+      \scriptsize $\bullet$ Indexes \& Transaction Logs
+    };
+
+    \draw[dbarrow] (web.east) -- (dbms.west);
+    \draw[dbarrow] (mob.east) -- node[above, font=\scriptsize]{SQL Queries} (dbms.west);
+    \draw[dbarrow] (bi.east) -- (dbms.west);
+    \draw[dbarrow] (dbms.east) -- node[above, font=\scriptsize]{Controlled I/O} (store.west);
+  \end{tikzpicture}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Quiz: Data and Database Concepts}
-\small
-\textbf{Question 1.} What is data?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Fully analyzed information}
-  \qoption{B}{Raw facts, figures, or unprocessed information}
-  \qoption{C}{A data management software package}
-  \qoption{D}{A type of programming language}
-\end{enumerate}
-
-\textbf{Question 2.} What is a database mainly used for?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Designing user interfaces}
-  \qoption{B}{Storing, managing, and retrieving data}
-  \qoption{C}{Only for writing Python programs}
-  \qoption{D}{Only for storing images}
-\end{enumerate}
+% 6. Database vs DBMS vs RDBMS
+\begin{frame}{Conceptual Distinctions: Database $\cdot$ DBMS $\cdot$ RDBMS}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Database vs DBMS}
+        \begin{itemize}\tightitems
+          \item \keyword{Database:} The organized collection of persistent data (e.g., \code{university\_db}, \code{classicmodels}).
+          \item \keyword{DBMS:} The software system that defines, stores, queries, and protects databases (e.g., \code{MySQL}, \code{PostgreSQL}, \code{MongoDB}).
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Relational DBMS (RDBMS)}
+        \begin{itemize}\tightitems
+          \item Grounded in the relational model introduced by E.F. Codd (1970).
+          \item Represents data as \textbf{Relations / Tables} composed of Tuples (\emph{Rows}) and Attributes (\emph{Columns}), linked via keys (\code{PK} $\rightarrow$ \code{FK}).
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+  \vspace{0.35em}
+  \begin{alertblock}{Terminological Precision}
+    In technical discourse, \textbf{MySQL} denotes the relational database management software (\emph{RDBMS}), distinct from the domain databases hosted within it.
+  \end{alertblock}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Quiz: Data and Database Concepts (cont.)}
-\small
-\textbf{Question 3.} Which feature helps a database handle large volumes of data?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Security}
-  \qoption{B}{Scalability}
-  \qoption{C}{Isolation}
-  \qoption{D}{Durability}
-\end{enumerate}
+% 7. Structural Limitations of File Systems
+\begin{frame}{2. Structural Limitations of Traditional File-Processing Systems}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{1. Data Redundancy \& Inconsistency}
+        Replicating identical entity attributes across independent files leads to state divergence when updates are not synchronized.
+      \end{alertblock}
+      \vspace{0.25em}
+      \begin{alertblock}{2. Program--Data Dependence}
+        Physical file layouts are tightly coupled to application code; schema modifications require rewriting file-parsing routines.
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{3. Concurrency Anomalies}
+        Absence of record-level locking causes concurrent write operations to overwrite one another (\emph{Lost Update}).
+      \end{alertblock}
+      \vspace{0.25em}
+      \begin{alertblock}{4. Limited Authorization \& Recovery}
+        Operating-system file permissions lack attribute-level granularity; unexpected power loss risks partially written corrupted files.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{How Databases Work}
-\small
-Databases organize and store information in structured or unstructured formats, allowing users to easily:
-\begin{itemize}
-\tightlist
-  \item Access, search for, and retrieve data.
-  \item Update, delete, and manage data.
-  \item Manage access permissions.
-\end{itemize}
-
-\begin{block}{The Central Role of a DBMS}
-A DBMS is a software layer between users and raw data. Users interact with the DBMS through queries or applications instead of directly handling physical storage details.
-\end{block}
+% 8. Comparison Table
+\begin{frame}{Comparative Analysis: File-Processing System vs DBMS}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{>{\bfseries}l X X}
+    \toprule
+    Evaluation Criterion & File-Processing System & Database Management System (DBMS) \\
+    \midrule
+    Data Independence & Low (application tied to physical format) & High (separation of logical \& physical schemas) \\
+    Redundancy \& Integrity & High duplication; no centralized constraints & Controlled via normalization \& integrity rules \\
+    Concurrency Control & Prone to \emph{Lost Update} or coarse file locks & Fine-grained row-level locking \& isolation \\
+    Security Granularity & Operating-system directory/file level & Granular privileges on tables, columns, and views \\
+    Crash Recovery & Vulnerable to partial write corruption & Automated \code{Undo/Redo} via Write-Ahead Logs \\
+    \bottomrule
+  \end{tabularx}
+  \vspace{0.2em}
+  \footnotesize
+  \begin{exampleblock}{Appropriate Scope for File Systems / Object Storage}
+    Well-suited for large unstructured multimedia objects (video/image streaming via CDN/S3), static software configuration files, and sequential system logs.
+  \end{exampleblock}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Request Processing in a DBMS}
-\small
-\begin{enumerate}
-\tightlist
-  \item A user or application sends a request to the DBMS.
-  \item The DBMS checks syntax, verifies access rights, and optimizes the query.
-  \item The DBMS accesses relevant data from tables, indexes, or storage files.
-  \item The DBMS returns results to the user or application.
-\end{enumerate}
-
-\vspace{0.2cm}
-The DBMS also provides:
-\begin{itemize}
-\tightlist
-  \item Data backup and recovery.
-  \item Performance optimization.
-  \item Transaction management.
-  \item Access control.
-  \item Concurrent multi-user management.
-\end{itemize}
+% 9. Academic Discussion Question 1
+\begin{frame}{Discussion Question 1: Analyzing Concurrent Access Anomalies}
+  \begin{pollblock}{Technical Case Analysis}
+    A retail organization tracks product inventory in a shared spreadsheet file over a local network. When operations expand to 30 concurrent point-of-sale terminals, confirmed sales frequently exceed actual physical stock. What is the primary architectural cause?
+  \end{pollblock}
+  \vspace{0.3em}
+  \begin{itemize}\tightitems
+    \item \textbf{Hypothesis A:} Insufficient local-area network bandwidth delays file transfer across terminals.
+    \item \textbf{Hypothesis B:} Absence of \textbf{atomic transactions and record-level concurrency control} between stock verification and stock deduction.
+    \item \textbf{Hypothesis C:} Lack of file-level encryption within the host operating system.
+  \end{itemize}
 \end{frame}
 
-\begin{frame}{Illustration: Request Processing in a DBMS}
-\centering
-\vfill
-\includegraphics[width=0.80\textwidth,height=0.66\textheight,keepaspectratio]{image-5.png}
-\vfill
+% 10. 6 Components of DBMS Environment
+\begin{frame}{3. Six Components of a DBMS Environment}
+  \centering
+  \resizebox{0.94\textwidth}{!}{%
+  \begin{tikzpicture}[node distance=0.55cm, >=Stealth]
+    \node[dbboxaccent, minimum width=4.2cm, minimum height=0.85cm] (core) {\textbf{DBMS System Environment}};
+    \node[dbbox, above left=0.5cm and 0.45cm of core, minimum width=3.2cm] (hw) {1. \textbf{Hardware} (Servers, RAM, Storage)};
+    \node[dbbox, left=0.65cm of core, minimum width=3.2cm] (sw) {2. \textbf{Software} (DBMS, OS, Applications)};
+    \node[dbboxgreen, below left=0.5cm and 0.45cm of core, minimum width=3.2cm] (dt) {3. \textbf{Data} (Operational \& Metadata)};
+    \node[dbboxwarn, above right=0.5cm and 0.45cm of core, minimum width=3.2cm] (pr) {4. \textbf{Procedures} (Operational SOP \& DR)};
+    \node[dbbox, right=0.65cm of core, minimum width=3.2cm] (lg) {5. \textbf{Access Language} (SQL)};
+    \node[dbboxgreen, below right=0.5cm and 0.45cm of core, minimum width=3.2cm] (pp) {6. \textbf{People} (DBA, Designer, Dev, End User)};
+
+    \draw[dbarrow] (hw.east) -- (core.north west);
+    \draw[dbarrow] (sw.east) -- (core.west);
+    \draw[dbarrow] (dt.east) -- (core.south west);
+    \draw[dbarrow] (pr.west) -- (core.north east);
+    \draw[dbarrow] (lg.west) -- (core.east);
+    \draw[dbarrow] (pp.west) -- (core.south east);
+  \end{tikzpicture}%
+  }
+  \vspace{0.3em}
+  \footnotesize \emph{Operational reliability depends on coordinated alignment across technical infrastructure, data governance, procedures, and personnel.}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Quiz: How Databases Work}
-\small
-\textbf{Question 1.} What role does a DBMS play in a database system?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{It is an intermediary layer between users and data}
-  \qoption{B}{It is a hardware device used to store data}
-  \qoption{C}{It is a programming language that replaces SQL}
-  \qoption{D}{It is software used only for drawing charts}
-\end{enumerate}
-
-\textbf{Question 2.} When a user submits a query, what does the DBMS usually do?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Ignores the query}
-  \qoption{B}{Processes the query, finds relevant data, and returns results}
-  \qoption{C}{Always deletes data before returning results}
-  \qoption{D}{Only saves the query into a text file}
-\end{enumerate}
+% 11. Operational Data vs Metadata & Personnel Roles
+\begin{frame}{Data Categories and Personnel Responsibilities}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Two Categories Within the Data Component}
+        \begin{itemize}\tightitems
+          \item \keyword{Operational Data:} Domain records reflecting organizational transactions (students, orders, invoices).
+          \item \keyword{Metadata:} Structural definitions describing schemas, data types, constraints, and privileges stored in the \textbf{Data Dictionary / System Catalog}.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Four Personnel Categories (People)}
+        \begin{itemize}\tightitems
+          \item \keyword{Database Designer:} Defines conceptual and logical schemas.
+          \item \keyword{DBA (Database Administrator):} Oversees security, performance tuning, backup, and recovery.
+          \item \keyword{Application Developer:} Implements database-driven software.
+          \item \keyword{End User:} Interacts with data through application interfaces.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Quiz: How Databases Work (cont.)}
-\small
-\textbf{Question 3.} Which of the following is an important DBMS function?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Data backup and recovery}
-  \qoption{B}{Only playing music}
-  \qoption{C}{Only image editing}
-  \qoption{D}{Only compiling C++ programs}
-\end{enumerate}
+% 12. DBMS Classification
+\begin{frame}{4. Classification of Database Management Systems}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.56\textwidth}
+      \begin{block}{Classification by Data Model}
+        \begin{itemize}\tightitems
+          \item \keyword{RDBMS (Relational):} Structured schemas, SQL querying, ACID compliance (\emph{MySQL, PostgreSQL, Oracle, SQL Server}).
+          \item \keyword{NoSQL Key-Value:} Low-latency in-memory key lookup for caching/sessions (\emph{Redis}).
+          \item \keyword{NoSQL Document:} Semi-structured JSON/BSON documents (\emph{MongoDB}).
+          \item \keyword{NoSQL Graph:} Vertex--edge representation for highly connected networks (\emph{Neo4j}).
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      \begin{alertblock}{By Deployment Model}
+        \begin{itemize}\tightitems
+          \item \textbf{On-Premise:} Self-managed physical or virtual infrastructure on site.
+          \item \textbf{Cloud Managed DBMS:} Provider-managed cloud service (\emph{AWS RDS, Cloud SQL}) supporting either RDBMS or NoSQL engines.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-%------------------------------------------------
-
-\begin{frame}{Components of a Database}
-\small
-A database consists of multiple components that work together to store, organize, manage, and retrieve data efficiently.
-
-\vspace{0.25cm}
-\begin{tabularx}{\textwidth}{>{\bfseries}p{0.24\textwidth} X}
-\toprule
-Component & Main role \\
-\midrule
-Data & The actual information stored in the database. \\
-Schema & The blueprint that describes how data is organized. \\
-DBMS & Software that manages database operations. \\
-Query & Instructions used to retrieve, add, update, or delete data. \\
-Users & Individuals or systems that interact with the database. \\
-\bottomrule
-\end{tabularx}
+% 13. Academic Discussion Question 2 (Placed immediately after DBMS Classification & Cloud DBMS)
+\begin{frame}{Discussion Question 2: Shared Responsibility in Cloud Managed DBMS}
+  \begin{pollblock}{Proposition for Critical Evaluation}
+    ``Migrating to a Cloud Managed DBMS delegates complete responsibility for data correctness, user access governance, and business recovery procedures to the cloud provider.'' --- Evaluate the validity of this statement.
+  \end{pollblock}
+  \vspace{0.3em}
+  \begin{alertblock}{Academic Conclusion}
+    Managed cloud services automate hardware provisioning and engine patching, whereas the adopting organization retains full responsibility for \textbf{schema design, business integrity rules, least-privilege authorization, and recovery verification}.
+  \end{alertblock}
 \end{frame}
 
-\begin{frame}{Illustration: Database Components}
-\centering
-\vfill
-\includegraphics[width=0.84\textwidth,height=0.62\textheight,keepaspectratio]{image-6.png}
-\vfill
+% 14. 5 SQL Sub-languages
+\begin{frame}{Five Functional Sub-languages of SQL}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{>{\bfseries\color{dbblue}}l l X l}
+    \toprule
+    Category & Full Designation & Functional Scope in RDBMS & Representative Statements \\
+    \midrule
+    DDL & Data Definition & Defines and modifies schema structures \& Metadata & \code{CREATE}, \code{ALTER}, \code{DROP}, \code{TRUNCATE} \\
+    DML & Data Manipulation & Inserts, updates, and deletes operational records & \code{INSERT}, \code{UPDATE}, \code{DELETE} \\
+    DQL & Data Query & Retrieves, filters, and aggregates stored data & \code{SELECT ... FROM ... WHERE} \\
+    DCL & Data Control & Manages user authorization and access privileges & \code{GRANT}, \code{REVOKE} \\
+    TCL & Transaction Control & Commits or rolls back atomic transaction units & \code{COMMIT}, \code{ROLLBACK}, \code{SAVEPOINT} \\
+    \bottomrule
+  \end{tabularx}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Component 1: Data}
-\small
-\begin{block}{Concept}
-\keyword{Data} is the actual information stored in the database.
-\end{block}
-
-Data may include:
-\begin{itemize}
-\tightlist
-  \item Text, numbers, and dates.
-  \item Images, files, audio, and video.
-  \item Sensor data or system-generated data.
-\end{itemize}
-
-\begin{exampleblock}{Example}
-In a student management system, data may include student ID, full name, date of birth, class, exam scores, and academic status.
-\end{exampleblock}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Component 2: Database Schema}
-\small
-\begin{block}{Schema}
-A \keyword{schema}, or \keyword{database schema}, is the blueprint that describes how data is organized.
-\end{block}
-
-A schema may describe:
-\begin{itemize}
-\tightlist
-  \item Tables and fields.
-  \item The data type of each field.
-  \item Primary keys and foreign keys.
-  \item Relationships between tables.
-  \item Data constraints.
-\end{itemize}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Example of a Database Schema}
-\small
-In a sales management database, the schema may include the following tables:
-
-\begin{itemize}
-\tightlist
-  \item \texttt{Customers}: stores customer information.
-  \item \texttt{Orders}: stores order information.
-  \item \texttt{Products}: stores product information.
-  \item \texttt{OrderDetails}: stores line-item details for each order.
-\end{itemize}
-
-\begin{block}{Meaning}
-A schema tells the system how data is organized, how tables are connected, and which constraints the data must satisfy.
-\end{block}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Component 3: Database Management System}
-\small
-\begin{block}{DBMS}
-A \keyword{DBMS} is software that manages database operations.
-\end{block}
-
-A DBMS supports functions such as:
-\begin{itemize}
-\tightlist
-  \item Storing, retrieving, updating, and deleting data.
-  \item Managing security and users.
-  \item Transaction management.
-  \item Data backup and recovery.
-\end{itemize}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Examples of DBMSs}
-\small
-Some popular database management systems:
-
-\begin{columns}[T]
-\column{0.5\textwidth}
-\begin{itemize}
-\tightlist
-  \item MySQL.
-  \item PostgreSQL.
-  \item Oracle.
-\end{itemize}
-
-\column{0.5\textwidth}
-\begin{itemize}
-\tightlist
-  \item Microsoft SQL Server.
-  \item MongoDB.
-\end{itemize}
-\end{columns}
-
-\vspace{0.25cm}
-\begin{block}{Remember}
-A DBMS does not only store data; it also controls how data is accessed, protected, updated, and recovered after failures.
-\end{block}
-\end{frame}
-
-\begin{frame}{Illustration: Database Management System}
-\centering
-\vfill
-\includegraphics[width=0.84\textwidth,height=0.62\textheight,keepaspectratio]{image-7.png}
-\vfill
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}[fragile]{Component 4: Query}
-\small
-\begin{block}{Query}
-A \keyword{query} is an instruction used to retrieve, add, update, or delete data in a database.
-\end{block}
-
-In relational databases, queries are usually written in \keyword{SQL}.
-
+% 14. SQL Illustration
+\begin{frame}[fragile]{Illustration of the Five SQL Sub-languages}
 \begin{lstlisting}
-SELECT * FROM Students
-WHERE major = 'Data Science';
+-- [1. DDL] Define relational table schema
+CREATE TABLE accounts (acc_id INT PRIMARY KEY, owner VARCHAR(80), balance DECIMAL(14,2));
+
+-- [2. DML] Insert operational record & [3. DQL] Query records matching predicate
+INSERT INTO accounts VALUES (101, 'Alice Nguyen', 5000000.00);
+SELECT acc_id, owner, balance FROM accounts WHERE balance >= 1000000;
+
+-- [4. TCL] Manage atomic fund transfer transaction
+START TRANSACTION;
+UPDATE accounts SET balance = balance - 1000000 WHERE acc_id = 101;
+UPDATE accounts SET balance = balance + 1000000 WHERE acc_id = 102;
+COMMIT; -- Upon runtime or constraint failure: execute ROLLBACK;
+
+-- [5. DCL] Grant read-only access privilege to auditor account
+GRANT SELECT ON accounts TO 'auditor'@'localhost';
 \end{lstlisting}
-
-The query above retrieves the list of students majoring in \textit{Data Science}.
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Component 5: Users}
-\small
-Users are individuals or systems that interact with a database.
-
-\vspace{0.15cm}
-Common user groups include:
-\begin{itemize}
-\tightlist
-  \item Database administrators.
-  \item Developers.
-  \item Data analysts.
-  \item End users.
-  \item Software applications.
-  \item Automated systems.
-\end{itemize}
-
-\begin{block}{Authorization}
-Each user group may have different access privileges depending on its role.
-\end{block}
+% 15. ACID Properties
+\begin{frame}{ACID Properties in Transaction Management}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{\textbf{A} --- Atomicity}
+        A transaction executes as an indivisible unit of work: either all constituent operations succeed, or all effects are rolled back.
+      \end{block}
+      \vspace{0.25em}
+      \begin{block}{\textbf{C} --- Consistency}
+        Transaction execution transitions the database from one valid state to another while preserving all declared integrity constraints.
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{\textbf{I} --- Isolation}
+        Intermediate uncommitted states of concurrently executing transactions remain isolated from one another.
+      \end{block}
+      \vspace{0.25em}
+      \begin{block}{\textbf{D} --- Durability}
+        Once a transaction is committed (\code{COMMIT}), its modifications persist reliably even in the event of subsequent system failure.
+      \end{block}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Two Common Database Groups}
-\small
-\begin{columns}[T]
-\column{0.48\textwidth}
-\begin{block}{Relational Database}
-\begin{itemize}
-\tightlist
-  \item Organizes data into tables.
-  \item Has rows, columns, primary keys, and foreign keys.
-  \item Commonly uses SQL.
-  \item Suitable for structured data.
-\end{itemize}
-\end{block}
-
-\column{0.48\textwidth}
-\begin{block}{NoSQL Database}
-\begin{itemize}
-\tightlist
-  \item More flexible in data models.
-  \item Suitable for unstructured or semi-structured data.
-  \item Supports horizontal scalability well.
-  \item Includes document, key-value, wide-column, and graph databases.
-\end{itemize}
-\end{block}
-\end{columns}
+% 16. Industry Applications: OLTP vs OLAP
+\begin{frame}{Practical Domains: Transactional (OLTP) and Analytical (OLAP) Workloads}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Online Transaction Processing (OLTP)}
+        \begin{itemize}\tightitems
+          \item \textbf{Banking \& Finance:} High-concurrency account updates requiring strict ACID guarantees.
+          \item \textbf{Aviation \& Telecom:} Real-time seat reservation and call-detail recording.
+          \item \textbf{Healthcare \& Education:} Fine-grained access control over sensitive records.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Analytical Processing \& Decision Support (OLAP)}
+        \begin{itemize}\tightitems
+          \item \textbf{Commerce \& Data Science:} Aggregating multi-year historical datasets for trend analysis.
+          \item \textbf{Architectural Principle:} Isolate heavy analytical queries onto \emph{Read Replicas} or a \emph{Data Warehouse} to preserve low latency on operational systems.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Relational Databases}
-\small
-A \keyword{Relational Database} organizes data into tables. Each table includes:
-\begin{itemize}
-\tightlist
-  \item \textbf{Rows/Records}: specific records.
-  \item \textbf{Columns/Fields}: attributes of the records.
-\end{itemize}
-
-\begin{table}[]
-\centering
-\scriptsize
-\begin{tabular}{llll}
-\toprule
-StudentID & FullName & Major & GPA \\
-\midrule
-S001 & Nguyen An & Data Science & 3.4 \\
-S002 & Tran Binh & AI & 3.7 \\
-S003 & Le Chi & Information Systems & 3.2 \\
-\bottomrule
-\end{tabular}
-\end{table}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Characteristics of Relational Databases}
-\small
-\begin{itemize}
-\tightlist
-  \item \textbf{Strict schema}: tables, columns, data types, and constraints are predefined.
-  \item \textbf{Primary key}: uniquely identifies each record in a table.
-  \item \textbf{Foreign key}: represents relationships between tables.
-  \item \textbf{ACID}: ensures reliable transactions.
-  \item \textbf{Structured data}: suitable for accounting, banking, student management, and sales.
-\end{itemize}
-
-Examples of RDBMSs: MySQL, PostgreSQL, Oracle, and Microsoft SQL Server.
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Quiz: Relational Databases}
-\small
-\textbf{Question 1.} How do relational databases mainly organize data?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Graphs}
-  \qoption{B}{Tables with rows and columns}
-  \qoption{C}{Audio files}
-  \qoption{D}{Blockchain}
-\end{enumerate}
-
-\textbf{Question 2.} What is a primary key used for?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Uniquely identifying each record in a table}
-  \qoption{B}{Deleting the entire database}
-  \qoption{C}{Encrypting images}
-  \qoption{D}{Creating a user interface}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Quiz: Relational Databases (cont.)}
-\small
-\textbf{Question 3.} Which of the following is an RDBMS?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{PostgreSQL}
-  \qoption{B}{Redis}
-  \qoption{C}{Neo4j}
-  \qoption{D}{IPFS}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{NoSQL Databases}
-\small
-\keyword{NoSQL} stands for \textit{Not Only SQL}. NoSQL databases are designed to handle unstructured or semi-structured data such as:
-\begin{itemize}
-\tightlist
-  \item Text, images, and videos.
-  \item Sensor data.
-  \item Log system.
-  \item Social media data.
-  \item Real-time data.
-\end{itemize}
-
-Unlike RDBMSs, NoSQL databases do not necessarily store data in fixed tables.
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Main Types of NoSQL Databases}
-\small
-\begin{tabularx}{\textwidth}{>{\bfseries}p{0.24\textwidth} X p{0.22\textwidth}}
-\toprule
-Type & Description & Example \\
-\midrule
-Document & Stores data as JSON-like documents & MongoDB \\
-Key-value & Stores key-value pairs for fast lookup & Redis \\
-Wide-column & Stores data by columns; suitable for big data & Cassandra \\
-Graph & Stores nodes and relationships between nodes & Neo4j \\
-\bottomrule
-\end{tabularx}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Quiz: NoSQL Databases}
-\small
-\textbf{Question 1.} What does NoSQL stand for?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{No Software Query Language}
-  \qoption{B}{Not Only SQL}
-  \qoption{C}{New Online SQL}
-  \qoption{D}{Normal SQL}
-\end{enumerate}
-
-\textbf{Question 2.} Which NoSQL type stores data as key-value pairs?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Document database}
-  \qoption{B}{Key-value store}
-  \qoption{C}{Graph database}
-  \qoption{D}{Relational database}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Quiz: NoSQL Databases (cont.)}
-\small
-\textbf{Question 3.} Neo4j is an example of which type of database?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Graph database}
-  \qoption{B}{Key-value store}
-  \qoption{C}{RDBMS}
-  \qoption{D}{File system}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{What Is ACID?}
-\small
-\keyword{ACID} consists of four important properties that make database transactions reliable, accurate, and safe.
-
-\begin{tabularx}{\textwidth}{>{\bfseries}p{0.22\textwidth} X}
-\toprule
-Property & Meaning \\
-\midrule
-Atomicity & A transaction must be executed completely or not at all. \\
-Consistency & The database moves from one valid state to another valid state. \\
-Isolation & Concurrent transactions do not incorrectly affect one another. \\
-Durability & After a transaction is completed, changes are stored permanently. \\
-\bottomrule
-\end{tabularx}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{ACID Example: Bank Transfer}
-\small
-When transferring money from account A to account B:
-\begin{enumerate}
-\tightlist
-  \item Debit account A.
-  \item Credit account B.
-\end{enumerate}
-
-\begin{itemize}
-\tightlist
-  \item \textbf{Atomicity}: if step 2 fails, step 1 must be rolled back.
-  \item \textbf{Consistency}: the balance remains valid after the transaction.
-  \item \textbf{Isolation}: concurrent transactions do not corrupt the data.
-  \item \textbf{Durability}: a successful transaction must be stored permanently.
-\end{itemize}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Quiz: ACID Properties}
-\small
-\textbf{Question 1.} Which properties does ACID include?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Accuracy, Control, Integrity, Design}
-  \qoption{B}{Atomicity, Consistency, Isolation, Durability}
-  \qoption{C}{Access, Cache, Index, Data}
-  \qoption{D}{Application, Cloud, Internet, Database}
-\end{enumerate}
-
-\textbf{Question 2.} Which property ensures that a transaction is executed completely or not at all?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Atomicity}
-  \qoption{B}{Consistency}
-  \qoption{C}{Isolation}
-  \qoption{D}{Durability}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Quiz: ACID Properties (cont.)}
-\small
-\textbf{Question 3.} Which property ensures that data remains stored after a transaction has completed?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Atomicity}
-  \qoption{B}{Consistency}
-  \qoption{C}{Isolation}
-  \qoption{D}{Durability}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Real-World Applications of Databases}
-\small
-\begin{tabularx}{\textwidth}{>{\bfseries}p{0.23\textwidth} X}
-\toprule
-Domain & Commonly managed data \\
-\midrule
-Banking & Transactions, accounts, loans, and customer information. \\
-Transportation & Bookings, schedules, routes, vehicles, and passengers. \\
-Education & Student records, grades, schedules, and tuition fees. \\
-Retail & Inventory, orders, customers, promotions, and revenue. \\
-Social media & Users, posts, messages, images, videos, and interactions. \\
-\bottomrule
-\end{tabularx}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Quiz: Database Applications}
-\small
-\textbf{Question 1.} In banking, what are databases commonly used to store?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Transactions and accounts}
-  \qoption{B}{Only desktop wallpapers}
-  \qoption{C}{Only program source code}
-  \qoption{D}{Only audio files}
-\end{enumerate}
-
-\textbf{Question 2.} In education, what can databases be used to manage?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Student records and grades}
-  \qoption{B}{Computer fan speed}
-  \qoption{C}{TV control signals}
-  \qoption{D}{Interface colors}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Quiz: Database Applications (cont.)}
-\small
-\textbf{Question 3.} In retail, what can databases help manage?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Inventory and orders}
-  \qoption{B}{Only personal videos}
-  \qoption{C}{Only router IP addresses}
-  \qoption{D}{Only music players}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Databases in Technology Domains}
-\small
-\begin{itemize}
-\tightlist
-  \item \textbf{Web Development}: MySQL, PostgreSQL, MongoDB, Firebase.
-  \item \textbf{Mobile Development}: SQLite, Realm, Firebase Realtime Database.
-  \item \textbf{DevOps}: PostgreSQL, Redis, InfluxDB, Cassandra.
-  \item \textbf{Data Engineering}: HDFS, Cassandra, Redshift, BigQuery.
-  \item \textbf{Data Science}: PostgreSQL, MongoDB, Hive, Snowflake.
-  \item \textbf{AI}: MongoDB, Cassandra, BigQuery, AWS S3.
-  \item \textbf{Cloud}: Aurora, Cloud Spanner, Azure Cosmos DB.
-  \item \textbf{Blockchain/Web3}: BigchainDB, IPFS, Ethereum, Chainlink.
-\end{itemize}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Quiz: Databases by Technology Domain}
-\small
-\textbf{Question 1.} Which database is often used in mobile applications because it is lightweight and suitable for local storage?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{SQLite}
-  \qoption{B}{Oracle RAC}
-  \qoption{C}{HDFS}
-  \qoption{D}{Ethereum}
-\end{enumerate}
-
-\textbf{Question 2.} Which domain is Google BigQuery commonly suitable for?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Data engineering and big data analytics}
-  \qoption{B}{Only image editing}
-  \qoption{C}{Small offline game programming}
-  \qoption{D}{Keyboard control}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Quiz: Databases by Technology Domain (cont.)}
-\small
-\textbf{Question 3.} Which field is IPFS commonly associated with?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Blockchain/Web3}
-  \qoption{B}{Traditional classroom management}
-  \qoption{C}{Only personal desktop applications}
-  \qoption{D}{The Windows operating system}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Comparison: Relational Database vs. NoSQL}
-\scriptsize
-\begin{tabularx}{\textwidth}{>{\bfseries}p{0.20\textwidth} X X}
-\toprule
-Criterion & Relational Database & NoSQL Database \\
-\midrule
-Structure & Tables, rows, columns & Documents, key-value, wide-column, graphs \\
-Schema & Usually fixed and strict & More flexible \\
-Language & SQL & Depends on the DBMS \\
-Relationships & Primary keys, foreign keys, joins & Depends on the data model \\
-Scalability & Usually strong in vertical scaling & Usually strong in horizontal scaling \\
-Suitable for & Structured data & Unstructured/semi-structured data \\
-Examples & MySQL, PostgreSQL, Oracle & MongoDB, Redis, Cassandra, Neo4j \\
-\bottomrule
-\end{tabularx}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Review Questions: Multiple Choice}
-\small
-\textbf{Question 1.} What is a database?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{A system used to store, manage, and retrieve data}
-  \qoption{B}{A web browser}
-  \qoption{C}{An operating system}
-  \qoption{D}{An input device}
-\end{enumerate}
-
-\textbf{Question 2.} What is a DBMS?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Software for managing databases}
-  \qoption{B}{A type of monitor}
-  \qoption{C}{A social network protocol}
-  \qoption{D}{Software used only for drawing images}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Review Questions: Multiple Choice (cont.)}
-\small
-\textbf{Question 3.} Which component describes table, field, and relationship structures?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Schema}
-  \qoption{B}{User}
-  \qoption{C}{Query}
-  \qoption{D}{Image file}
-\end{enumerate}
-
-\textbf{Question 4.} What do relational databases organize data into?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Tables}
-  \qoption{B}{Video}
-  \qoption{C}{Voice messages}
-  \qoption{D}{An unstructured random bit string}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Review Questions: Multiple Choice (cont.)}
-\small
-\textbf{Question 5.} What type of data is NoSQL suitable for?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Unstructured or semi-structured data}
-  \qoption{B}{Only rigid tabular data}
-  \qoption{C}{Only small integers}
-  \qoption{D}{Only data printed on paper}
-\end{enumerate}
-
-\textbf{Question 6.} What does the Isolation property in ACID mean?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Concurrent transactions do not interfere with each other incorrectly}
-  \qoption{B}{Data is never stored}
-  \qoption{C}{Every table must have an illustration}
-  \qoption{D}{Queries must be written in Vietnamese}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Review Questions: Multiple Choice (cont.)}
-\small
-\textbf{Question 7.} MongoDB is an example of which database type?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Document database}
-  \qoption{B}{Graph database}
-  \qoption{C}{Key-value store}
-  \qoption{D}{Traditional relational database}
-\end{enumerate}
-
-\textbf{Question 8.} What is Redis commonly used for?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Caching or fast key-value lookup}
-  \qoption{B}{Designing presentation slides}
-  \qoption{C}{Drawing 3D models}
-  \qoption{D}{Only storing long videos}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Review Questions: Multiple Choice (cont.)}
-\small
-\textbf{Question 9.} What kind of problems is Neo4j suitable for?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Relationship and graph analysis}
-  \qoption{B}{Calculating payroll on paper}
-  \qoption{C}{Storing simple local music files}
-  \qoption{D}{Only editing text}
-\end{enumerate}
-
-\textbf{Question 10.} In AI, what can databases be used for?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Storing training datasets and model feedback}
-  \qoption{B}{Only setting application background colors}
-  \qoption{C}{Completely replacing machine learning algorithms}
-  \qoption{D}{Only managing the mouse and keyboard}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Review Questions: Short Answer}
-\small
-\begin{enumerate}
-\tightlist
-  \item Distinguish between data and information.
-  \item Explain the role of a DBMS in a database system.
-  \item Why are relational databases suitable for structured data?
-  \item Why is NoSQL suitable for big data, unstructured data, or rapidly changing data?
-  \item Explain the meaning of the four ACID properties using a real-world example.
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Practice Exercises}
-\small
-\begin{block}{Exercise 1}
-A university wants to build a student management system including student information, classes, courses, grades, and tuition fees. Propose a suitable database type and explain your choice.
-\end{block}
-
-\begin{block}{Exercise 2}
-A social network needs to store user profiles, posts, comments, images, videos, and friendship relationships. Propose one or more suitable database types.
-\end{block}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Further Practice Exercises}
-\small
-\begin{block}{Exercise 3}
-An e-commerce application needs to store products, orders, customers, payments, and purchase history. Should it combine a relational database and NoSQL? Why?
-\end{block}
-
-\begin{block}{Exercise 4}
-An AI system needs to store training datasets consisting of text, images, and real-time user feedback. Propose a suitable data storage architecture.
-\end{block}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Lesson Summary}
-\small
-\begin{itemize}
-\tightlist
-  \item Data is raw information; databases help organize and manage data efficiently.
-  \item A DBMS is intermediary software that helps users and applications interact with data.
-  \item A database consists of data, schema, DBMS, queries, and users.
-  \item RDBMSs organize data in tables and are suitable for structured data.
-  \item NoSQL is suitable for unstructured data, semi-structured data, and systems requiring horizontal scaling.
-  \item ACID helps ensure that database transactions are reliable, accurate, and safe.
-\end{itemize}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Key Terms}
-\small
-\begin{columns}[T]
-\column{0.48\textwidth}
-\begin{itemize}
-\tightlist
-  \item Data, Information, Database
-  \item DBMS, Schema, Query, SQL
-  \item Relational Database, RDBMS
-  \item NoSQL, Document Database
-  \item Key-Value Store
-  \item Wide-Column Database
-\end{itemize}
-\column{0.48\textwidth}
-\begin{itemize}
-\tightlist
-  \item Graph Database
-  \item ACID
-  \item Atomicity, Consistency
-  \item Isolation, Durability
-  \item Data Engineering, Data Science
-  \item AI, Cloud, Blockchain, Web3
-\end{itemize}
-\end{columns}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}
-\centering
-\Huge Thank you!\\[0.5cm]
-\Large Discussion and Questions
+% 18. Lecture Summary (Pure Academic Synthesis)
+\begin{frame}{Lecture Summary}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{1. Core Concepts \& DBMS Advantages}
+        \begin{itemize}\tightitems
+          \item A \textbf{Database} is an organized collection of logically related data; a \textbf{DBMS} is the mediating software governing access and integrity.
+          \item Overcomes file-system redundancy, inconsistency, program--data dependence, and concurrent update anomalies.
+        \end{itemize}
+      \end{block}
+      \vspace{0.25em}
+      \begin{block}{2. Six-Component System Environment}
+        \begin{itemize}\tightitems
+          \item Integrates \emph{Hardware, Software, Data (Operational \& Metadata), Procedures, Access Language}, and \emph{People}.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{3. DBMS Taxonomy \& SQL Sub-languages}
+        \begin{itemize}\tightitems
+          \item Aligns data models (\emph{RDBMS, Key-Value, Document, Graph}) and deployment models with workload profiles (\emph{OLTP / OLAP}).
+          \item Standardizes operations across \code{DDL}, \code{DML}, \code{DQL}, \code{DCL}, and \code{TCL} under \textbf{ACID} guarantees.
+        \end{itemize}
+      \end{block}
+      \vspace{0.25em}
+      \begin{exampleblock}{Next Lecture (Lesson 02)}
+        Multi-tier DBMS deployment architectures (\emph{1-Tier, 2-Tier, 3-Tier, and N-Tier Systems}).
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 \end{document}
-

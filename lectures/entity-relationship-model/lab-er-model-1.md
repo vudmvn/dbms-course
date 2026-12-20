@@ -8,6 +8,8 @@ prerequisites:
 summary: "Thực hành xây dựng ER model: thực thể, thuộc tính, khóa chính, mối quan hệ và chuyển sang mô hình quan hệ."
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../index.md)
+
 # Tài liệu hướng dẫn: Thiết kế mô hình ER cho hệ thống quản lý đội bóng thiếu nhi
 
 ## 1. Bối cảnh bài toán
@@ -864,3 +866,7 @@ Khi thiết kế ERD, cần xác định rõ:
 - Cách chuyển ERD sang các bảng trong mô hình quan hệ.
 
 </details>
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../index.md)

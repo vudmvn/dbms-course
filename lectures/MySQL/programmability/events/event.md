@@ -10,6 +10,8 @@ prerequisites:
 summary: "Thực hành MySQL Event Scheduler: kiểm tra và bật scheduler, CREATE EVENT, ALTER EVENT, SHOW EVENTS, INFORMATION_SCHEMA.EVENTS, DROP EVENT, event một lần và event định kỳ trong schema event_lab."
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)
+
 # Tutorial: MySQL Events và Event Scheduler
 
 ## Link tham khảo
@@ -1553,3 +1555,7 @@ Các kiến thức chính:
 - Idempotency
 - Scheduled Job
 - event_lab
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)

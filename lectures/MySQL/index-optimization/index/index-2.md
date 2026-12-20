@@ -9,6 +9,8 @@ prerequisites:
 summary: "Phần Nâng cao hợp nhất Index Types & Index Hints trên classicmodels: InnoDB Clustered Index internals, Unique, Prefix, Invisible, Descending, Functional Index & Query Rewrite, Cardinality sâu, EXPLAIN ANALYZE, USE INDEX, FORCE INDEX, IGNORE INDEX, phạm vi FOR JOIN/ORDER BY/GROUP BY và Optimizer Hints /*+ INDEX(...) */."
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)
+
 # Phần 2 (Nâng cao): Các loại Index chuyên sâu, InnoDB Internals & Index Hints
 
 > **Lộ trình 2 phần:** Tiếp nối [**Phần 1 (Cơ bản)**](index-1.md), phần này đi sâu vào kiến trúc lưu trữ InnoDB, các loại index chuyên sâu (`UNIQUE`, `Prefix`, `INVISIBLE`, `DESC`, Functional Index), phân tích `Cardinality`/`EXPLAIN ANALYZE` và kiểm soát Query Optimizer bằng Index Hints (`USE`/`FORCE`/`IGNORE INDEX` và Optimizer Hints MySQL 8.0+). Toàn bộ thực hành chạy trên `classicmodels`.
@@ -325,3 +327,7 @@ Các optimizer hint liên quan gồm: `INDEX`, `JOIN_INDEX`, `ORDER_INDEX`, `GRO
 - **Loại Index chuyên sâu:** `UNIQUE` (integrity), `Prefix` (tiết kiệm kích thước), `INVISIBLE` (rollback an toàn khi test drop), `DESC` (mixed sort), `Functional ((expr))` (khi không rewrite được).
 - **Hints & Kỷ luật tối ưu:** `USE`/`FORCE`/`IGNORE INDEX` và `/*+ INDEX(...) */` là công cụ sau cùng sau khi đã rà soát query rewrite, composite index, `ANALYZE TABLE`, `EXPLAIN ANALYZE` và benchmark đa dữ liệu.
 - **Từ khóa:** Clustered Index, `GEN_CLUST_INDEX`, `UNIQUE`, Prefix Index, `INVISIBLE`, Descending Index, Functional Index, Query Rewrite, Covering Index, `EXPLAIN ANALYZE`, `USE INDEX`, `FORCE INDEX`, `IGNORE INDEX`, `FOR JOIN / ORDER BY / GROUP BY`, `/*+ INDEX(...) */`.
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)

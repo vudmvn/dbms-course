@@ -3,6 +3,8 @@ layout: page
 title: "First Normal Form (1NF) trong DBMS"
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)
+
 # First Normal Form (1NF) trong DBMS
 
 **Cập nhật lần cuối:** 05/01/2026
@@ -1117,3 +1119,7 @@ Chuyển về 1NF:
 | C03 | Computer Networks | Dr. Hà |
 
 ---
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)

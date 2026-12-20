@@ -10,6 +10,8 @@ prerequisites:
 summary: "Thực hành tạo user, cấp và thu hồi quyền, quản lý role, kiểm tra quyền, đổi mật khẩu, khóa/mở khóa và xóa user trong MySQL theo nguyên tắc least privilege."
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)
+
 # Tutorial: Quản lý người dùng, quyền và role trong MySQL
 
 ## Link tham khảo
@@ -1952,3 +1954,7 @@ Các kiến thức chính:
 - ACCOUNT UNLOCK
 - DEFINER
 - classicmodels
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)

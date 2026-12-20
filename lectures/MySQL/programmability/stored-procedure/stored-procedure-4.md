@@ -11,6 +11,8 @@ prerequisites:
 summary: "Thực hành tạo, sử dụng, xóa và liệt kê stored functions trong MySQL bằng cơ sở dữ liệu classicmodels."
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)
+
 # Lab: Stored Functions trong MySQL với `classicmodels`
 
 ## Link tham khảo
@@ -2072,3 +2074,7 @@ Các kiến thức chính trong lab:
 - Scalar Value
 - Set-based SQL
 - classicmodels
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)

@@ -1,754 +1,377 @@
+% Biên dịch bằng XeLaTeX với -jobname=data_independence_beamer_pdflatex
+% (18 frames · Văn phong học thuật chuẩn mực · Kết thúc bằng Slide Tổng kết Bài học)
 \documentclass[aspectratio=169,11pt]{beamer}
 
-% =========================
-% Vietnamese Beamer Lecture
-% =========================
-% pdflatex-compatible Vietnamese setup
-\usepackage[utf8]{inputenc}
-\usepackage[T5]{fontenc}
-\usepackage[vietnamese]{babel}
-\usepackage{lmodern}
-\usepackage{cmap}
-\usepackage{amsmath,amssymb}
-\usepackage{booktabs}
-\usepackage{array}
-\usepackage{tabularx}
-\usepackage{listings}
-\usepackage{xcolor}
+\usepackage{../../../../assets/beamer/dbmsbeamer}
+\graphicspath{{../images/}{images/}}
 
-\usetheme{Madrid}
-\usecolortheme{seahorse}
-\setbeamertemplate{navigation symbols}{}
-\setbeamertemplate{footline}[frame number]
-
-\definecolor{codebg}{RGB}{248,248,248}
-\definecolor{keywordblue}{RGB}{0,70,140}
-\definecolor{commentgray}{RGB}{90,90,90}
-
-\lstdefinestyle{sqlstyle}{
-  language=SQL,
-  basicstyle=\ttfamily\scriptsize,
-  keywordstyle=\color{keywordblue}\bfseries,
-  commentstyle=\color{commentgray},
-  backgroundcolor=\color{codebg},
-  frame=single,
-  framerule=0.2pt,
-  breaklines=true,
-  showstringspaces=false,
-  columns=fullflexible
-}
-
-\title[Data Independence trong DBMS]{Bài giảng: Data Independence trong DBMS}
-\subtitle{Độc lập dữ liệu trong hệ quản trị cơ sở dữ liệu}
-\author{Biên soạn cho bài giảng DBMS}
-\date{\today}
-
-\AtBeginSection[]{
-  \begin{frame}{Nội dung phần học}
-    \tableofcontents[currentsection]
-  \end{frame}
-}
+\title[Kiến trúc 3 Mức ANSI/SPARC]{Kiến trúc Ba Mức ANSI/SPARC, Lược đồ và Tính Độc lập Dữ liệu}
+\subtitle{Khối 01 $\cdot$ Bài 03: Trừu tượng hóa Dữ liệu $\cdot$ Schema \& Instance $\cdot$ Độc lập Vật lý \& Logic}
+\author[Học phần CSDL \& DBMS]{Học phần: Hệ quản trị Cơ sở dữ liệu (DBMS)}
+\institute[VNUIS / NEU]{Tài liệu Bài giảng Đại học}
+\date{Năm học 2026--2027}
 
 \begin{document}
 
-%------------------------------------------------
+% 1. Trang tiêu đề
 \begin{frame}
   \titlepage
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Mục lục}
-\begin{columns}[T,totalwidth=\textwidth]
-  \column{0.48\textwidth}
-  \tableofcontents[sections={1-4},hideallsubsections]
-  \column{0.48\textwidth}
-  \tableofcontents[sections={5-8},hideallsubsections]
-\end{columns}
+% 2. Đặt vấn đề học thuật
+\begin{frame}{Đặt vấn đề: Bài toán Thay đổi Lưu trữ và Tiến hóa Lược đồ}
+  \begin{alertblock}{Thách thức trong Vòng đời Hệ thống Thông tin}
+    Một hệ thống ngân hàng vận hành suốt 10 năm cần liên tục nâng cấp: chuyển tệp dữ liệu sang ổ đĩa NVMe, bổ sung chỉ mục tìm kiếm mới, và tách bảng địa chỉ khách hàng để hỗ trợ đa địa chỉ. Làm thế nào để thực hiện các thay đổi này mà \textbf{không làm gián đoạn hàng chục ứng dụng và báo cáo đang khai thác dữ liệu}?
+  \end{alertblock}
+  \vspace{0.15em}
+  \footnotesize
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Căn nguyên trong Hệ thống Tệp Cũ}
+        Mã nguồn ứng dụng gắn chặt vào cấu trúc lưu trữ vật lý (\emph{Program--Data Dependence}).
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Giải pháp Nền tảng của DBMS}
+        Phân tách biểu diễn dữ liệu theo \textbf{Kiến trúc 3 mức ANSI/SPARC (1975)} nhằm đạt được \textbf{Tính độc lập dữ liệu}.
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Mục tiêu bài giảng}
-Sau khi hoàn thành bài học này, người học có thể:
-\begin{enumerate}
-  \item Giải thích khái niệm \textbf{data independence} trong DBMS.
-  \item Mô tả kiến trúc ba mức của DBMS: \textbf{Internal Level}, \textbf{Conceptual Level}, \textbf{View Level}.
-  \item Phân biệt \textbf{Physical Data Independence} và \textbf{Logical Data Independence}.
-  \item Phân tích ví dụ thực tế tương ứng với từng loại độc lập dữ liệu.
-  \item Giải thích vai trò của data independence trong bảo trì và phát triển hệ thống.
-\end{enumerate}
+% 3. Cấu trúc nội dung bài giảng
+\begin{frame}{Cấu trúc Nội dung Bài giảng}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{1. Trừu tượng hóa \& Ba Mức ANSI/SPARC}
+        \begin{itemize}\tightitems
+          \item Nguyên lý trừu tượng hóa dữ liệu (\emph{Data Abstraction}).
+          \item Mức Vật lý (\emph{Internal}), Quan niệm (\emph{Conceptual}) và Ngoài (\emph{External}).
+        \end{itemize}
+      \end{block}
+      \vspace{0.3em}
+      \begin{block}{2. Lược đồ (Schema) và Thể hiện (Instance)}
+        \begin{itemize}\tightitems
+          \item Phân biệt cấu trúc thiết kế ổn định và trạng thái dữ liệu theo thời điểm.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{3. Cơ chế Ánh xạ \& Tính Độc lập Dữ liệu}
+        \begin{itemize}\tightitems
+          \item \keyword{Physical Data Independence} và \keyword{Logical Data Independence}.
+          \item Kỹ thuật khung nhìn tương thích (\emph{Compatibility View}).
+        \end{itemize}
+      \end{block}
+      \vspace{0.3em}
+      \begin{block}{4. Các Mô hình Biểu diễn Lược đồ}
+        \begin{itemize}\tightitems
+          \item Đối chiếu \emph{Relational Schema} (OLTP) với \emph{Star / Snowflake Schema} (OLAP).
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-%================================================
-\section{Khái niệm Data Independence}
+% 4. Kiến trúc 3 mức ANSI/SPARC bằng TikZ
+\begin{frame}{1. Mô hình Kiến trúc Ba Mức ANSI/SPARC}
+  \centering
+  \resizebox{0.92\textwidth}{!}{%
+  \begin{tikzpicture}[node distance=0.6cm, >=Stealth]
+    \node[dbbox, minimum width=3.1cm] (v1) {\textbf{External View 1}\\(Cổng Sinh viên)};
+    \node[dbbox, right=0.6cm of v1, minimum width=3.1cm] (v2) {\textbf{External View 2}\\(Phòng Đào tạo)};
+    \node[dbbox, right=0.6cm of v2, minimum width=3.1cm] (v3) {\textbf{External View 3}\\(Phòng Tài vụ)};
 
-%------------------------------------------------
-\begin{frame}{Data Independence là gì?}
-\begin{block}{Định nghĩa}
-\textbf{Data Independence} hay \textbf{độc lập dữ liệu} là khả năng thay đổi schema ở một mức trong kiến trúc cơ sở dữ liệu mà không ảnh hưởng đến schema ở mức cao hơn kế tiếp.
-\end{block}
+    \node[dbboxwarn, below=0.75cm of v2, minimum width=8.6cm] (conc) {\textbf{Conceptual / Logical Schema} --- Cấu trúc logic toàn cục: Bảng, Thuộc tính, Khóa \& Ràng buộc};
+    \node[dbboxaccent, below=0.75cm of conc, minimum width=8.6cm] (int) {\textbf{Internal / Physical Schema} --- Tổ chức lưu trữ vật lý: Datafiles, Pages, Chỉ mục B+Tree, Nén};
+    \node[dbboxgreen, below=0.55cm of int, minimum width=5.6cm] (disk) {Thiết bị Lưu trữ Vật lý (SSD / NVMe / SAN)};
 
-\vspace{0.3cm}
-Nói cách khác:
-\begin{itemize}
-  \item Cách lưu trữ hoặc tổ chức dữ liệu bên trong có thể thay đổi.
-  \item Người dùng và chương trình ứng dụng vẫn truy cập dữ liệu như trước.
-  \item Mã ứng dụng không cần thay đổi đáng kể sau các tối ưu nội bộ.
-\end{itemize}
+    \draw[dbarrow] (v1.south) -- (conc.north west);
+    \draw[dbarrow] (v2.south) -- node[right, font=\scriptsize]{Ánh xạ Ngoài -- Quan niệm} (conc.north);
+    \draw[dbarrow] (v3.south) -- (conc.north east);
+    \draw[dbarrow] (conc.south) -- node[right, font=\scriptsize]{Ánh xạ Quan niệm -- Nội bộ} (int.north);
+    \draw[dbarrow] (int.south) -- (disk.north);
+  \end{tikzpicture}%
+  }
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Ví dụ mở đầu}
-Giả sử một hệ thống bán hàng thường xuyên tìm đơn hàng theo mã khách hàng.
-
-\vspace{0.3cm}
-DBA tạo thêm chỉ mục để tăng tốc truy vấn:
-\begin{itemize}
-  \item Cách lưu trữ hoặc truy cập dữ liệu bên trong thay đổi.
-  \item Người dùng vẫn dùng cùng giao diện.
-  \item Ứng dụng vẫn dùng cùng câu lệnh SQL.
-\end{itemize}
-
-\begin{alertblock}{Ý nghĩa}
-Thay đổi bên trong database được DBMS che giấu khỏi ứng dụng và người dùng.
-\end{alertblock}
+% 5. Giải phẫu 3 mức trừu tượng
+\begin{frame}{Đặc trưng Kỹ thuật của Ba Mức Trừu tượng}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{>{\bfseries\color{dbblue}}l l X l}
+    \toprule
+    Mức kiến trúc & Câu hỏi cốt lõi & Nội dung biểu diễn chính & Đối tượng làm việc \\
+    \midrule
+    External / View & Người dùng thấy phần nào? & Các khung nhìn con (\code{VIEW}, phản hồi API, báo cáo) giới hạn theo nghiệp vụ và quyền hạn. & End Users, Frontend / API Developers \\
+    Conceptual / Logical & Hệ thống lưu dữ liệu gì? & Toàn bộ thực thể, bảng, kiểu dữ liệu, liên kết \code{PK/FK} và ràng buộc toàn vẹn logic. & Database Designers, Backend Developers \\
+    Internal / Physical & Lưu trữ trên đĩa ra sao? & Cấu trúc trang nhớ (\emph{pages}), tệp \code{.ibd}, cây chỉ mục B+Tree/Hash, phân vùng và mã hóa. & DBA, DBMS Storage Engine \\
+    \bottomrule
+  \end{tabularx}
+  \vspace{0.35em}
+  \begin{block}{Lưu ý Học thuật về External Level}
+    Mức ngoài rộng hơn đối tượng \code{CREATE VIEW} của SQL: bao gồm mọi giao diện dữ liệu chuyên biệt (biểu mẫu, báo cáo, hợp đồng dữ liệu API) được trích xuất từ lược đồ quan niệm.
+  \end{block}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Vì sao Data Independence quan trọng?}
-\begin{columns}[T]
-\column{0.33\textwidth}
-\begin{block}{Giảm bảo trì}
-Developer không cần cập nhật ứng dụng sau mọi thay đổi nhỏ trong database.
-\end{block}
-
-\column{0.33\textwidth}
-\begin{block}{Tăng linh hoạt}
-Database có thể được tổ chức lại hoặc tối ưu nội bộ mà ít ảnh hưởng đến người dùng.
-\end{block}
-
-\column{0.33\textwidth}
-\begin{block}{Phát triển lâu dài}
-Database có thể mở rộng, cập nhật khi nghiệp vụ thay đổi mà không phá vỡ hệ thống hiện có.
-\end{block}
-\end{columns}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Quiz nhanh: Khái niệm Data Independence}
-\textbf{Câu 1.} Data independence trong DBMS là gì?
-\begin{enumerate}[A.]
-  \item Khả năng thay đổi schema ở một mức mà không ảnh hưởng đến mức cao hơn kế tiếp
-  \item Khả năng xóa toàn bộ dữ liệu khỏi hệ thống
-  \item Khả năng thay đổi màu giao diện người dùng
-  \item Khả năng thay thế SQL bằng HTML
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Quiz nhanh: Vai trò của Data Independence}
-\textbf{Câu 2.} Data independence giúp giảm bảo trì vì lý do nào?
-\begin{enumerate}[A.]
-  \item Developer không cần sửa ứng dụng sau mọi thay đổi nhỏ trong database
-  \item Người dùng phải tự quản lý ổ đĩa
-  \item Database không bao giờ được thay đổi
-  \item DBMS không còn cần schema
-\end{enumerate}
-
-\vspace{0.2cm}
-\textbf{Câu 3.} Data independence hỗ trợ phát triển lâu dài như thế nào?
-\begin{enumerate}[A.]
-  \item Cho phép database được cập nhật và mở rộng mà ít làm hỏng hệ thống hiện có
-  \item Bắt buộc viết lại toàn bộ ứng dụng mỗi năm
-  \item Không cho phép thay đổi cấu trúc dữ liệu
-  \item Chỉ dùng được với file văn bản
-\end{enumerate}
-\end{frame}
-
-%================================================
-\section{Kiến trúc ba mức của DBMS}
-
-%------------------------------------------------
-\begin{frame}{Kiến trúc ba mức của DBMS}
-Để hiểu data independence, cần hiểu ba mức trong kiến trúc DBMS:
-
-\vspace{0.4cm}
-\begin{center}
-\Large
-\textbf{View Level}\\[0.2cm]
-$\uparrow$\\[0.2cm]
-\textbf{Conceptual Level}\\[0.2cm]
-$\uparrow$\\[0.2cm]
-\textbf{Internal Level}
-\end{center}
-
-\vspace{0.2cm}
-\begin{alertblock}{Ý tưởng chính}
-Mỗi mức che giấu chi tiết của mức thấp hơn để giảm sự phụ thuộc giữa ứng dụng và cách dữ liệu được lưu trữ.
-\end{alertblock}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Internal Level}
-\begin{block}{Khái niệm}
-\textbf{Internal Level} liên quan đến cách dữ liệu được lưu trữ vật lý trong hệ thống.
-\end{block}
-
-Mức này bao gồm:
-\begin{itemize}
-  \item File lưu trữ.
-  \item Chỉ mục.
-  \item Cách phân bổ không gian đĩa.
-  \item Nén dữ liệu.
-  \item Phương pháp truy cập dữ liệu.
-  \item Cấu trúc lưu trữ bên trong.
-\end{itemize}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Conceptual Level}
-\begin{block}{Khái niệm}
-\textbf{Conceptual Level} mô tả cấu trúc logic của cơ sở dữ liệu.
-\end{block}
-
-Mức này bao gồm:
-\begin{itemize}
-  \item Bảng và trường dữ liệu.
-  \item Thuộc tính.
-  \item Quan hệ giữa các bảng.
-  \item Khóa chính và khóa ngoại.
-  \item Ràng buộc toàn vẹn.
-\end{itemize}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{View Level}
-\begin{block}{Khái niệm}
-\textbf{View Level} mô tả cách người dùng và ứng dụng nhìn thấy dữ liệu.
-\end{block}
-
-Ví dụ trong hệ thống quản lý đào tạo:
-\begin{itemize}
-  \item Sinh viên chỉ xem điểm của chính mình.
-  \item Giảng viên xem danh sách sinh viên trong lớp phụ trách.
-  \item Phòng đào tạo xem toàn bộ dữ liệu học vụ.
-  \item Phòng tài chính xem dữ liệu học phí.
-\end{itemize}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Mối liên hệ giữa ba mức}
-\begin{tabularx}{\textwidth}{>{\bfseries}p{0.25\textwidth}X}
-\toprule
-Mức & Vai trò chính \\
-\midrule
-View Level & Cách từng nhóm người dùng hoặc ứng dụng nhìn thấy dữ liệu. \\
-Conceptual Level & Mô hình logic tổng thể của database: bảng, cột, khóa, quan hệ. \\
-Internal Level & Cách dữ liệu được lưu trữ và truy cập vật lý bên trong hệ thống. \\
-\bottomrule
-\end{tabularx}
-
-\vspace{0.3cm}
-\begin{alertblock}{Ghi nhớ}
-Data independence xuất hiện khi thay đổi ở mức thấp không làm phá vỡ mức cao hơn.
-\end{alertblock}
-\end{frame}
-
-%================================================
-\section{Hai loại Data Independence}
-
-%------------------------------------------------
-\begin{frame}{Hai loại Data Independence}
-\begin{tabularx}{\textwidth}{>{\bfseries}p{0.33\textwidth}p{0.25\textwidth}X}
-\toprule
-Loại độc lập dữ liệu & Thay đổi ở mức nào? & Không nên ảnh hưởng đến mức nào? \\
-\midrule
-Physical Data Independence & Internal Level & Conceptual Level và application programs \\
-Logical Data Independence & Conceptual Level & View Level và application programs \\
-\bottomrule
-\end{tabularx}
-
-\vspace{0.4cm}
-\begin{block}{Cách hiểu nhanh}
-\begin{itemize}
-  \item \textbf{Physical}: thay đổi cách lưu trữ vật lý.
-  \item \textbf{Logical}: thay đổi cấu trúc logic của dữ liệu.
-\end{itemize}
-\end{block}
-\end{frame}
-
-%================================================
-\section{Physical Data Independence}
-
-%------------------------------------------------
-\begin{frame}{Physical Data Independence: Khái niệm}
-\begin{block}{Định nghĩa}
-\textbf{Physical Data Independence} là khả năng thay đổi cách dữ liệu được lưu trữ vật lý mà không ảnh hưởng đến schema logic hoặc ứng dụng người dùng.
-\end{block}
-
-\vspace{0.3cm}
-Nó liên quan đến các thay đổi ở \textbf{Internal Level}.
-
-\vspace{0.3cm}
-\begin{alertblock}{Trọng tâm}
-Tối ưu phần bên dưới database mà không bắt ứng dụng phía trên phải thay đổi.
-\end{alertblock}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Ví dụ thay đổi vật lý}
-Các thay đổi sau thuộc Physical Data Independence:
-\begin{itemize}
-  \item Chuyển dữ liệu từ ổ C: sang ổ D:.
-  \item Chuyển dữ liệu từ HDD sang SSD.
-  \item Tạo index để tăng tốc truy vấn.
-  \item Nén file dữ liệu để tiết kiệm dung lượng.
-  \item Thay đổi access path hoặc phương pháp truy cập dữ liệu.
-  \item Thay đổi cách tổ chức file lưu trữ.
-\end{itemize}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}[fragile]{Ví dụ SQL: Tạo index}
-Giả sử hệ thống thường xuyên tìm đơn hàng theo \texttt{customer\_id}. DBA tạo index:
-
-\begin{lstlisting}[style=sqlstyle]
-CREATE INDEX idx_orders_customer
-ON Orders(customer_id);
+% 6. Ví dụ xuyên suốt 3 mức trên hệ thống đại học
+\begin{frame}[fragile]{Minh họa Ba Mức trên Hệ thống Quản lý Đào tạo}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Conceptual Level (Bảng toàn cục)}
+\begin{lstlisting}
+CREATE TABLE Students (
+  student_id CHAR(8) PRIMARY KEY,
+  full_name  VARCHAR(100) NOT NULL,
+  gpa        DECIMAL(3,2),
+  tuition_debt DECIMAL(12,2)
+);
 \end{lstlisting}
-
-Ứng dụng vẫn có thể dùng truy vấn cũ:
-
-\begin{lstlisting}[style=sqlstyle]
-SELECT *
-FROM Orders
-WHERE customer_id = 101;
+      \end{block}
+      \begin{alertblock}{Internal Level (Chi tiết vật lý)}
+        Lưu trong \code{students.ibd}, trang \code{16KB}, chỉ mục cụm theo \code{student\_id}, chỉ mục phụ B+Tree trên \code{gpa}.
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{External Level (Khung nhìn Giảng viên)}
+\begin{lstlisting}
+-- An thong tin cong no hoc phi
+CREATE VIEW LecturerStudentView AS
+SELECT student_id, full_name, gpa
+FROM Students;
 \end{lstlisting}
-
-\begin{alertblock}{Nhận xét}
-Schema logic của bảng \texttt{Orders} không thay đổi.
-\end{alertblock}
+      \end{exampleblock}
+      \begin{block}{Ý nghĩa Thiết kế}
+        Giảng viên thao tác trên \code{LecturerStudentView} mà không tiếp cận cột nhạy cảm \code{tuition\_debt} và không cần biết cấu trúc trang \code{16KB} bên dưới.
+      \end{block}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Lợi ích của Physical Data Independence}
-\begin{itemize}
-  \item Tối ưu backend mà không ảnh hưởng người dùng.
-  \item Cải thiện hiệu năng truy vấn.
-  \item Hỗ trợ nâng cấp phần cứng và lưu trữ.
-  \item Giảm nhu cầu thay đổi application programs.
-  \item Tăng khả năng bảo trì lâu dài.
-\end{itemize}
-
-\vspace{0.3cm}
-\begin{block}{Thông điệp chính}
-DBA có thể tối ưu hệ thống mà không làm gián đoạn ứng dụng đang chạy.
-\end{block}
+% 7. Schema vs Instance
+\begin{frame}{2. Phân định Lược đồ (Schema) và Thể hiện (Instance)}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{>{\bfseries}l X X}
+    \toprule
+    Tiêu chí đối chiếu & Lược đồ CSDL (Database Schema) & Thể hiện CSDL (Database Instance) \\
+    \midrule
+    Bản chất lý thuyết & Định nghĩa cấu trúc và ràng buộc (\emph{Intension}) & Trạng thái dữ liệu thực tế tại thời điểm $t$ (\emph{Extension}) \\
+    Tần suất biến đổi & Rất thấp (chỉ đổi khi tiến hóa thiết kế) & Rất cao (biến đổi sau mỗi giao dịch ghi) \\
+    Nhóm lệnh tác động & Ngôn ngữ định nghĩa \code{DDL} (\code{CREATE}, \code{ALTER}) & Ngôn ngữ thao tác \code{DML} (\code{INSERT}, \code{UPDATE}, \code{DELETE}) \\
+    Nơi lưu trữ quản lý & Từ điển dữ liệu (\emph{System Catalog / Metadata}) & Các trang dữ liệu nghiệp vụ trong tệp lưu trữ \\
+    Trạng thái khi mới tạo bảng & Đã tồn tại đầy đủ và hợp lệ & Tập hợp rỗng (\emph{Empty Instance} --- 0 bản ghi) \\
+    \bottomrule
+  \end{tabularx}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Quiz: Physical Data Independence}
-\textbf{Câu 1.} Physical Data Independence là gì?
-\begin{enumerate}[A.]
-  \item Khả năng thay đổi cách lưu trữ vật lý mà không ảnh hưởng đến schema logic hoặc ứng dụng
-  \item Khả năng thay đổi giao diện người dùng
-  \item Khả năng xóa toàn bộ database
-  \item Khả năng thay đổi tên môn học
-\end{enumerate}
+% 8. Câu hỏi thảo luận 1 (Đặt ngay sau mục Ba mức & Schema/Instance)
+\begin{frame}{Câu hỏi Thảo luận 1: Trừu tượng hóa và Bảo mật Truy cập}
+  \begin{pollblock}{Nhận định cần Phân tích}
+    ``Chỉ cần xây dựng giao diện ứng dụng ẩn bớt cột lương nhân viên trên màn hình (mức External) là đã thay thế hoàn toàn nhu cầu phân quyền bảo mật (\code{GRANT/REVOKE}) bên trong DBMS.'' --- Hãy đánh giá tính đúng đắn của nhận định trên.
+  \end{pollblock}
+  \vspace{0.3em}
+  \begin{alertblock}{Kết luận Học thuật}
+    \textbf{Không chính xác.} Trừu tượng hóa giao diện giúp đơn giản hóa khung nhìn nghiệp vụ, nhưng không phải là cơ chế cưỡng chế bảo mật nếu tài khoản kết nối bên dưới vẫn được cấp quyền đọc toàn bảng. Cần kết hợp \code{VIEW} với phân quyền \code{DCL} chặt chẽ ngay tại tầng DBMS.
+  \end{alertblock}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Quiz: Ví dụ và mục tiêu}
-\textbf{Câu 2.} Ví dụ nào là Physical Data Independence?
-\begin{enumerate}[A.]
-  \item Tạo index để tăng tốc truy vấn mà ứng dụng không cần thay đổi
-  \item Thêm trường email vào form nhập liệu
-  \item Đổi màu website
-  \item Xóa một chức năng khỏi giao diện
-\end{enumerate}
-
-\vspace{0.2cm}
-\textbf{Câu 3.} Physical Data Independence thường phục vụ mục tiêu nào?
-\begin{enumerate}[A.]
-  \item Tối ưu hiệu năng và lưu trữ
-  \item Thay đổi vai trò người dùng
-  \item Thiết kế logo hệ thống
-  \item Viết lại toàn bộ ứng dụng
-\end{enumerate}
+% 9. Khái niệm Ánh xạ & Tính độc lập dữ liệu
+\begin{frame}{3. Cơ chế Ánh xạ (Mapping) và Tính Độc lập Dữ liệu}
+  \begin{block}{Định nghĩa Tính Độc lập Dữ liệu (Data Independence)}
+    Là khả năng \textbf{sửa đổi định nghĩa lược đồ ở một mức thấp hơn mà không buộc phải sửa đổi định nghĩa lược đồ hay chương trình ứng dụng ở mức cao hơn kế tiếp}.
+  \end{block}
+  \vspace{0.3em}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{1. Physical Data Independence}
+        \begin{itemize}\tightitems
+          \item Bảo vệ \textbf{Conceptual Schema} trước các thay đổi của \textbf{Internal Schema}.
+          \item Thực hiện nhờ cập nhật ánh xạ \emph{Internal--Conceptual}.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{2. Logical Data Independence}
+        \begin{itemize}\tightitems
+          \item Bảo vệ \textbf{External Views / Ứng dụng} trước các thay đổi của \textbf{Conceptual Schema}.
+          \item Thực hiện nhờ cập nhật ánh xạ \emph{External--Conceptual}.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-%================================================
-\section{Logical Data Independence}
-
-%------------------------------------------------
-\begin{frame}{Logical Data Independence: Khái niệm}
-\begin{block}{Định nghĩa}
-\textbf{Logical Data Independence} là khả năng thay đổi schema logic, tức là cấu trúc và quan hệ của dữ liệu, mà không ảnh hưởng đến view hoặc chương trình ứng dụng.
-\end{block}
-
-\vspace{0.3cm}
-Nó liên quan đến các thay đổi ở \textbf{Conceptual Level}.
-
-\vspace{0.3cm}
-\begin{alertblock}{Trọng tâm}
-Schema có thể phát triển theo nghiệp vụ mà vẫn giữ ổn định cho ứng dụng cũ.
-\end{alertblock}
+% 10. Độc lập dữ liệu mức vật lý
+\begin{frame}{Giải phẫu Tính Độc lập Dữ liệu Mức Vật lý (Physical Independence)}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      \begin{block}{Các Thay đổi Vật lý Điển hình}
+        \begin{itemize}\tightitems
+          \item Tạo mới, tái tổ chức hoặc xóa bỏ chỉ mục B+Tree / Hash.
+          \item Di chuyển tệp dữ liệu giữa các ổ đĩa hoặc phân vùng lưu trữ.
+          \item Thay đổi kích thước khối trang (\emph{page size}), thuật toán nén trang hoặc bộ đệm.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \begin{exampleblock}{Hệ quả đối với Tầng Ứng dụng}
+        \begin{itemize}\tightitems
+          \item \textbf{0 dòng mã SQL ứng dụng cần chỉnh sửa.}
+          \item Bộ tối ưu hóa truy vấn (\emph{Query Optimizer}) tự động ánh xạ câu lệnh SQL logic sang đường dẫn truy xuất vật lý mới.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Ví dụ thay đổi logic}
-Các thay đổi sau thuộc Logical Data Independence:
-\begin{itemize}
-  \item Thêm cột mới vào bảng.
-  \item Xóa cột không còn sử dụng.
-  \item Tạo quan hệ mới giữa hai bảng.
-  \item Tách một bảng thành nhiều bảng.
-  \item Gộp nhiều bảng.
-  \item Tạo view để đơn giản hóa truy cập.
-\end{itemize}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}[fragile]{Ví dụ SQL: Thêm cột mới}
-Giả sử bảng \texttt{Employees} ban đầu có các cột:
-
-\begin{lstlisting}[style=sqlstyle]
-employee_id, full_name, department
+% 11. Độc lập dữ liệu mức logic & Compatibility View
+\begin{frame}[fragile]{Tính Độc lập Dữ liệu Mức Logic \& Khung nhìn Tương thích}
+  \footnotesize Khi tách bảng \code{Customers} thành \code{Customers\_Core} và \code{Customer\_Addresses} ở mức Conceptual, có thể bảo vệ các báo cáo đọc cũ bằng \textbf{Compatibility View}:
+\begin{lstlisting}
+-- Duy tri giao dien bang ao cu cho cac he thong bao cao dang van hanh
+CREATE OR REPLACE VIEW Customers AS
+SELECT c.customer_id, c.full_name, a.street, a.city, a.postal_code
+FROM Customers_Core c
+LEFT JOIN Customer_Addresses a ON c.primary_addr_id = a.addr_id;
 \end{lstlisting}
-
-Doanh nghiệp muốn lưu thêm email:
-
-\begin{lstlisting}[style=sqlstyle]
-ALTER TABLE Employees
-ADD email VARCHAR(100);
-\end{lstlisting}
-
-Nếu các ứng dụng cũ chỉ dùng \texttt{employee\_id}, \texttt{full\_name}, \texttt{department}, chúng vẫn có thể hoạt động bình thường.
+  \vspace{0.2em}
+  \begin{alertblock}{Vì sao Độc lập Mức Logic Khó Đạt Tuyệt đối Hơn Mức Vật lý?}
+    Thay đổi logic tác động trực tiếp tới tên, kiểu và ngữ nghĩa thuộc tính; các thao tác ghi (\code{INSERT/UPDATE}) qua View nối nhiều bảng bị giới hạn chặt, đồng thời mã nguồn lạm dụng \code{SELECT *} dễ bị gãy khi đổi cột.
+  \end{alertblock}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}[fragile]{Vai trò của View}
-Khi schema logic thay đổi, view có thể giúp giữ giao diện dữ liệu ổn định cho ứng dụng:
-
-\begin{lstlisting}[style=sqlstyle]
-CREATE VIEW EmployeeBasicView AS
-SELECT employee_id, full_name, department
-FROM Employees;
-\end{lstlisting}
-
-\begin{block}{Ý nghĩa}
-Ứng dụng cũ truy vấn \texttt{EmployeeBasicView} mà không cần quan tâm bảng \texttt{Employees} đã có thêm cột \texttt{email}.
-\end{block}
+% 12. Đối chiếu Physical vs Logical Data Independence
+\begin{frame}{Đối chiếu Học thuật Hai Loại Độc lập Dữ liệu}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{>{\bfseries}l X X}
+    \toprule
+    Tiêu chí đối chiếu & Độc lập Dữ liệu Vật lý (Physical) & Độc lập Dữ liệu Logic (Logical) \\
+    \midrule
+    Mức phát sinh thay đổi & Mức nội bộ (\emph{Internal / Physical Schema}) & Mức quan niệm (\emph{Conceptual / Logical Schema}) \\
+    Mức được bảo vệ & Mức quan niệm \& toàn bộ ứng dụng phía trên & Các khung nhìn ngoài (\emph{External Views}) \& ứng dụng \\
+    Lớp ánh xạ đảm nhận & \emph{Internal--Conceptual Mapping} & \emph{External--Conceptual Mapping} \\
+    Ví dụ thao tác thay đổi & Thêm chỉ mục, đổi ổ đĩa NVMe, nén trang dữ liệu & Tách bảng chuẩn hóa, gộp bảng, bổ sung thuộc tính \\
+    Mức độ hỗ trợ tự động & Rất cao (DBMS xử lý trong suốt hoàn toàn) & Khó hơn nhiều (đòi hỏi thiết kế View / Adapter cẩn trọng) \\
+    \bottomrule
+  \end{tabularx}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Lợi ích của Logical Data Independence}
-\begin{itemize}
-  \item Dễ bảo trì mã ứng dụng hơn.
-  \item Hỗ trợ cập nhật hệ thống khi nghiệp vụ phát triển.
-  \item Giảm nhu cầu viết lại truy vấn cũ.
-  \item Cho phép schema phát triển linh hoạt.
-  \item Hỗ trợ nhiều view cho nhiều nhóm người dùng.
-\end{itemize}
-
-\vspace{0.3cm}
-\begin{alertblock}{Lưu ý}
-Logical Data Independence thường khó đạt được hơn Physical Data Independence vì schema logic gần với dữ liệu mà ứng dụng sử dụng.
-\end{alertblock}
+% 13. Câu hỏi thảo luận 2 (Đặt ngay sau mục Độc lập dữ liệu)
+\begin{frame}{Câu hỏi Thảo luận 2: Rủi ro từ Thói quen Viết Truy vấn \code{SELECT *}}
+  \begin{pollblock}{Tình huống Đánh giá Mã nguồn}
+    Một tiến trình tích hợp dữ liệu chạy câu lệnh \code{SELECT * FROM Orders} và đọc giá trị tổng tiền tại vị trí cột thứ 4 (\code{row[3]}). Khi DBA bổ sung cột \code{coupon\_code} vào vị trí cột thứ 3 của bảng \code{Orders}, tiến trình tích hợp lập tức đọc sai dữ liệu. Nguyên nhân nào làm mất tính độc lập dữ liệu mức logic ở đây?
+  \end{pollblock}
+  \vspace{0.3em}
+  \begin{itemize}\tightitems
+    \item \textbf{Phân tích:} Việc dùng \code{SELECT *} kết hợp đọc theo chỉ số vị trí cột tạo ra sự ràng buộc cứng vào thứ tự cột của bảng gốc.
+    \item \textbf{Quy tắc chuẩn:} Luôn liệt kê tường minh danh sách tên cột (\code{SELECT order\_id, total\_amount...}) hoặc truy xuất qua khung nhìn/API có hợp đồng cột cố định.
+  \end{itemize}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Quiz: Logical Data Independence}
-\textbf{Câu 1.} Logical Data Independence là gì?
-\begin{enumerate}[A.]
-  \item Khả năng thay đổi schema logic mà không ảnh hưởng đến view hoặc chương trình ứng dụng
-  \item Khả năng thay đổi vị trí file vật lý
-  \item Khả năng thay đổi ổ đĩa từ HDD sang SSD
-  \item Khả năng thay đổi hệ điều hành
-\end{enumerate}
+% 14. Các mô hình biểu diễn lược đồ
+\begin{frame}{4. Các Mô hình Biểu diễn Lược đồ theo Mục tiêu Khai thác}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Hệ thống Giao dịch Tác nghiệp (OLTP)}
+        \begin{itemize}\tightitems
+          \item \keyword{Normalized Relational Schema:} Chia tách thực thể thành các bảng chuẩn hóa (3NF/BCNF) liên kết qua khóa ngoại.
+          \item \textbf{Ưu thế:} Triệt tiêu dư thừa dữ liệu, ngăn chặn dị thường cập nhật và tối ưu khóa dòng ngắn.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Hệ thống Kho Dữ liệu Phân tích (OLAP)}
+        \begin{itemize}\tightitems
+          \item \keyword{Star Schema:} Bảng sự kiện (\emph{Fact}) nối trực tiếp 1 bước tới các bảng chiều (\emph{Dimension}) phẳng $\rightarrow$ tối ưu tốc độ tổng hợp BI.
+          \item \keyword{Snowflake Schema:} Chuẩn hóa phân cấp các bảng chiều lớn nhằm tiết kiệm lưu trữ, đổi lại tăng số phép \code{JOIN}.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Quiz: Ví dụ và View}
-\textbf{Câu 2.} Ví dụ nào là Logical Data Independence?
-\begin{enumerate}[A.]
-  \item Thêm cột \texttt{email} vào bảng \texttt{Employees} mà ứng dụng cũ vẫn hoạt động
-  \item Tạo index trên ổ đĩa
-  \item Chuyển dữ liệu sang SSD
-  \item Nén file vật lý
-\end{enumerate}
+% 15. Sơ đồ TikZ đối chiếu Star Schema vs Normalized OLTP
+\begin{frame}{Trực quan Hóa Cấu trúc Lược đồ Hình sao (Star Schema)}
+  \centering
+  \begin{tikzpicture}[node distance=0.8cm, >=Stealth]
+    \node[dbboxaccent, text width=3.8cm] (fact) {\textbf{Fact\_Sales}\\(Bảng Sự kiện Trung tâm)\\\scriptsize \code{date\_key}, \code{prod\_key}, \code{store\_key}\\\code{quantity}, \code{revenue}};
+    \node[dbbox, above left=0.35cm and 0.9cm of fact, text width=2.8cm] (d1) {\textbf{Dim\_Date}\\\scriptsize Ngày, Tháng, Quý, Năm};
+    \node[dbbox, below left=0.35cm and 0.9cm of fact, text width=2.8cm] (d2) {\textbf{Dim\_Product}\\\scriptsize Mã SP, Tên, Nhóm, Nhãn};
+    \node[dbbox, above right=0.35cm and 0.9cm of fact, text width=2.8cm] (d3) {\textbf{Dim\_Store}\\\scriptsize Cửa hàng, Tỉnh, Miền};
+    \node[dbbox, below right=0.35cm and 0.9cm of fact, text width=2.8cm] (d4) {\textbf{Dim\_Customer}\\\scriptsize Hạng thẻ, Phân khúc};
 
-\vspace{0.2cm}
-\textbf{Câu 3.} View hỗ trợ Logical Data Independence bằng cách nào?
-\begin{enumerate}[A.]
-  \item Giữ giao diện dữ liệu ổn định cho ứng dụng khi schema logic thay đổi
-  \item Xóa toàn bộ dữ liệu cũ
-  \item Thay đổi phần cứng máy chủ
-  \item Không cho người dùng truy vấn database
-\end{enumerate}
+    \draw[dbarrow] (fact.north west) -- (d1.east);
+    \draw[dbarrow] (fact.south west) -- (d2.east);
+    \draw[dbarrow] (fact.north east) -- (d3.west);
+    \draw[dbarrow] (fact.south east) -- (d4.west);
+  \end{tikzpicture}
+  \vspace{0.35em}
+  \footnotesize \emph{Trong một doanh nghiệp lớn, hệ thống bán hàng trực tuyến vận hành trên \textbf{Relational Schema chuẩn hóa}, sau đó định kỳ trích xuất (ETL) sang \textbf{Star Schema} phục vụ báo cáo phân tích.}
 \end{frame}
 
-%================================================
-\section{So sánh và ví dụ tổng hợp}
-
-%------------------------------------------------
-\begin{frame}{So sánh Physical và Logical Data Independence}
-\scriptsize
-\begin{tabularx}{\textwidth}{>{\bfseries}p{0.22\textwidth}XX}
-\toprule
-Tiêu chí & Physical Data Independence & Logical Data Independence \\
-\midrule
-Trọng tâm & Cách dữ liệu được lưu trữ vật lý & Cấu trúc và tổ chức dữ liệu \\
-Mức liên quan & Internal Schema & Conceptual Schema \\
-Loại thay đổi & File, index, ổ đĩa, nén, access path & Bảng, cột, quan hệ, view \\
-Ảnh hưởng đến ứng dụng & Không nên ảnh hưởng đến application programs & Có thể khó hơn để tránh ảnh hưởng \\
-Mục tiêu & Tối ưu hiệu năng và lưu trữ & Phát triển thiết kế database \\
-Mức độ đạt được & Dễ hơn & Khó hơn \\
-Ví dụ & Di chuyển file dữ liệu hoặc thêm index & Thêm/xóa cột trong bảng \\
-\bottomrule
-\end{tabularx}
+% 16. Bảng đối chiếu các mô hình lược đồ phổ biến
+\begin{frame}{Bảng Đối chiếu các Mô hình Biểu diễn Lược đồ}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{>{\bfseries\color{dbblue}}l X X X}
+    \toprule
+    Mô hình lược đồ & Đặc điểm cấu trúc & Ưu điểm nổi bật & Phạm vi áp dụng chuẩn \\
+    \midrule
+    Flat Model & Một bảng/tệp phẳng hai chiều đơn lẻ & Đơn giản, dễ xuất/nhập tạm thời & Tệp CSV trao đổi, vùng đệm nạp dữ liệu (\emph{Staging}) \\
+    Hierarchical / Graph & Cấu trúc cây cha--con hoặc đồ thị đỉnh--cạnh & Duyệt quan hệ phân cấp/mạng lưới sâu nhanh & Danh mục phân cấp, mạng xã hội, phát hiện gian lận \\
+    Relational (3NF) & Nhiều bảng chuẩn hóa liên kết \code{PK/FK} & Toàn vẹn dữ liệu cao, giao dịch ACID ổn định & Hệ thống nghiệp vụ cốt lõi (\emph{OLTP}) \\
+    Star Schema & Bảng Fact nối trực tiếp các chiều phẳng & Truy vấn gom nhóm nhanh (1 cấp \code{JOIN}), trực quan & Kho dữ liệu \& Báo cáo quản trị (\emph{BI / OLAP}) \\
+    Snowflake Schema & Các bảng chiều được chuẩn hóa nhiều tầng & Giảm dư thừa thuộc tính ở các chiều lớn & Kho dữ liệu có hệ thống phân cấp chiều phức tạp \\
+    \bottomrule
+  \end{tabularx}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}[fragile]{Ví dụ tổng hợp: Hệ thống quản lý bán hàng}
-\textbf{Physical Data Independence:} DBA tạo index trên cột \texttt{customer\_id} trong bảng \texttt{Orders}.
-
-\begin{lstlisting}[style=sqlstyle]
-CREATE INDEX idx_customer_id
-ON Orders(customer_id);
-
-SELECT *
-FROM Orders
-WHERE customer_id = 1001;
-\end{lstlisting}
-
-\begin{block}{Nhận xét}
-Cách truy cập dữ liệu được tối ưu, nhưng schema logic và ứng dụng không đổi.
-\end{block}
+% 17. Quy trình quản trị thay đổi lược đồ an toàn
+\begin{frame}{5. Quy trình Quản trị Tiến hóa Lược đồ Không Gián đoạn}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Đánh giá Trước khi Thay đổi}
+        \begin{enumerate}\tightitems
+          \item Phân loại thay đổi thuộc mức \emph{Physical} hay \emph{Logical}.
+          \item Kiểm kê các phụ thuộc từ ứng dụng, ORM, tiến trình ETL và báo cáo BI.
+          \item Thiết kế lớp tương thích (\emph{Compatibility View} hoặc \emph{API Adapter}).
+        \end{enumerate}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Chiến lược Expand -- Migrate -- Contract}
+        \begin{enumerate}\tightitems
+          \item \textbf{Expand:} Bổ sung cột/bảng mới song song cấu trúc cũ.
+          \item \textbf{Migrate:} Đồng bộ dữ liệu và chuyển dần ứng dụng sang cấu trúc mới.
+          \item \textbf{Contract:} Thu hồi cột/bảng cũ sau khi hoàn tất kiểm thử hồi quy.
+        \end{enumerate}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}[fragile]{Ví dụ tổng hợp: Thay đổi schema logic}
-\textbf{Logical Data Independence:} Doanh nghiệp muốn lưu thêm email của khách hàng.
-
-\begin{lstlisting}[style=sqlstyle]
-ALTER TABLE Customers
-ADD email VARCHAR(100);
-\end{lstlisting}
-
-Các báo cáo cũ chỉ dùng \texttt{customer\_id} và \texttt{customer\_name} vẫn hoạt động.
-
-\begin{lstlisting}[style=sqlstyle]
-CREATE VIEW CustomerBasicView AS
-SELECT customer_id, customer_name
-FROM Customers;
-\end{lstlisting}
-\end{frame}
-
-%================================================
-\section{Câu hỏi ôn tập và bài tập}
-
-%------------------------------------------------
-\begin{frame}{Câu hỏi trắc nghiệm ôn tập 1}
-\small
-\textbf{Câu 1.} Data independence là gì?
-\begin{enumerate}[A.]
-  \item Khả năng thay đổi schema ở một mức mà không ảnh hưởng đến mức cao hơn kế tiếp
-  \item Khả năng xóa dữ liệu không kiểm soát
-  \item Khả năng đổi màu giao diện
-  \item Khả năng thay thế database bằng file ảnh
-\end{enumerate}
-
-\textbf{Câu 2.} Có mấy loại data independence chính?
-\begin{enumerate}[A.]
-  \item 1
-  \item 2
-  \item 3
-  \item 4
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Câu hỏi trắc nghiệm ôn tập 2}
-\small
-\textbf{Câu 3.} Physical Data Independence liên quan chủ yếu đến mức nào?
-\begin{enumerate}[A.]
-  \item Internal Level
-  \item View Level
-  \item User Interface
-  \item Application Screen
-\end{enumerate}
-
-\textbf{Câu 4.} Logical Data Independence liên quan chủ yếu đến mức nào?
-\begin{enumerate}[A.]
-  \item Internal Level
-  \item Conceptual Level
-  \item Disk Level
-  \item Hardware Level
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Câu hỏi trắc nghiệm ôn tập 3}
-\small
-\textbf{Câu 5.} Ví dụ nào là Physical Data Independence?
-\begin{enumerate}[A.]
-  \item Tạo index mới mà không làm thay đổi ứng dụng
-  \item Thêm trường email vào giao diện
-  \item Đổi màu trang web
-  \item Xóa một nút trên màn hình
-\end{enumerate}
-
-\textbf{Câu 6.} Ví dụ nào là Logical Data Independence?
-\begin{enumerate}[A.]
-  \item Thêm cột mới vào bảng mà ứng dụng cũ vẫn hoạt động
-  \item Chuyển dữ liệu sang SSD
-  \item Tạo file vật lý mới
-  \item Thay đổi block size trên đĩa
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Câu hỏi trắc nghiệm ôn tập 4}
-\small
-\textbf{Câu 7.} Physical Data Independence chủ yếu dùng để làm gì?
-\begin{enumerate}[A.]
-  \item Tối ưu hiệu năng và lưu trữ
-  \item Thay đổi màu giao diện
-  \item Xóa dữ liệu người dùng
-  \item Thay thế DBMS
-\end{enumerate}
-
-\textbf{Câu 8.} Logical Data Independence thường khó hơn Physical Data Independence vì sao?
-\begin{enumerate}[A.]
-  \item Vì thay đổi logic thường gần với cấu trúc mà ứng dụng đang sử dụng
-  \item Vì thay đổi vật lý luôn làm hỏng ứng dụng
-  \item Vì view không liên quan đến dữ liệu
-  \item Vì logical schema không tồn tại
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Câu hỏi trắc nghiệm ôn tập 5}
-\small
-\textbf{Câu 9.} View có thể giúp gì cho Logical Data Independence?
-\begin{enumerate}[A.]
-  \item Giữ giao diện dữ liệu ổn định cho ứng dụng
-  \item Xóa database
-  \item Di chuyển file sang ổ cứng khác
-  \item Thay đổi RAM máy chủ
-\end{enumerate}
-
-\textbf{Câu 10.} Data independence giúp ứng dụng như thế nào?
-\begin{enumerate}[A.]
-  \item Giảm khả năng bị ảnh hưởng bởi thay đổi trong database
-  \item Bắt buộc viết lại ứng dụng sau mọi thay đổi
-  \item Không cho phép thay đổi schema
-  \item Xóa toàn bộ view
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Câu hỏi tự luận ngắn}
-\begin{enumerate}
-  \item Giải thích khái niệm data independence trong DBMS.
-  \item Phân biệt Physical Data Independence và Logical Data Independence.
-  \item Vì sao Physical Data Independence giúp tối ưu hiệu năng mà không ảnh hưởng đến ứng dụng?
-  \item Vì sao Logical Data Independence thường khó đạt được hơn Physical Data Independence?
-  \item Hãy giải thích vai trò của view trong việc hỗ trợ Logical Data Independence.
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Bài tập vận dụng 1}
-Một DBA chuyển dữ liệu từ ổ HDD sang SSD và tạo thêm index để tăng tốc truy vấn. Ứng dụng không cần thay đổi.
-
-\vspace{0.4cm}
-\begin{block}{Yêu cầu}
-Hãy xác định đây là loại data independence nào và giải thích.
-\end{block}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Bài tập vận dụng 2}
-Một hệ thống quản lý nhân sự thêm cột \texttt{email} vào bảng \texttt{Employees}. Các báo cáo cũ vẫn chỉ hiển thị mã nhân viên, tên và phòng ban.
-
-\vspace{0.4cm}
-\begin{block}{Yêu cầu}
-Hãy xác định đây là loại data independence nào và giải thích.
-\end{block}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Bài tập vận dụng 3}
-Một hệ thống bán hàng muốn thay đổi cấu trúc bảng \texttt{Customers}, nhưng vẫn muốn ứng dụng cũ tiếp tục truy vấn \texttt{customer\_id} và \texttt{customer\_name}.
-
-\vspace{0.4cm}
-\begin{block}{Yêu cầu}
-Hãy đề xuất cách dùng view để giảm ảnh hưởng đến ứng dụng.
-\end{block}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Bài tập vận dụng 4}
-\begin{block}{Yêu cầu}
-Hãy cho một ví dụ trong hệ thống quản lý sinh viên minh họa cả:
-\begin{itemize}
-  \item Physical Data Independence.
-  \item Logical Data Independence.
-\end{itemize}
-\end{block}
-
-\vspace{0.3cm}
-Gợi ý: Có thể xét các thay đổi về index, lưu trữ, bảng \texttt{Students}, hoặc view cho từng nhóm người dùng.
-\end{frame}
-
-%================================================
-\section{Tóm tắt}
-
-%------------------------------------------------
-\begin{frame}{Tóm tắt bài học}
-\begin{itemize}
-  \item Data independence là khả năng thay đổi schema ở một mức mà không ảnh hưởng đến mức cao hơn kế tiếp.
-  \item DBMS thường có ba mức: Internal Level, Conceptual Level và View Level.
-  \item Physical Data Independence cho phép thay đổi cách lưu trữ vật lý mà không ảnh hưởng đến schema logic hoặc ứng dụng.
-  \item Logical Data Independence cho phép thay đổi schema logic mà không ảnh hưởng đến view hoặc chương trình ứng dụng.
-  \item Physical Data Independence thường dễ đạt được hơn Logical Data Independence.
-  \item View có thể giúp che giấu thay đổi ở schema logic và giữ ứng dụng ổn định.
-\end{itemize}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Từ khóa chính}
-\begin{columns}[T]
-\column{0.5\textwidth}
-\begin{itemize}
-  \item Data Independence
-  \item Physical Data Independence
-  \item Logical Data Independence
-  \item DBMS
-  \item Internal Level
-  \item Conceptual Level
-  \item View Level
-\end{itemize}
-
-\column{0.5\textwidth}
-\begin{itemize}
-  \item Internal Schema
-  \item Conceptual Schema
-  \item View
-  \item Index
-  \item Schema
-  \item Database Administrator
-  \item Application Program
-\end{itemize}
-\end{columns}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Kết thúc bài học}
-\begin{center}
-\Huge Câu hỏi và thảo luận
-\end{center}
+% 18. Tổng kết Bài học (Thuần chuyên môn học thuật)
+\begin{frame}{Tổng kết Bài học}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{1. Kiến trúc Ba Mức \& Schema / Instance}
+        \begin{itemize}\tightitems
+          \item Chuẩn \textbf{ANSI/SPARC} phân tách dữ liệu thành ba mức: \emph{Internal (Physical)}, \emph{Conceptual (Logical)} và \emph{External (View)}.
+          \item \textbf{Schema} là định nghĩa cấu trúc ổn định; \textbf{Instance} là trạng thái dữ liệu biến thiên theo thời gian.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{2. Độc lập Dữ liệu \& Lựa chọn Lược đồ}
+        \begin{itemize}\tightitems
+          \item \textbf{Physical Independence} cô lập thay đổi lưu trữ/chỉ mục; \textbf{Logical Independence} bảo vệ khung nhìn ngoài qua ánh xạ và \emph{Compatibility Views}.
+          \item Kết hợp \emph{Relational Schema} cho OLTP và \emph{Star/Snowflake Schema} cho OLAP.
+        \end{itemize}
+      \end{block}
+      \vspace{0.25em}
+      \begin{exampleblock}{Nội dung Tiếp nối (Bài 04)}
+        Phương pháp phân tích tải (\emph{Workload}) và khung tiêu chí lựa chọn hệ quản trị cơ sở dữ liệu phù hợp.
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 \end{document}

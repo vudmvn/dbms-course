@@ -10,6 +10,8 @@ prerequisites:
 summary: "Thực hành nhóm dữ liệu, tính toán thống kê và lọc nhóm bằng GROUP BY và HAVING trên cơ sở dữ liệu mẫu classicmodels."
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)
+
 # Lab: `GROUP BY`, `HAVING` và các truy vấn tổng hợp với `classicmodels`
 
 ## Link tham khảo
@@ -1268,3 +1270,7 @@ Các kiến thức chính trong lab:
 - Grouping
 - Filtering groups
 - Report query
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)

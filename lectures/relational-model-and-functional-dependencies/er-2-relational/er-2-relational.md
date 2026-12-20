@@ -3,6 +3,8 @@ layout: page
 title: "Mapping từ ER Model sang Relational Model"
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)
+
 # Bài giảng: Mapping từ ER Model sang Relational Model
 
 **Cập nhật lần cuối:** 24/04/2026
@@ -1072,5 +1074,6 @@ Dependent(E_Id, D_Name, Relationship, Age)
 
 Khóa chính của `Dependent` là `(E_Id, D_Name)`. `E_Id` trong `Dependent` là foreign key tham chiếu `Employee(E_Id)`.
 
+---
 
-
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)

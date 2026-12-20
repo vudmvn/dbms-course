@@ -21,7 +21,7 @@
   --green-sub: #f0fdf4;
   --red: #b91c1c;
   --red-sub: #fef2f2;
-  --primary-grad: linear-gradient(135deg, #00546b 0%, #00758f 50%, #0f4c75 100%);
+  --primary-grad: #ffffff;
   --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
 }
 * { box-sizing: border-box; }
@@ -249,14 +249,26 @@ footer.lesson-foot {
   color: var(--muted);
   font-size: 13px;
 }
+
+/* Light Theme Overrides (SQL Code & Banners) */
+pre { background: #f8fafc !important; color: #152841 !important; border: 1px solid #dbe4f0 !important; }
+header.hero, .hero { background: #ffffff !important; color: #0f172a !important; border-bottom: 1px solid #dbe4f0; box-shadow: none !important; }
+header.hero h1, .hero h1 { color: #0f172a !important; }
+header.hero p, .hero p { color: #475569 !important; }
+header.hero code, .hero code { background: #f1f5f9 !important; color: #0f172a !important; }
+header.hero .eyebrow, .hero .eyebrow, header.hero .kicker, .hero .kicker { color: #1d4ed8 !important; background: #eff6ff !important; border: 1px solid #bfdbfe !important; padding: 3px 10px; border-radius: 999px; display: inline-block; }
+header.hero .hero-tag, .hero .hero-tag { color: #1d4ed8 !important; background: #eff6ff !important; border: 1px solid #bfdbfe !important; }
+header.hero .hero-nav a, .hero .hero-nav a, header.hero .nav-back, .hero .nav-back { color: #1d4ed8 !important; background: #f8fafc !important; border: 1px solid #dbe4f0 !important; padding: 3px 9px; border-radius: 6px; }
+header.hero .hero-nav a:hover, .hero .hero-nav a:hover, header.hero .nav-back:hover, .hero .nav-back:hover { background: #eff6ff !important; color: #1e40af !important; }
+header.hero .hero-chip, .hero .hero-chip, header.hero .chip, .hero .chip, header.hero .tags span, .hero .tags span { background: #f8fafc !important; color: #334155 !important; border: 1px solid #dbe4f0 !important; }
 </style>
 </head>
 <body>
 
 <header class="hero">
   <div class="wrap">
-    <a href="../mysql-server.html" class="nav-back">← Quay lại Trung tâm MySQL Server Hub</a>
-    <div style="display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#fed7aa;margin-bottom:8px;background:rgba(255,255,255,0.1);padding:4px 10px;border-radius:999px;">Lesson 05 · Động cơ Lưu trữ & Dữ liệu Mẫu</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px"><a href="../../../../index.html" class="nav-back" style="margin-bottom:0">← Trang chủ Khóa học</a><a href="../mysql-server.html" class="nav-back">← Quay lại Trung tâm MySQL Server Hub</a></div>
+    <div style="display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#1d4ed8;margin-bottom:8px;background:#eff6ff;border:1px solid #bfdbfe;padding:4px 10px;border-radius:999px;">Lesson 05 · Động cơ Lưu trữ & Dữ liệu Mẫu</div>
     <h1>MySQL Storage Engines & CSDL Mẫu classicmodels</h1>
     <p>Nghiên cứu cơ chế Pluggable Storage Engine, đặc tính cốt lõi của InnoDB so với MyISAM/Memory, và mô hình CSDL mẫu chuẩn doanh nghiệp <code>classicmodels</code>.</p>
   </div>

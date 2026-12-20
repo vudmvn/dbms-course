@@ -9,6 +9,8 @@ prerequisites:
 summary: "Giới thiệu các hàm HEX, UNHEX, TO_BASE64, FROM_BASE64, MD5, SHA1, SHA2, AES_ENCRYPT và AES_DECRYPT; mục đích, ví dụ ngắn, bài tập và đáp án gợi ý."
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)
+
 # Lab nhập môn: Các hàm Hash và Mã hóa trong MySQL
 
 ## Tài liệu tham khảo
@@ -917,3 +919,7 @@ DROP DATABASE IF EXISTS crypto_intro_lab;
 - Argon2id
 - bcrypt
 - crypto_intro_lab
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)

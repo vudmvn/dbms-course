@@ -26,8 +26,8 @@
   --purple: #6d28d9;
   --purple-sub: #f5f3ff;
   --cyan: #0e7490;
-  --code-bg: #0f172a;
-  --code-text: #e2e8f0;
+  --code-bg: #f8fafc;
+  --code-text: #152841;
   --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
   --shadow-lg: 0 10px 30px rgba(15, 23, 42, 0.1);
   --radius: 12px;
@@ -368,6 +368,19 @@ table.data-table tr:hover td {
   background: #fff;
   margin-bottom: 18px;
 }
+
+/* Light Theme Overrides (SQL Code & Banners) */
+.code-editor { background: #ffffff !important; color: #152841 !important; border: 1.5px solid #cbd5e1 !important; }
+header.hero, .hero { background: #ffffff !important; color: #0f172a !important; border-bottom: 1px solid #dbe4f0; box-shadow: none !important; }
+header.hero h1, .hero h1 { color: #0f172a !important; }
+header.hero p, .hero p { color: #475569 !important; }
+header.hero code, .hero code { background: #f1f5f9 !important; color: #0f172a !important; }
+header.hero .eyebrow, .hero .eyebrow, header.hero .kicker, .hero .kicker { color: #1d4ed8 !important; background: #eff6ff !important; border: 1px solid #bfdbfe !important; padding: 3px 10px; border-radius: 999px; display: inline-block; }
+header.hero .hero-tag, .hero .hero-tag { color: #1d4ed8 !important; background: #eff6ff !important; border: 1px solid #bfdbfe !important; }
+header.hero .hero-nav a, .hero .hero-nav a, header.hero .nav-back, .hero .nav-back { color: #1d4ed8 !important; background: #f8fafc !important; border: 1px solid #dbe4f0 !important; padding: 3px 9px; border-radius: 6px; }
+header.hero .hero-nav a:hover, .hero .hero-nav a:hover, header.hero .nav-back:hover, .hero .nav-back:hover { background: #eff6ff !important; color: #1e40af !important; }
+header.hero .hero-chip, .hero .hero-chip, header.hero .chip, .hero .chip, header.hero .tags span, .hero .tags span { background: #f8fafc !important; color: #334155 !important; border: 1px solid #dbe4f0 !important; }
+.speedup-banner { background: #f0fdf4 !important; color: #166534 !important; border: 1px solid #bbf7d0 !important; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-wasm.js"></script>
 </head>
@@ -438,7 +451,7 @@ table.data-table tr:hover td {
 
         <div style="margin-top: 12px;">
           <strong style="font-size: 12.5px; color: var(--muted);">Câu truy vấn kiểm thử:</strong>
-          <pre style="background: #0f172a; color: #e2e8f0; padding: 10px 14px; border-radius: 8px; font-family: monospace; font-size: 13px; margin: 6px 0; overflow-x: auto;" id="benchQueryCode"></pre>
+          <pre style="background: #f8fafc; color: #152841; border: 1px solid #dbe4f0; padding: 10px 14px; border-radius: 8px; font-family: monospace; font-size: 13px; margin: 6px 0; overflow-x: auto;" id="benchQueryCode"></pre>
         </div>
 
         <div style="margin-top: 8px;">
@@ -632,9 +645,12 @@ LIMIT 25;"></textarea>
           Khi tạo Composite Index trên nhiều cột <code>(cột_A, cột_B, cột_C)</code>, chỉ mục này chỉ có tác dụng khi truy vấn lọc theo tiền tố liên tục từ trái qua phải:
         </p>
         <ul style="font-size: 13px; padding-left: 18px; line-height: 1.8;">
-          <li><code>WHERE cột_A = ...</code> $ightarrow$ <span class="badge badge-green">Tận dụng Index</span></li>
-          <li><code>WHERE cột_A = ... AND cột_B = ...</code> $ightarrow$ <span class="badge badge-green">Tận dụng Index</span></li>
-          <li><code>WHERE cột_B = ... AND cột_C = ...</code> $ightarrow$ <span class="badge badge-red">KHÔNG DÙNG ĐƯỢC INDEX!</span></li>
+          <li><code>WHERE cột_A = ...</code> $
+ightarrow$ <span class="badge badge-green">Tận dụng Index</span></li>
+          <li><code>WHERE cột_A = ... AND cột_B = ...</code> $
+ightarrow$ <span class="badge badge-green">Tận dụng Index</span></li>
+          <li><code>WHERE cột_B = ... AND cột_C = ...</code> $
+ightarrow$ <span class="badge badge-red">KHÔNG DÙNG ĐƯỢC INDEX!</span></li>
         </ul>
       </div>
 
@@ -1204,7 +1220,7 @@ insert  into orderdetails(orderNumber,productCode,quantityOrdered,priceEach,orde
         const plan = getQueryPlan(sql);
         meta.innerHTML = `<span style="color: #0369a1; font-weight: 600;">Đã phân tích kế hoạch thực thi (Query Plan)</span>`;
         out.innerHTML = `
-          <div style="background: #0f172a; color: #38bdf8; padding: 14px; border-radius: 8px; font-family: monospace; font-size: 13px; line-height: 1.6;">
+          <div style="background: #f8fafc; color: #152841; border: 1px solid #dbe4f0; padding: 14px; border-radius: 8px; font-family: monospace; font-size: 13px; line-height: 1.6;">
             <div style="color: #94a3b8; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px;">Kế hoạch thực thi (Execution Plan):</div>
             <pre style="margin: 0; color: #38bdf8; font-family: inherit; font-size: inherit;">${plan}</pre>
           </div>

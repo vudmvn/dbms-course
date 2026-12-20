@@ -10,6 +10,8 @@ prerequisites:
 summary: "Thực hành so sánh cách kết nối nhiều bảng bằng FROM nhiều bảng kết hợp WHERE và cú pháp JOIN ... ON; tìm hiểu điều kiện ON không nhất thiết phải là dấu bằng."
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)
+
 # Lab: Kết nối nhiều bảng bằng `WHERE` và `JOIN ... ON` trong MySQL
 
 ## 1. Mục tiêu học tập
@@ -1081,3 +1083,7 @@ Các ý chính trong lab:
 - Primary key
 - Foreign key
 - `classicmodels`
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)

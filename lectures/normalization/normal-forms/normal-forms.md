@@ -3,6 +3,8 @@ layout: page
 title: "Normal Forms trong DBMS"
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)
+
 # Normal Forms trong DBMS
 
 **Cập nhật lần cuối:** 24/04/2026
@@ -1475,3 +1477,7 @@ Có thể tách thành:
 | 103 | C02 |
 
 ---
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)

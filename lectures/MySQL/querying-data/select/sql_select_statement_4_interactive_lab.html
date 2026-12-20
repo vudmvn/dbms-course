@@ -30,10 +30,22 @@ main{padding-top:21px!important;padding-bottom:30px!important}section{margin:0 0
 .question-ref .ref-intro{color:#546379}
 @media(max-width:560px){.question-ref{padding:9px}.question-ref .ref-label{min-width:100%;}.question-ref .ref-items{flex-basis:100%}}
 
+
+/* Light Theme Overrides (SQL Code & Banners) */
+header.hero, .hero { background: #ffffff !important; color: #0f172a !important; border-bottom: 1px solid #dbe4f0; box-shadow: none !important; }
+header.hero h1, .hero h1 { color: #0f172a !important; }
+header.hero p, .hero p { color: #475569 !important; }
+header.hero code, .hero code { background: #f1f5f9 !important; color: #0f172a !important; }
+header.hero .eyebrow, .hero .eyebrow, header.hero .kicker, .hero .kicker { color: #1d4ed8 !important; background: #eff6ff !important; border: 1px solid #bfdbfe !important; padding: 3px 10px; border-radius: 999px; display: inline-block; }
+header.hero .hero-tag, .hero .hero-tag { color: #1d4ed8 !important; background: #eff6ff !important; border: 1px solid #bfdbfe !important; }
+header.hero .hero-nav a, .hero .hero-nav a, header.hero .nav-back, .hero .nav-back { color: #1d4ed8 !important; background: #f8fafc !important; border: 1px solid #dbe4f0 !important; padding: 3px 9px; border-radius: 6px; }
+header.hero .hero-nav a:hover, .hero .hero-nav a:hover, header.hero .nav-back:hover, .hero .nav-back:hover { background: #eff6ff !important; color: #1e40af !important; }
+header.hero .hero-chip, .hero .hero-chip, header.hero .chip, .hero .chip, header.hero .tags span, .hero .tags span { background: #f8fafc !important; color: #334155 !important; border: 1px solid #dbe4f0 !important; }
 </style>
 </head>
 <body>
-<header class="hero"><div class="wrap"><div class="eyebrow">DBMS · GROUP BY & HAVING · interactive lab</div><h1>SQL SELECT 4 — GROUP BY & HAVING</h1><p>Lab thực hành trên <b>classicmodels</b>: viết truy vấn, chạy kết quả, kiểm tra đáp án và tính điểm tự động ngay trong trình duyệt.</p><div class="tags"><span>GROUP BY</span><span>HAVING</span><span>COUNT · SUM · AVG</span><span>COUNT DISTINCT</span><span>WHERE + HAVING</span><span>JOIN · LEFT JOIN</span></div></div></header>
+<header class="hero"><div class="wrap">
+    <div style="margin-bottom:12px"><a href="../../../../index.html" style="display:inline-flex;align-items:center;gap:6px;color:#1d4ed8;font-size:12.5px;font-weight:600;text-decoration:none;background:#f8fafc;padding:4px 10px;border-radius:6px;border:1px solid #dbe4f0">← Trang chủ Khóa học</a></div><div class="eyebrow">DBMS · GROUP BY & HAVING · interactive lab</div><h1>SQL SELECT 4 — GROUP BY & HAVING</h1><p>Lab thực hành trên <b>classicmodels</b>: viết truy vấn, chạy kết quả, kiểm tra đáp án và tính điểm tự động ngay trong trình duyệt.</p><div class="tags"><span>GROUP BY</span><span>HAVING</span><span>COUNT · SUM · AVG</span><span>COUNT DISTINCT</span><span>WHERE + HAVING</span><span>JOIN · LEFT JOIN</span></div></div></header>
 <nav><div class="wrap"><a href="#intro">Hướng dẫn</a><a href="#schemas">Cấu trúc bảng</a><a href="#samples">Ví dụ SQL</a><a href="#explorer">Playground ví dụ</a><a href="#practice">Thực hành & chấm điểm</a><a href="#questions">Toàn bộ bài tập</a></div></nav>
 <main class="wrap">
 <section id="intro"><div class="helpgrid"><div><b>1. Xem ví dụ</b>Nhấn Run ở một ví dụ để nạp câu SQL vào Playground phía trên.</div><div><b>2. Làm bài tập</b>Chọn bài trong menu hoặc danh sách, viết SQL vào khung Practice riêng.</div><div><b>3. Chấm điểm</b>Run để thử; Check so kết quả với truy vấn tham chiếu, mỗi bài đúng = 1 điểm.</div></div><p class="notice warn"><b>Lưu ý:</b> lab mô phỏng cú pháp hàm MySQL trên SQLite WebAssembly. Không cần máy chủ; máy cần Internet để tải SQL engine từ CDN. Đây là <b>tự chấm trên trình duyệt</b>, không phải hệ thống lưu điểm tập trung của lớp. Với các bài yêu cầu MySQL, YEAR và MONTH được hỗ trợ; quy tắc ONLY_FULL_GROUP_BY của MySQL không được SQLite kiểm soát hoàn toàn.</p></section>

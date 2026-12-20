@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SQL DDL & Table Management — Static Safe</title>
 <style>
-:root{--bg:#f7f8fc;--s:#fff;--s2:#f0f4ff;--t:#182033;--m:#5f6b7a;--p:#2856d7;--a:#7a3ff2;--g:#157a55;--o:#c35a10;--r:#b42318;--b:#dbe2ef;--code:#101827}
+:root{--bg:#f7f8fc;--s:#fff;--s2:#f0f4ff;--t:#182033;--m:#5f6b7a;--p:#2856d7;--a:#7a3ff2;--g:#157a55;--o:#c35a10;--r:#b42318;--b:#dbe2ef;--code:#f8fafc}
 
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--t);font:16px/1.68 system-ui,Segoe UI,Arial,sans-serif}
 a{color:var(--p);text-decoration:none}a:hover{text-decoration:underline}
@@ -24,11 +24,23 @@ details{border:1px solid var(--b);border-radius:9px;padding:.6rem .75rem;margin:
 footer{max-width:1120px;margin:0 auto 3rem;padding:0 1.2rem;color:var(--m)}
 @media(max-width:950px){.layout{grid-template-columns:1fr}.toc{position:static;max-height:none}.grid4{grid-template-columns:repeat(2,1fr)}}@media(max-width:700px){.grid2,.grid3,.grid4{grid-template-columns:1fr}}
 @media print{.top,aside{display:none}.hero{background:#fff;color:#111;padding:1rem 0}.hero p{color:#333}.layout{display:block;max-width:none;padding:0}section{border:0;padding:0;break-inside:avoid}}
+
+/* Light Theme Overrides (SQL Code & Banners) */
+pre { background: #f8fafc !important; color: #152841 !important; border: 1px solid #dbe4f0 !important; }
+header.hero, .hero { background: #ffffff !important; color: #0f172a !important; border-bottom: 1px solid #dbe4f0; box-shadow: none !important; }
+header.hero h1, .hero h1 { color: #0f172a !important; }
+header.hero p, .hero p { color: #475569 !important; }
+header.hero code, .hero code { background: #f1f5f9 !important; color: #0f172a !important; }
+header.hero .eyebrow, .hero .eyebrow, header.hero .kicker, .hero .kicker { color: #1d4ed8 !important; background: #eff6ff !important; border: 1px solid #bfdbfe !important; padding: 3px 10px; border-radius: 999px; display: inline-block; }
+header.hero .hero-tag, .hero .hero-tag { color: #1d4ed8 !important; background: #eff6ff !important; border: 1px solid #bfdbfe !important; }
+header.hero .hero-nav a, .hero .hero-nav a, header.hero .nav-back, .hero .nav-back { color: #1d4ed8 !important; background: #f8fafc !important; border: 1px solid #dbe4f0 !important; padding: 3px 9px; border-radius: 6px; }
+header.hero .hero-nav a:hover, .hero .hero-nav a:hover, header.hero .nav-back:hover, .hero .nav-back:hover { background: #eff6ff !important; color: #1e40af !important; }
+header.hero .hero-chip, .hero .hero-chip, header.hero .chip, .hero .chip, header.hero .tags span, .hero .tags span { background: #f8fafc !important; color: #334155 !important; border: 1px solid #dbe4f0 !important; }
 </style>
 </head>
 <body>
 
-<div class="top"><div class="topin"><b>DBMS Lecture · SQL DDL</b><div><span class="btn">HTML static-safe</span></div></div></div>
+<div class="top"><div class="topin"><b>DBMS Lecture · SQL DDL</b><div><a class="btn" href="../../../../index.html">← Trang chủ Khóa học</a> <span class="btn">HTML static-safe</span></div></div></div>
 <header class="hero"><div class="heroin"><div class="k">SQL · Data Definition Language · MySQL-focused</div><h1>CREATE · ALTER · RENAME · TRUNCATE · DROP</h1><p>Bài giảng về các lệnh tạo, sửa, đổi tên và xóa cấu trúc bảng. Cú pháp thực hành chính dùng MySQL, đồng thời nêu rõ những chỗ dễ khác PostgreSQL/SQL Server.</p><div class="chips"><span class="chip">CREATE TABLE</span><span class="chip">ALTER TABLE</span><span class="chip">ADD / DROP / MODIFY</span><span class="chip">RENAME</span><span class="chip">TRUNCATE</span><span class="chip">DROP</span></div><div class="note" style="max-width:1120px;margin:1rem auto 0"><b>Bản v2 đã loại bỏ JavaScript tương tác</b> để tránh lỗi trong trình preview. Các đáp án được mở bằng phần tử HTML chuẩn <code>&lt;details&gt;</code>.</div></div></header>
 
 <div class="layout">

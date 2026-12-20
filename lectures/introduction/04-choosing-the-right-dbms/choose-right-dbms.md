@@ -10,7 +10,12 @@ prerequisites:
 summary: "Khung lựa chọn DBMS theo dữ liệu, workload, tính nhất quán, độ trễ, khả năng mở rộng, chi phí vận hành và yêu cầu phục hồi; có phân tích relational, document, key-value, time-series, columnar và graph database."
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)
+
 # Cách lựa chọn hệ quản trị cơ sở dữ liệu phù hợp
+
+> **Tài liệu học tập liên quan:**  
+> **[Bài tập Tương tác & Phân tích Tình huống (HTML)](choose-right-dbms.html)** · **Slides Bài giảng:** **[Tiếng Việt](slides/choose-right-dbms-vi.pdf)** / **[English](slides/choose-right-dbms-en.pdf)** · **[Trung tâm Chương 1](../introduction.html)**
 
 ## Tài liệu tham khảo
 
@@ -45,7 +50,9 @@ Sau bài học, người học có thể:
 
 ---
 
-## 2. Lựa chọn database là một quyết định kiến trúc
+<a id="sec-workload"></a>
+
+## 2. Lựa chọn Database là Quyết định Kiến trúc Dựa trên Workload
 
 Database ảnh hưởng trực tiếp đến:
 
@@ -82,36 +89,6 @@ Không đo workload trước khi thiết kế.
 ![Tổng quan về việc lựa chọn cơ sở dữ liệu phù hợp](images/choose-your-right-database.webp)
 
 *Hình 1. Lựa chọn database cần xuất phát từ yêu cầu hệ thống, không chỉ từ mức độ phổ biến.*
-
-### Quiz – Quyết định kiến trúc
-
-**Câu 2.1.** Lý do phù hợp nhất để không chọn database chỉ vì nó phổ biến là:
-
-A. Mỗi hệ thống có dữ liệu, workload, yêu cầu nhất quán và năng lực vận hành khác nhau.
-B. Database phổ biến luôn có ít tính năng hơn.
-C. Database phổ biến không thể chạy trên cloud.
-D. Một hệ thống không được phép dùng database phổ biến.
-
-**Câu 2.2.** Một dashboard chậm không tự động chứng minh rằng DBMS đang dùng là sai. Điều nào nên được kiểm tra trước?
-
-A. Màu sắc của dashboard.
-B. Schema, index, query plan và việc có tách analytics khỏi OLTP hay chưa.
-C. Tên của database.
-D. Số lượng lập trình viên frontend.
-
-**Câu 2.3.** Câu hỏi nào phản ánh cách tiếp cận đúng khi chọn database?
-
-A. “Công nghệ nào đang thịnh hành nhất?”
-B. “Công nghệ nào có logo đẹp nhất?”
-C. “Workload quan trọng nhất của hệ thống là gì, và ràng buộc nào không được vi phạm?”
-D. “Có thể bỏ backup để giảm chi phí không?”
-
-**Câu 2.4.** Lựa chọn database ảnh hưởng trực tiếp nhất đến điều nào sau đây?
-
-A. Cách viết màu của giao diện người dùng.
-B. Kiểu font của báo cáo.
-C. Kích thước ảnh trong ứng dụng.
-D. Tính đúng đắn, hiệu năng và khả năng vận hành dữ liệu.
 
 ---
 
@@ -155,36 +132,6 @@ API contract vẫn quy định fields cần có.
 ```
 
 Schema-less thường là cách nói đơn giản hóa; chính xác hơn là **schema-on-read** hoặc **schema flexibility** trong một số hệ thống.
-
-### Quiz – Phân biệt khái niệm
-
-**Câu 3.1.** “Managed PostgreSQL” mô tả đúng nhất điều gì?
-
-A. Một DBMS relational được triển khai theo mô hình dịch vụ quản lý.
-B. Một graph data model.
-C. Một key-value store tự quản lý.
-D. Một công cụ frontend.
-
-**Câu 3.2.** Phát biểu nào đúng về NoSQL?
-
-A. NoSQL luôn không có schema ở bất kỳ mức nào.
-B. Nhiều NoSQL systems có schema linh hoạt, nhưng ứng dụng và API vẫn cần quy tắc dữ liệu rõ ràng.
-C. NoSQL không thể enforce validation.
-D. NoSQL chỉ dùng cho cache.
-
-**Câu 3.3.** “Relational” trong cụm “relational DBMS” chủ yếu nói về:
-
-A. Việc database có được quản lý bởi cloud hay không.
-B. Cách đặt mật khẩu người dùng.
-C. Data model tổ chức dữ liệu và quan hệ giữa các facts.
-D. Màu giao diện quản trị.
-
-**Câu 3.4.** Điều nào là deployment model?
-
-A. Document.
-B. Graph.
-C. Columnar.
-D. Self-managed.
 
 ---
 
@@ -234,39 +181,28 @@ Ngân sách hạ tầng và vận hành là bao nhiêu?
 
 > **RPO** là mức dữ liệu tối đa có thể mất chấp nhận được. **RTO** là thời gian khôi phục dịch vụ tối đa chấp nhận được.
 
-### Quiz – Phân tích workload
+### 4.5. Câu hỏi tự kiểm tra (Mục 2–4)
 
-**Câu 4.1.** Một hệ thống cần phân tích “doanh thu theo sản phẩm, khu vực và tháng” trên hàng trăm triệu giao dịch. Dạng truy vấn này gần nhất với:
+**Câu 4.1.** Hai chỉ số vận hành **RPO (*Recovery Point Objective*)** và **RTO (*Recovery Time Objective*)** phản ánh yêu cầu kỹ thuật nào khi đánh giá lựa chọn một hệ quản trị cơ sở dữ liệu?
 
-A. OLAP/aggregate analytics.
-B. Key lookup.
-C. Graph traversal.
-D. Session storage.
+- A. RPO là số lượng bảng tối đa được tạo; RTO là số lượng cột tối đa trong một bảng.
+- B. RPO xác định khoảng dữ liệu tối đa (tính theo thời gian) có thể chấp nhận bị mất khi xảy ra sự cố; RTO xác định khoảng thời gian gián đoạn tối đa cho phép để khôi phục dịch vụ trở lại trạng thái hoạt động.
+- C. RPO và RTO là hai giao thức truyền tệp thay thế cho ngôn ngữ truy vấn SQL.
+- D. RPO đo tốc độ hiển thị giao diện người dùng, còn RTO đo dung lượng bộ nhớ đệm RAM.
 
-**Câu 4.2.** Một hệ thống chuyển tiền cần bảo đảm trừ tiền và cộng tiền được xử lý như một đơn vị nhất quán. Yêu cầu này tập trung nhất vào:
+<details>
+<summary>💡 Xem đáp án & giải thích</summary>
 
-A. Full-text indexing.
-B. Transactional consistency.
-C. Document flexibility.
-D. Image storage.
+- **Đáp án đúng:** **B**
+- **Giải thích:** Khi thiết kế kiến trúc CSDL, yêu cầu `RPO = 0` và `RTO` tính bằng giây đòi hỏi cơ chế nhân bản đồng bộ (*synchronous replication*) và chuyển đổi dự phòng tự động (*automated failover*), ảnh hưởng trực tiếp tới việc chọn DBMS và mô hình triển khai.
 
-**Câu 4.3.** RPO giúp trả lời câu hỏi nào?
-
-A. Query nhanh đến mức nào?
-B. Bao nhiêu người được đăng nhập?
-C. Chấp nhận mất tối đa bao nhiêu dữ liệu khi xảy ra sự cố?
-D. Có bao nhiêu bảng trong schema?
-
-**Câu 4.4.** Cách tốt nhất để xác định DBMS có đáp ứng workload hay không là:
-
-A. Chỉ đọc benchmark tổng quát trên internet.
-B. Chọn DBMS giống đối thủ cạnh tranh.
-C. Dùng một dữ liệu mẫu rất nhỏ.
-D. Mô phỏng các truy vấn, dữ liệu và tải quan trọng bằng proof of concept.
+</details>
 
 ---
 
-## 5. Tính nhất quán, độ trễ và khả năng mở rộng
+<a id="sec-consistency-scale"></a>
+
+## 5. Tính Nhất quán, Độ trễ và Khả năng Mở rộng
 
 ### 5.1. ACID không phải chỉ dành cho “SQL”
 
@@ -306,36 +242,6 @@ Không nên nói relational database chỉ scale vertically hoặc NoSQL luôn s
 
 > Scale-out thường làm tăng độ phức tạp: partitioning, distributed transactions, replica lag, observability và vận hành.
 
-### Quiz – Consistency và scale
-
-**Câu 5.1.** Eventual consistency phù hợp hơn trong trường hợp nào?
-
-A. Feed cache hoặc bộ đếm không gây hậu quả nghiêm trọng nếu cập nhật trễ ngắn.
-B. Hệ thống thanh toán cần quyết định số dư ngay lập tức.
-C. Kiểm tra trùng mã hóa đơn bắt buộc.
-D. Ghi sổ kế toán cuối ngày.
-
-**Câu 5.2.** Vertical scaling là:
-
-A. Thêm nhiều shards vào tất cả database.
-B. Tăng tài nguyên cho một node hiện có.
-C. Chuyển từ SQL sang NoSQL.
-D. Xóa index để giảm tải.
-
-**Câu 5.3.** Phát biểu nào chính xác nhất?
-
-A. Relational DBMS không thể scale horizontally.
-B. NoSQL luôn strong consistent.
-C. Horizontal scaling thường tăng năng lực nhưng cũng tăng độ phức tạp vận hành.
-D. Eventual consistency luôn tốt hơn strong consistency.
-
-**Câu 5.4.** Khi cần quyết định mức consistency, cách phù hợp nhất là:
-
-A. Dùng một mức cho mọi dữ liệu vì dễ nhớ.
-B. Chọn eventual consistency cho mọi transaction.
-C. Chọn strong consistency cho mọi cache.
-D. Phân loại dữ liệu theo hậu quả nghiệp vụ nếu đọc thấy dữ liệu cũ hoặc xung đột.
-
 ---
 
 ## 6. Bản đồ các data model phổ biến
@@ -359,39 +265,28 @@ Một hệ thống nhỏ thường nên bắt đầu đơn giản, có thể ch�
 
 > **Nguyên tắc:** Bắt đầu với ít thành phần nhất có thể đáp ứng yêu cầu; chỉ tăng tính đa dạng công nghệ khi lợi ích vượt chi phí vận hành.
 
-### Quiz – Bản đồ data model
+### 6.2. Câu hỏi tự kiểm tra (Mục 5–6)
 
-**Câu 6.1.** Workload nào phù hợp nhất với key-value store?
+**Câu 6.1.** Sự đánh đổi cốt lõi giữa **Tính nhất quán mạnh (*Strong Consistency*)** và **Tính nhất quán cuối cùng (*Eventual Consistency*)** trong các hệ thống cơ sở dữ liệu phân tán là gì?
 
-A. Tìm session theo session token với độ trễ rất thấp.
-B. Tính tổng doanh thu theo 5 năm và 20 chiều phân tích.
-C. Tìm đường đi giữa hai người trong mạng xã hội.
-D. Join nhiều bảng hóa đơn và kế toán.
+- A. Strong Consistency đảm bảo mọi thao tác đọc đều nhận được giá trị cập nhật mới nhất đã xác nhận nhưng có thể tăng độ trễ phối hợp mạng; Eventual Consistency cho phép phản hồi nhanh và chịu lỗi phân vùng tốt hơn nhưng dữ liệu đọc trên một số bản sao có thể trễ tạm thời trong khoảng thời gian ngắn.
+- B. Eventual Consistency đảm bảo dữ liệu không bao giờ cần đồng bộ giữa các nút máy chủ.
+- C. Strong Consistency chỉ áp dụng cho tệp văn bản tĩnh, không áp dụng cho giao dịch tài chính.
+- D. Hai mô hình nhất quán này luôn cho cùng một độ trễ và hành vi giống hệt nhau khi mạng bị đứt kết nối.
 
-**Câu 6.2.** Columnar storage thường phù hợp nhất với:
+<details>
+<summary>💡 Xem đáp án & giải thích</summary>
 
-A. Ghi từng giao dịch đơn lẻ với cập nhật liên tục.
-B. Scan và aggregate trên tập dữ liệu lớn.
-C. Lưu khóa phiên người dùng.
-D. Lưu quan hệ cha-con đơn giản.
+- **Đáp án đúng:** **A**
+- **Giải thích:** Lựa chọn mô hình nhất quán phải căn cứ vào hệ quả nghiệp vụ: số dư tài khoản và đặt chỗ duy nhất bắt buộc *Strong Consistency*, trong khi bộ đếm lượt xem bài viết hoặc danh mục gợi ý có thể chấp nhận *Eventual Consistency* để tối ưu độ trễ và độ sẵn sàng.
 
-**Câu 6.3.** Khi nào graph database đáng cân nhắc?
-
-A. Khi chỉ cần lấy một row theo primary key.
-B. Khi cần lưu cache TTL ngắn.
-C. Khi traversal nhiều bước qua relationships là chức năng cốt lõi.
-D. Khi chỉ cần cộng tổng theo tháng.
-
-**Câu 6.4.** Một hệ thống nhỏ có đơn hàng, khách hàng và tồn kho nên bắt đầu hợp lý nhất bằng:
-
-A. Sáu DBMS chuyên biệt ngay từ đầu.
-B. Một graph database duy nhất.
-C. Chỉ lưu file JSON trên ổ đĩa.
-D. Một relational DBMS được thiết kế tốt, rồi đánh giá thêm thành phần khi workload yêu cầu.
+</details>
 
 ---
 
-# Phần A. Relational và Document Database
+<a id="sec-rel-doc"></a>
+
+# Phần A. Hệ Cơ sở dữ liệu Quan hệ (Relational) và Tài liệu (Document)
 
 ## 7. Relational Database
 
@@ -434,36 +329,6 @@ Relational database không tự động chậm hoặc khó scale. Các vấn đ�
 | Cần transaction | ACID và isolation hỗ trợ xử lý nhất quán |
 | Cần truy vấn linh hoạt | SQL hỗ trợ join, aggregate, reporting |
 | Team quen SQL | Giảm thời gian phát triển và vận hành |
-
-### Quiz – Relational database
-
-**Câu 7.1.** Hệ thống nào phù hợp nhất để bắt đầu bằng relational database?
-
-A. Quản lý đơn hàng, thanh toán và tồn kho có nhiều business rules.
-B. Cache session với TTL 30 phút.
-C. Lưu metric CPU mỗi giây cho hàng nghìn machines.
-D. Traversal bạn của bạn ở độ sâu 6.
-
-**Câu 7.2.** Khi một relational database chậm ở dashboard analytics, hành động hợp lý nhất trước tiên là:
-
-A. Xóa mọi foreign keys.
-B. Phân tích query plan, index, data volume và khả năng tách OLTP/OLAP.
-C. Đổi sang graph database ngay lập tức.
-D. Tắt transaction.
-
-**Câu 7.3.** Lợi ích cốt lõi của foreign key trong relational database là:
-
-A. Tăng màu sắc giao diện.
-B. Thay thế mọi index.
-C. Bảo vệ referential integrity giữa các relations.
-D. Luôn tăng tốc mọi query.
-
-**Câu 7.4.** Khi nào relational schema có thể cần denormalization có chủ đích?
-
-A. Ngay khi tạo table đầu tiên.
-B. Khi không biết query nào quan trọng.
-C. Khi muốn bỏ constraints.
-D. Khi có workload đọc rõ ràng cần giảm join hoặc phục vụ reporting, kèm cơ chế giữ consistency.
 
 ---
 
@@ -514,39 +379,28 @@ Schema evolution được version như thế nào?
 
 Schema thay đổi có thể được xử lý bằng migration, JSON column hoặc extension trong relational DBMS. Document database đáng cân nhắc khi aggregate boundaries, nested data và access patterns thật sự phù hợp với document model.
 
-### Quiz – Document database
+### 8.4. Câu hỏi tự kiểm tra (Phần A)
 
-**Câu 8.1.** Product catalog với variants lồng nhau, attributes khác nhau theo loại sản phẩm, và thường đọc cả product trong một request phù hợp nhất với:
+**Câu 8.1.** Khi nào mô hình **Cơ sở dữ liệu Tài liệu (*Document Database*)** mang lại lợi thế kiến trúc thực sự so với việc tách nhiều bảng trong cơ sở dữ liệu quan hệ?
 
-A. Document model.
-B. Time-series model.
-C. Key-value cache duy nhất.
-D. Graph model bắt buộc.
+- A. Bất cứ khi nào nhóm phát triển không muốn phân tích yêu cầu dữ liệu trước khi lập trình.
+- B. Khi đơn vị truy xuất tự nhiên của ứng dụng là các tổ hợp dữ liệu lồng nhau (*nested aggregates*, ví dụ hồ sơ sản phẩm đa ngành có cấu trúc thuộc tính biến thiên) thường được đọc và ghi trọn gói theo định danh thực thể gốc, ít yêu cầu giao dịch nối chéo nhiều tập thực thể độc lập.
+- C. Khi bài toán trọng tâm là hạch toán sổ cái kế toán kép đòi hỏi ràng buộc tham chiếu chéo nghiêm ngặt giữa hàng chục bảng.
+- D. Khi dữ liệu chỉ gồm các chuỗi số đo cảm biến gửi định kỳ mỗi giây theo nhãn thời gian.
 
-**Câu 8.2.** Rủi ro phổ biến khi duplicate thông tin giữa nhiều documents là:
+<details>
+<summary>💡 Xem đáp án & giải thích</summary>
 
-A. Không thể tạo index.
-B. Update consistency trở nên khó khi dữ liệu chung thay đổi.
-C. Dữ liệu tự động trở thành relational.
-D. Không thể lưu JSON.
+- **Đáp án đúng:** **B**
+- **Giải thích:** *Document Database* tối ưu khi biên giới tài liệu JSON/BSON trùng khớp với biên giới đọc/ghi của đối tượng nghiệp vụ (*aggregate*). Nếu lạm dụng Document model cho dữ liệu có mối liên kết mạng lưới chằng chịt cần cập nhật chéo, hệ thống sẽ phải nhân bản dữ liệu và khó duy trì tính nhất quán.
 
-**Câu 8.3.** Lý do nào chưa đủ để chọn document database?
-
-A. Dữ liệu có nested objects.
-B. Aggregate thường đọc/ghi như một document.
-C. “Schema có thể thay đổi” nhưng chưa phân tích access patterns và consistency requirements.
-D. Một số records có fields tùy chọn.
-
-**Câu 8.4.** Khi cần transaction mạnh xuyên nhiều aggregate và constraints chặt, phương án nào cần được đánh giá nghiêm túc?
-
-A. Chỉ dùng file JSON.
-B. Key-value store đơn giản không có transaction.
-C. Chỉ dùng cache.
-D. Relational database hoặc khả năng transaction cụ thể của DBMS được chọn.
+</details>
 
 ---
 
-# Phần B. Specialized Stores
+<a id="sec-specialized"></a>
+
+# Phần B. Các Hệ Lưu trữ Chuyên biệt (Specialized Data Stores)
 
 ## 9. Key-Value Store
 
@@ -580,36 +434,6 @@ Có cache invalidation strategy không?
 Có nguy cơ stale read không?
 Cache có chịu tải lớn khi bị cold start không?
 ```
-
-### Quiz – Key-value store
-
-**Câu 9.1.** Use case nào phù hợp nhất với key-value store?
-
-A. Cache session theo token.
-B. Báo cáo doanh thu theo 30 dimensions.
-C. Query “bạn của bạn của bạn”.
-D. Transaction kế toán nhiều bảng.
-
-**Câu 9.2.** Vì sao cache không nên được xem là source of truth mặc định?
-
-A. Cache không có keys.
-B. Cache có thể hết hạn, mất dữ liệu hoặc trả stale data.
-C. Cache không bao giờ nhanh.
-D. Cache không thể lưu string.
-
-**Câu 9.3.** Cache invalidation chủ yếu nhằm xử lý vấn đề nào?
-
-A. Database không còn primary key.
-B. Tăng kích thước document.
-C. Dữ liệu cache không còn phù hợp với dữ liệu nguồn sau update.
-D. Xóa foreign key.
-
-**Câu 9.4.** Nếu cache bị cold start, rủi ro nào cần được tính đến?
-
-A. SQL không còn tồn tại.
-B. Tất cả rows bị xóa.
-C. Graph traversal trở nên nhanh hơn.
-D. Tất cả requests có thể dồn về database nguồn cùng lúc.
 
 ---
 
@@ -646,36 +470,6 @@ timestamp            device_id   metric       value
 
 Time-series system không tự động thay thế relational system-of-record. Ví dụ, metadata về xe, tài xế, hợp đồng hoặc người dùng vẫn có thể cần relation model và transactional integrity.
 
-### Quiz – Time-series database
-
-**Câu 10.1.** Dữ liệu nào phù hợp nhất với time-series database?
-
-A. Nhiệt độ kho lạnh ghi mỗi 10 giây kèm timestamp.
-B. Danh sách quyền người dùng.
-C. Quan hệ bạn bè.
-D. Danh mục sản phẩm lồng nhau.
-
-**Câu 10.2.** Retention policy trong time-series workload thường phục vụ mục tiêu nào?
-
-A. Xác định primary key cho user.
-B. Quản lý thời gian lưu dữ liệu chi tiết theo yêu cầu vận hành/chi phí.
-C. Tạo foreign key.
-D. Mã hóa password.
-
-**Câu 10.3.** Trong hệ thống logistics, dữ liệu nào vẫn thường phù hợp hơn với relational database bên cạnh telemetry?
-
-A. Mỗi GPS point theo giây.
-B. Metric CPU của device.
-C. Thông tin hợp đồng, xe, tài xế và đơn hàng.
-D. Bộ đếm cache.
-
-**Câu 10.4.** Query “nhiệt độ trung bình của mỗi kho trong 24 giờ gần nhất” chủ yếu là:
-
-A. Graph traversal.
-B. Key lookup duy nhất.
-C. Referential integrity check.
-D. Time-window aggregate.
-
 ---
 
 ## 11. Columnar Database và OLAP
@@ -709,36 +503,6 @@ GROUP BY month, region, product_category
 ### 11.2. Không dùng warehouse như nguồn giao dịch chính
 
 Warehouse thường được tối ưu cho analytics, không phải để xử lý từng transaction có ràng buộc nghiệp vụ chặt trong thời gian thực.
-
-### Quiz – Columnar và OLAP
-
-**Câu 11.1.** Công việc nào phù hợp nhất với columnar warehouse?
-
-A. Phân tích doanh thu 5 năm theo tháng, khu vực và danh mục.
-B. Xử lý checkout từng đơn hàng với lock và transaction ngắn.
-C. Lưu session 15 phút.
-D. Tìm path trong graph.
-
-**Câu 11.2.** Khác biệt chính giữa OLTP và OLAP là:
-
-A. OLTP không có dữ liệu; OLAP không có query.
-B. OLTP xử lý giao dịch thường ngày; OLAP phục vụ phân tích dữ liệu lớn/lịch sử.
-C. OLTP chỉ dùng NoSQL; OLAP chỉ dùng SQL.
-D. OLTP luôn chậm hơn OLAP.
-
-**Câu 11.3.** Vì sao không nên chạy dashboard nặng trực tiếp trên database giao dịch nếu có thể tránh?
-
-A. Vì dashboard không dùng dữ liệu.
-B. Vì relational database không có aggregate.
-C. Vì analytics scan lớn có thể cạnh tranh tài nguyên với transactions quan trọng.
-D. Vì dữ liệu giao dịch không cần backup.
-
-**Câu 11.4.** Star schema thường hỗ trợ tốt cho:
-
-A. Lưu cache theo session token.
-B. Traversal quan hệ nhiều bước.
-C. Chỉ lưu một document JSON.
-D. Slice/dice facts theo dimensions trong BI.
 
 ---
 
@@ -783,39 +547,39 @@ Transactions nghiệp vụ.
 
 thì relational database thường đơn giản hơn để bắt đầu.
 
-### Quiz – Graph database
+### 12.3. Câu hỏi tự kiểm tra & Bài tập ngắn (Phần B)
 
-**Câu 12.1.** Use case nào thể hiện graph traversal là yêu cầu cốt lõi?
+**Câu 12.1.** Vì sao một hệ lưu trữ **Key-Value trên bộ nhớ RAM** (như Redis) được sử dụng rất phổ biến làm tầng bộ nhớ đệm (*Cache*) hoặc quản lý phiên, nhưng thông thường **không được dùng đơn độc làm nguồn dữ liệu gốc duy nhất (*System of Record*)** cho các giao dịch tài chính cốt lõi?
 
-A. Tìm các tài khoản có chuỗi chuyển tiền nhiều bước dẫn về cùng một cụm nghi ngờ.
-B. Tìm sản phẩm theo SKU.
-C. Tính tổng doanh thu theo tháng.
-D. Lưu session người dùng.
+- A. Vì mô hình Key-Value có thời gian tra cứu theo khóa chậm hơn ổ đĩa từ truyền thống.
+- B. Vì dữ liệu trên bộ nhớ đệm thường có cơ chế hết hạn (*TTL*), trục xuất khi đầy RAM (*eviction*) và không hỗ trợ đầy đủ lược đồ ràng buộc quan hệ phức hợp cũng như kiểm toán giao dịch bền vững như RDBMS.
+- C. Vì hệ thống Key-Value không cho phép lưu trữ chuỗi ký tự định danh.
+- D. Vì tầng ứng dụng không thể kết nối tới Key-Value store qua mạng nội bộ.
 
-**Câu 12.2.** Khi nào relational database có thể là lựa chọn đơn giản hơn graph database?
+<details>
+<summary>💡 Xem đáp án & giải thích</summary>
 
-A. Khi cần traversal 10 bước là use case chính.
-B. Khi CRUD và join nông đáp ứng đầy đủ yêu cầu.
-C. Khi relationships phức tạp là trọng tâm duy nhất.
-D. Khi cần community detection thời gian thực.
+- **Đáp án đúng:** **B**
+- **Giải thích:** Tầng *Cache* được thiết kế để tăng tốc truy xuất dữ liệu tạm thời; nguồn chân lý bền vững (*Source of Truth*) cho dữ liệu nghiệp vụ quan trọng vẫn phải đặt trên hệ cơ sở dữ liệu đảm bảo tính bền vững (*Durability*) và ràng buộc toàn vẹn.
 
-**Câu 12.3.** Trong graph model, edge mô tả:
+</details>
 
-A. Một query plan.
-B. Một index bắt buộc.
-C. Một quan hệ giữa các nodes.
-D. Một backup file.
+**Bài tập ngắn 12.1.** Một hệ thống vận tải lạnh gắn thiết bị trên mỗi xe tải gửi tọa độ GPS và nhiệt độ thùng hàng định kỳ mỗi 5 giây; đồng thời hệ thống cần quản lý hợp đồng vận chuyển, hóa đơn khách hàng và bảng tổng hợp hiệu suất giao hàng hằng quý. Hãy đề xuất mô hình cơ sở dữ liệu phù hợp cho từng nhóm dữ liệu trên.
 
-**Câu 12.4.** Rủi ro khi đưa graph database vào quá sớm là:
+<details>
+<summary>💡 Xem gợi ý hướng giải</summary>
 
-A. Mất khả năng lưu data.
-B. Không thể có nodes.
-C. Không thể kiểm soát access.
-D. Có thể tăng độ phức tạp vận hành khi relational queries thông thường đã đủ.
+- **Hợp đồng vận chuyển, khách hàng và hóa đơn:** **Relational DBMS** (PostgreSQL / MySQL) để đảm bảo toàn vẹn khóa ngoại và giao dịch ACID.
+- **Chuỗi dữ liệu GPS và nhiệt độ mỗi 5 giây:** **Time-Series Database** (kết hợp chính sách nén và lưu giữ *retention policy* theo thời gian) vì tải ghi tuần tự theo mốc thời gian rất lớn và truy vấn chủ yếu theo cửa sổ thời gian.
+- **Báo cáo tổng hợp hiệu suất hằng quý:** **Columnar Data Warehouse / OLAP store** được đồng bộ định kỳ để quét và tổng hợp dữ liệu lịch sử mà không gây nghẽn hệ thống vận hành.
+
+</details>
 
 ---
 
-# Phần C. Managed, Self-managed và các mẫu kiến trúc
+<a id="sec-polyglot"></a>
+
+# Phần C. Mô hình Vận hành và Kiến trúc Đa Lưu trữ (Polyglot Persistence)
 
 ## 13. Managed Database và Self-managed Database
 
@@ -866,36 +630,6 @@ Self-managed phù hợp hơn khi cần:
 | On-premises bắt buộc | Không phải lựa chọn mặc định | Phù hợp hơn |
 | Backup/patch/failover | Thường có công cụ tích hợp | Cần tự xây dựng/vận hành |
 | Chi phí dài hạn | Thuận tiện nhưng cần theo dõi | Có thể tối ưu nếu vận hành tốt |
-
-### Quiz – Managed và self-managed
-
-**Câu 13.1.** Managed database thường giúp giảm nhiều nhất loại công việc nào?
-
-A. Backup, patching, monitoring cơ bản và một phần failover.
-B. Thiết kế nghiệp vụ ứng dụng.
-C. Viết mọi query SQL.
-D. Xác định business rules.
-
-**Câu 13.2.** Phát biểu nào đúng nhất về shared responsibility?
-
-A. Managed service khiến application không cần bảo mật.
-B. Đội ngũ vẫn cần quản lý access, schema, query, chi phí và kiểm thử recovery.
-C. Nhà cung cấp chịu trách nhiệm về schema và query.
-D. Managed database không cần backup policy.
-
-**Câu 13.3.** Tình huống nào nghiêng về self-managed database hơn?
-
-A. Team nhỏ muốn giảm vận hành tiêu chuẩn.
-B. Cần backup tự động.
-C. Cần custom extensions/hạ tầng on-premises bắt buộc và có DBA mạnh.
-D. Muốn triển khai nhanh proof of concept.
-
-**Câu 13.4.** Một rủi ro của managed database là:
-
-A. Không thể có data.
-B. Không thể dùng encryption.
-C. Không cần theo dõi chi phí.
-D. Chi phí và giới hạn dịch vụ có thể không phù hợp nếu không đánh giá workload/cấu hình.
 
 ---
 
@@ -955,39 +689,38 @@ Nó hỗ trợ audit và tái dựng trạng thái, nhưng làm tăng độ ph�
 
 > Đừng dùng polyglot persistence như một mục tiêu. Chỉ dùng khi từng data store giải quyết một yêu cầu cụ thể mà một lựa chọn đơn giản hơn không đáp ứng tốt.
 
-### Quiz – Mẫu kiến trúc
+### 14.5. Câu hỏi tự kiểm tra & Bài tập ngắn (Phần C)
 
-**Câu 14.1.** Polyglot persistence là:
+**Câu 14.1.** Nguyên tắc kiến trúc **Đa lưu trữ (*Polyglot Persistence*)** trong thiết kế hệ thống hiện đại cần được vận dụng như thế nào để tránh phức tạp hóa vận hành?
 
-A. Dùng nhiều database/data stores cho các mục đích khác nhau trong cùng hệ thống.
-B. Dùng nhiều primary keys trong một table.
-C. Tự động sao lưu database sang mọi cloud.
-D. Chỉ dùng NoSQL.
+- A. Bắt buộc mỗi bảng dữ liệu trong ứng dụng phải cài đặt trên một phần mềm DBMS của một hãng khác nhau.
+- B. Khởi đầu với kiến trúc tối giản nhất đáp ứng được yêu cầu (thường là một RDBMS chuẩn), và chỉ bổ sung thêm hệ lưu trữ chuyên biệt (như Cache, Search Engine, Time-Series hoặc Warehouse) khi có bằng chứng định lượng rằng tải chuyên biệt đó vượt quá giới hạn tối ưu của hệ thống hiện hữu.
+- C. Không bao giờ cho phép sử dụng quá một cơ sở dữ liệu trong toàn bộ vòng đời doanh nghiệp.
+- D. Dùng tầng bộ nhớ đệm để thay thế hoàn toàn quy trình sao lưu dữ liệu.
 
-**Câu 14.2.** CQRS có ý tưởng chính là:
+<details>
+<summary>💡 Xem đáp án & giải thích</summary>
 
-A. Xóa mọi read queries.
-B. Tách responsibility của command/write và query/read khi nhu cầu khác biệt.
-C. Bắt buộc dùng graph database.
-D. Không cho phép transactions.
+- **Đáp án đúng:** **B**
+- **Giải thích:** Mỗi hệ lưu trữ bổ sung vào kiến trúc đều làm phát sinh chi phí đồng bộ dữ liệu, giám sát, bảo mật và khôi phục sự cố; do đó *Polyglot Persistence* chỉ hiệu quả khi lợi ích hiệu năng/nghiệp vụ đã được kiểm chứng vượt trội so với chi phí vận hành tăng thêm.
 
-**Câu 14.3.** Một chi phí của event sourcing là:
+</details>
 
-A. Không thể audit.
-B. Không có events.
-C. Quản lý event versioning, projection và replay phức tạp hơn.
-D. Không cần idempotency.
+**Bài tập ngắn 14.1.** Một doanh nghiệp khởi nghiệp chỉ có 2 lập trình viên Backend và chưa có quản trị viên cơ sở dữ liệu (*DBA*) chuyên trách, cần triển khai hệ thống quản lý đơn hàng khu vực. Hãy phân tích lợi ích của việc chọn **Managed Relational DBMS** trên đám mây và nêu 3 trách nhiệm kỹ thuật mà nhóm 2 lập trình viên vẫn bắt buộc phải tự đảm nhận.
 
-**Câu 14.4.** “Database per service” đúng nhất được hiểu là:
+<details>
+<summary>💡 Xem gợi ý hướng giải</summary>
 
-A. Mỗi service bắt buộc chọn một DBMS khác nhau.
-B. Mỗi service không được lưu dữ liệu.
-C. Không cần integration giữa services.
-D. Services tránh chia sẻ database schema trực tiếp để giảm coupling; công nghệ có thể vẫn giống nhau.
+- **Lợi ích của Managed RDBMS:** Tự động hóa cấp phát máy chủ, bản vá bảo mật hệ điều hành/DBMS, sao lưu tự động theo lịch và chuyển đổi dự phòng đa vùng (*Multi-AZ failover*), giúp nhóm nhỏ tập trung vào phát triển sản phẩm.
+- **3 trách nhiệm vẫn thuộc về nhóm phát triển:** (1) Thiết kế lược đồ bảng, khóa ràng buộc và đánh chỉ mục truy vấn tối ưu; (2) Quản lý phân quyền tài khoản ứng dụng theo nguyên tắc đặc quyền tối thiểu; (3) Kiểm soát chi phí tài nguyên và định kỳ diễn tập khôi phục dữ liệu (*restore drill*).
+
+</details>
 
 ---
 
-## 15. Quy trình lựa chọn DBMS
+<a id="sec-decision-process"></a>
+
+## 15. Quy trình Lựa chọn DBMS và Các Sai lầm Thường gặp
 
 ### Bước 1. Liệt kê non-negotiable requirements
 
@@ -1057,36 +790,6 @@ Trade-offs chấp nhận.
 Assumptions.
 Kế hoạch review lại khi workload thay đổi.
 ```
-
-### Quiz – Quy trình lựa chọn
-
-**Câu 15.1.** “Non-negotiable requirement” là:
-
-A. Một ràng buộc quan trọng không được vi phạm, như không mất committed payment.
-B. Một yêu cầu có thể bỏ qua khi deadline gấp.
-C. Tên của DBMS.
-D. Một query không bao giờ chạy.
-
-**Câu 15.2.** Lý do tốt nhất để làm POC là:
-
-A. Để thay thế hoàn toàn production.
-B. Để kiểm chứng giả định bằng dữ liệu, query, tải và failure modes gần thực tế.
-C. Để tránh phải viết tài liệu.
-D. Để chọn công nghệ có benchmark cao nhất.
-
-**Câu 15.3.** Trong quá trình lựa chọn, nên bổ sung specialized database khi:
-
-A. Có một bài blog nhắc đến công nghệ đó.
-B. Team muốn thử càng nhiều công nghệ càng tốt.
-C. Có một workload cụ thể mà kiến trúc đơn giản hiện tại không đáp ứng tốt và lợi ích vượt chi phí vận hành.
-D. Chưa có query nào cần tối ưu.
-
-**Câu 15.4.** Architectural decision record hữu ích vì:
-
-A. Thay thế monitoring.
-B. Bỏ qua backup.
-C. Loại bỏ nhu cầu review kiến trúc.
-D. Giúp ghi rõ requirements, alternatives và trade-offs đã chấp nhận.
 
 ---
 
@@ -1184,36 +887,6 @@ Relational system-of-record cho giao dịch
 Graph database hoặc graph processing cho traversal/fraud analytics nếu workload chứng minh cần thiết.
 ```
 
-### Quiz – Tình huống
-
-**Câu 16.1.** Một hệ thống học vụ có điểm, học phí, đăng ký và nhiều ràng buộc nghiệp vụ nên bắt đầu phù hợp nhất với:
-
-A. Relational DBMS.
-B. Key-value store duy nhất.
-C. Graph database duy nhất.
-D. File CSV.
-
-**Câu 16.2.** Hệ thống kho lạnh nên tách telemetry và metadata chủ yếu vì:
-
-A. Relational DBMS không lưu được text.
-B. Time-series data và dữ liệu nghiệp vụ có query patterns/retention khác nhau.
-C. Telemetry không có timestamp.
-D. Metadata không cần backup.
-
-**Câu 16.3.** Trong thương mại điện tử, thành phần nào thường cần strong transaction nhất?
-
-A. Product image cache.
-B. Search autocomplete cache.
-C. Checkout, payment và inventory reservation.
-D. Page view counter.
-
-**Câu 16.4.** Với fraud detection, graph database được bổ sung khi:
-
-A. Muốn thay mọi transaction bằng graph.
-B. Không có quan hệ giữa các entities.
-C. Chỉ cần cache session.
-D. Cần traversal nhiều bước là workload quan trọng và relational queries không còn đáp ứng hợp lý.
-
 ---
 
 ## 17. Các lỗi lựa chọn DBMS thường gặp
@@ -1252,247 +925,37 @@ Data lifecycle management.
 
 Backup chưa được restore thử không phải là bằng chứng recovery thực sự hoạt động.
 
-### Quiz – Lỗi thường gặp
+### 17.7. Câu hỏi tự kiểm tra & Bài tập ngắn (Mục 15–17)
 
-**Câu 17.1.** Dấu hiệu của over-engineering trong lựa chọn database là:
+**Câu 17.1.** Trong quy trình 6 bước lựa chọn hệ quản trị cơ sở dữ liệu, mục đích chính của việc thực hiện **Thử nghiệm kiểm chứng khái niệm (*Proof of Concept — PoC*)** và ghi lại **Bản ghi Quyết định Kiến trúc (*Architectural Decision Record — ADR*)** trước khi cam kết dài hạn là gì?
 
-A. Thêm nhiều specialized stores dù chưa có query hoặc tải chứng minh cần thiết.
-B. Bắt đầu đơn giản và đo workload.
-C. Kiểm tra backup restore.
-D. Ghi architectural decision record.
+- A. Để bỏ qua hoàn toàn bước phân tích yêu cầu bảo mật và phục hồi dữ liệu.
+- B. PoC giúp kiểm nghiệm thực tế hiệu năng, hành vi khi gặp lỗi (*failure modes*) trên dữ liệu/truy vấn đại diện thay vì tin vào thông số quảng cáo; trong khi ADR lưu giữ minh bạch bối cảnh, các phương án đã xét và sự đánh đổi kỹ thuật cho đội ngũ kế nhiệm.
+- C. Để đảm bảo hệ thống không bao giờ cần nâng cấp phiên bản phần mềm trong tương lai.
+- D. Chỉ nhằm mục đích trang trí tài liệu báo cáo mà không liên quan đến vận hành kỹ thuật.
 
-**Câu 17.2.** Tại sao cache không thể thay thế thiết kế transaction đúng?
+<details>
+<summary>💡 Xem đáp án & giải thích</summary>
 
-A. Cache không có read operations.
-B. Cache không đảm bảo source-of-truth và consistency cho các business invariants quan trọng.
-C. Cache không thể có TTL.
-D. Cache luôn chậm hơn database.
+- **Đáp án đúng:** **B**
+- **Giải thích:** Các bài đo chuẩn tổng quát (*generic benchmarks*) thường không phản ánh đúng phân phối dữ liệu và mẫu truy vấn thực của tổ chức; thực hiện *PoC* có định lượng kết hợp lưu vết *ADR* giúp giảm thiểu rủi ro chọn sai kiến trúc tốn kém về sau.
 
-**Câu 17.3.** Tại sao cần kiểm thử restore thay vì chỉ kiểm tra backup job “successful”?
+</details>
 
-A. Restore luôn tự động không cần test.
-B. Backup không liên quan database.
-C. Backup job có thể thành công nhưng dữ liệu/khóa/quy trình restore vẫn có thể không hoạt động như kỳ vọng.
-D. Restore chỉ dành cho frontend.
+**Bài tập ngắn 17.1.** Xét nền tảng đặt vé hàng không gồm bốn nhóm chức năng: (1) Đặt vé và thanh toán; (2) Giữ ghế tạm thời trong 10 phút chờ thanh toán; (3) Tìm kiếm linh hoạt chuyến bay theo nhiều bộ lọc văn bản; (4) Báo cáo phân tích doanh thu theo quý cho ban điều hành. Hãy xác định hệ lưu trữ chính (*System of Record*) và cách phối hợp các tầng dữ liệu để đảm bảo không bán trùng ghế.
 
-**Câu 17.4.** Khi analytics làm ảnh hưởng transactions, hướng xử lý phù hợp là:
+<details>
+<summary>💡 Xem gợi ý hướng giải</summary>
 
-A. Tắt tất cả dashboards.
-B. Xóa mọi indexes.
-C. Không lưu dữ liệu lịch sử.
-D. Đánh giá tách workload analytics sang read replica, warehouse hoặc analytical store phù hợp.
+- **System of Record cho đặt vé, trạng thái ghế và thanh toán:** **Relational DBMS** tuân thủ ACID nghiêm ngặt để khóa bản ghi ghế và chống cấp phát trùng (*double-booking*).
+- **Giữ ghế tạm thời 10 phút:** Có thể kết hợp trạng thái đặt giữ có thời hạn (`expires_at`) trong RDBMS với bộ nhớ đệm thời gian sống (*TTL*) trên **Key-Value Store (Redis)** để giải phóng nhanh phiên hết hạn, nhưng bước chốt xuất vé cuối cùng bắt buộc xác thực nguyên tử tại RDBMS.
+- **Báo cáo doanh thu theo quý:** Đồng bộ sang **Read Replica / Columnar Data Warehouse** để tách hoàn toàn tải quét lịch sử khỏi luồng đặt vé trực tuyến.
+
+</details>
 
 ---
 
-## 18. Bài tập vận dụng
-
-### Bài 18.1. Nền tảng đặt vé
-
-Một hệ thống đặt vé có:
-
-```text
-Tìm kiếm chuyến bay.
-Giữ chỗ tạm thời trong 10 phút.
-Thanh toán.
-Xuất vé.
-Dashboard doanh thu.
-```
-
-Hãy đề xuất:
-
-1. System-of-record cho booking/payment.
-2. Cách xử lý giữ chỗ tạm thời.
-3. Nơi phù hợp cho dashboard doanh thu.
-4. Các rủi ro consistency cần đặc biệt lưu ý.
-
-### Bài 18.2. Hệ thống logistics
-
-Mỗi xe gửi GPS và nhiệt độ khoang hàng mỗi 10 giây. Hệ thống cần:
-
-```text
-Theo dõi vị trí gần thời gian thực.
-Cảnh báo khi nhiệt độ vượt ngưỡng.
-Báo cáo hiệu suất giao hàng theo tháng.
-Quản lý hợp đồng và đơn hàng.
-```
-
-Hãy đề xuất data stores theo từng workload, giải thích luồng dữ liệu và retention policy sơ bộ.
-
-### Bài 18.3. Mạng xã hội học thuật
-
-Hệ thống có:
-
-```text
-Hồ sơ người dùng.
-Bài viết và bình luận.
-Theo dõi, cộng tác, trích dẫn.
-Gợi ý cộng tác viên.
-Tìm kiếm bài viết.
-Phân tích xu hướng.
-```
-
-Hãy xây dựng phương án bắt đầu tối giản, sau đó nêu điều kiện nào khiến cần bổ sung search index, graph store hoặc warehouse.
-
-### Bài 18.4. Đánh giá managed service
-
-Một công ty nhỏ có hai developers, không có DBA, cần triển khai hệ thống quản lý đơn hàng cho thị trường khu vực.
-
-1. Liệt kê lợi ích của managed relational DBMS.
-2. Liệt kê các trách nhiệm vẫn thuộc về team.
-3. Nêu ba tiêu chí chi phí cần theo dõi.
-4. Đề xuất hai bài kiểm tra recovery/incident tối thiểu trước khi go-live.
-
----
-
-## 19. Đáp án quiz
-
-### Đáp án – Quyết định kiến trúc
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 2.1 | A | Lựa chọn phải phù hợp workload, constraints và khả năng vận hành. |
-| 2.2 | B | Cần loại trừ schema/query/index/workload mismatch trước khi đổi DBMS. |
-| 2.3 | C | Cần xuất phát từ workload và ràng buộc không được vi phạm. |
-| 2.4 | D | Database ảnh hưởng trực tiếp đến correctness, performance và operations. |
-
-### Đáp án – Phân biệt khái niệm
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 3.1 | A | PostgreSQL là DBMS; managed là deployment model; relational là data model. |
-| 3.2 | B | Schema flexibility không đồng nghĩa không cần data rules. |
-| 3.3 | C | Relational mô tả cách mô hình hóa dữ liệu và quan hệ. |
-| 3.4 | D | Self-managed là cách triển khai/vận hành. |
-
-### Đáp án – Phân tích workload
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 4.1 | A | Đây là aggregate analytics trên tập dữ liệu lớn. |
-| 4.2 | B | Chuyển tiền cần transaction consistency. |
-| 4.3 | C | RPO là lượng dữ liệu có thể mất tối đa. |
-| 4.4 | D | POC kiểm chứng các giả định với workload gần thực tế. |
-
-### Đáp án – Consistency và scale
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 5.1 | A | Feed/cache/counter có thể chấp nhận stale ngắn tùy nghiệp vụ. |
-| 5.2 | B | Vertical scaling tăng năng lực của node hiện có. |
-| 5.3 | C | Scale-out tăng năng lực nhưng thêm distributed-systems complexity. |
-| 5.4 | D | Cần dựa trên hậu quả nghiệp vụ của stale/conflicting data. |
-
-### Đáp án – Bản đồ data model
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 6.1 | A | Session token lookup là key-value workload điển hình. |
-| 6.2 | B | Columnar phù hợp scan và aggregate lớn. |
-| 6.3 | C | Traversal nhiều bước là lý do chính để cân nhắc graph. |
-| 6.4 | D | Bắt đầu đơn giản giảm chi phí vận hành và complexity. |
-
-### Đáp án – Relational database
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 7.1 | A | Orders/payments/inventory cần transactions và business rules rõ. |
-| 7.2 | B | Phải đo query/index/data-volume và tách workload trước khi đổi hệ. |
-| 7.3 | C | Foreign key bảo vệ referential integrity. |
-| 7.4 | D | Denormalization cần workload rõ và cơ chế consistency. |
-
-### Đáp án – Document database
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 8.1 | A | Nested product aggregate và flexible attributes phù hợp document model. |
-| 8.2 | B | Duplicate dữ liệu chung làm update consistency khó hơn. |
-| 8.3 | C | Schema change một mình không đủ để quyết định data model. |
-| 8.4 | D | Cần đánh giá transactions/constraints phù hợp cho nhiều aggregates. |
-
-### Đáp án – Key-value store
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 9.1 | A | Session lookup theo token là workload key-value điển hình. |
-| 9.2 | B | Cache có thể mất/hết hạn/stale và không mặc định là durable truth. |
-| 9.3 | C | Invalidation xử lý sự lệch giữa cache và dữ liệu nguồn. |
-| 9.4 | D | Cold cache có thể gây thundering herd vào source database. |
-
-### Đáp án – Time-series database
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 10.1 | A | Đây là dữ liệu đo theo thời điểm liên tục. |
-| 10.2 | B | Retention quản lý thời hạn giữ dữ liệu chi tiết. |
-| 10.3 | C | Metadata/nghiệp vụ vẫn thường cần relational transactions. |
-| 10.4 | D | Đây là aggregate trên cửa sổ thời gian. |
-
-### Đáp án – Columnar và OLAP
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 11.1 | A | Warehouse phù hợp scan/aggregate lịch sử lớn. |
-| 11.2 | B | OLTP là giao dịch; OLAP là phân tích. |
-| 11.3 | C | Analytics nặng cạnh tranh tài nguyên với OLTP. |
-| 11.4 | D | Star schema hỗ trợ phân tích facts theo dimensions. |
-
-### Đáp án – Graph database
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 12.1 | A | Phân tích paths và cụm liên kết là graph workload. |
-| 12.2 | B | CRUD/join nông thường có thể bắt đầu đơn giản với relational. |
-| 12.3 | C | Edge mô tả relationship giữa nodes. |
-| 12.4 | D | Graph adds operational complexity nếu workload chưa cần traversal sâu. |
-
-### Đáp án – Managed và self-managed
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 13.1 | A | Managed services thường giảm tác vụ hạ tầng lặp lại. |
-| 13.2 | B | Team vẫn chịu trách nhiệm nhiều phần ở application/data layer. |
-| 13.3 | C | Custom/on-premises/DBA mạnh nghiêng về self-managed. |
-| 13.4 | D | Cần đánh giá cost và service constraints theo workload. |
-
-### Đáp án – Mẫu kiến trúc
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 14.1 | A | Polyglot persistence dùng nhiều data stores theo nhu cầu. |
-| 14.2 | B | CQRS tách read/write responsibility khi workload khác biệt. |
-| 14.3 | C | Versioning/projection/replay là chi phí đáng kể của event sourcing. |
-| 14.4 | D | Database per service giảm coupling, không bắt buộc DBMS khác nhau. |
-
-### Đáp án – Quy trình lựa chọn
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 15.1 | A | Đây là ràng buộc không thể vi phạm. |
-| 15.2 | B | POC kiểm chứng assumptions bằng thực nghiệm gần thực tế. |
-| 15.3 | C | Chỉ thêm specialized store khi có lợi ích chứng minh được. |
-| 15.4 | D | ADR ghi requirements, options và trade-offs. |
-
-### Đáp án – Tình huống
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 16.1 | A | Học vụ phù hợp relational integrity/transaction. |
-| 16.2 | B | Telemetry và metadata có vòng đời/query pattern khác nhau. |
-| 16.3 | C | Payment/inventory reservation cần correctness mạnh. |
-| 16.4 | D | Graph phù hợp khi traversal cần thiết được chứng minh. |
-
-### Đáp án – Lỗi thường gặp
-
-| Câu | Đáp án | Giải thích |
-|---:|:---:|---|
-| 17.1 | A | Nhiều components không có workload justification là over-engineering. |
-| 17.2 | B | Cache không thay thế source-of-truth cho invariants quan trọng. |
-| 17.3 | C | Cần xác minh khả năng restore thực tế, không chỉ backup job. |
-| 17.4 | D | Tách hoặc chuyển analytics giúp bảo vệ transaction workload. |
-
----
-
-## 20. Tóm tắt
+## 18. Tóm tắt Bài học
 
 - Chọn database là quyết định kiến trúc dựa trên workload và trade-offs.
 - Cần phân biệt data model, DBMS và deployment model.
@@ -1505,7 +968,7 @@ Một công ty nhỏ có hai developers, không có DBA, cần triển khai hệ
 - Polyglot persistence, CQRS và event sourcing là công cụ kiến trúc có chi phí; không nên dùng chỉ vì xu hướng.
 - Bắt đầu đơn giản, đo workload, làm POC và review quyết định khi hệ thống thay đổi.
 
-## 21. Từ khóa chính
+## 19. Từ khóa Thuật ngữ
 
 - DBMS
 - Data Model
@@ -1533,3 +996,7 @@ Một công ty nhỏ có hai developers, không có DBA, cần triển khai hệ
 - Event Sourcing
 - Proof of Concept
 - Architectural Decision Record
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)

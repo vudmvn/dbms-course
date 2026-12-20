@@ -3,6 +3,8 @@ layout: page
 title: "Relational Schema trong DBMS"
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)
+
 # Relational Schema trong DBMS
 
 **Cập nhật lần cuối:** 09/06/2026
@@ -947,3 +949,7 @@ Bài giảng này có thể được dùng cho:
 3. Hoạt động nhóm thiết kế schema cho hệ thống nhỏ.
 4. Bài tập phân tích lỗi ràng buộc khi insert, delete hoặc update.
 5. Ôn tập trước các chủ đề normalization, relational algebra và SQL DDL.
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)

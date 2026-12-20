@@ -1,720 +1,387 @@
+% Biên dịch bằng XeLaTeX (18 frames · Văn phong học thuật chuẩn mực · Kết thúc bằng Slide Tổng kết Bài học)
 \documentclass[aspectratio=169,11pt]{beamer}
 
-% Compile with XeLaTeX
-\usepackage{fontspec}
-\setsansfont{DejaVu Sans}
-\setmonofont{DejaVu Sans Mono}
-\usepackage{polyglossia}
-\setdefaultlanguage{vietnamese}
-\usepackage{booktabs}
-\usepackage{array}
-\usepackage{tabularx}
-\usepackage{xcolor}
-\usepackage{ragged2e}
-\usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta,shapes.geometric}
+\usepackage{../../../../assets/beamer/dbmsbeamer}
+\graphicspath{{../images/}{images/}}
 
-% Graphics
-\usepackage{graphicx}
-\graphicspath{{images/}}
-
-\usetheme{Madrid}
-\usecolortheme{seahorse}
-\setbeamertemplate{navigation symbols}{}
-\setbeamertemplate{footline}[frame number]
-\setbeamertemplate{itemize items}[circle]
-\setbeamertemplate{enumerate items}[default]
-
-\definecolor{accent}{RGB}{0,90,150}
-\definecolor{softblue}{RGB}{220,235,250}
-\definecolor{softgreen}{RGB}{224,245,232}
-\definecolor{softorange}{RGB}{255,238,215}
-\definecolor{softred}{RGB}{252,225,225}
-\definecolor{darkblue}{RGB}{0,72,128}
-
-\newcommand{\keyword}[1]{\textcolor{accent}{\textbf{#1}}}
-\newcommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}}
-\newcommand{\qoption}[2]{\item[#1.] #2}
-
-\title[Các loại kiến trúc DBMS]{Các loại kiến trúc DBMS}
-\subtitle{1-Tier, 2-Tier và 3-Tier Architecture}
-\author{Tài liệu bài giảng}
-\institute{Môn học: Cơ sở dữ liệu}
-\date{Cập nhật: 24/04/2026}
+\title[Kiến trúc Hệ thống DBMS]{Kiến trúc Triển khai Hệ thống Cơ sở dữ liệu}
+\subtitle{Khối 01 $\cdot$ Bài 02: Mô hình 1-Tier, 2-Tier, 3-Tier và Mở rộng Đa tầng (N-Tier)}
+\author[Học phần CSDL \& DBMS]{Học phần: Hệ quản trị Cơ sở dữ liệu (DBMS)}
+\institute[VNUIS / NEU]{Tài liệu Bài giảng Đại học}
+\date{Năm học 2026--2027}
 
 \begin{document}
 
-%------------------------------------------------
+% 1. Trang tiêu đề
 \begin{frame}
   \titlepage
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Mục tiêu bài giảng}
-\small
-Sau khi hoàn thành bài học này, người học có thể:
-\begin{enumerate}
-\tightlist
-  \item Trình bày khái niệm \keyword{kiến trúc DBMS}.
-  \item Phân biệt các mô hình kiến trúc \keyword{1 tầng}, \keyword{2 tầng} và \keyword{3 tầng}.
-  \item Giải thích vai trò của từng tầng trong hệ thống cơ sở dữ liệu.
-  \item Phân tích ưu điểm và nhược điểm của từng loại kiến trúc DBMS.
-  \item Lựa chọn kiến trúc DBMS phù hợp cho một số tình huống ứng dụng thực tế.
-\end{enumerate}
+% 2. Đặt vấn đề học thuật
+\begin{frame}{Đặt vấn đề: Thách thức Mở rộng Kết nối và An toàn Kiến trúc}
+  \begin{alertblock}{Bối cảnh Phát triển Hệ thống}
+    Một phần mềm quản lý nội bộ ban đầu hoạt động ổn định với 20 máy trạm kết nối trực tiếp tới máy chủ MySQL. Khi tổ chức đưa hệ thống ra Internet phục vụ 10.000 người dùng đồng thời mà giữ nguyên cơ chế kết nối trực tiếp, hệ thống liên tục từ chối kết nối và đối mặt nguy cơ lộ thông tin xác thực CSDL.
+  \end{alertblock}
+  \vspace{0.15em}
+  \footnotesize
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Vấn đề Kỹ thuật Nảy sinh}
+        \begin{itemize}\tightitems
+          \item Cạn kiệt tài nguyên quản lý phiên kết nối trực tiếp trên máy chủ CSDL.
+          \item Phơi bày cổng cơ sở dữ liệu ra mạng công cộng không an toàn.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Mục tiêu Thiết kế Kiến trúc}
+        Phân bổ hợp lý các tầng giao diện, nghiệp vụ và quản trị dữ liệu phù hợp với quy mô người dùng và biên giới bảo mật.
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Kiến trúc DBMS là gì?}
-\small
-\begin{block}{Định nghĩa}
-\keyword{Kiến trúc DBMS} mô tả cách người dùng và ứng dụng tương tác với cơ sở dữ liệu để \textbf{đọc}, \textbf{ghi}, \textbf{cập nhật} hoặc \textbf{truy vấn} thông tin.
-\end{block}
-
-Một kiến trúc DBMS được thiết kế tốt giúp hệ thống:
-\begin{itemize}
-\tightlist
-  \item Đảm bảo tính nhất quán của dữ liệu.
-  \item Cải thiện hiệu năng xử lý.
-  \item Tăng cường bảo mật dữ liệu.
-  \item Hỗ trợ nhiều người dùng và nhiều ứng dụng cùng truy cập dữ liệu.
-  \item Dễ bảo trì và mở rộng hệ thống.
-\end{itemize}
+% 3. Cấu trúc nội dung bài giảng
+\begin{frame}{Cấu trúc Nội dung Bài giảng}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{1. Khái niệm \& Kiến trúc 1 Tầng (1-Tier)}
+        \begin{itemize}\tightitems
+          \item Ba lớp chức năng cốt lõi của hệ thống ứng dụng CSDL.
+          \item Cơ chế vận hành cục bộ và hệ quản trị nhúng (\emph{Embedded DBMS}).
+        \end{itemize}
+      \end{block}
+      \vspace{0.3em}
+      \begin{block}{2. Kiến trúc 2 Tầng (2-Tier Client--Server)}
+        \begin{itemize}\tightitems
+          \item Mô hình \emph{Fat Client}, giao tiếp \code{ODBC/JDBC} và giới hạn kết nối.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{3. Kiến trúc 3 Tầng (3-Tier Architecture)}
+        \begin{itemize}\tightitems
+          \item Tách biệt tầng xử lý nghiệp vụ và cơ chế \emph{Connection Pooling}.
+        \end{itemize}
+      \end{block}
+      \vspace{0.3em}
+      \begin{block}{4. Kiến trúc Đa tầng (N-Tier) \& Đối chiếu}
+        \begin{itemize}\tightitems
+          \item Mở rộng với Load Balancer, Cache và Read Replicas.
+          \item Khung tiêu chí lựa chọn kiến trúc theo bài toán thực tiễn.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Schema trong kiến trúc DBMS}
-\small
-\begin{block}{Schema}
-\keyword{Schema} hay \keyword{lược đồ cơ sở dữ liệu} là bản thiết kế mô tả cách dữ liệu được tổ chức trong hệ thống.
-\end{block}
-
-Schema thường mô tả:
-\begin{itemize}
-\tightlist
-  \item Các bảng dữ liệu.
-  \item Các trường dữ liệu.
-  \item Kiểu dữ liệu.
-  \item Khóa chính và khóa ngoại.
-  \item Quan hệ giữa các bảng.
-\end{itemize}
-
-\begin{exampleblock}{Ghi nhớ}
-Kiến trúc DBMS nói về cách các thành phần hệ thống tương tác; schema nói về cách dữ liệu được tổ chức bên trong cơ sở dữ liệu.
-\end{exampleblock}
+% 4. Ba lớp chức năng cốt lõi
+\begin{frame}{1. Ba Lớp Chức năng trong Hệ thống Ứng dụng CSDL}
+  \centering
+  \begin{tikzpicture}[node distance=1.0cm, >=Stealth]
+    \node[dbbox, text width=3.5cm] (pres) {\textbf{Presentation Layer}\\(Tầng Trình bày)\\Hiển thị giao diện \& tiếp nhận thao tác người dùng};
+    \node[dbboxwarn, right=0.85cm of pres, text width=3.7cm] (biz) {\textbf{Business Logic Layer}\\(Tầng Xử lý Nghiệp vụ)\\Kiểm định quy tắc, xác thực \& điều phối quy trình};
+    \node[dbboxgreen, right=0.85cm of biz, text width=3.7cm] (data) {\textbf{Data Management Layer}\\(Tầng Quản trị Dữ liệu)\\Thực thi truy vấn, đảm bảo ACID \& lưu trữ bền vững};
+    \draw[dbarrow] (pres) -- (biz);
+    \draw[dbarrow] (biz) -- (data);
+  \end{tikzpicture}
+  \vspace{0.5em}
+  \begin{block}{Bản chất của Phân loại 1-Tier $\cdot$ 2-Tier $\cdot$ 3-Tier $\cdot$ N-Tier}
+    Các mô hình kiến trúc triển khai khác nhau ở cách \textbf{gom chung hay tách rời vật lý/mạng} ba lớp chức năng trên giữa thiết bị người dùng và hệ thống máy chủ.
+  \end{block}
 \end{frame}
 
-%------------------------------------------------
-\section{Kiến trúc 1 tầng}
-
-\begin{frame}{Kiến trúc 1 tầng: Khái niệm}
-\small
-Trong kiến trúc \keyword{1 tầng} (\textit{1-Tier Architecture}), người dùng làm việc trực tiếp với cơ sở dữ liệu trên cùng một hệ thống.
-
-\vspace{0.2cm}
-Điều này có nghĩa là các thành phần sau nằm trong cùng một ứng dụng hoặc cùng một máy tính:
-\begin{itemize}
-\tightlist
-  \item Giao diện người dùng.
-  \item Logic xử lý.
-  \item Dữ liệu.
-\end{itemize}
-
-Người dùng có thể mở ứng dụng, nhập dữ liệu, xử lý dữ liệu và lưu trữ dữ liệu trực tiếp mà không cần máy chủ riêng hoặc kết nối mạng.
+% 5. Kiến trúc 1 Tầng (1-Tier)
+\begin{frame}{2. Kiến trúc 1 Tầng (1-Tier Architecture)}
+  \centering
+  \begin{tikzpicture}[>=Stealth]
+    \node[draw=dbblue, fill=dblight!60, rounded corners=6pt, thick, minimum width=10.8cm, minimum height=2.5cm] (host) {};
+    \node[anchor=north west, font=\footnotesize\bfseries, text=dbblue] at ([xshift=8pt,yshift=-5pt]host.north west) {Một Thiết bị Tính toán Cục bộ Duy nhất (Local Host / Mobile Device)};
+    \node[dbbox, minimum width=2.8cm] at ([xshift=-3.4cm,yshift=-4pt]host.center) (u1) {Giao diện Cục bộ};
+    \node[dbboxwarn, minimum width=2.8cm] at ([xshift=0cm,yshift=-4pt]host.center) (b1) {Logic Ứng dụng};
+    \node[dbboxaccent, minimum width=3.1cm] at ([xshift=3.45cm,yshift=-4pt]host.center) (d1) {DBMS \& Tệp CSDL};
+    \draw[dbarrow] (u1) -- (b1);
+    \draw[dbarrow] (b1) -- (d1);
+  \end{tikzpicture}
+  \vspace{0.35em}
+  \footnotesize
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Ưu điểm \& Trường hợp Áp dụng}
+        \begin{itemize}\tightitems
+          \item Không phát sinh độ trễ truyền thông mạng; vận hành ngoại tuyến 100\%.
+          \item Điển hình: \textbf{SQLite} nhúng trên di động/trình duyệt, MS Access cá nhân, máy phát triển \code{localhost}.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{Hạn chế Cấu trúc}
+        \begin{itemize}\tightitems
+          \item Dữ liệu cô lập trên thiết bị đơn lẻ, không hỗ trợ đa người dùng cộng tác từ xa.
+          \item Rủi ro mất mát dữ liệu nếu thiết bị cục bộ gặp sự cố vật lý.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Sơ đồ kiến trúc 1 tầng}
-\centering
-\vfill
-\includegraphics[width=0.78\textwidth,height=0.68\textheight,keepaspectratio]{image-1.png}
-\vfill
-\vspace{0.25cm}
-\small \textit{Giao diện, logic xử lý và dữ liệu nằm trong cùng một máy tính / một ứng dụng.}
+% 6. Kiến trúc 2 Tầng (2-Tier)
+\begin{frame}{3. Kiến trúc 2 Tầng (2-Tier Client--Server Architecture)}
+  \centering
+  \begin{tikzpicture}[node distance=1.4cm, >=Stealth]
+    \node[dbbox, text width=4.3cm] (c1) {\textbf{Tầng 1: Client (Fat Client)}\\Giao diện người dùng + \textbf{Logic nghiệp vụ}\\(Ứng dụng Desktop C\#/Java/Python)};
+    \node[dbboxaccent, right=2.1cm of c1, text width=4.3cm] (s1) {\textbf{Tầng 2: Database Server}\\Xử lý SQL, Khóa đồng thời, Giao dịch ACID \& Lưu trữ tập trung};
+    \draw[dbarrow] ([yshift=4pt]c1.east) -- node[above, font=\scriptsize]{Truy vấn SQL (\code{ODBC / JDBC})} ([yshift=4pt]s1.west);
+    \draw[dbarrow] ([yshift=-4pt]s1.west) -- node[below, font=\scriptsize]{Tập kết quả (Result Set)} ([yshift=-4pt]c1.east);
+  \end{tikzpicture}
+  \vspace{0.4em}
+  \begin{block}{Đặc trưng Vận hành}
+    Phù hợp cho hệ thống nghiệp vụ nội bộ quy mô nhỏ và vừa (10--50 máy trạm) vận hành trong môi trường \textbf{mạng cục bộ (LAN) tin cậy}, chẳng hạn phần mềm thư viện hoặc phòng thí nghiệm nội bộ.
+  \end{block}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Ví dụ về kiến trúc 1 tầng}
-\small
-\begin{block}{Ví dụ phổ biến}
-\keyword{Microsoft Access} là một ví dụ thường gặp của kiến trúc 1 tầng.
-\end{block}
-
-Trong MS Access:
-\begin{itemize}
-\tightlist
-  \item Người dùng nhập dữ liệu trực tiếp.
-  \item Ứng dụng xử lý các thao tác tính toán hoặc truy vấn.
-  \item Dữ liệu được lưu trực tiếp trên máy tính cá nhân.
-  \item Không cần máy chủ cơ sở dữ liệu riêng.
-\end{itemize}
-
-\begin{exampleblock}{Phù hợp với}
-Ứng dụng cá nhân, ứng dụng độc lập, bài thực hành nhỏ hoặc hệ thống quy mô nhỏ.
-\end{exampleblock}
+% 7. Phân tích hạn chế của Kiến trúc 2 Tầng
+\begin{frame}{Phân tích Hạn chế Kỹ thuật của Kiến trúc 2 Tầng ở Quy mô Lớn}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{1. Nghẽn Kết nối Trực tiếp}
+        Mỗi máy trạm thường duy trì một kết nối phiên riêng tới DBMS; khi số lượng client tăng lên hàng trăm/nghìn, máy chủ cạn kiệt tài nguyên quản lý kết nối (\code{max\_connections}).
+      \end{alertblock}
+      \vspace{0.25em}
+      \begin{alertblock}{2. Bề mặt Tấn công Bảo mật Rộng}
+        Máy khách kết nối thẳng tới cổng CSDL và giữ thông tin xác thực kết nối, tuyệt đối không an toàn khi triển khai qua Internet công cộng.
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{3. Phụ thuộc Chặt \& Khó Bảo trì}
+        Logic nghiệp vụ phân tán trên từng máy trạm (\emph{Fat Client}); mỗi khi thay đổi quy tắc tính toán hoặc cấu trúc bảng phải cập nhật phần mềm đồng loạt trên mọi máy khách.
+      \end{alertblock}
+      \vspace{0.25em}
+      \begin{exampleblock}{Động lực Chuyển dịch Kiến trúc}
+        Cần tách riêng phần xử lý nghiệp vụ và điều phối kết nối sang một tầng máy chủ trung gian $\rightarrow$ \textbf{Kiến trúc 3 Tầng}.
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Kiến trúc 1 tầng: Ưu điểm}
-\small
-\begin{itemize}
-\tightlist
-  \item \keyword{Đơn giản}: chỉ cần một máy tính để cài đặt, vận hành và bảo trì.
-  \item \keyword{Chi phí thấp}: không cần máy chủ, hạ tầng mạng hoặc phần cứng phức tạp.
-  \item \keyword{Dễ triển khai}: phù hợp với dự án nhỏ, bài thực hành cá nhân hoặc ứng dụng nội bộ đơn giản.
-  \item \keyword{Không phụ thuộc vào mạng}: người dùng có thể làm việc trực tiếp trên máy cá nhân.
-\end{itemize}
+% 8. Câu hỏi thảo luận 1 (Đặt ngay sau mục 2-Tier)
+\begin{frame}{Câu hỏi Thảo luận 1: Đánh giá Hệ thống 2 Tầng Nội bộ}
+  \begin{pollblock}{Tình huống Phân tích}
+    Một doanh nghiệp có 180 nhân viên sử dụng phần mềm Desktop kết nối trực tiếp vào máy chủ PostgreSQL nội bộ. Mỗi lần ban giám đốc thay đổi chính sách chiết khấu bán hàng, bộ phận CNTT mất hai ngày cập nhật lại tệp cài đặt trên 180 máy; nếu nhân viên nào chưa cập nhật sẽ xuất hóa đơn theo mức chiết khấu cũ. Nguyên nhân kiến trúc cốt lõi là gì?
+  \end{pollblock}
+  \vspace{0.3em}
+  \begin{itemize}\tightitems
+    \item \textbf{Nhận định A:} Do máy chủ PostgreSQL không hỗ trợ lưu trữ số thập phân cho tỷ lệ chiết khấu.
+    \item \textbf{Nhận định B:} Do mô hình \textbf{Fat Client trong kiến trúc 2 tầng} đặt logic nghiệp vụ trên máy trạm người dùng thay vì tập trung hóa tại một tầng dịch vụ ứng dụng trung gian.
+    \item \textbf{Nhận định C:} Do chuẩn giao tiếp JDBC làm biến đổi công thức tính toán trên đường truyền mạng.
+  \end{itemize}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Kiến trúc 1 tầng: Nhược điểm}
-\small
-\begin{itemize}
-\tightlist
-  \item \keyword{Chỉ phù hợp với một người dùng}: không tốt cho làm việc nhóm hoặc môi trường nhiều người dùng.
-  \item \keyword{Bảo mật kém}: ứng dụng và dữ liệu nằm trên cùng một máy.
-  \item \keyword{Không có kiểm soát tập trung}: dữ liệu lưu cục bộ, khó quản lý và sao lưu tập trung.
-  \item \keyword{Khó chia sẻ dữ liệu}: dữ liệu nằm trên một máy tính nên khó chia sẻ giữa nhiều thiết bị.
-\end{itemize}
+% 9. Kiến trúc 3 Tầng (3-Tier)
+\begin{frame}{4. Kiến trúc 3 Tầng (3-Tier Architecture)}
+  \centering
+  \begin{tikzpicture}[node distance=0.85cm, >=Stealth]
+    \node[dbbox, text width=3.3cm] (p3) {\textbf{1. Presentation Tier}\\(Thin Client)\\Web Browser / Mobile UI\\Không giữ thông tin DB};
+    \node[dbboxwarn, right=0.95cm of p3, text width=3.8cm] (a3) {\textbf{2. Application Tier}\\(Business Logic / API)\\Xác thực, Quy tắc nghiệp vụ \& \textbf{Connection Pool}};
+    \node[dbboxaccent, right=0.95cm of a3, text width=3.5cm] (d3) {\textbf{3. Database Tier}\\(Private Subnet)\\Chỉ nhận kết nối từ tầng Application};
+
+    \draw[dbarrow] ([yshift=3pt]p3.east) -- node[above, font=\scriptsize]{HTTPS / JSON} ([yshift=3pt]a3.west);
+    \draw[dbarrow] ([yshift=-3pt]a3.west) -- ([yshift=-3pt]p3.east);
+    \draw[dbarrow] ([yshift=3pt]a3.east) -- node[above, font=\scriptsize]{SQL Pool} ([yshift=3pt]d3.west);
+    \draw[dbarrow] ([yshift=-3pt]d3.west) -- ([yshift=-3pt]a3.east);
+  \end{tikzpicture}
+  \vspace{0.45em}
+  \begin{exampleblock}{Nguyên tắc Cô lập An toàn (Defense in Depth)}
+    Thiết bị người dùng cuối \textbf{không bao giờ} giao tiếp trực tiếp với máy chủ cơ sở dữ liệu; mọi yêu cầu đều phải được xác thực và kiểm định quy tắc tại tầng ứng dụng.
+  \end{exampleblock}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Quiz: Kiến trúc 1 tầng}
-\small
-\textbf{Câu 1.} Trong kiến trúc 1 tầng, các thành phần nào thường nằm trên cùng một máy?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Chỉ cơ sở dữ liệu}
-  \qoption{B}{Chỉ giao diện người dùng}
-  \qoption{C}{Giao diện, logic xử lý và dữ liệu}
-  \qoption{D}{Chỉ máy chủ ứng dụng}
-\end{enumerate}
-
-\textbf{Câu 2.} Ví dụ nào sau đây phù hợp nhất với kiến trúc 1 tầng?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Hệ thống thương mại điện tử lớn}
-  \qoption{B}{Ứng dụng MS Access chạy trên máy cá nhân}
-  \qoption{C}{Hệ thống ngân hàng trực tuyến}
-  \qoption{D}{Hệ thống mạng xã hội}
-\end{enumerate}
+% 10. Cơ chế Connection Pooling trong 3-Tier
+\begin{frame}{Cơ chế Điều phối Kết nối Dùng chung (Connection Pooling)}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      \begin{block}{Bài toán Chi phí Kết nối CSDL}
+        Thiết lập mới một phiên kết nối TCP + xác thực DBMS cho mỗi yêu cầu HTTP tốn nhiều chu kỳ CPU và bộ nhớ máy chủ.
+      \end{block}
+      \vspace{0.25em}
+      \begin{exampleblock}{Giải pháp tại Tầng Ứng dụng}
+        \begin{itemize}\tightitems
+          \item Tầng ứng dụng khởi tạo sẵn một vùng kết nối cố định (ví dụ \code{30--50} kết nối vật lý tới DBMS).
+          \item Hàng nghìn người dùng gửi yêu cầu HTTP ngắn sẽ mượn kết nối trong vài mili-giây thực thi SQL rồi trả ngay về Pool để yêu cầu khác tái sử dụng.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \centering
+      \begin{tikzpicture}[node distance=0.55cm, >=Stealth]
+        \node[dbbox, minimum width=2.8cm] (u) {5.000 HTTP Clients};
+        \node[dbboxwarn, below=0.55cm of u, minimum width=3.2cm] (pool) {App Tier + Pool (40 conn)};
+        \node[dbboxaccent, below=0.55cm of pool, minimum width=2.8cm] (db) {Database Server};
+        \draw[dbarrow] (u) -- node[right, font=\scriptsize]{Ghép kênh} (pool);
+        \draw[dbarrow] (pool) -- node[right, font=\scriptsize]{40 kết nối bền vững} (db);
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Quiz: Kiến trúc 1 tầng (tiếp)}
-\small
-\textbf{Câu 3.} Nhược điểm lớn của kiến trúc 1 tầng là gì?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Quá phức tạp}
-  \qoption{B}{Không thể lưu dữ liệu}
-  \qoption{C}{Khó hỗ trợ nhiều người dùng}
-  \qoption{D}{Không thể chạy trên máy cá nhân}
-\end{enumerate}
+% 11. Luồng xử lý giao dịch thực tế trên 3-Tier
+\begin{frame}{Minh họa Phân bổ Trách nhiệm trên Hệ thống Thương mại Điện tử}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{>{\bfseries\color{dbblue}}l l X}
+    \toprule
+    Tầng kiến trúc & Môi trường thực thi & Trách nhiệm kỹ thuật cụ thể \\
+    \midrule
+    Presentation Tier & Trình duyệt Web, Ứng dụng iOS/Android & Hiển thị danh mục sản phẩm, giỏ hàng; kiểm tra định dạng biểu mẫu sơ bộ; gửi yêu cầu HTTPS. \\
+    Application Tier & Cụm máy chủ Backend API (Java, Go, Python, Node.js) & Xác thực định danh người dùng; kiểm tra hiệu lực mã giảm giá; tính phí vận chuyển; điều phối giao dịch qua Connection Pool. \\
+    Database Tier & Cụm RDBMS trong vùng mạng nội bộ riêng & Kiểm tra ràng buộc khóa ngoại; khóa dòng tồn kho (\code{FOR UPDATE}); ghi đơn hàng và bảo toàn tính chất ACID. \\
+    \bottomrule
+  \end{tabularx}
+  \vspace{0.35em}
+  \begin{block}{Lợi ích Bảo trì Đa Kênh}
+    Khi thay đổi quy tắc tính phí vận chuyển hoặc khuyến mãi, đội ngũ kỹ thuật chỉ cần cập nhật tại \textbf{Application Tier} --- hiệu lực đồng bộ tức thì cho cả Web lẫn Mobile.
+  \end{block}
 \end{frame}
 
-%------------------------------------------------
-\section{Kiến trúc 2 tầng}
+% 12. Mở rộng lên Kiến trúc Đa tầng (N-Tier)
+\begin{frame}{5. Mở rộng lên Kiến trúc Đa tầng (N-Tier Architecture)}
+  \centering
+  \resizebox{0.96\textwidth}{!}{%
+  \begin{tikzpicture}[node distance=0.7cm, >=Stealth]
+    \node[dbbox, text width=2.2cm] (cli) {\textbf{Clients}\\Web / Mobile};
+    \node[dbboxwarn, right=0.6cm of cli, text width=2.4cm] (lb) {\textbf{Edge / Gateway}\\Load Balancer\\API Gateway};
+    \node[dbboxwarn, right=0.6cm of lb, text width=2.6cm] (app) {\textbf{App Cluster}\\Stateless Services\\(Auto-scaling)};
+    \node[dbboxgreen, above right=0.15cm and 0.7cm of app, text width=2.8cm] (cache) {\textbf{Cache Tier}\\Redis / Memcached\\(Đọc siêu tốc RAM)};
+    \node[dbboxaccent, right=0.7cm of app, text width=2.8cm] (pri) {\textbf{Primary DB}\\Xử lý giao dịch Ghi\\(ACID)};
+    \node[dbbox, below right=0.15cm and 0.7cm of app, text width=2.8cm] (rep) {\textbf{Read Replicas}\\Phân tải truy vấn Đọc \& Báo cáo};
 
-\begin{frame}{Kiến trúc 2 tầng: Khái niệm}
-\small
-Kiến trúc \keyword{2 tầng} (\textit{2-Tier Architecture}) tương tự mô hình \keyword{client-server} cơ bản.
-
-\vspace{0.2cm}
-Trong mô hình này:
-\begin{itemize}
-\tightlist
-  \item \keyword{Client}: chạy giao diện người dùng và chương trình ứng dụng.
-  \item \keyword{Database Server}: lưu trữ và xử lý dữ liệu.
-\end{itemize}
-
-Ứng dụng phía client giao tiếp trực tiếp với cơ sở dữ liệu ở phía server. Các API như \keyword{ODBC} và \keyword{JDBC} thường được dùng để hỗ trợ kết nối.
+    \draw[dbarrow] (cli) -- (lb);
+    \draw[dbarrow] (lb) -- (app);
+    \draw[dbarrow] (app.north east) -- (cache.west);
+    \draw[dbarrow] (app.east) -- (pri.west);
+    \draw[dbarrow] (app.south east) -- (rep.west);
+    \draw[dbarrow, dashed] (pri.south) -- node[right, font=\tiny]{Replication} (rep.north);
+  \end{tikzpicture}%
+  }
+  \vspace{0.35em}
+  \footnotesize \emph{Kiến trúc N-Tier tách nhỏ các nút thắt hiệu năng bằng bộ cân bằng tải, bộ nhớ đệm phân tán và nhân bản cơ sở dữ liệu đọc/ghi.}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Sơ đồ kiến trúc 2 tầng}
-\centering
-\vfill
-\includegraphics[width=0.78\textwidth,height=0.68\textheight,keepaspectratio]{image-2.png}
-\vfill
-\vspace{0.5cm}
-\small Client kết nối trực tiếp đến database server để gửi truy vấn và nhận kết quả.
+% 13. Bảng đối chiếu tổng hợp
+\begin{frame}{Đối chiếu Học thuật các Mô hình Kiến trúc Triển khai}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{>{\bfseries}l X X X}
+    \toprule
+    Tiêu chí đánh giá & Kiến trúc 1 Tầng (1-Tier) & Kiến trúc 2 Tầng (2-Tier) & Kiến trúc 3 Tầng / N-Tier \\
+    \midrule
+    Cấu trúc triển khai & Giao diện, nghiệp vụ \& DBMS trên cùng 1 thiết bị & Fat Client $\leftrightarrow$ Database Server & Thin Client $\leftrightarrow$ App Tier (+ Cache/LB) $\leftrightarrow$ DB Tier \\
+    Truy cập tầng dữ liệu & Gọi tiến trình / tệp cục bộ & Kết nối trực tiếp (\code{ODBC/JDBC}) & Gián tiếp qua API \& \emph{Connection Pool} \\
+    Khả năng mở rộng & Thấp (đơn người dùng) & Trung bình (giới hạn số kết nối) & Cao / Rất cao (mở rộng ngang đa máy chủ) \\
+    An toàn bảo mật mạng & Phụ thuộc thiết bị cá nhân & Phù hợp trong mạng LAN kín & Cao (cô lập hoàn toàn DB khỏi Internet) \\
+    Bảo trì nghiệp vụ & Cập nhật cục bộ đơn máy & Phải cập nhật đồng loạt máy trạm & Cập nhật tập trung tại tầng ứng dụng \\
+    Chi phí \& Độ phức tạp & Thấp nhất & Trung bình & Cao (đòi hỏi giám sát và vận hành đa tầng) \\
+    \bottomrule
+  \end{tabularx}
 \end{frame}
 
-
-%------------------------------------------------
-\begin{frame}{Ví dụ: Hệ thống quản lý thư viện}
-\small
-\begin{columns}[T]
-\column{0.48\textwidth}
-\begin{block}{Tầng client}
-Ứng dụng desktop để nhân viên thư viện hoặc người dùng:
-\begin{itemize}
-\tightlist
-  \item Tìm kiếm sách.
-  \item Mượn sách.
-  \item Trả sách.
-  \item Kiểm tra hạn trả.
-\end{itemize}
-\end{block}
-
-\column{0.48\textwidth}
-\begin{block}{Tầng cơ sở dữ liệu}
-Database server lưu trữ:
-\begin{itemize}
-\tightlist
-  \item Thông tin sách.
-  \item Thông tin người dùng.
-  \item Lịch sử mượn trả.
-  \item Nhật ký giao dịch.
-\end{itemize}
-\end{block}
-\end{columns}
+% 14. Câu hỏi thảo luận 2 (Đặt ngay sau mục Đối chiếu 3-Tier / N-Tier)
+\begin{frame}{Câu hỏi Thảo luận 2: Đánh đổi Độ trễ và Khả năng Mở rộng}
+  \begin{pollblock}{Vấn đề Thảo luận Kỹ thuật}
+    Trong một phép đo đơn lẻ chỉ có đúng 1 người dùng thử nghiệm trong mạng LAN, truy vấn qua kiến trúc 3 tầng mất \code{6 ms} trong khi kết nối trực tiếp 2 tầng chỉ mất \code{2 ms}. Từ số liệu này, có nên loại bỏ tầng ứng dụng để chuyển cổng dịch vụ Web 50.000 người dùng sang kiến trúc 2 tầng hay không?
+  \end{pollblock}
+  \vspace{0.3em}
+  \begin{alertblock}{Phân tích Học thuật}
+    \textbf{Không.} Chênh lệch vài mili-giây do thêm một chặng mạng nội bộ (\emph{network hop}) là chi phí đánh đổi tất yếu để đổi lấy \textbf{khả năng ghép kênh hàng chục nghìn người dùng qua Connection Pool, cô lập bảo mật tầng dữ liệu và tập trung hóa quy tắc nghiệp vụ}.
+  \end{alertblock}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Kiến trúc 2 tầng: Ưu điểm}
-\small
-\begin{itemize}
-\tightlist
-  \item \keyword{Truy cập dữ liệu nhanh}: client có thể gửi truy vấn trực tiếp đến server.
-  \item \keyword{Chi phí thấp hơn 3 tầng}: không cần tầng ứng dụng trung gian.
-  \item \keyword{Dễ triển khai}: mô hình chỉ gồm client và database server.
-  \item \keyword{Đơn giản}: phù hợp với hệ thống nhỏ hoặc vừa trong mạng nội bộ.
-\end{itemize}
+% 15. Khung tiêu chí lựa chọn kiến trúc
+\begin{frame}{6. Khung Tiêu chí Lựa chọn Kiến trúc Triển khai}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Khi nào chọn 1-Tier hoặc 2-Tier?}
+        \begin{itemize}\tightitems
+          \item \textbf{Chọn 1-Tier:} Ứng dụng di động/thiết bị nhúng cần hoạt động ngoại tuyến (SQLite), công cụ phân tích cá nhân đơn máy.
+          \item \textbf{Chọn 2-Tier:} Phần mềm nghiệp vụ nội bộ quy mô nhỏ (10--30 máy) đặt hoàn toàn trong mạng LAN đóng kín, ít thay đổi logic.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Khi nào bắt buộc chọn 3-Tier / N-Tier?}
+        \begin{itemize}\tightitems
+          \item Phục vụ người dùng truy cập qua mạng Internet công cộng hoặc đa nền tảng (Web + Mobile).
+          \item Quy tắc nghiệp vụ cập nhật thường xuyên và yêu cầu tuân thủ bảo mật nghiêm ngặt.
+          \item Tải truy cập đồng thời lớn cần mở rộng ngang linh hoạt.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Kiến trúc 2 tầng: Nhược điểm}
-\small
-\begin{itemize}
-\tightlist
-  \item \keyword{Khả năng mở rộng hạn chế}: server có thể quá tải khi số lượng client tăng.
-  \item \keyword{Vấn đề bảo mật}: client kết nối trực tiếp đến cơ sở dữ liệu.
-  \item \keyword{Liên kết chặt}: nếu database thay đổi, client thường cũng phải cập nhật.
-  \item \keyword{Khó bảo trì}: quản lý cập nhật, sửa lỗi và thêm chức năng khó hơn khi số lượng client tăng.
-\end{itemize}
+% 16. Các sai lầm thiết kế kiến trúc thường gặp
+\begin{frame}{Các Sai lầm Thiết kế Kiến trúc Thường gặp}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{1. Phơi bày Trực tiếp Cổng CSDL}
+        Mở cổng \code{3306} (MySQL) hoặc \code{5432} (PostgreSQL) trực tiếp ra địa chỉ IP công cộng thay vì đặt trong mạng riêng chỉ cho phép tầng ứng dụng truy cập.
+      \end{alertblock}
+      \vspace{0.25em}
+      \begin{alertblock}{2. Đặt Bí mật Kết nối ở Phía Client}
+        Nhúng chuỗi kết nối CSDL vào mã JavaScript trình duyệt hoặc ứng dụng di động khiến thông tin xác thực bị trích xuất dễ dàng.
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{3. Thiếu Connection Pooling ở App Tier}
+        Tạo mới và đóng kết nối vật lý tới DBMS trên từng yêu cầu HTTP làm suy giảm nghiêm trọng thông lượng xử lý.
+      \end{alertblock}
+      \vspace{0.25em}
+      \begin{alertblock}{4. Thiết kế Phức tạp Quá mức (Over-engineering)}
+        Triển khai hạ tầng đa tầng phân tán tốn kém cho một công cụ nội bộ đơn giản chỉ có vài người sử dụng.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Quiz: Kiến trúc 2 tầng}
-\small
-\textbf{Câu 1.} Kiến trúc 2 tầng gồm hai tầng chính nào?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Client và database server}
-  \qoption{B}{Client và trình duyệt web}
-  \qoption{C}{Database và hệ điều hành}
-  \qoption{D}{Ứng dụng và tệp văn bản}
-\end{enumerate}
-
-\textbf{Câu 2.} Trong kiến trúc 2 tầng, client thường giao tiếp với cơ sở dữ liệu thông qua công nghệ nào?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{HTML và CSS}
-  \qoption{B}{ODBC hoặc JDBC}
-  \qoption{C}{Bluetooth}
-  \qoption{D}{FTP}
-\end{enumerate}
+% 17. Phân biệt Kiến trúc Triển khai và Kiến trúc Lược đồ
+\begin{frame}{Phân biệt Hai Góc nhìn Kiến trúc trong Học phần DBMS}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{>{\bfseries\color{dbblue}}l X X}
+    \toprule
+    Góc nhìn kiến trúc & Câu hỏi trọng tâm giải quyết & Các mức / Tầng cấu thành \\
+    \midrule
+    Kiến trúc Triển khai Hệ thống (Bài 02) & Các thành phần phần mềm được \textbf{phân bổ và kết nối qua mạng/phần cứng} như thế nào giữa người dùng và máy chủ? & \textbf{1-Tier}, \textbf{2-Tier} (Client--Server), \textbf{3-Tier} và \textbf{N-Tier}. \\
+    Kiến trúc 3 Mức Lược đồ ANSI/SPARC (Bài 03) & Dữ liệu bên trong DBMS được \textbf{trừu tượng hóa} như thế nào để ẩn chi tiết lưu trữ vật lý khỏi ứng dụng? & \textbf{Internal / Physical Level}, \textbf{Conceptual / Logical Level} và \textbf{External / View Level}. \\
+    \bottomrule
+  \end{tabularx}
+  \vspace{0.35em}
+  \begin{block}{Mối liên hệ Hệ thống}
+    Hai góc nhìn này bổ trợ trực tiếp cho nhau: một hệ thống Web \textbf{3-Tier} ở góc độ triển khai mạng vẫn sử dụng kiến trúc \textbf{3 mức trừu tượng ANSI/SPARC} ngay bên trong tầng máy chủ DBMS.
+  \end{block}
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Quiz: Kiến trúc 2 tầng (tiếp)}
-\small
-\textbf{Câu 3.} Nhược điểm bảo mật của kiến trúc 2 tầng là gì?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Không lưu được dữ liệu}
-  \qoption{B}{Client kết nối trực tiếp với cơ sở dữ liệu}
-  \qoption{C}{Không có giao diện người dùng}
-  \qoption{D}{Không thể xử lý truy vấn}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\section{Kiến trúc 3 tầng}
-
-\begin{frame}{Kiến trúc 3 tầng: Khái niệm}
-\small
-Trong kiến trúc \keyword{3 tầng} (\textit{3-Tier Architecture}), có thêm một tầng trung gian giữa client và database server.
-
-\vspace{0.2cm}
-Ba tầng chính gồm:
-\begin{enumerate}
-\tightlist
-  \item \keyword{Presentation Layer}: tầng trình bày.
-  \item \keyword{Application / Business Logic Layer}: tầng ứng dụng hoặc xử lý nghiệp vụ.
-  \item \keyword{Database Layer}: tầng cơ sở dữ liệu.
-\end{enumerate}
-
-Client không giao tiếp trực tiếp với database. Thay vào đó, client gửi yêu cầu đến application server.
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Sơ đồ kiến trúc 3 tầng}
-\centering
-\vfill
-\includegraphics[width=0.78\textwidth,height=0.68\textheight,keepaspectratio]{image-3.png}
-\vfill
-\vspace{0.5cm}
-\small Tầng ứng dụng đóng vai trò trung gian, kiểm soát logic nghiệp vụ và truy cập dữ liệu.
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Luồng xử lý trong kiến trúc 3 tầng}
-\small
-\begin{enumerate}
-\tightlist
-  \item Client gửi yêu cầu đến application server.
-  \item Application server xử lý logic nghiệp vụ.
-  \item Application server gửi truy vấn đến database server khi cần.
-  \item Database server trả dữ liệu về application server.
-  \item Application server xử lý kết quả và gửi phản hồi về client.
-\end{enumerate}
-
-\begin{block}{Ứng dụng phổ biến}
-Kiến trúc 3 tầng thường dùng trong ứng dụng web lớn, hệ thống doanh nghiệp, thương mại điện tử, ngân hàng trực tuyến và hệ thống nhiều người dùng truy cập đồng thời.
-\end{block}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Ví dụ: Cửa hàng thương mại điện tử}
-\small
-\begin{columns}[T]
-\column{0.33\textwidth}
-\begin{block}{Người dùng}
-\begin{itemize}
-\tightlist
-  \item Truy cập website.
-  \item Tìm kiếm sản phẩm.
-  \item Thêm vào giỏ hàng.
-\end{itemize}
-\end{block}
-
-\column{0.33\textwidth}
-\begin{block}{Tầng xử lý}
-\begin{itemize}
-\tightlist
-  \item Kiểm tra tồn kho.
-  \item Tính tổng giá.
-  \item Áp dụng giảm giá.
-  \item Xác thực tài khoản.
-\end{itemize}
-\end{block}
-
-\column{0.33\textwidth}
-\begin{block}{Tầng dữ liệu}
-\begin{itemize}
-\tightlist
-  \item Sản phẩm.
-  \item Khách hàng.
-  \item Giỏ hàng.
-  \item Đơn hàng.
-\end{itemize}
-\end{block}
-\end{columns}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Kiến trúc 3 tầng: Ưu điểm}
-\small
-\begin{itemize}
-\tightlist
-  \item \keyword{Khả năng mở rộng tốt}: tầng ứng dụng có thể triển khai phân tán trên nhiều server.
-  \item \keyword{Tăng tính toàn vẹn dữ liệu}: tầng trung gian kiểm soát dữ liệu trước khi gửi đến database.
-  \item \keyword{Bảo mật tốt hơn}: client không truy cập trực tiếp vào cơ sở dữ liệu.
-  \item \keyword{Dễ bảo trì}: logic nghiệp vụ nằm ở tầng ứng dụng.
-  \item \keyword{Phù hợp với ứng dụng lớn}: hỗ trợ nhiều người dùng, nhiều chức năng và yêu cầu bảo mật cao.
-\end{itemize}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Kiến trúc 3 tầng: Nhược điểm}
-\small
-\begin{itemize}
-\tightlist
-  \item \keyword{Phức tạp hơn}: có thêm tầng trung gian so với 2 tầng.
-  \item \keyword{Khó thiết kế giao tiếp}: dữ liệu phải đi qua nhiều tầng.
-  \item \keyword{Thời gian phản hồi có thể chậm hơn}: yêu cầu đi qua application server.
-  \item \keyword{Chi phí cao hơn}: cần phần cứng, phần mềm và nhân lực có chuyên môn.
-\end{itemize}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Quiz: Kiến trúc 3 tầng}
-\small
-\textbf{Câu 1.} Ba tầng chính trong kiến trúc 3 tầng là gì?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{File, folder, disk}
-  \qoption{B}{Client, application server, database server}
-  \qoption{C}{RAM, CPU, hard disk}
-  \qoption{D}{User, password, table}
-\end{enumerate}
-
-\textbf{Câu 2.} Trong kiến trúc 3 tầng, client có kết nối trực tiếp với database không?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Có}
-  \qoption{B}{Không}
-  \qoption{C}{Chỉ khi database nhỏ}
-  \qoption{D}{Chỉ khi dùng MS Access}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Quiz: Kiến trúc 3 tầng (tiếp)}
-\small
-\textbf{Câu 3.} Lợi ích bảo mật chính của kiến trúc 3 tầng là gì?
-\begin{enumerate}
-\tightlist
-  \qoption{A}{Không cần mật khẩu}
-  \qoption{B}{Client không truy cập trực tiếp vào cơ sở dữ liệu}
-  \qoption{C}{Không cần máy chủ}
-  \qoption{D}{Dữ liệu được lưu trên giấy}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\section{So sánh và lựa chọn}
-
-\begin{frame}{So sánh nhanh ba loại kiến trúc}
-\scriptsize
-\begin{tabularx}{\textwidth}{p{0.20\textwidth} X X X}
-\toprule
-\textbf{Tiêu chí} & \textbf{1 tầng} & \textbf{2 tầng} & \textbf{3 tầng} \\
-\midrule
-Số tầng & 1 & 2 & 3 \\
-Thành phần & Ứng dụng và dữ liệu cùng một máy & Client và database server & Client, application server, database server \\
-Truy cập dữ liệu & Trực tiếp trên máy cục bộ & Client trực tiếp đến database server & Thông qua application server \\
-Ví dụ & MS Access cá nhân & Quản lý thư viện nhỏ & Website thương mại điện tử \\
-Khả năng mở rộng & Thấp & Trung bình & Cao \\
-Bảo mật & Thấp & Trung bình & Tốt hơn \\
-\bottomrule
-\end{tabularx}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Khi nào nên chọn từng kiến trúc?}
-\small
-\begin{columns}[T]
-\column{0.32\textwidth}
-\begin{block}{1 tầng}
-\begin{itemize}
-\tightlist
-  \item Ứng dụng cá nhân.
-  \item Dữ liệu nhỏ.
-  \item Một người dùng.
-  \item Chi phí thấp.
-\end{itemize}
-\end{block}
-
-\column{0.32\textwidth}
-\begin{block}{2 tầng}
-\begin{itemize}
-\tightlist
-  \item Tổ chức nhỏ/vừa.
-  \item Mạng nội bộ.
-  \item Ứng dụng desktop.
-  \item Client kết nối DB.
-\end{itemize}
-\end{block}
-
-\column{0.32\textwidth}
-\begin{block}{3 tầng}
-\begin{itemize}
-\tightlist
-  \item Web app lớn.
-  \item Nhiều người dùng.
-  \item Bảo mật cao.
-  \item Dễ mở rộng.
-\end{itemize}
-\end{block}
-\end{columns}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Câu hỏi ôn tập: Trắc nghiệm 1-5}
-\small
-\textbf{Câu 1.} Kiến trúc DBMS mô tả điều gì?
-\begin{enumerate}\tightlist
-  \qoption{A}{Cách thiết kế giao diện đồ họa}
-  \qoption{B}{Cách người dùng và ứng dụng tương tác với cơ sở dữ liệu}
-  \qoption{C}{Cách lắp ráp phần cứng máy tính}
-  \qoption{D}{Cách định dạng văn bản}
-\end{enumerate}
-
-\textbf{Câu 2.} Kiến trúc nào phù hợp nhất với ứng dụng cá nhân, không cần mạng?
-\begin{enumerate}\tightlist
-  \qoption{A}{1 tầng} \qoption{B}{2 tầng} \qoption{C}{3 tầng} \qoption{D}{Nhiều tầng}
-\end{enumerate}
-
-\textbf{Câu 3.} Trong kiến trúc 2 tầng, tầng client thường chứa thành phần nào?
-\begin{enumerate}\tightlist
-  \qoption{A}{Giao diện người dùng và chương trình ứng dụng}
-  \qoption{B}{Chỉ dữ liệu thô}
-  \qoption{C}{Chỉ ổ cứng}
-  \qoption{D}{Chỉ hệ điều hành}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Câu hỏi ôn tập: Trắc nghiệm 4-6}
-\small
-\textbf{Câu 4.} Trong kiến trúc 3 tầng, tầng nào thường xử lý logic nghiệp vụ?
-\begin{enumerate}\tightlist
-  \qoption{A}{Tầng trình bày}
-  \qoption{B}{Tầng ứng dụng}
-  \qoption{C}{Tầng cơ sở dữ liệu}
-  \qoption{D}{Tầng lưu trữ vật lý}
-\end{enumerate}
-
-\textbf{Câu 5.} Nhược điểm chính của kiến trúc 1 tầng là gì?
-\begin{enumerate}\tightlist
-  \qoption{A}{Không có khả năng lưu trữ dữ liệu}
-  \qoption{B}{Khó hỗ trợ nhiều người dùng và bảo mật thấp}
-  \qoption{C}{Luôn cần nhiều máy chủ}
-  \qoption{D}{Không thể dùng cho ứng dụng nhỏ}
-\end{enumerate}
-
-\textbf{Câu 6.} Lý do kiến trúc 3 tầng có khả năng bảo mật tốt hơn là gì?
-\begin{enumerate}\tightlist
-  \qoption{A}{Vì không cần database}
-  \qoption{B}{Vì client không truy cập trực tiếp vào database}
-  \qoption{C}{Vì dữ liệu không được lưu trữ}
-  \qoption{D}{Vì không có tầng ứng dụng}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Câu hỏi ôn tập: Trắc nghiệm 7-8}
-\small
-\textbf{Câu 7.} Ví dụ nào phù hợp nhất với kiến trúc 3 tầng?
-\begin{enumerate}\tightlist
-  \qoption{A}{File Excel lưu trên máy cá nhân}
-  \qoption{B}{MS Access dùng cho một người}
-  \qoption{C}{Website thương mại điện tử}
-  \qoption{D}{Tệp văn bản lưu trong USB}
-\end{enumerate}
-
-\textbf{Câu 8.} Trong kiến trúc 2 tầng, khi số lượng người dùng tăng mạnh, vấn đề nào có thể xảy ra?
-\begin{enumerate}\tightlist
-  \qoption{A}{Server bị quá tải do nhiều kết nối trực tiếp}
-  \qoption{B}{Client không còn giao diện}
-  \qoption{C}{Database tự động biến mất}
-  \qoption{D}{Không thể tạo bảng}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-%------------------------------------------------
-\begin{frame}{Câu hỏi ôn tập: Trắc nghiệm 9-10}
-\small
-\textbf{Câu 9.} ODBC và JDBC thường được dùng trong kiến trúc nào?
-\begin{enumerate}\tightlist
-  \qoption{A}{1 tầng}
-  \qoption{B}{2 tầng}
-  \qoption{C}{3 tầng}
-  \qoption{D}{Không liên quan đến DBMS}
-\end{enumerate}
-
-\textbf{Câu 10.} Kiến trúc nào thường phù hợp nhất cho hệ thống doanh nghiệp lớn?
-\begin{enumerate}\tightlist
-  \qoption{A}{1 tầng}
-  \qoption{B}{2 tầng}
-  \qoption{C}{3 tầng}
-  \qoption{D}{File-based system}
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Câu hỏi ôn tập: Tự luận ngắn}
-\small
-\begin{enumerate}\tightlist
-  \item Vì sao kiến trúc 1 tầng không phù hợp với hệ thống có nhiều người dùng?
-  \item Phân biệt kiến trúc 2 tầng và 3 tầng về cách client truy cập cơ sở dữ liệu.
-  \item Vì sao kiến trúc 3 tầng thường được dùng cho ứng dụng web lớn?
-  \item Nêu một ví dụ thực tế cho từng loại kiến trúc DBMS.
-\end{enumerate}
-\end{frame}
-
-%------------------------------------------------
-%------------------------------------------------
-\begin{frame}{Bài tập vận dụng 1}
-\small
-\begin{block}{Tình huống}
-Một cửa hàng nhỏ muốn quản lý danh sách sản phẩm và doanh thu bán hàng trên một máy tính cá nhân. Cửa hàng chỉ có một người dùng hệ thống.
-\end{block}
-
-\begin{exampleblock}{Yêu cầu}
-Hãy đề xuất kiến trúc DBMS phù hợp và giải thích lý do.
-\end{exampleblock}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Bài tập vận dụng 2}
-\small
-\begin{block}{Tình huống}
-Một thư viện trường học muốn xây dựng phần mềm desktop để nhiều nhân viên có thể tra cứu sách và cập nhật thông tin mượn trả. Dữ liệu được lưu trên một máy chủ trong mạng nội bộ.
-\end{block}
-
-\begin{exampleblock}{Yêu cầu}
-Hãy đề xuất kiến trúc DBMS phù hợp và giải thích lý do.
-\end{exampleblock}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Bài tập vận dụng 3}
-\small
-\begin{block}{Tình huống}
-Một công ty muốn xây dựng website thương mại điện tử phục vụ hàng nghìn người dùng truy cập cùng lúc. Hệ thống cần bảo mật, xử lý đơn hàng, kiểm tra tồn kho và lưu lịch sử mua hàng.
-\end{block}
-
-\begin{exampleblock}{Yêu cầu}
-Hãy đề xuất kiến trúc DBMS phù hợp và giải thích lý do.
-\end{exampleblock}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Tóm tắt bài học}
-\small
-\begin{itemize}
-\tightlist
-  \item Kiến trúc DBMS mô tả cách người dùng, ứng dụng và cơ sở dữ liệu tương tác với nhau.
-  \item Kiến trúc 1 tầng đơn giản, chi phí thấp nhưng khó mở rộng và bảo mật thấp.
-  \item Kiến trúc 2 tầng gồm client và database server, phù hợp với hệ thống nhỏ hoặc vừa.
-  \item Kiến trúc 3 tầng bổ sung application server, giúp tăng bảo mật, khả năng mở rộng và dễ bảo trì hơn.
-  \item Việc lựa chọn kiến trúc phụ thuộc vào quy mô hệ thống, số lượng người dùng, yêu cầu bảo mật, chi phí và khả năng mở rộng.
-\end{itemize}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Từ khóa chính}
-\small
-\begin{columns}[T]
-\column{0.5\textwidth}
-\begin{itemize}\tightlist
-  \item DBMS Architecture
-  \item 1-Tier Architecture
-  \item 2-Tier Architecture
-  \item 3-Tier Architecture
-  \item Client
-  \item Server
-  \item Database Server
-  \item Application Server
-\end{itemize}
-
-\column{0.5\textwidth}
-\begin{itemize}\tightlist
-  \item Presentation Layer
-  \item Business Logic Layer
-  \item Database Layer
-  \item ODBC
-  \item JDBC
-  \item Scalability
-  \item Security
-  \item Data Integrity
-\end{itemize}
-\end{columns}
+% 18. Tổng kết Bài học (Thuần chuyên môn học thuật)
+\begin{frame}{Tổng kết Bài học}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{1. Phân hóa Mô hình theo Quy mô}
+        \begin{itemize}\tightitems
+          \item \textbf{1-Tier:} Hợp nhất cục bộ trên một thiết bị; tối ưu cho CSDL nhúng ngoại tuyến (\emph{SQLite}) và công cụ đơn máy.
+          \item \textbf{2-Tier:} Kết nối trực tiếp \emph{Fat Client} -- \emph{DB Server} qua \code{ODBC/JDBC}; phù hợp mạng LAN nhỏ nhưng hạn chế mở rộng và bảo mật Internet.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{2. Chuẩn mực Doanh nghiệp 3-Tier \& N-Tier}
+        \begin{itemize}\tightitems
+          \item Tách biệt \emph{Presentation}, \emph{Business Logic} và \emph{Database}; cô lập CSDL trong mạng riêng và tối ưu tài nguyên qua \emph{Connection Pooling}.
+          \item Mở rộng quy mô lớn với cân bằng tải, bộ nhớ đệm phân tán và bản sao đọc (\emph{Read Replicas}).
+        \end{itemize}
+      \end{block}
+      \vspace{0.25em}
+      \begin{exampleblock}{Nội dung Tiếp nối (Bài 03)}
+        Kiến trúc 3 mức ANSI/SPARC, Lược đồ (\emph{Schema}) và Tính độc lập dữ liệu (\emph{Data Independence}).
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 \end{document}

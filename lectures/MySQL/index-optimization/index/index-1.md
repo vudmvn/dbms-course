@@ -9,6 +9,8 @@ prerequisites:
 summary: "Phần Cơ bản về Index trong MySQL trên cơ sở dữ liệu classicmodels: khái niệm, trade-off đọc/ghi, index mặc định, CREATE/ALTER/DROP INDEX, SHOW INDEX, SHOW CREATE TABLE, INFORMATION_SCHEMA.STATISTICS, ANALYZE TABLE, Composite Index (Leftmost-Prefix) và đọc EXPLAIN cơ bản."
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)
+
 # Phần 1 (Cơ bản): Tạo, Quản lý, Metadata, Composite Index & `EXPLAIN`
 
 > **Lộ trình 2 phần:** Tài liệu này trình bày **Phần Cơ bản** (tạo/xóa/kiểm tra index, composite index và đọc `EXPLAIN`). Các kỹ thuật chuyên sâu (`UNIQUE`, `Prefix`, `INVISIBLE`, `DESC`, InnoDB Clustered Index internals, Functional Index và `USE`/`FORCE`/`IGNORE INDEX` Hints) nằm ở [**Phần 2 (Nâng cao)**](index-2.md).
@@ -266,3 +268,7 @@ ORDER BY orderDate;
 - Index giúp tăng tốc truy vấn chọn lọc nhưng tốn storage và làm chậm thao tác ghi.
 - Luôn kiểm tra metadata (`SHOW INDEX`, `INFORMATION_SCHEMA.STATISTICS`, `ANALYZE TABLE`) và kế hoạch `EXPLAIN`, đặt thứ tự composite index theo **Leftmost-Prefix**.
 - Tiếp tục sang [**Phần 2 (Nâng cao): Các loại Index chuyên sâu, InnoDB Internals & Index Hints**](index-2.md) để học `UNIQUE`, `Prefix`, `INVISIBLE`, `DESC`, Functional Index, `EXPLAIN ANALYZE` và `USE`/`FORCE`/`IGNORE INDEX`.
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)

@@ -10,6 +10,8 @@ prerequisites:
 summary: "Thực hành CREATE TABLE, AUTO_INCREMENT, ALTER TABLE, RENAME TABLE, DROP TABLE, temporary tables, TRUNCATE TABLE và generated columns bằng schema table_lifecycle_lab."
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)
+
 # Tutorial: Quản lý vòng đời Table trong MySQL
 
 ## Link tham khảo
@@ -1721,3 +1723,7 @@ Kiểm tra data trước bằng `GROUP BY ... HAVING COUNT(*) > 1`.
 - Implicit Commit
 - Migration
 - Rollback Plan
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)

@@ -4,6 +4,8 @@ title: "Mô hình hóa dữ liệu trong DBMS"
 permalink: /Data-Modeling/data-modeling/
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)
+
 # Mô hình hóa dữ liệu trong DBMS
 
 **Cập nhật lần cuối:** 31/05/2026  
@@ -1048,3 +1050,7 @@ Dữ liệu IoT có thể phù hợp với semi-structured data nếu mỗi thi�
 #### Bài tập 4
 
 Hierarchical Model phù hợp với cấu trúc như trường đại học → khoa → bộ môn. Network Model phù hợp với quan hệ sinh viên - môn học - giảng viên vì một sinh viên học nhiều môn và một môn có nhiều sinh viên. Network Model linh hoạt hơn vì hỗ trợ quan hệ nhiều-nhiều tốt hơn.
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)

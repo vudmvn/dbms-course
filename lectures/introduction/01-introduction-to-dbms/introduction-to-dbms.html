@@ -1,666 +1,33 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bài 1: Tổng quan về Cơ sở dữ liệu và Hệ quản trị CSDL | DBMS Interactive</title>
-<meta name="description" content="Tìm hiểu bản chất Cơ sở dữ liệu, vai trò sống còn của DBMS, so sánh chi tiết với hệ thống tệp truyền thống, 6 thành phần cốt lõi và các nhóm lệnh SQL qua sơ đồ & ví dụ trực quan.">
-<style>
-:root {
-  --bg: #f5f8fc;
-  --panel: #ffffff;
-  --line: #dce4f0;
-  --ink: #17263c;
-  --muted: #627289;
-  --blue: #1c52b8;
-  --blue-sub: #edf3fe;
-  --green: #0f845a;
-  --green-sub: #e9f7f1;
-  --amber: #b45309;
-  --amber-sub: #fef3c7;
-  --red: #c02b2b;
-  --red-sub: #fdf2f2;
-  --shadow: 0 8px 24px rgba(18, 38, 63, 0.06);
-}
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body {
-  margin: 0;
-  color: var(--ink);
-  background: var(--bg);
-  font: 15px/1.6 system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
-}
-a { color: var(--blue); text-decoration: none; }
-button, input { font: inherit; }
-
-.wrap {
-  max-width: 980px;
-  margin: auto;
-  padding: 0 20px;
-}
-
-/* Hero Banner */
-.hero {
-  background: linear-gradient(112deg, #112b53 0%, #204ea8 100%);
-  color: #fff;
-  padding: 32px 0 28px;
-}
-.eyebrow {
-  font-size: 11.5px;
-  letter-spacing: 0.12em;
-  font-weight: 750;
-  opacity: 0.88;
-  text-transform: uppercase;
-}
-.hero h1 {
-  font-size: clamp(24px, 4vw, 36px);
-  line-height: 1.2;
-  margin: 8px 0 10px;
-}
-.hero p {
-  margin: 0;
-  max-width: 820px;
-  color: #e4eeff;
-  font-size: 14.5px;
-}
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 14px;
-}
-.tags span {
-  padding: 3px 10px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 20px;
-  font-size: 12px;
-}
-
-/* Sticky Score & Progress Bar */
-.sticky-bar {
-  background: rgba(255, 255, 255, 0.96);
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  border-bottom: 1px solid var(--line);
-  backdrop-filter: blur(8px);
-  padding: 12px 0;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.03);
-}
-.scorecard {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  flex-wrap: wrap;
-}
-.student-inputs {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-.student-inputs input {
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  padding: 7px 10px;
-  font-size: 13.5px;
-  color: var(--ink);
-  background: #fff;
-}
-.student-inputs input:focus {
-  outline: 2px solid var(--blue);
-}
-.stats-group {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-.stat-pill {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13.5px;
-  background: var(--blue-sub);
-  padding: 5px 11px;
-  border-radius: 20px;
-  color: #1a428a;
-  font-weight: 600;
-}
-.stat-pill.success {
-  background: var(--green-sub);
-  color: var(--green);
-}
-.btn-group {
-  display: flex;
-  gap: 7px;
-  flex-wrap: wrap;
-}
-button {
-  cursor: pointer;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  padding: 7px 13px;
-  font-weight: 650;
-  font-size: 13px;
-  transition: all 0.15s ease;
-}
-button:hover:not(:disabled) { filter: brightness(0.96); }
-button:disabled { opacity: 0.45; cursor: not-allowed; }
-.btn-primary { background: var(--blue); color: #fff; }
-.btn-secondary { background: #fff; border-color: #cbd5e1; color: var(--ink); }
-.btn-success { background: var(--green); color: #fff; }
-.btn-danger { background: #fff4f2; border-color: #fca5a5; color: var(--red); }
-
-.progress-track {
-  height: 6px;
-  background: #e2e8f0;
-  border-radius: 10px;
-  overflow: hidden;
-  margin-top: 10px;
-}
-.progress-fill {
-  height: 100%;
-  width: 0%;
-  background: linear-gradient(90deg, #1c52b8, #0f845a);
-  transition: width 0.4s ease;
-}
-
-/* Stage Stepper Breadcrumb */
-.stage-nav {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding: 14px 0 6px;
-  scrollbar-width: thin;
-}
-.nav-pill {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: 20px;
-  border: 1px solid var(--line);
-  background: #fff;
-  font-size: 12.5px;
-  font-weight: 650;
-  color: var(--muted);
-  white-space: nowrap;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-.nav-pill.active {
-  border-color: var(--blue);
-  color: var(--blue);
-  background: var(--blue-sub);
-}
-.nav-pill.completed {
-  border-color: var(--green);
-  color: var(--green);
-  background: var(--green-sub);
-}
-.nav-pill.locked {
-  opacity: 0.55;
-  cursor: not-allowed;
-  background: #f1f5f9;
-}
-
-/* Stages Content */
-main { padding: 24px 0 40px; }
-
-.stage {
-  border: 1px solid var(--line);
-  background: var(--panel);
-  border-radius: 16px;
-  padding: 24px;
-  margin-bottom: 24px;
-  position: relative;
-  transition: all 0.3s ease;
-  box-shadow: var(--shadow);
-}
-.stage.active {
-  border-left: 6px solid var(--blue);
-}
-.stage.completed {
-  border-left: 6px solid var(--green);
-}
-.stage.locked {
-  background: #fbfcfe;
-}
-.stage.locked .stage-content {
-  filter: blur(4px);
-  opacity: 0.22;
-  pointer-events: none;
-  user-select: none;
-}
-
-/* Stage Lock Banner */
-.stage-lock-banner {
-  display: none;
-}
-.stage.locked .stage-lock-banner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid #cbd5e1;
-  border-radius: 14px;
-  padding: 22px 30px;
-  box-shadow: 0 10px 32px rgba(15, 30, 60, 0.12);
-  z-index: 5;
-  text-align: center;
-  max-width: 90%;
-  width: 420px;
-}
-.stage-lock-banner .lock-icon {
-  font-size: 32px;
-  margin-bottom: 8px;
-}
-.stage-lock-banner h3 {
-  margin: 0 0 6px;
-  font-size: 17px;
-  color: #1e293b;
-}
-.stage-lock-banner p {
-  margin: 0;
-  font-size: 13.5px;
-  color: var(--muted);
-}
-
-/* Stage Header */
-.stage-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 14px;
-  margin-bottom: 18px;
-}
-.stage-head h2 {
-  font-size: 19px;
-  margin: 0;
-  color: var(--ink);
-}
-.stage-badge {
-  font-size: 12px;
-  padding: 4px 10px;
-  border-radius: 14px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.stage-badge.locked { background: #f1f5f9; color: #64748b; }
-.stage-badge.in-progress { background: var(--blue-sub); color: var(--blue); }
-.stage-badge.done { background: var(--green-sub); color: var(--green); }
-
-/* Concept box */
-.concept-box {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 16px 18px;
-  margin-bottom: 22px;
-  font-size: 14.5px;
-}
-.concept-box h4 {
-  margin: 0 0 10px;
-  font-size: 15px;
-  color: #1e3a6e;
-}
-.concept-box ul, .concept-box ol {
-  margin: 0;
-  padding-left: 20px;
-}
-.concept-box li {
-  margin-bottom: 6px;
-}
-.notice {
-  margin-top: 12px;
-  padding: 10px 14px;
-  border-radius: 8px;
-  background: var(--blue-sub);
-  border-left: 4px solid var(--blue);
-  font-size: 13.5px;
-  color: #1e3a6e;
-}
-.notice.ok {
-  background: var(--green-sub);
-  border-left-color: var(--green);
-  color: #0b593a;
-}
-.grid-2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-@media(max-width: 640px) {
-  .grid-2 { grid-template-columns: 1fr; }
-}
-.card-mini {
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  padding: 11px 13px;
-  font-size: 13.5px;
-}
-
-/* Enhanced Media & Figures */
-.stage-figure {
-  margin: 18px 0 20px;
-  background: #ffffff;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 14px;
-  box-shadow: 0 4px 14px rgba(15, 30, 60, 0.05);
-  text-align: center;
-}
-.stage-img {
-  max-width: 100%;
-  max-height: 480px;
-  height: auto;
-  border-radius: 8px;
-  display: block;
-  margin: 0 auto;
-  object-fit: contain;
-}
-figcaption {
-  margin-top: 10px;
-  font-size: 13px;
-  color: #475569;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
-figcaption::before {
-  content: "📊 ";
-}
-
-/* Callouts */
-.callout {
-  border-radius: 10px;
-  padding: 12px 16px;
-  margin: 14px 0;
-  font-size: 13.5px;
-  line-height: 1.55;
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-}
-.callout-icon {
-  font-size: 20px;
-  line-height: 1;
-  flex-shrink: 0;
-}
-.callout.tip {
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
-  border-left: 5px solid #16a34a;
-  color: #14532d;
-}
-.callout.warn {
-  background: #fffbeb;
-  border: 1px solid #fde68a;
-  border-left: 5px solid #d97706;
-  color: #78350f;
-}
-.callout.info {
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  border-left: 5px solid #2563eb;
-  color: #1e3a8a;
-}
-
-/* Comparison Table */
-.compare-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin: 16px 0;
-  font-size: 13.5px;
-  background: #fff;
-  border-radius: 10px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  box-shadow: 0 2px 8px rgba(0,0,0,0.03);
-}
-.compare-table th {
-  background: #1e3a6e;
-  color: #fff;
-  padding: 10px 14px;
-  text-align: left;
-  font-weight: 650;
-}
-.compare-table td {
-  padding: 10px 14px;
-  border-bottom: 1px solid #eef2f7;
-  vertical-align: top;
-}
-.compare-table tr:last-child td {
-  border-bottom: none;
-}
-.compare-table tr:nth-child(even) td {
-  background: #f8fafc;
-}
-.compare-table tr:hover td {
-  background: #f1f5f9;
-}
-
-/* Codebox */
-.codebox {
-  background: #0f172a;
-  color: #e2e8f0;
-  border-radius: 10px;
-  padding: 14px 16px;
-  margin: 14px 0;
-  font-family: Consolas, Monaco, "Courier New", monospace;
-  font-size: 13.5px;
-  line-height: 1.6;
-  overflow-x: auto;
-  border: 1px solid #334155;
-  box-shadow: inset 0 2px 6px rgba(0,0,0,0.3);
-}
-.codebox-title {
-  font-size: 11.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #94a3b8;
-  margin-bottom: 10px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid #334155;
-  display: flex;
-  justify-content: space-between;
-  font-family: system-ui, -apple-system, sans-serif;
-  font-weight: 650;
-}
-.codebox-code, .codebox pre {
-  margin: 0;
-  padding: 0;
-  font-family: inherit;
-  font-size: inherit;
-  line-height: inherit;
-  white-space: pre-wrap;
-  word-break: break-word;
-  overflow-x: auto;
-  color: inherit;
-  background: transparent;
-  border: none;
-}
-.codebox-code code, .codebox pre code {
-  font-family: inherit;
-  font-size: inherit;
-  color: inherit;
-  background: transparent;
-  padding: 0;
-}
-.codebox .kw { color: #38bdf8; font-weight: bold; }
-.codebox .tbl { color: #f472b6; }
-.codebox .str { color: #a3e635; }
-.codebox .cm { color: #64748b; font-style: italic; }
-.codebox .fn { color: #fbbf24; }
-
-/* Checkpoint Box */
-.checkpoint-box {
-  background: #fff;
-  border: 1.5px solid #cbd5e1;
-  border-radius: 12px;
-  padding: 20px;
-  margin-top: 18px;
-}
-.checkpoint-box.passed {
-  border-color: var(--green);
-  background: #fbfdfc;
-}
-.checkpoint-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 14px;
-}
-.checkpoint-title h3 {
-  margin: 0;
-  font-size: 16px;
-  color: #0f2d59;
-}
-.question-item {
-  border-top: 1px dashed #e2e8f0;
-  padding: 14px 0 10px;
-}
-.question-item:first-of-type {
-  border-top: none;
-  padding-top: 0;
-}
-.q-text {
-  font-weight: 650;
-  margin-bottom: 10px;
-  font-size: 14.5px;
-  color: #1e293b;
-}
-.options-list {
-  display: grid;
-  gap: 8px;
-}
-.option-label {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  background: #f8fafc;
-  border: 1px solid #cbd5e1;
-  border-radius: 9px;
-  padding: 10px 14px;
-  cursor: pointer;
-  font-size: 14px;
-  transition: all 0.15s;
-}
-.option-label:hover {
-  background: #f1f5f9;
-  border-color: #94a3b8;
-}
-.option-label input {
-  margin-top: 3px;
-  accent-color: var(--blue);
-}
-.option-label.selected {
-  background: var(--blue-sub);
-  border-color: var(--blue);
-  color: #0f3274;
-}
-.option-label.is-correct {
-  background: var(--green-sub) !important;
-  border-color: var(--green) !important;
-  color: #0b593a !important;
-  font-weight: 600;
-}
-.option-label.is-wrong {
-  background: var(--red-sub) !important;
-  border-color: var(--red) !important;
-  color: #991b1b !important;
-}
-.feedback-box {
-  display: none;
-  margin-top: 10px;
-  padding: 10px 14px;
-  border-radius: 8px;
-  font-size: 13.5px;
-}
-.feedback-box.show {
-  display: block;
-}
-.feedback-box.correct {
-  background: var(--green-sub);
-  color: #0b593a;
-  border-left: 4px solid var(--green);
-}
-.feedback-box.incorrect {
-  background: var(--red-sub);
-  color: #991b1b;
-  border-left: 4px solid var(--red);
-}
-
-/* Action buttons at stage bottom */
-.stage-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  margin-top: 18px;
-  padding-top: 12px;
-  border-top: 1px solid #e2e8f0;
-}
-
-/* Final Celebration Modal / Section */
-.congrats-card {
-  display: none;
-  background: linear-gradient(135deg, #0f4c81 0%, #0f845a 100%);
-  color: #fff;
-  border-radius: 16px;
-  padding: 30px;
-  text-align: center;
-  margin-top: 30px;
-  box-shadow: 0 12px 36px rgba(15, 132, 90, 0.2);
-}
-.congrats-card.show {
-  display: block;
-}
-.congrats-card h2 {
-  font-size: 26px;
-  margin: 0 0 10px;
-}
-.congrats-card p {
-  font-size: 15px;
-  margin: 0 0 20px;
-  color: #e2fdf1;
-}
-
-footer {
-  border-top: 1px solid var(--line);
-  padding: 20px 0 35px;
-  color: var(--muted);
-  font-size: 12.5px;
-  text-align: center;
-}
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 1: Tổng quan về Cơ sở dữ liệu và Hệ quản trị CSDL (Bài tập Tương tác) | DBMS</title>
+<meta name="description" content="Bài học tương tác và phân tích tình huống Bài 1: Đối chiếu hệ thống tệp và DBMS, phân tích 6 thành phần hệ thống, phân loại 5 phân hệ ngôn ngữ SQL và đánh giá theo chặng.">
+<link rel="icon" href="../../../favicon.ico" type="image/x-icon">
+<link rel="stylesheet" href="../../../assets/interactive/dbms-interactive.css">
 </head>
 <body>
 
 <header class="hero">
   <div class="wrap">
-    <a href="../introduction.html" style="display:inline-flex;align-items:center;gap:6px;color:#93c5fd;font-size:12.5px;font-weight:600;text-decoration:none;margin-bottom:12px;background:rgba(255,255,255,0.08);padding:4px 10px;border-radius:6px;border:1px solid rgba(255,255,255,0.15)">← Trung tâm Bài học Nhập môn DBMS</a>
-    <div class="eyebrow">DBMS · NHẬP MÔN CƠ SỞ DỮ LIỆU · BÀI HỌC TƯƠNG TÁC THEO CHẶNG</div>
+    <div class="hero-nav-row">
+      <a href="../../../index.html" class="nav-pill-link">← Trang chủ Khóa học</a>
+      <a href="../introduction.html" class="nav-pill-link">← Trung tâm Chương 1</a>
+      <a href="introduction-to-dbms.md" class="nav-pill-link nav-pill-alt">📖 Giáo trình Lý thuyết (.md)</a>
+      <a href="slides/gioi_thieu_csdl_vi_beamer.pdf" class="nav-pill-link">📊 Slides VI (.pdf)</a>
+      <a href="slides/gioi_thieu_csdl_en_beamer.pdf" class="nav-pill-link">📊 Slides EN (.pdf)</a>
+    </div>
+    <div class="eyebrow">DBMS · KHỐI 01: TỔNG QUAN HỆ CSDL · MÔ PHỎNG &amp; PHÂN TÍCH TÌNH HUỐNG</div>
     <h1>Bài 1: Tổng quan về Cơ sở dữ liệu và Hệ quản trị CSDL</h1>
-    <p>Tìm hiểu bản chất Cơ sở dữ liệu, vai trò sống còn của DBMS, so sánh chi tiết với hệ thống tệp truyền thống, 6 thành phần cốt lõi và các nhóm lệnh SQL qua sơ đồ & ví dụ trực quan.</p>
+    <p>Hệ thống hóa ngắn gọn các luận điểm trọng tâm theo từng chặng (kèm liên kết tra cứu sâu về giáo trình <code>.md</code>), kết hợp <b>3 mô hình mô phỏng trực quan</b> và <b>10 câu hỏi phân tích tình huống kỹ thuật</b>.</p>
     <div class="tags">
-      <span>Tương tác từng phần</span>
-      <span>Khóa &amp; Mở chặng</span>
-      <span>Tự chấm điểm Quiz</span>
-      <span>Xuất báo cáo kết quả PNG</span>
-      <span>Lưu tiến trình Local</span>
+      <span>Tóm tắt Trọng tâm</span>
+      <span>3 Mô hình Mô phỏng</span>
+      <span>10 Câu hỏi Phân tích Tình huống</span>
+      <span>Đồng bộ Tiến độ Chương</span>
+      <span>Xuất Báo cáo PNG &amp; CSV</span>
     </div>
   </div>
 </header>
@@ -669,18 +36,18 @@ footer {
   <div class="wrap">
     <div class="scorecard">
       <div class="student-inputs">
-        <label for="studentId" style="font-size:12.5px;font-weight:700">Sinh viên:</label>
-        <input type="text" id="studentId" placeholder="MSSV (tùy chọn)" maxlength="30" style="width:130px">
-        <input type="text" id="studentName" placeholder="Họ và tên (tùy chọn)" maxlength="80" style="width:170px">
+        <label for="studentId">Sinh viên:</label>
+        <input type="text" id="studentId" placeholder="MSSV (tùy chọn)" maxlength="30">
+        <input type="text" id="studentName" placeholder="Họ và tên (tùy chọn)" maxlength="80">
       </div>
       <div class="stats-group">
         <div class="stat-pill" id="stageStat">Chặng: 0 / 5</div>
-        <div class="stat-pill" id="scoreStat">Điểm: 0 / 10</div>
+        <div class="stat-pill" id="scoreStat">Điểm: 0 / 10 (0%)</div>
       </div>
       <div class="btn-group">
-        <button class="btn-secondary" id="exportPng" title="Xuất kết quả báo cáo học tập ảnh PNG">Xuất PNG</button>
-        <button class="btn-secondary" id="exportCsv" title="Xuất kết quả chi tiết file CSV">Xuất CSV</button>
-        <button class="btn-danger" id="resetProg" title="Làm lại từ đầu">Làm lại</button>
+        <button class="btn-secondary" id="exportPng" type="button" title="Xuất báo cáo kết quả học tập dạng ảnh PNG">📷 Xuất PNG</button>
+        <button class="btn-secondary" id="exportCsv" type="button" title="Xuất bảng điểm chi tiết dạng CSV">📊 Xuất CSV</button>
+        <button class="btn-danger" id="resetProg" type="button" title="Xóa tiến trình để làm lại từ đầu">🔄 Làm lại</button>
       </div>
     </div>
     <div class="progress-track">
@@ -690,587 +57,520 @@ footer {
   </div>
 </div>
 
-<main class="wrap" id="stagesContainer">
-  <!-- Stages injected by JS -->
-</main>
+<main class="wrap" id="stagesContainer"></main>
 
 <div class="wrap">
   <div class="congrats-card" id="congratsCard">
-    <h2>🎉 CHÚC MỪNG BẠN ĐÃ HOÀN THÀNH TẤT CẢ CÁC CHẶNG!</h2>
-    <p>Bạn đã xuất sắc vượt qua toàn bộ các nội dung và bài kiểm tra checkpoint của bài học.</p>
-    <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap">
-      <button class="btn-primary" style="background:#fff;color:#0f4c81;font-size:14.5px;padding:9px 18px" onclick="exportScorePNG()">Tải Báo cáo Kết quả (.PNG)</button>
-      <button class="btn-secondary" style="background:rgba(255,255,255,0.2);color:#fff;border-color:#fff;font-size:14.5px;padding:9px 18px" onclick="exportScoreCSV()">Xuất file điểm (.CSV)</button>
+    <h2>HOÀN THÀNH TOÀN BỘ NỘI DUNG BÀI HỌC</h2>
+    <p>Bạn đã hoàn thành các nội dung mô phỏng và trả lời chính xác cả 10 câu hỏi phân tích tình huống của Bài 1. Kết quả đã được đồng bộ với Trung tâm Chương 1.</p>
+    <div class="congrats-actions">
+      <button class="btn-primary" type="button" onclick="DBMSInteractive.exportScorePNG()">📷 Tải Báo cáo Kết quả (.PNG)</button>
+      <button class="btn-secondary" type="button" onclick="DBMSInteractive.exportScoreCSV()">📊 Xuất Bảng điểm (.CSV)</button>
+      <a href="../introduction.html" class="btn-link-hub">Xem Tiến độ tại Trung tâm Chương 1 →</a>
     </div>
   </div>
 </div>
 
 <footer>
   <div class="wrap">
-    DBMS Interactive Learning Series · 01-introduction-to-dbms. Bài 1: Tổng quan về Cơ sở dữ liệu và Hệ quản trị CSDL · Khoa Công nghệ Thông tin
+    Hệ thống Học liệu Hệ quản trị Cơ sở dữ liệu (DBMS) · Khối 01 — Bài 01: Introduction to DBMS
   </div>
 </footer>
 
+<script src="../../../assets/interactive/dbms-interactive.js"></script>
 <script>
-const STAGES = [{"id": "stage-1", "num": 1, "title": "Chặng 1: Khởi động & Khái niệm Dữ liệu, CSDL, DBMS, RDBMS", "takeaway": "Phân biệt Data vs Information; Khái niệm CSDL và vai trò trung gian của DBMS; Cấu trúc bảng quan hệ RDBMS.", "summary": "\n        <h4>1.1. Dữ liệu (Data) vs Thông tin (Information)</h4>\n        <p>Trong kỷ nguyên số, dữ liệu là tài nguyên thô quý giá nhất của mọi doanh nghiệp. Tuy nhiên cần phân biệt rõ:</p>\n        <ul>\n            <li><b>Dữ liệu (Data):</b> Là các sự kiện, con số, ký tự thô chưa qua xử lý và chưa mang ngữ cảnh cụ thể (ví dụ: chuỗi ký tự <code>20261028</code>, số <code>9.5</code>, mã <code>IT01</code>).</li>\n            <li><b>Thông tin (Information):</b> Là dữ liệu đã được thu thập, xử lý, cấu trúc và đặt vào ngữ cảnh có ý nghĩa giúp con người ra quyết định (ví dụ: \"Sinh viên IT01 đạt điểm trung bình 9.5 xếp loại Xuất sắc kỳ 1 năm học 2026\").</li>\n        </ul>\n\n        <h4>1.2. Khái niệm CSDL, DBMS và RDBMS</h4>\n        <ul>\n            <li><b>Database (Cơ sở dữ liệu - CSDL):</b> Là một tập hợp dữ liệu có tổ chức, có cấu trúc và có mối liên hệ logic với nhau, được lưu trữ trên các thiết bị nhớ máy tính nhằm phục vụ đồng thời nhiều người dùng và ứng dụng.</li>\n            <li><b>DBMS (Database Management System):</b> Là <i>hệ thống phần mềm trung gian</i> cho phép người dùng và ứng dụng định nghĩa (DDL), thao tác truy xuất (DML/DQL), bảo mật và kiểm soát giao dịch trên CSDL.</li>\n            <li><b>RDBMS (Relational DBMS):</b> Hệ quản trị CSDL theo mô hình quan hệ do E.F. Codd đề xuất (1970). Dữ liệu được tổ chức dưới dạng các <b>bảng (Tables)</b> gồm các dòng (Hàng/Tuple) và cột (Thuộc tính/Attribute), liên kết với nhau bằng các khóa (Primary Key - Foreign Key). Ví dụ: MySQL, PostgreSQL, Oracle Database, Microsoft SQL Server.</li>\n        </ul>\n\n        <figure class=\"stage-figure\">\n            <img class=\"stage-img\" src=\"images/image.png\" alt=\"Kiến trúc trung gian của DBMS\">\n            <figcaption>Hình 1.1: DBMS đóng vai trò lớp cầu nối trung gian tối ưu giữa người dùng/ứng dụng và dữ liệu lưu trữ vật lý</figcaption>\n        </figure>\n\n        <div class=\"codebox\">\n            <div class=\"codebox-title\">\n                <span>SQL Example: Biến dữ liệu thô thành thông tin nghiệp vụ</span>\n                <span>RDBMS Syntax</span>\n            </div>\n            <pre class=\"codebox-code\"><code><span class=\"cm\">-- Truy vấn dữ liệu có cấu trúc từ bảng sinh_vien và tính toán thông tin</span>\n<span class=\"kw\">SELECT</span> \n    ma_sv, \n    ho_va_ten, \n    diem_tb,\n    <span class=\"kw\">CASE</span> \n        <span class=\"kw\">WHEN</span> diem_tb >= 9.0 <span class=\"kw\">THEN</span> <span class=\"str\">'Xuất sắc'</span>\n        <span class=\"kw\">WHEN</span> diem_tb >= 8.0 <span class=\"kw\">THEN</span> <span class=\"str\">'Giỏi'</span>\n        <span class=\"kw\">ELSE</span> <span class=\"str\">'Khá'</span>\n    <span class=\"kw\">END</span> <span class=\"kw\">AS</span> xep_loai_hoc_tap\n<span class=\"kw\">FROM</span> <span class=\"tbl\">sinh_vien</span>\n<span class=\"kw\">WHERE</span> khoa = <span class=\"str\">'CNTT'</span>\n<span class=\"kw\">ORDER BY</span> diem_tb <span class=\"kw\">DESC</span>;</code></pre>\n        </div>\n\n        <div class=\"callout tip\">\n            <div class=\"callout-icon\">💡</div>\n            <div>\n                <b>Nguyên tắc ghi nhớ vàng:</b> <i>\"Database\"</i> là kho chứa dữ liệu; <i>\"DBMS\"</i> là phần mềm bảo vệ và quản trị kho dữ liệu đó. Tuyệt đối không nhầm lẫn giữa MySQL (DBMS) và cơ sở dữ liệu bán hàng cụ thể được lưu trữ trong đó.\n            </div>\n        </div>\n        ", "questions": [{"qid": "q1_1", "text": "Câu 1.1: Phát biểu nào phân biệt chính xác nhất bản chất kỹ thuật giữa Database và DBMS?", "options": ["Database là phần mềm ứng dụng; DBMS là kho lưu trữ phần cứng trên tủ rack server.", "Database là tập hợp dữ liệu có cấu trúc logic; DBMS là hệ thống phần mềm quản lý, thao tác và bảo vệ tập dữ liệu đó.", "Database và DBMS luôn là hai tên gọi đồng nghĩa và có thể thay thế hoàn toàn cho nhau.", "DBMS là ngôn ngữ lập trình kịch bản, còn Database là trình biên dịch mã nguồn."], "correct": 1, "explanation": "Chính xác! Database là dữ liệu có cấu trúc được lưu trữ, còn DBMS (như MySQL, PostgreSQL) là phần mềm trung gian đứng ra quản trị việc truy xuất và đảm bảo an toàn cho dữ liệu đó."}, {"qid": "q1_2", "text": "Câu 1.2: Một cổng thông tin tuyển sinh trực tuyến có 50.000 thí sinh tra cứu điểm cùng lúc, trong khi ban thư ký đang cập nhật phúc khảo. Vai trò nào của DBMS thể hiện rõ nhất ở đây?", "options": ["Chỉ đơn thuần nhân đôi dung lượng ổ đĩa SSD trên máy chủ web.", "Hỗ trợ kiểm soát truy cập đồng thời (Concurrency Control), đảm bảo tính nhất quán và phân quyền an toàn.", "Tự động viết code giao diện website cho người dùng đầu cuối.", "Nén toàn bộ dữ liệu thành một tệp ZIP duy nhất trên máy trạm."], "correct": 1, "explanation": "Chính xác! Khả năng kiểm soát truy cập đồng thời (Concurrency Control) và phân chia quyền đọc/ghi mà không làm hỏng dữ liệu là sứ mệnh then chốt của DBMS."}]}, {"id": "stage-2", "num": 2, "title": "Chặng 2: Hệ thống tệp truyền thống vs DBMS — Vì sao ngành CNTT chuyển dịch?", "takeaway": "So sánh 6 tiêu chí giữa File System và DBMS; Khắc phục lỗi Lost Update; Độc lập dữ liệu và kiểm soát đồng thời.", "summary": "\n        <h4>2.1. Hạn chế chí mạng của Hệ thống tệp (File-Processing System)</h4>\n        <p>Trước khi có DBMS vào cuối thập niên 1960, các doanh nghiệp lưu trữ dữ liệu trong các tệp riêng rẽ (như tệp nhị phân, CSV, COBOL files). Kiến trúc này bộc lộ 5 nhược điểm nghiêm trọng:</p>\n\n        <div class=\"grid-2\">\n            <div class=\"card-mini\">\n                <b style=\"color:#b45309\">1. Dư thừa & Không nhất quán (Redundancy & Inconsistency):</b><br>\n                Cùng thông tin sinh viên bị lưu lặp lại ở tệp Phòng Đào tạo, tệp Ký túc xá và tệp Thư viện. Khi sinh viên đổi SĐT, một tệp cập nhật còn các tệp khác giữ số cũ.\n            </div>\n            <div class=\"card-mini\">\n                <b style=\"color:#b45309\">2. Phụ thuộc dữ liệu vào chương trình (Data Dependence):</b><br>\n                Nếu thay đổi cấu trúc tệp (ví dụ thêm trường mã bưu chính từ 5 số thành 7 số), toàn bộ mã nguồn của các ứng dụng đọc tệp đó đều phải sửa lại và biên dịch lại.\n            </div>\n            <div class=\"card-mini\">\n                <b style=\"color:#b45309\">3. Cô lập dữ liệu & Truy vấn khó khăn:</b><br>\n                Mỗi tệp có định dạng riêng. Để tạo báo cáo liên phòng ban, lập trình viên phải viết chương trình mới hoàn toàn để đọc ghép nối từng byte của từng tệp.\n            </div>\n            <div class=\"card-mini\">\n                <b style=\"color:#b45309\">4. Tranh chấp truy cập đồng thời (Concurrent Anomaly):</b><br>\n                Hai tiến trình cùng mở một file để ghi sẽ dễ dàng ghi đè lên nhau (Lost Update), làm thất thoát tiền bạc hoặc sai lệch hồ sơ khách hàng.\n            </div>\n        </div>\n\n        <figure class=\"stage-figure\">\n            <img class=\"stage-img\" src=\"images/image-1.png\" alt=\"So sánh kiến trúc tệp truyền thống và kiến trúc DBMS\">\n            <figcaption>Hình 1.2: Kiến trúc tệp truyền thống gây manh mún phân tán (trái) đối lập với kiến trúc tập trung bảo vệ của DBMS (phải)</figcaption>\n        </figure>\n\n        <h4>2.2. Bảng so sánh toàn diện: File System vs DBMS</h4>\n        <table class=\"compare-table\">\n            <thead>\n                <tr>\n                    <th>Tiêu chí so sánh</th>\n                    <th>Hệ thống tệp (File System)</th>\n                    <th>Hệ quản trị CSDL (DBMS)</th>\n                </tr>\n            </thead>\n            <tbody>\n                <tr>\n                    <td><b>Cấu trúc lưu trữ</b></td>\n                    <td>Tệp phi cấu trúc hoặc cấu trúc riêng theo ứng dụng</td>\n                    <td>Mô hình dữ liệu chuẩn hóa (bảng quan hệ, tài liệu JSON, đồ thị)</td>\n                </tr>\n                <tr>\n                    <td><b>Độc lập dữ liệu</b></td>\n                    <td>Kém: Ứng dụng gắn chặt với cấu trúc vật lý của tệp</td>\n                    <td>Rất cao: Tách biệt hoàn toàn giữa Schema logic và Physical storage</td>\n                </tr>\n                <tr>\n                    <td><b>Dư thừa dữ liệu</b></td>\n                    <td>Rất cao do các phòng ban sao lưu phân tán</td>\n                    <td>Cực tiểu hóa thông qua chuẩn hóa (Normalization)</td>\n                </tr>\n                <tr>\n                    <td><b>Kiểm soát đồng thời</b></td>\n                    <td>Rất khó hoặc khóa toàn bộ tệp (File-lock thô thiển)</td>\n                    <td>Khóa hạt mịn (Row-level / Page-level locking) qua Transaction Manager</td>\n                </tr>\n                <tr>\n                    <td><b>Bảo mật & Phân quyền</b></td>\n                    <td>Phân quyền thô theo cấp thư mục/tệp của Hệ điều hành</td>\n                    <td>Phân quyền cực chi tiết tới từng lệnh, bảng, cột, thậm chí từng hàng</td>\n                </tr>\n                <tr>\n                    <td><b>Phục hồi sự cố</b></td>\n                    <td>Khó khôi phục hoàn toàn trạng thái nhất quán khi mất điện</td>\n                    <td>Tự động Rollback/Redo dựa trên Write-Ahead Log (WAL)</td>\n                </tr>\n            </tbody>\n        </table>\n\n        <div class=\"codebox\">\n            <div class=\"codebox-title\">\n                <span>Minh họa kịch bản: Lỗi mất dữ liệu ghi đè (Lost Update) trong File System</span>\n                <span>Concurrency Conflict</span>\n            </div>\n            <pre class=\"codebox-code\"><code><span class=\"cm\">[08:00:00.010] User A mở file balance.dat (Số dư đọc được = 10.000.000 VNĐ)</span>\n<span class=\"cm\">[08:00:00.012] User B mở file balance.dat (Số dư đọc được = 10.000.000 VNĐ)</span>\n<span class=\"cm\">[08:00:00.020] User A thực hiện rút 2.000.000 -> Đang tính toán: 10M - 2M = 8M</span>\n<span class=\"cm\">[08:00:00.022] User B nộp vào 5.000.000 -> Tính toán: 10M + 5M = 15M -> GHI FILE: 15.000.000 VNĐ</span>\n<span class=\"cm\">[08:00:00.030] User A hoàn tất giao dịch rút -> GHI FILE: 8.000.000 VNĐ</span>\n<span class=\"kw\">==> HẬU QUẢ:</span> <span class=\"str\">Số tiền 5.000.000 VNĐ nộp của User B bị ghi đè biến mất hoàn toàn!</span>\n<span class=\"kw\">==> GIẢI PHÁP DBMS:</span> <span class=\"tbl\">DBMS sử dụng cơ chế Khóa bi quan/lạc quan (Locking/MVCC) và Giao dịch ACID để ngăn chặn triệt để xung đột này.</span></code></pre>\n        </div>\n\n        <div class=\"callout warn\">\n            <div class=\"callout-icon\">⚠️</div>\n            <div>\n                <b>Khi nào File System vẫn là lựa chọn phù hợp?</b> Không phải lúc nào cũng cần DBMS! Với các tệp đa phương tiện lớn (video streaming, hình ảnh thô), log nhúng trên cảm biến IoT dung lượng cực nhỏ (không có RAM chạy DBMS), hoặc các file cấu hình tĩnh cá nhân, hệ thống tệp truyền thống hoặc Object Storage (như Amazon S3) sẽ tiết kiệm tài nguyên và đơn giản hơn rất nhiều.\n            </div>\n        </div>\n        ", "questions": [{"qid": "q2_1", "text": "Câu 2.1: Trong kiến trúc hệ thống tệp truyền thống, khi cấu trúc tệp dữ liệu trên đĩa thay đổi (ví dụ thay đổi độ dài cột SĐT), hiện tượng nào sau đây chắc chắn xảy ra?", "options": ["Các ứng dụng đọc tệp sẽ tự động cập nhật mã nguồn theo thời gian thực.", "Lập trình viên phải sửa đổi và biên dịch lại mã nguồn của tất cả ứng dụng phụ thuộc vào tệp đó (Program-Data Dependence).", "Dung lượng bộ nhớ RAM trên máy chủ tự động được mở rộng gấp đôi.", "Tệp dữ liệu tự động chuyển đổi sang dạng bảng quan hệ của MySQL."], "correct": 1, "explanation": "Chính xác! Sự phụ thuộc dữ liệu vào chương trình (Program-Data Dependence) là gánh nặng bảo trì lớn nhất của hệ thống tệp cổ điển."}, {"qid": "q2_2", "text": "Câu 2.2: Tình huống thực tế nào sau đây chứng minh DBMS là bắt buộc và KHÔNG THỂ thay thế bằng hệ thống tệp?", "options": ["Lưu trữ 10.000 bức ảnh chân dung nhân viên để xem lại khi cần.", "Lưu tệp log lịch sử chạy của một tiến trình shell script trên Linux.", "Hệ thống chuyển tiền ngân hàng liên tài khoản xử lý hàng nghìn giao dịch trừ/cộng tiền cùng giây.", "Tạo một tệp cấu hình appsettings.json cho ứng dụng desktop."], "correct": 2, "explanation": "Chính xác! Giao dịch tài chính đòi hỏi tính toàn vẹn tuyệt đối (ACID) và kiểm soát tranh chấp đa người dùng ở mức vi mô mà chỉ DBMS mới cung cấp được."}]}, {"id": "stage-3", "num": 3, "title": "Chặng 3: Sáu thành phần của hệ thống DBMS & Cấu trúc Siêu dữ liệu", "takeaway": "Sáu thành phần của DBMS (Hardware, Software, Data, Procedures, Language, People) và vai trò của Siêu dữ liệu Metadata.", "summary": "\n        <h4>3.1. Sáu thành phần cấu thành môi trường hệ thống DBMS</h4>\n        <p>Một hệ thống CSDL hoạt động ổn định trong doanh nghiệp là sự kết hợp đồng bộ của 6 thành phần hữu cơ:</p>\n\n        <figure class=\"stage-figure\">\n            <img class=\"stage-img\" src=\"images/image-2.png\" alt=\"6 thành phần cốt lõi của hệ thống DBMS\">\n            <figcaption>Hình 1.3: Sáu thành phần hữu cơ tạo nên môi trường quản trị cơ sở dữ liệu hiện đại</figcaption>\n        </figure>\n\n        <ol>\n            <li><b>Phần cứng (Hardware):</b> Máy chủ vật lý (Physical Servers), cụm lưu trữ SAN/NAS, ổ đĩa SSD NVMe, bộ nhớ RAM lớn để đệm dữ liệu (Buffer Pool) và hạ tầng mạng băng thông cao.</li>\n            <li><b>Phần mềm (Software):</b> Bao gồm bản thân phần mềm DBMS (MySQL Server, Oracle Engine), Hệ điều hành máy chủ (Linux RedHat, Ubuntu Server, Windows Server) và các ứng dụng giao diện kết nối (Web App, Mobile App, DBeaver).</li>\n            <li><b>Dữ liệu (Data):</b> Trọng tâm của hệ thống, bao gồm 2 nhóm chính:\n                <ul>\n                    <li><i>Dữ liệu nghiệp vụ (Operational Data):</i> Dữ liệu giao dịch thực tế (bảng sinh viên, đơn hàng, hóa đơn).</li>\n                    <li><i>Siêu dữ liệu (Metadata / Data Dictionary):</i> Dữ liệu mô tả cấu trúc, kiểu dữ liệu, các ràng buộc toàn vẹn, quyền truy cập của người dùng.</li>\n                </ul>\n            </li>\n            <li><b>Quy trình (Procedures):</b> Bộ hướng dẫn, quy chuẩn vận hành như: quy trình đăng nhập an toàn, lịch trình sao lưu tự động (Backup) lúc 02:00 sáng hàng ngày, kịch bản phục hồi sự cố (Disaster Recovery).</li>\n            <li><b>Ngôn ngữ truy cập (Database Access Language):</b> Công cụ để người dùng và phần mềm tương tác với DBMS, chuẩn mực phổ biến nhất là SQL (Structured Query Language).</li>\n            <li><b>Con người (People):</b> Gồm các vai trò phân định rõ ràng:\n                <ul>\n                    <li><b>DBA (Database Administrator):</b> Quản trị viên chịu trách nhiệm tối thượng về hiệu năng, bảo mật, sao lưu và cấp quyền.</li>\n                    <li><b>Database Designer / Architect:</b> Thiết kế mô hình dữ liệu quan niệm và logic.</li>\n                    <li><b>Application Developers:</b> Lập trình viên viết mã ứng dụng giao tiếp với CSDL.</li>\n                    <li><b>End Users:</b> Người dùng cuối khai thác dữ liệu qua giao diện phần mềm.</li>\n                </ul>\n            </li>\n        </ol>\n\n        <h4>3.2. Thực hành truy vấn Siêu dữ liệu (Metadata)</h4>\n        <p>DBMS lưu toàn bộ thông tin về các bảng, cột, khóa vào một \"CSDL của CSDL\" gọi là <b>Data Dictionary / System Catalog</b>. Dưới đây là cách truy vấn Metadata trong MySQL:</p>\n\n        <div class=\"codebox\">\n            <div class=\"codebox-title\">\n                <span>SQL Example: Đọc siêu dữ liệu từ INFORMATION_SCHEMA</span>\n                <span>System Catalog Query</span>\n            </div>\n            <pre class=\"codebox-code\"><code><span class=\"cm\">-- Xem danh sách tất cả các cột, kiểu dữ liệu và khóa của bảng hoc_phan</span>\n<span class=\"kw\">SELECT</span> \n    column_name <span class=\"kw\">AS</span> ten_cot,\n    data_type <span class=\"kw\">AS</span> kieu_du_lieu,\n    is_nullable <span class=\"kw\">AS</span> cho_phep_null,\n    column_key <span class=\"kw\">AS</span> loai_khoa,\n    column_comment <span class=\"kw\">AS</span> chu_thich\n<span class=\"kw\">FROM</span> <span class=\"tbl\">information_schema.columns</span>\n<span class=\"kw\">WHERE</span> table_schema = <span class=\"str\">'quan_ly_dao_tao'</span>\n  <span class=\"kw\">AND</span> table_name = <span class=\"str\">'hoc_phan'</span>;</code></pre>\n        </div>\n\n        <div class=\"callout info\">\n            <div class=\"callout-icon\">📌</div>\n            <div>\n                <b>Vai trò của DBA:</b> Khi hệ thống gặp hiện tượng chậm (Bottleneck), DBA không chỉ xem xét câu lệnh SQL mà phải phân tích từ dung lượng RAM cấp cho Buffer Pool (Hardware), thông số cấu hình OS (Software), đến việc đánh chỉ mục Index cho bảng (Data) và quy trình dọn dẹp log (Procedures).\n            </div>\n        </div>\n        ", "questions": [{"qid": "q3_1", "text": "Câu 3.1: Tài liệu hướng dẫn thao tác sao lưu CSDL hàng tuần và kịch bản khôi phục khi cụm server bị hỏa hoạn thuộc về thành phần nào trong 6 thành phần của hệ thống DBMS?", "options": ["Hardware (Phần cứng).", "Software (Phần mềm).", "Procedures (Quy trình).", "Database Access Language (Ngôn ngữ truy cập)."], "correct": 2, "explanation": "Chính xác! Các quy chuẩn, chính sách, kịch bản vận hành và kế hoạch ứng cứu thảm họa (Disaster Recovery Plan) thuộc nhóm Procedures (Quy trình)."}, {"qid": "q3_2", "text": "Câu 3.2: Khái niệm 'Metadata' (Siêu dữ liệu) trong hệ quản trị CSDL được hiểu chuẩn xác nhất là gì?", "options": ["Là toàn bộ các file backup được nén trên đám mây.", "Là dữ liệu mô tả cấu trúc, kiểu dữ liệu, ràng buộc và định nghĩa của chính dữ liệu đó (Data about data).", "Là dữ liệu bị lỗi do virus tấn công vào ổ đĩa.", "Là tên của người quản trị CSDL cao nhất (DBA)."], "correct": 1, "explanation": "Chính xác! Metadata là dữ liệu mô tả về dữ liệu (Data about data), được lưu trữ trong Data Dictionary/Catalog của DBMS."}]}, {"id": "stage-4", "num": 4, "title": "Chặng 4: Ngôn ngữ CSDL (SQL) & Phân loại DBMS hiện đại", "takeaway": "Làm chủ 5 phân hệ lệnh SQL chuẩn: DDL (cấu trúc), DML (dữ liệu), DQL (truy vấn), DCL (phân quyền), TCL (giao dịch).", "summary": "\n        <h4>4.1. Ngôn ngữ SQL và 5 phân hệ lệnh nền tảng</h4>\n        <p>SQL (Structured Query Language) là ngôn ngữ chuẩn hóa ANSI/ISO giúp con người và ứng dụng ra lệnh cho RDBMS thực hiện các thao tác dữ liệu:</p>\n\n        <figure class=\"stage-figure\">\n            <img class=\"stage-img\" src=\"images/image-5.png\" alt=\"Phân loại các nhóm lệnh trong ngôn ngữ SQL\">\n            <figcaption>Hình 1.4: Phân hệ câu lệnh SQL chuẩn hóa: DDL, DML, DQL, DCL, TCL</figcaption>\n        </figure>\n\n        <ul>\n            <li><b>1. DDL (Data Definition Language):</b> Định nghĩa, thay đổi cấu trúc lược đồ CSDL:\n                <ul>\n                    <li><code>CREATE</code> (tạo bảng, view, index), <code>ALTER</code> (sửa cấu trúc), <code>DROP</code> (xóa bỏ bảng), <code>TRUNCATE</code> (xóa sạch dữ liệu trong bảng).</li>\n                </ul>\n            </li>\n            <li><b>2. DML (Data Manipulation Language):</b> Thao tác bản ghi dữ liệu nghiệp vụ:\n                <ul>\n                    <li><code>INSERT</code> (thêm dòng mới), <code>UPDATE</code> (cập nhật dòng hiện có), <code>DELETE</code> (xóa dòng có điều kiện).</li>\n                </ul>\n            </li>\n            <li><b>3. DQL (Data Query Language):</b> Khai phá và truy vấn dữ liệu:\n                <ul>\n                    <li>Mệnh đề cốt lõi <code>SELECT ... FROM ... WHERE ... GROUP BY ... HAVING ... ORDER BY</code>.</li>\n                </ul>\n            </li>\n            <li><b>4. DCL (Data Control Language):</b> Quản trị phân quyền truy cập và an toàn bảo mật:\n                <ul>\n                    <li><code>GRANT</code> (cấp quyền truy cập cho user), <code>REVOKE</code> (thu hồi quyền).</li>\n                </ul>\n            </li>\n            <li><b>5. TCL (Transaction Control Language):</b> Điều khiển giao dịch bảo đảm tính toàn vẹn:\n                <ul>\n                    <li><code>COMMIT</code> (chốt lưu vĩnh viễn thay đổi), <code>ROLLBACK</code> (hủy bỏ hoàn tác thao tác khi có lỗi), <code>SAVEPOINT</code> (đặt điểm mốc hoàn tác).</li>\n                </ul>\n            </li>\n        </ul>\n\n        <div class=\"codebox\">\n            <div class=\"codebox-title\">\n                <span>SQL Complete Lifecycle: Trải nghiệm đủ 5 nhóm câu lệnh</span>\n                <span>Production Example</span>\n            </div>\n            <pre class=\"codebox-code\"><code><span class=\"cm\">-- [1. DDL] Tạo bảng tài khoản ngân hàng</span>\n<span class=\"kw\">CREATE TABLE</span> <span class=\"tbl\">tai_khoan</span> (\n    so_tk <span class=\"kw\">VARCHAR</span>(20) <span class=\"kw\">PRIMARY KEY</span>,\n    chu_tk <span class=\"kw\">NVARCHAR</span>(100) <span class=\"kw\">NOT NULL</span>,\n    so_du <span class=\"kw\">DECIMAL</span>(15,2) <span class=\"kw\">DEFAULT</span> 0.00\n);\n\n<span class=\"cm\">-- [2. DML] Thêm bản ghi khách hàng</span>\n<span class=\"kw\">INSERT INTO</span> <span class=\"tbl\">tai_khoan</span> (so_tk, chu_tk, so_du) \n<span class=\"kw\">VALUES</span> (<span class=\"str\">'19001234'</span>, <span class=\"str\">N'Nguyễn Văn A'</span>, 50000000.00);\n\n<span class=\"cm\">-- [3. DQL] Truy vấn kiểm tra</span>\n<span class=\"kw\">SELECT</span> so_tk, chu_tk, so_du <span class=\"kw\">FROM</span> <span class=\"tbl\">tai_khoan</span> <span class=\"kw\">WHERE</span> so_du > 10000000;\n\n<span class=\"cm\">-- [4. TCL] Thực thi chuyển tiền an toàn trong Transaction</span>\n<span class=\"kw\">START TRANSACTION</span>;\n<span class=\"kw\">UPDATE</span> <span class=\"tbl\">tai_khoan</span> <span class=\"kw\">SET</span> so_du = so_du - 2000000 <span class=\"kw\">WHERE</span> so_tk = <span class=\"str\">'19001234'</span>;\n<span class=\"kw\">UPDATE</span> <span class=\"tbl\">tai_khoan</span> <span class=\"kw\">SET</span> so_du = so_du + 2000000 <span class=\"kw\">WHERE</span> so_tk = <span class=\"str\">'19005678'</span>;\n<span class=\"kw\">COMMIT</span>; <span class=\"cm\">-- Xác nhận thành công cả 2 lệnh</span>\n\n<span class=\"cm\">-- [5. DCL] Cấp quyền cho giao dịch viên chỉ được xem và tra cứu</span>\n<span class=\"kw\">GRANT SELECT ON</span> <span class=\"tbl\">tai_khoan</span> <span class=\"kw\">TO</span> <span class=\"str\">'giao_dich_vien'</span>@<span class=\"str\">'%'</span>;</code></pre>\n        </div>\n\n        <figure class=\"stage-figure\">\n            <img class=\"stage-img\" src=\"images/image-3.png\" alt=\"Phổ biến các mô hình DBMS: Quan hệ và Phi quan hệ\">\n            <figcaption>Hình 1.5: Sự tiến hóa từ RDBMS bảng quan hệ kinh điển đến các mô hình NoSQL linh hoạt</figcaption>\n        </figure>\n        ", "questions": [{"qid": "q4_1", "text": "Câu 4.1: Các câu lệnh 'CREATE TABLE', 'ALTER TABLE' và 'DROP TABLE' thuộc nhóm câu lệnh SQL nào sau đây?", "options": ["DML (Data Manipulation Language).", "DQL (Data Query Language).", "DDL (Data Definition Language).", "TCL (Transaction Control Language)."], "correct": 2, "explanation": "Chính xác! DDL (Data Definition Language) bao gồm các câu lệnh tạo, sửa đổi và hủy bỏ cấu trúc các đối tượng trong CSDL."}, {"qid": "q4_2", "text": "Câu 4.2: Trong một giao dịch chuyển tiền liên tài khoản, sau khi lệnh trừ tiền tài khoản A thành công nhưng lệnh nạp tiền tài khoản B gặp lỗi mất kết nối mạng, câu lệnh nào sẽ được gọi để hủy bỏ thao tác trừ tiền của tài khoản A?", "options": ["COMMIT.", "ROLLBACK.", "REVOKE.", "TRUNCATE."], "correct": 1, "explanation": "Chính xác! ROLLBACK trong TCL được gọi để hoàn tác toàn bộ thay đổi tạm thời của giao dịch về trạng thái nguyên vẹn ban đầu khi xảy ra sự cố."}]}, {"id": "stage-5", "num": 5, "title": "Chặng 5: Ứng dụng thực tế, Tiêu chí lựa chọn & Tổng kết bài học", "takeaway": "Ứng dụng DBMS trong Banking, E-commerce, Hàng không; Bộ 4 thuộc tính ACID bảo toàn giao dịch tài chính an toàn.", "summary": "\n        <h4>5.1. Ứng dụng thực tế của DBMS trong mọi ngành công nghiệp</h4>\n        <p>Hệ quản trị CSDL là động cơ thầm lặng vận hành nền kinh tế số hiện đại:</p>\n\n        <figure class=\"stage-figure\">\n            <img class=\"stage-img\" src=\"images/image-4.png\" alt=\"Các lĩnh vực ứng dụng của DBMS trong thực tế\">\n            <figcaption>Hình 1.6: Ứng dụng của DBMS trong các lĩnh vực tài chính, thương mại, y tế và hàng không</figcaption>\n        </figure>\n\n        <ul>\n            <li><b>Ngân hàng & Tài chính (Banking):</b> Core-banking quản lý hàng triệu tài khoản, sổ phụ, máy ATM và giao dịch thẻ yêu cầu tuân thủ ACID 100%.</li>\n            <li><b>Hàng không (Airlines):</b> Hệ thống đặt chỗ toàn cầu (GDS như Amadeus, Sabre) quản lý chuyến bay, sơ đồ ghế ngồi theo thời gian thực và ngăn chặn đặt trùng chỗ (overbooking).</li>\n            <li><b>Thương mại điện tử (E-Commerce):</b> Quản lý danh mục hàng triệu sản phẩm, giỏ hàng, lịch sử đơn hàng và tích hợp gợi ý cá nhân hóa (Recommendation Systems).</li>\n            <li><b>Giáo dục & Đại học:</b> Cổng đăng ký tín chỉ trực tuyến, quản lý điểm rèn luyện, học phí và cấp bằng chuẩn mực.</li>\n            <li><b>Viễn thông (Telecommunications):</b> Ghi nhận cước gọi (CDR), quản lý gói cước 4G/5G với lưu lượng hàng trăm nghìn sự kiện mỗi giây.</li>\n        </ul>\n\n        <h4>5.2. Tóm tắt các thuật ngữ sống còn của Bài 1</h4>\n        <div class=\"grid-2\">\n            <div class=\"card-mini\">\n                <b>• ACID:</b> Bốn thuộc tính vàng của giao dịch: Nguyên tử (Atomicity), Nhất quán (Consistency), Cô lập (Isolation), Bền vững (Durability).\n            </div>\n            <div class=\"card-mini\">\n                <b>• Data Independence:</b> Tính độc lập dữ liệu, cho phép thay đổi cấu trúc vật lý hoặc logic mà không cần viết lại ứng dụng.\n            </div>\n            <div class=\"card-mini\">\n                <b>• Concurrency Control:</b> Cơ chế kiểm soát truy cập đồng thời để bảo vệ dữ liệu không bị ghi đè hay sai lệch.\n            </div>\n            <div class=\"card-mini\">\n                <b>• Data Dictionary:</b> Từ điển dữ liệu chứa toàn bộ siêu dữ liệu (metadata) của hệ thống.\n            </div>\n        </div>\n\n        <div class=\"callout tip\">\n            <div class=\"callout-icon\">🎯</div>\n            <div>\n                <b>Chúc mừng bạn đã hoàn thành Bài 1!</b> Sau khi vượt qua câu hỏi Checkpoint dưới đây, hãy bấm nút <b>\"Xuất PNG\"</b> trên thanh công cụ để lưu chứng nhận thành tích học tập cá nhân.\n            </div>\n        </div>\n        ", "questions": [{"qid": "q5_1", "text": "Câu 5.1: Hệ thống đặt vé máy bay cần đảm bảo hai hành khách ở hai thành phố khác nhau không thể cùng đặt thành công một chiếc ghế duy nhất còn lại trên chuyến bay. Tính năng kỹ thuật nào của DBMS giải quyết bài toán này?", "options": ["Tự động tăng độ sáng màn hình ứng dụng bán vé.", "Kiểm soát truy cập đồng thời (Concurrency Control) thông qua cơ chế khóa bản ghi ghế (Locking).", "Chuyển toàn bộ dữ liệu ghế ngồi sang dạng tệp văn bản Word.", "Xóa bỏ hoàn toàn cơ sở dữ liệu ghế khi có người truy cập."], "correct": 1, "explanation": "Chính xác! DBMS sử dụng cơ chế khóa dữ liệu (Row-level Locking) trong giao dịch để ngăn chặn việc bán trùng một tài nguyên duy nhất."}, {"qid": "q5_2", "text": "Câu 5.2: Bộ 4 thuộc tính nào sau đây là tiêu chuẩn vàng đảm bảo mọi giao dịch dữ liệu trong hệ thống tài chính ngân hàng được thực thi an toàn và tin cậy?", "options": ["CRUD (Create, Read, Update, Delete).", "ACID (Atomicity, Consistency, Isolation, Durability).", "HTTP (Hypertext Transfer Protocol).", "JSON (JavaScript Object Notation)."], "correct": 1, "explanation": "Chính xác! ACID là viết tắt của Atomicity (Nguyên tử), Consistency (Nhất quán), Isolation (Cô lập) và Durability (Bền vững) - nền tảng giao dịch của DBMS."}]}];
-const STORAGE_KEY = 'dbms_intro_l1_v2';
-const LESSON_TITLE = 'Bài 1: Tổng quan về Cơ sở dữ liệu và Hệ quản trị CSDL';
-const LESSON_CODE = '01-introduction-to-dbms';
-const TOTAL_QUESTIONS = 10;
-
-let state = {
-  studentId: '',
-  studentName: '',
-  unlockedUntil: 1, // stage number unlocked (1 to STAGES.length)
-  completedStages: [], // list of completed stage numbers
-  answers: {}, // { qid: selectedOptionIndex }
-  scores: {} // { qid: isCorrectBoolean }
-};
-
-function loadState() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      state = Object.assign(state, parsed);
-    }
-  } catch (e) { console.warn('Could not load localStorage', e); }
-  const idEl = document.getElementById('studentId');
-  const nameEl = document.getElementById('studentName');
-  if (idEl) idEl.value = state.studentId || '';
-  if (nameEl) nameEl.value = state.studentName || '';
-}
-
-function saveState() {
-  try {
-    state.studentId = (document.getElementById('studentId')?.value || '').trim();
-    state.studentName = (document.getElementById('studentName')?.value || '').trim();
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch (e) {}
-}
-
-function calculateTotalScore() {
-  let correct = 0;
-  for (const s of STAGES) {
-    for (const q of (s.questions || [])) {
-      if (state.scores[q.qid] === true) correct++;
-    }
-  }
-  return correct;
-}
-
-function updateScorecard() {
-  const completedCount = state.completedStages.length;
-  const totalStages = STAGES.length;
-  const correctScore = calculateTotalScore();
-
-  document.getElementById('stageStat').textContent = `Chặng: ${completedCount} / ${totalStages}`;
-  document.getElementById('stageStat').className = 'stat-pill' + (completedCount === totalStages ? ' success' : '');
-  
-  const pct = Math.round((completedCount / totalStages) * 100);
-  const scorePct = TOTAL_QUESTIONS > 0 ? Math.round((correctScore / TOTAL_QUESTIONS) * 100) : 0;
-  document.getElementById('scoreStat').textContent = `Điểm: ${correctScore} / ${TOTAL_QUESTIONS} (${scorePct}%)`;
-  document.getElementById('progressBar').style.width = pct + '%';
-
-  // Toggle congrats card
-  const congrats = document.getElementById('congratsCard');
-  if (congrats) {
-    if (completedCount === totalStages && totalStages > 0) congrats.classList.add('show');
-    else congrats.classList.remove('show');
-  }
-
-  // Update stage nav pills
-  renderStageNav();
-}
-
-function renderStageNav() {
-  const nav = document.getElementById('stageNav');
-  nav.innerHTML = '';
-  STAGES.forEach((s) => {
-    const pill = document.createElement('div');
-    const isCompleted = state.completedStages.includes(s.num);
-    const isUnlocked = s.num <= state.unlockedUntil;
-    const isActive = s.num === state.unlockedUntil && !isCompleted;
-
-    let cls = 'nav-pill';
-    if (isCompleted) cls += ' completed';
-    else if (isActive) cls += ' active';
-    else if (!isUnlocked) cls += ' locked';
-
-    pill.className = cls;
-    pill.textContent = `${isCompleted ? '✓ ' : (isUnlocked ? '● ' : '🔒 ')}Chặng ${s.num}`;
-    
-    if (isUnlocked) {
-      pill.onclick = () => scrollToStage(s.num);
-    }
-    nav.appendChild(pill);
-  });
-}
-
-function renderStages() {
-  const container = document.getElementById('stagesContainer');
-  container.innerHTML = '';
-
-  STAGES.forEach((s) => {
-    const isCompleted = state.completedStages.includes(s.num);
-    const isUnlocked = s.num <= state.unlockedUntil;
-    const isActive = s.num === state.unlockedUntil && !isCompleted;
-
-    const stageEl = document.createElement('section');
-    stageEl.id = `stage-${s.num}`;
-    stageEl.className = `stage ${isCompleted ? 'completed' : (isActive ? 'active' : 'locked')}`;
-
-    // Stage Header
-    let badgeText = 'Đang khóa 🔒';
-    let badgeClass = 'stage-badge locked';
-    if (isCompleted) {
-      badgeText = '✓ Đã hoàn thành';
-      badgeClass = 'stage-badge done';
-    } else if (isUnlocked) {
-      badgeText = '● Đang thực hiện';
-      badgeClass = 'stage-badge in-progress';
-    }
-
-    let questionsHtml = '';
-    (s.questions || []).forEach((q, qIdx) => {
-      let optionsHtml = '';
-      const userAns = state.answers[q.qid];
-      const isAnswered = typeof userAns !== 'undefined';
-      const isCorrect = state.scores[q.qid] === true;
-
-      q.options.forEach((opt, optIdx) => {
-        let optCls = 'option-label';
-        let checked = userAns === optIdx ? 'checked' : '';
-        if (isAnswered) {
-          if (optIdx === q.correct) optCls += ' is-correct';
-          else if (userAns === optIdx) optCls += ' is-wrong';
+window.DBMS_LESSON_CONFIG = {
+  storageKey: 'dbms_intro_l1_v2',
+  oldKeys: ['dbms_intro_l1_v1'],
+  lessonCode: '01-introduction-to-dbms',
+  lessonTitle: 'Bài 1: Tổng quan về Cơ sở dữ liệu và Hệ quản trị CSDL',
+  mdPath: 'introduction-to-dbms.md',
+  stages: [
+    {
+      num: 1,
+      title: 'Chặng 1: Bản chất Kiến trúc — Database, DBMS và RDBMS',
+      mdAnchor: 'sec-concepts',
+      mdSectionLabel: 'Mục 3 — Database, DBMS và RDBMS',
+      cheatSheet: [
+        '<b>Vai trò lớp trung gian:</b> <code>Người dùng / Ứng dụng</code> &rarr; <code>DBMS</code> &rarr; <code>Cơ sở dữ liệu vật lý</code>; ứng dụng không thao tác trực tiếp trên cấu trúc lưu trữ mức thấp.',
+        '<b>Phân định khái niệm:</b> <b>Database</b> là tập hợp dữ liệu có tổ chức và liên kết logic; <b>DBMS</b> (MySQL, PostgreSQL, Oracle...) là hệ thống phần mềm quản trị truy xuất, bảo mật, đồng thời và phục hồi.',
+        '<b>Mô hình quan hệ (RDBMS):</b> Tổ chức dữ liệu dưới dạng các <b>Quan hệ / Bảng (Relations / Tables)</b> và bảo toàn tính nhất quán thông qua hệ thống khóa (<code>Primary Key &rarr; Foreign Key</code>).'
+      ],
+      figure: {
+        src: 'images/image.png',
+        alt: 'DBMS đóng vai trò lớp trung gian giữa ứng dụng và cơ sở dữ liệu',
+        caption: 'Mô hình kiến trúc: DBMS điều phối tập trung mọi truy xuất từ các tầng ứng dụng xuống cơ sở dữ liệu'
+      },
+      questions: [
+        {
+          qid: 'q1_1',
+          text: 'Câu 1.1: Một hệ thống thương mại điện tử cài đặt toàn bộ quy tắc kiểm tra số lượng tồn kho trong mã nguồn ứng dụng Web (Python) và ghi dữ liệu trực tiếp vào các tệp JSON trên máy chủ. Khi tổ chức phát triển thêm ứng dụng di động (Kotlin) cùng truy xuất trực tiếp vào thư mục JSON đó, hiện tượng ghi nhận đơn hàng vượt quá số lượng tồn kho thực tế liên tục phát sinh. Nguyên nhân kiến trúc cốt lõi của hạn chế này là gì?',
+          options: [
+            'Do ngôn ngữ lập trình Kotlin không hỗ trợ xử lý các tệp văn bản mã hóa UTF-8.',
+            'Do hệ thống thiếu lớp phần mềm DBMS trung gian để cưỡng chế ràng buộc toàn vẹn và điều phối truy cập đồng thời một cách tập trung cho mọi ứng dụng.',
+            'Do ổ đĩa vật lý của máy chủ chưa được phân chia thành các phân vùng độc lập cho từng ứng dụng.',
+            'Do định dạng tệp JSON không hỗ trợ biểu diễn các giá trị số nguyên.'
+          ],
+          correct: 1,
+          optionFeedback: [
+            'Chưa chính xác: Các ngôn ngữ lập trình hiện đại đều hỗ trợ chuẩn UTF-8; vấn đề xuất phát từ kiến trúc quản lý dữ liệu.',
+            '',
+            'Chưa chính xác: Việc phân vùng ổ đĩa vật lý không giải quyết được bài toán đồng bộ logic và kiểm tra ràng buộc giữa hai ứng dụng.',
+            'Chưa chính xác: Định dạng JSON biểu diễn được kiểu số, nhưng tệp tĩnh không có cơ chế tự động cưỡng chế ràng buộc tồn kho không âm.'
+          ],
+          explanation: 'Khi thiếu lớp DBMS trung gian, các quy tắc toàn vẹn bị phân mảnh ở tầng mã nguồn ứng dụng và không có cơ chế điều phối ghi đồng thời tập trung, dẫn tới sai lệch trạng thái dữ liệu.'
+        },
+        {
+          qid: 'q1_2',
+          text: 'Câu 1.2: Trong hệ thống quản lý đào tạo, quy tắc nghiệp vụ yêu cầu không được phép lưu trữ kết quả điểm thi đối với một mã lớp học phần chưa tồn tại trong danh mục lớp mở của học kỳ. Khi triển khai trên RDBMS, phương thức kỹ thuật nào đảm bảo tính toàn vẹn này một cách bền vững nhất?',
+          options: [
+            'Ban hành quy định yêu cầu cán bộ nhập liệu đối chiếu thủ công danh mục lớp trước khi lưu.',
+            'Thiết kế bảng danh mục lớp và bảng điểm có ràng buộc toàn vẹn tham chiếu (Foreign Key) do RDBMS kiểm tra tự động tại mọi thao tác cập nhật.',
+            'Thiết lập mật khẩu đăng nhập hệ điều hành có độ phức tạp cao trên máy trạm nhập liệu.',
+            'Thực hiện nén toàn bộ thư mục dữ liệu thành tệp lưu trữ định kỳ hằng tuần.'
+          ],
+          correct: 1,
+          optionFeedback: [
+            'Chưa chính xác: Kiểm tra thủ công dễ xảy ra sai sót chủ quan và không kiểm soát được các tiến trình nhập dữ liệu theo lô.',
+            '',
+            'Chưa chính xác: Xác thực cấp thiết bị không kiểm soát được tính hợp lệ về mặt quan hệ logic giữa các bản ghi.',
+            'Chưa chính xác: Nén tệp phục vụ lưu trữ dự phòng, không có chức năng ngăn chặn dữ liệu vi phạm ràng buộc ngay tại thời điểm ghi.'
+          ],
+          explanation: 'RDBMS cưỡng chế ràng buộc toàn vẹn tham chiếu trực tiếp tại tầng quản trị dữ liệu, ngăn chặn mọi bản ghi không hợp lệ bất kể thao tác phát sinh từ ứng dụng hay công cụ quản trị nào.'
         }
+      ]
+    },
+    {
+      num: 2,
+      title: 'Chặng 2: Phân tích Hạn chế của Hệ thống Tệp so với DBMS',
+      mdAnchor: 'sec-file-vs-dbms',
+      mdSectionLabel: 'Mục 4 & 5 — Hệ thống tệp truyền thống và DBMS',
+      cheatSheet: [
+        '<b>Hạn chế cấu trúc của hệ thống tệp:</b> Dư thừa dẫn tới bất nhất dữ liệu (<code>Redundancy &amp; Inconsistency</code>), Phụ thuộc chương trình vào cấu trúc tệp (<code>Program-Data Dependence</code>), Mất dữ liệu cập nhật đồng thời (<code>Lost Update</code>), và hạn chế trong phân quyền chi tiết cũng như phục hồi sau sự cố.',
+        '<b>Giải pháp kỹ thuật của DBMS:</b> Quản lý giao dịch ACID kết hợp khóa mức bản ghi, đảm bảo tính độc lập dữ liệu, phân quyền hạt mịn và cơ chế nhật ký phục hồi (<code>Write-Ahead Logging</code>).',
+        '<b>Phạm vi phù hợp của hệ thống tệp / Object Storage:</b> Lưu trữ các đối tượng đa phương tiện dung lượng lớn (video, hình ảnh độ phân giải cao) hoặc các tệp cấu hình tĩnh của ứng dụng.'
+      ],
+      widgetId: 'file-vs-dbms-sim',
+      questions: [
+        {
+          qid: 'q2_1',
+          text: 'Câu 2.1: Tài khoản TK-88 có số dư ban đầu là 20 triệu đồng được lưu trong tệp balance.dat. Tại thời điểm 09:00:00, hai giao dịch viên A và B cùng đọc tệp (cùng nhận giá trị 20 triệu). Lúc 09:00:02, A thực hiện cộng 5 triệu và ghi lại tệp với giá trị 25 triệu. Lúc 09:00:03, B thực hiện trừ 3 triệu (tính trên giá trị 20 triệu đã đọc ban đầu) và ghi lại tệp với giá trị 17 triệu, làm mất hiệu lực của giao dịch cộng 5 triệu trước đó. Cơ chế nào của DBMS khắc phục triệt để hiện tượng này?',
+          options: [
+            'Giới hạn hệ thống chỉ cho phép duy nhất một tài khoản người dùng kết nối vào máy chủ tại mỗi thời điểm.',
+            'Áp dụng cơ chế kiểm soát truy cập đồng thời (Concurrency Control) thông qua khóa dữ liệu và cô lập giao dịch để tuần tự hóa các thao tác cập nhật trên cùng bản ghi.',
+            'Chuyển đổi định dạng lưu trữ từ tệp nhị phân .dat sang tệp văn bản phân tách bằng dấu phẩy (.csv).',
+            'Tăng tần suất sao lưu tệp dữ liệu sang ổ đĩa dự phòng sau mỗi giờ làm việc.'
+          ],
+          correct: 1,
+          optionFeedback: [
+            'Chưa chính xác: Hệ thống thông tin doanh nghiệp bắt buộc phải phục vụ nhiều người dùng đồng thời với hiệu năng cao.',
+            '',
+            'Chưa chính xác: Tệp .csv vẫn gặp nguyên vẹn hiện tượng ghi đè mất cập nhật (Lost Update) khi nhiều tiến trình cùng đọc và ghi.',
+            'Chưa chính xác: Sao lưu định kỳ theo giờ không ngăn chặn được xung đột ghi đè xảy ra trong phạm vi vài giây.'
+          ],
+          explanation: 'Hiện tượng trên là dị thường mất cập nhật (Lost Update). DBMS sử dụng bộ quản lý giao dịch và kiểm soát đồng thời (khóa mức dòng hoặc MVCC) để đảm bảo thao tác cập nhật sau phải dựa trên trạng thái đã được xác nhận của giao dịch trước.'
+        },
+        {
+          qid: 'q2_2',
+          text: 'Câu 2.2: Một hệ thống đào tạo trực tuyến cần quản lý đồng thời hai nhóm dữ liệu: (1) 80 TB tệp video bài giảng độ phân giải 4K phục vụ phát trực tuyến và (2) Dữ liệu hồ sơ học viên, giao dịch thu học phí và kết quả đánh giá. Phương án kiến trúc lưu trữ nào hợp lý nhất về mặt kỹ thuật?',
+          options: [
+            'Lưu trữ trực tiếp toàn bộ 80 TB dữ liệu nhị phân của video vào trong các cột của bảng RDBMS để tập trung hóa tuyệt đối.',
+            'Lưu trữ toàn bộ hồ sơ học phí và điểm đánh giá dưới dạng các tệp văn bản rời rạc trên thư mục hệ điều hành.',
+            'Kết hợp theo đúng thế mạnh kiến trúc: Lưu trữ tệp video trên hệ thống tệp phân tán / Object Storage (kèm CDN), đồng thời quản lý dữ liệu học viên, học phí, điểm số và siêu dữ liệu đường dẫn video trong DBMS.',
+            'Mã hóa toàn bộ video thành chuỗi ký tự văn bản để lưu trữ trong bảng tính điện tử.'
+          ],
+          correct: 2,
+          optionFeedback: [
+            'Chưa chính xác: Đưa khối lượng lớn dữ liệu video nhị phân vào bảng RDBMS gây suy giảm hiệu năng vùng nhớ đệm (Buffer Pool) và làm phức tạp hóa quá trình sao lưu.',
+            'Chưa chính xác: Dữ liệu học phí và kết quả học tập đòi hỏi tính toàn vẹn giao dịch, truy vấn phức hợp và phân quyền chặt chẽ của DBMS.',
+            '',
+            'Chưa chính xác: Phương án này gây lãng phí tài nguyên nghiêm trọng và không đáp ứng được giao thức truyền phát video.'
+          ],
+          explanation: 'Trong kiến trúc hệ thống hiện đại, Object Storage / File System được tối ưu cho truyền phát các tệp đa phương tiện dung lượng lớn, trong khi DBMS đảm nhận quản lý dữ liệu có cấu trúc, giao dịch nghiệp vụ và thông tin tham chiếu tới tệp.'
+        }
+      ]
+    },
+    {
+      num: 3,
+      title: 'Chặng 3: Phân tích Môi trường 6 Thành phần của Hệ thống DBMS',
+      mdAnchor: 'sec-components',
+      mdSectionLabel: 'Mục 6 & 7 — Sáu thành phần ứng dụng DBMS',
+      cheatSheet: [
+        '<b>Sáu thành phần cấu thành:</b> <code>Hardware</code> (hạ tầng vật lý) &middot; <code>Software</code> (DBMS, hệ điều hành, ứng dụng) &middot; <code>Data</code> (dữ liệu nghiệp vụ và siêu dữ liệu) &middot; <code>Procedures</code> (quy trình vận hành) &middot; <code>Database Access Language</code> (ngôn ngữ truy cập như SQL) &middot; <code>People</code> (nhân sự liên quan).',
+        '<b>Từ điển dữ liệu (Data Dictionary / System Catalog):</b> Lưu trữ <b>Metadata</b> (như lược đồ <code>INFORMATION_SCHEMA</code>) mô tả cấu trúc bảng, kiểu dữ liệu, ràng buộc và quyền hạn.',
+        '<b>Tính đồng bộ vận hành:</b> Độ tin cậy của hệ thống phụ thuộc vào cả hạ tầng kỹ thuật lẫn sự hoàn chỉnh của quy trình vận hành (<code>Procedures</code>) và phân công trách nhiệm nhân sự (<code>People</code>).'
+      ],
+      widgetId: 'component-triage-sim',
+      questions: [
+        {
+          qid: 'q3_1',
+          text: 'Câu 3.1: Hệ thống cơ sở dữ liệu của một bệnh viện được đầu tư máy chủ lưu trữ tốc độ cao, phần mềm DBMS ổn định và cấu hình phân quyền đầy đủ. Tuy nhiên, khi xảy ra sự cố hỏng thiết bị lưu trữ chính, hoạt động khám chữa bệnh bị gián đoạn kéo dài 18 giờ do đội ngũ kỹ thuật không có tài liệu quy định vị trí bản sao lưu dự phòng, thẩm quyền phê duyệt và trình tự khôi phục hệ thống. Thành phần nào trong 6 thành phần của môi trường DBMS chưa được thiết lập đầy đủ?',
+          options: [
+            'Hardware (Hạ tầng phần cứng máy chủ).',
+            'Database Access Language (Ngôn ngữ truy cập cơ sở dữ liệu).',
+            'Procedures (Quy trình chuẩn về vận hành, sao lưu và phục hồi sau thảm họa).',
+            'Metadata (Siêu dữ liệu mô tả cấu trúc bảng).'
+          ],
+          correct: 2,
+          optionFeedback: [
+            'Chưa chính xác: Mọi thiết bị phần cứng vật lý đều có xác suất gặp sự cố; nguyên nhân kéo dài thời gian gián đoạn nằm ở khâu tổ chức khôi phục.',
+            'Chưa chính xác: Ngôn ngữ truy vấn SQL không phải là yếu tố gây ra sự thiếu nhất quán trong điều phối khôi phục bản sao lưu.',
+            '',
+            'Chưa chính xác: Metadata mô tả cấu trúc lược đồ bên trong CSDL, không thay thế được quy trình vận hành của tổ chức khi xử lý sự cố.'
+          ],
+          explanation: 'Thành phần Procedures bao gồm các quy chuẩn vận hành, chính sách sao lưu định kỳ và kịch bản phục hồi sau sự cố (Disaster Recovery Procedures) nhằm đảm bảo tính liên tục của hệ thống.'
+        },
+        {
+          qid: 'q3_2',
+          text: 'Câu 3.2: Trong quá trình rà soát an toàn thông tin trên một cơ sở dữ liệu gồm hơn 120 bảng, kiểm toán viên kỹ thuật cần lập danh sách tự động tất cả các cột có tên liên quan đến thông tin nhạy cảm (như lương hoặc định danh cá nhân) cùng kiểu dữ liệu tương ứng. Phương pháp truy xuất nào phù hợp nhất với kiến trúc của DBMS?',
+          options: [
+            'Thực hiện truy vấn trên kho Siêu dữ liệu (Metadata / System Catalog như INFORMATION_SCHEMA.COLUMNS).',
+            'Đọc trực tiếp dữ liệu nhị phân thô trên từng khối đĩa vật lý của hệ điều hành.',
+            'Thực hiện sửa đổi thử cấu trúc từng bảng để quan sát thông báo phản hồi từ ứng dụng.',
+            'Thu thập thông tin thủ công từ nhóm người dùng cuối (End Users) tại các phòng ban.'
+          ],
+          correct: 0,
+          optionFeedback: [
+            '',
+            'Chưa chính xác: Đọc khối đĩa nhị phân thô vừa phức tạp vừa không phản ánh trực tiếp định nghĩa lược đồ logic chuẩn hóa.',
+            'Chưa chính xác: Việc tác động thử lên cấu trúc bảng đang vận hành vi phạm nghiêm trọng nguyên tắc an toàn hệ thống.',
+            'Chưa chính xác: Người dùng cuối chỉ tương tác qua biểu mẫu nghiệp vụ và không nắm giữ thông tin lược đồ vật lý/logic.'
+          ],
+          explanation: 'DBMS quản lý tập trung toàn bộ siêu dữ liệu về bảng, cột, kiểu dữ liệu và ràng buộc trong System Catalog (ví dụ INFORMATION_SCHEMA), cho phép tra cứu cấu trúc toàn hệ thống một cách chính xác bằng câu lệnh truy vấn chuẩn.'
+        }
+      ]
+    },
+    {
+      num: 4,
+      title: 'Chặng 4: Phân loại Hệ quản trị CSDL và 5 Phân hệ Ngôn ngữ SQL',
+      mdAnchor: 'sec-languages',
+      mdSectionLabel: 'Mục 8 & 9 — Phân loại DBMS & Ngôn ngữ Dữ liệu',
+      cheatSheet: [
+        '<b>Phân loại theo mô hình dữ liệu:</b> <code>RDBMS</code> (bảng có cấu trúc chặt chẽ, tuân thủ ACID) &middot; <code>Key-Value</code> (lưu trữ khóa–giá trị tốc độ cao cho bộ nhớ đệm/phiên làm việc) &middot; <code>Document</code> (tài liệu bán cấu trúc JSON/BSON) &middot; <code>Graph</code> (mô hình đỉnh–cạnh cho mạng lưới liên kết phức tạp).',
+        '<b>Năm phân hệ ngôn ngữ SQL:</b> <code>DDL</code> (định nghĩa cấu trúc: <code>CREATE, ALTER, DROP, TRUNCATE</code>) &middot; <code>DML</code> (cập nhật bản ghi: <code>INSERT, UPDATE, DELETE</code>) &middot; <code>DQL</code> (truy vấn: <code>SELECT</code>) &middot; <code>DCL</code> (phân quyền: <code>GRANT, REVOKE</code>) &middot; <code>TCL</code> (điều khiển giao dịch: <code>COMMIT, ROLLBACK, SAVEPOINT</code>).'
+      ],
+      figure: {
+        src: 'images/image-5.png',
+        alt: 'Năm phân hệ ngôn ngữ SQL chuẩn hóa',
+        caption: 'Phân loại 5 phân hệ câu lệnh SQL tương ứng với các nhóm chức năng thao tác trên RDBMS'
+      },
+      widgetId: 'sql-classifier-sim',
+      questions: [
+        {
+          qid: 'q4_1',
+          text: 'Câu 4.1: Trong một kịch bản nâng cấp phiên bản phần mềm, quản trị viên cơ sở dữ liệu thực hiện tuần tự ba bước: (1) Bổ sung cột loyalty_points vào cấu trúc bảng customers; (2) Cập nhật giá trị điểm tích lũy khởi tạo cho các bản ghi khách hàng hiện hữu; (3) Cấp quyền chỉ đọc trên bảng này cho tài khoản của bộ phận Phân tích dữ liệu. Ba thao tác trên lần lượt thuộc các phân hệ ngôn ngữ nào của SQL?',
+          options: [
+            'DML → DQL → TCL',
+            'DDL → DML → DCL',
+            'DCL → DDL → DQL',
+            'TCL → DML → DDL'
+          ],
+          correct: 1,
+          optionFeedback: [
+            'Chưa chính xác: Bước (1) thay đổi cấu trúc lược đồ bảng thuộc DDL; bước (3) cấp quyền truy cập thuộc DCL.',
+            '',
+            'Chưa chính xác: Thao tác phân quyền (DCL) được thực hiện ở bước cuối cùng, không phải bước đầu tiên.',
+            'Chưa chính xác: Trình tự trên không phản ánh đúng bản chất định nghĩa cấu trúc ở bước (1) và phân quyền ở bước (3).'
+          ],
+          explanation: 'Bước (1) sử dụng ALTER TABLE để sửa đổi lược đồ bảng nên thuộc DDL; Bước (2) sử dụng UPDATE để thay đổi giá trị bản ghi nên thuộc DML; Bước (3) sử dụng GRANT để cấp quyền truy cập nên thuộc DCL.'
+        },
+        {
+          qid: 'q4_2',
+          text: 'Câu 4.2: Một nền tảng thương mại điện tử đang sử dụng RDBMS (MySQL) để lưu trữ đơn hàng và giao dịch thanh toán. Khi mở rộng quy mô, hệ thống cần bổ sung một tầng lưu trữ riêng cho mã phiên đăng nhập tạm thời (session token) với yêu cầu tra cứu theo khóa đơn giản và độ trễ dưới một mili-giây trên bộ nhớ RAM. Mô hình DBMS bổ trợ nào phù hợp nhất cho yêu cầu kỹ thuật này?',
+          options: [
+            'Hệ cơ sở dữ liệu phân cấp (Hierarchical DBMS) truyền thống.',
+            'Hệ quản trị NoSQL mô hình Khóa – Giá trị (Key-Value in-memory như Redis).',
+            'Lưu trữ từng phiên đăng nhập thành một tệp tài liệu văn bản riêng biệt trên ổ đĩa cứng.',
+            'Sao chép toàn bộ bảng đơn hàng xuống trình duyệt phía máy trạm của người dùng.'
+          ],
+          correct: 1,
+          optionFeedback: [
+            'Chưa chính xác: Mô hình phân cấp truyền thống có cấu trúc cây cứng nhắc, không tối ưu cho bộ nhớ đệm phiên làm việc hiệu năng cao.',
+            '',
+            'Chưa chính xác: Thao tác tạo/đọc tệp vật lý trên đĩa cho mỗi yêu cầu HTTP sẽ gây nghẽn I/O nghiêm trọng.',
+            'Chưa chính xác: Giải pháp này vi phạm nghiêm trọng nguyên tắc bảo mật dữ liệu và tiêu tốn băng thông mạng.'
+          ],
+          explanation: 'Trong kiến trúc đa mô hình lưu trữ (Polyglot Persistence), RDBMS đảm bảo tính toàn vẹn cho dữ liệu giao dịch cốt lõi, trong khi NoSQL Key-Value trên bộ nhớ chính (như Redis) tối ưu cho bài toán truy xuất khóa đơn giản với tốc độ cao.'
+        }
+      ]
+    },
+    {
+      num: 5,
+      title: 'Chặng 5: Ứng dụng Thực tiễn — Tải Giao dịch (OLTP) và Phân tích (OLAP)',
+      mdAnchor: 'sec-applications',
+      mdSectionLabel: 'Mục 10 — DBMS trong thực tế',
+      cheatSheet: [
+        '<b>Hệ thống xử lý giao dịch trực tuyến (OLTP — Ngân hàng, Đặt vé, Bán lẻ):</b> Đặc trưng bởi số lượng lớn giao dịch ngắn diễn ra đồng thời, yêu cầu cơ chế khóa chính xác và tuân thủ nghiêm ngặt các tính chất <b>ACID</b>.',
+        '<b>Hệ thống phân tích dữ liệu lịch sử (OLAP / Analytics):</b> Thực hiện các truy vấn tổng hợp trên tập dữ liệu lịch sử quy mô lớn; cần được tách biệt tải khỏi máy chủ giao dịch trực tiếp nhằm bảo đảm thời gian phản hồi.',
+        '<b>Mô hình chia sẻ trách nhiệm trên Cloud DBMS:</b> Nhà cung cấp dịch vụ quản lý hạ tầng vật lý, nhưng tổ chức sử dụng vẫn chịu trách nhiệm toàn diện đối với thiết kế lược đồ, chính sách phân quyền và kiểm thử phục hồi.'
+      ],
+      figure: {
+        src: 'images/image-4.png',
+        alt: 'Ứng dụng của DBMS trong các lĩnh vực kinh tế - xã hội',
+        caption: 'Các lĩnh vực ứng dụng tiêu biểu của hệ quản trị cơ sở dữ liệu trong nền kinh tế số'
+      },
+      questions: [
+        {
+          qid: 'q5_1',
+          text: 'Câu 5.1: Trên hệ thống đặt vé hàng không trực tuyến, một chuyến bay chỉ còn duy nhất một chỗ ngồi trống (mã ghế 12A). Tại cùng một thời điểm, hai hành khách từ hai điểm giao dịch khác nhau cùng gửi yêu cầu xác nhận đặt ghế 12A. Nếu hệ thống không áp dụng cơ chế kiểm soát đồng thời và cô lập giao dịch của DBMS, hệ quả kỹ thuật nào sẽ xảy ra?',
+          options: [
+            'Hệ thống tự động mở rộng sức chứa tối đa của chuyến bay trong cấu hình phần cứng.',
+            'Cả hai giao dịch cùng đọc trạng thái ghế trống và cùng ghi nhận đặt chỗ thành công cho một mã ghế duy nhất (xung đột cấp phát trùng tài nguyên).',
+            'Hệ thống tự động thay đổi thông tin hành trình của chuyến bay sang tuyến đường khác.',
+            'Giao thức truyền thông mạng giữa máy trạm và máy chủ bị vô hiệu hóa vĩnh viễn.'
+          ],
+          correct: 1,
+          optionFeedback: [
+            'Chưa chính xác: Lỗi đồng bộ phần mềm không làm thay đổi năng lực vận chuyển thực tế đã định nghĩa.',
+            '',
+            'Chưa chính xác: Xung đột ghi đồng thời gây sai lệch trạng thái bản ghi chỗ ngồi, không tự sinh dữ liệu tuyến bay khác.',
+            'Chưa chính xác: Đây là lỗi toàn vẹn dữ liệu ở tầng ứng dụng/CSDL, không phải lỗi hỏng hạ tầng mạng vật lý.'
+          ],
+          explanation: 'Nếu hai phiên giao dịch cùng kiểm tra trạng thái ghế "Trống" mà không có cơ chế khóa bản ghi (Row-level Locking) và cô lập giao dịch, cả hai sẽ cùng cập nhật thành công dẫn tới cấp phát trùng một tài nguyên duy nhất.'
+        },
+        {
+          qid: 'q5_2',
+          text: 'Câu 5.2: Tại một chuỗi bán lẻ quy mô lớn, vào khung giờ cao điểm thanh toán sáng đầu tuần, bộ phận Phân tích Kinh doanh thực thi các truy vấn tổng hợp doanh thu 5 năm trực tiếp trên máy chủ cơ sở dữ liệu bán hàng (POS), dẫn tới hiện tượng suy giảm hiệu năng nghiêm trọng tại toàn bộ các quầy thu ngân. Giải pháp kiến trúc nào phù hợp nhất để khắc phục?',
+          options: [
+            'Ngừng cung cấp chức năng báo cáo thống kê doanh thu cho ban điều hành doanh nghiệp.',
+            'Tách biệt khối lượng công việc: Đưa các truy vấn phân tích lịch sử (Analytics/OLAP) sang máy chủ bản sao chỉ đọc (Read Replica) hoặc Kho dữ liệu (Data Warehouse) được đồng bộ định kỳ.',
+            'Xóa bỏ toàn bộ dữ liệu giao dịch của các kỳ kế toán trước trên hệ thống để thu nhỏ kích thước bảng.',
+            'Chuyển đổi quy trình ghi nhận giao dịch tại quầy thu ngân về phương thức ghi chép thủ công trong giờ cao điểm.'
+          ],
+          correct: 1,
+          optionFeedback: [
+            'Chưa chính xác: Hệ thống thông tin doanh nghiệp cần đáp ứng đồng thời nhu cầu vận hành tác nghiệp và phân tích hỗ trợ ra quyết định.',
+            '',
+            'Chưa chính xác: Xóa dữ liệu lịch sử vi phạm quy định lưu trữ kế toán và làm mất nguồn dữ liệu phục vụ dự báo kinh doanh.',
+            'Chưa chính xác: Xử lý thủ công gây gián đoạn quy trình bán lẻ và làm phát sinh sai lệch tồn kho.'
+          ],
+          explanation: 'Tải giao dịch ngắn (OLTP) và tải truy vấn tổng hợp khối lượng lớn (OLAP) có đặc tính sử dụng CPU, bộ nhớ đệm và I/O đối lập nhau; việc tách tải sang Read Replica hoặc Data Warehouse giúp bảo toàn độ trễ thấp cho hệ thống tác nghiệp.'
+        }
+      ]
+    }
+  ],
 
-        optionsHtml += `
-          <label class="${optCls}" data-qid="${q.qid}" data-idx="${optIdx}" onclick="selectOption('${q.qid}', ${optIdx}, ${s.num})">
-            <input type="radio" name="radio_${q.qid}" value="${optIdx}" ${checked} ${!isUnlocked ? 'disabled' : ''}>
-            <span>${opt}</span>
-          </label>
-        `;
+  widgets: {
+    'file-vs-dbms-sim': function (mountEl) {
+      const scenarios = [
+        {
+          label: '1. Cập nhật số dư đồng thời',
+          fileTitle: 'Hệ thống Tệp (balance.dat)',
+          fileBody: 'Hai tiến trình cùng đọc số dư <b>20 triệu</b> vào bộ nhớ. Tiến trình lưu sau ghi đè toàn bộ tệp, làm <b>mất hiệu lực giao dịch cộng 5 triệu</b> của tiến trình trước (<i>Lost Update</i>).',
+          fileTrace: 'T1: Read(20M) ──► Write(25M)\nT2: Read(20M) ──────────► Write(17M) [Mất cập nhật của T1]',
+          dbmsTitle: 'Hệ quản trị DBMS (ACID & Khóa mức dòng)',
+          dbmsBody: 'Bộ quản lý giao dịch cấp khóa dòng khi T1 cập nhật. T2 chờ T1 <code>COMMIT</code> (25 triệu) rồi mới thực hiện trừ 3 triệu &rarr; Số dư nhất quán <b>22 triệu</b>.',
+          dbmsTrace: 'T1: Lock Row ─► +5M ─► COMMIT (25M)\nT2: Wait Lock ────────► -3M ─► COMMIT (22M - Nhất quán)'
+        },
+        {
+          label: '2. Thay đổi thông tin liên hệ',
+          fileTitle: 'Hệ thống Tệp phân tán theo bộ phận',
+          fileBody: 'Tệp <code>daotao.csv</code> đã cập nhật số điện thoại mới, nhưng <code>thuvien.csv</code> và <code>hocphi.xlsx</code> vẫn lưu giá trị cũ &rarr; Phát sinh <i>bất nhất dữ liệu (Data Inconsistency)</i>.',
+          fileTrace: 'daotao.csv : 0912.888.999 (Đã cập nhật)\nthuvien.csv: 0903.111.222 (Bản sao cũ - Mâu thuẫn)',
+          dbmsTitle: 'Hệ quản trị DBMS quản lý tập trung',
+          dbmsBody: 'Thuộc tính liên hệ được chuẩn hóa tại <b>một nguồn duy nhất</b> trong bảng <code>students</code>. Sau một thao tác <code>UPDATE</code>, mọi phân hệ đều truy xuất dữ liệu đồng nhất.',
+          dbmsTrace: 'UPDATE students SET phone = \'0912888999\' WHERE id = \'SV01\';\n--> Toàn bộ các phân hệ nghiệp vụ đọc cùng trạng thái mới'
+        },
+        {
+          label: '3. Mở rộng cấu trúc thuộc tính',
+          fileTitle: 'Hệ thống Tệp phụ thuộc vị trí cột',
+          fileBody: 'Việc chèn thêm cột mới vào vị trí thứ 4 trong tệp làm các chương trình ứng dụng đọc tệp theo chỉ số vị trí cố định <code>col[4]</code> giải mã sai kiểu dữ liệu (<i>Program-Data Dependence</i>).',
+          fileTrace: 'Ứng dụng đọc col[4] (kỳ vọng kiểu số thực GPA)\n--> Đọc nhầm chuỗi "an@vnu.edu.vn" -> Lỗi thực thi',
+          dbmsTitle: 'Hệ quản trị DBMS (Độc lập dữ liệu)',
+          dbmsBody: 'Thực thi lệnh <code>ALTER TABLE students ADD backup_email VARCHAR(120)</code>. Các câu truy vấn <code>SELECT id, gpa FROM students</code> hiện hữu vẫn hoạt động ổn định, không cần biên dịch lại ứng dụng.',
+          dbmsTrace: 'ALTER TABLE students ADD backup_email VARCHAR(120);\n--> Các ứng dụng hiện hữu tiếp tục vận hành bình thường'
+        },
+        {
+          label: '4. Sự cố mất nguồn giữa giao dịch',
+          fileTitle: 'Hệ thống Tệp ghi tuần tự trực tiếp',
+          fileBody: 'Hệ thống vừa ghi xong tệp trừ tiền tài khoản A thì mất điện trước khi kịp cập nhật tệp tài khoản B &rarr; Dữ liệu rơi vào trạng thái dở dang, vi phạm bảo toàn tổng số dư.',
+          fileTrace: 'Bước 1: Ghi tệp A (-2.000.000) [Hoàn tất]\nBước 2: Sự cố mất nguồn -> Tệp B chưa cập nhật (Sai lệch)',
+          dbmsTitle: 'Hệ quản trị DBMS (Nhật ký Phục hồi)',
+          dbmsBody: 'Khi khởi động lại, DBMS đối chiếu nhật ký giao dịch (<i>Undo/Redo Log</i>), nhận diện giao dịch chưa <code>COMMIT</code> và tự động thực hiện <b>ROLLBACK</b> để khôi phục tính nguyên tử.',
+          dbmsTrace: 'Khởi động lại -> Kiểm tra WAL/Undo Log -> Chưa COMMIT\n--> Tự động ROLLBACK về trạng thái nhất quán ban đầu'
+        }
+      ];
+
+      mountEl.innerHTML =
+        '<div class="sim-box">' +
+          '<div class="sim-head">' +
+            '<span>Mô phỏng Đối chiếu: Hành vi của Hệ thống Tệp và DBMS trước Các Kịch bản Kỹ thuật</span>' +
+            '<span class="sim-badge">Mô phỏng Kiến trúc</span>' +
+          '</div>' +
+          '<div class="sim-controls" id="fsSimBtns"></div>' +
+          '<div class="sim-grid-2" id="fsSimPanels"></div>' +
+        '</div>';
+
+      const btnsEl = mountEl.querySelector('#fsSimBtns');
+      const panelsEl = mountEl.querySelector('#fsSimPanels');
+
+      function selectScenario(idx) {
+        const sc = scenarios[idx];
+        btnsEl.querySelectorAll('button').forEach(function (b, i) {
+          b.className = 'sim-btn' + (i === idx ? ' active' : '');
+        });
+        panelsEl.innerHTML =
+          '<div class="sim-panel bad">' +
+            '<h4>' + sc.fileTitle + '</h4>' +
+            '<div>' + sc.fileBody + '</div>' +
+            '<div class="sim-code">' + sc.fileTrace + '</div>' +
+          '</div>' +
+          '<div class="sim-panel good">' +
+            '<h4>' + sc.dbmsTitle + '</h4>' +
+            '<div>' + sc.dbmsBody + '</div>' +
+            '<div class="sim-code">' + sc.dbmsTrace + '</div>' +
+          '</div>';
+      }
+
+      scenarios.forEach(function (sc, idx) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'sim-btn';
+        btn.textContent = sc.label;
+        btn.onclick = function () { selectScenario(idx); };
+        btnsEl.appendChild(btn);
       });
 
-      let feedbackCls = 'feedback-box';
-      let feedbackText = '';
-      if (isAnswered) {
-        feedbackCls += ' show ' + (isCorrect ? 'correct' : 'incorrect');
-        feedbackText = (isCorrect ? '✓ ' : '✕ ') + q.explanation;
-      }
+      selectScenario(0);
+    },
 
-      questionsHtml += `
-        <div class="question-item" id="qitem_${q.qid}">
-          <div class="q-text">${q.text}</div>
-          <div class="options-list">${optionsHtml}</div>
-          <div class="${feedbackCls}" id="fb_${q.qid}">${feedbackText}</div>
-        </div>
-      `;
-    });
-
-    stageEl.innerHTML = `
-      <div class="stage-lock-banner">
-        <div class="lock-icon">🔒</div>
-        <h3>Chặng này đang bị khóa</h3>
-        <p>Hãy hoàn thành xuất sắc các câu hỏi Checkpoint của <b>Chặng ${s.num - 1}</b> để mở khóa chặng tiếp theo.</p>
-      </div>
-
-      <div class="stage-content">
-        <div class="stage-head">
-          <h2>${s.title}</h2>
-          <span class="${badgeClass}" id="badge_s_${s.num}">${badgeText}</span>
-        </div>
-
-        <div class="concept-box">
-          ${s.summary}
-        </div>
-
-        <div class="checkpoint-box ${isCompleted ? 'passed' : ''}" id="cp_box_${s.num}">
-          <div class="checkpoint-title">
-            <h3>⚡ Nhiệm vụ Vượt Ải Checkpoint (${(s.questions || []).length} câu hỏi tự chấm)</h3>
-            <span style="font-size:12.5px;color:var(--muted)">Trả lời đúng toàn bộ để mở khóa</span>
-          </div>
-          ${questionsHtml}
-        </div>
-
-        <div class="stage-actions">
-          <button class="btn-primary" id="btn_check_${s.num}" onclick="checkStage(${s.num})" ${!isUnlocked ? 'disabled' : ''}>
-            ${isCompleted ? 'Làm lại bài tập chặng này' : 'Kiểm tra & Mở khóa chặng tiếp ➔'}
-          </button>
-        </div>
-      </div>
-    `;
-
-    container.appendChild(stageEl);
-  });
-}
-
-function selectOption(qid, optIndex, stageNum) {
-  state.answers[qid] = optIndex;
-  saveState();
-
-  const qItem = document.getElementById(`qitem_${qid}`);
-  if (qItem) {
-    qItem.querySelectorAll('.option-label').forEach((el) => {
-      const idx = parseInt(el.getAttribute('data-idx'));
-      if (idx === optIndex) el.classList.add('selected');
-      else el.classList.remove('selected');
-    });
-  }
-}
-
-function checkStage(stageNum) {
-  const stage = STAGES.find(s => s.num === stageNum);
-  if (!stage) return;
-
-  let allAnswered = true;
-  let allCorrect = true;
-
-  (stage.questions || []).forEach(q => {
-    const userAns = state.answers[q.qid];
-    if (typeof userAns === 'undefined') {
-      allAnswered = false;
-      allCorrect = false;
-    } else if (userAns === q.correct) {
-      state.scores[q.qid] = true;
-    } else {
-      state.scores[q.qid] = false;
-      allCorrect = false;
-    }
-
-    // Render feedback
-    const fb = document.getElementById(`fb_${q.qid}`);
-    const qItem = document.getElementById(`qitem_${q.qid}`);
-    if (fb && qItem) {
-      if (typeof userAns !== 'undefined') {
-        const isCor = userAns === q.correct;
-        fb.className = 'feedback-box show ' + (isCor ? 'correct' : 'incorrect');
-        fb.textContent = (isCor ? '✓ ' : '✕ ') + q.explanation;
-
-        qItem.querySelectorAll('.option-label').forEach(lbl => {
-          const idx = parseInt(lbl.getAttribute('data-idx'));
-          lbl.classList.remove('is-correct', 'is-wrong');
-          if (idx === q.correct) lbl.classList.add('is-correct');
-          else if (idx === userAns) lbl.classList.add('is-wrong');
-        });
-      }
-    }
-  });
-
-  if (!allAnswered) {
-    alert('Vui lòng chọn đáp án cho tất cả các câu hỏi trắc nghiệm của chặng này!');
-    return;
-  }
-
-  saveState();
-
-  if (allCorrect) {
-    if (!state.completedStages.includes(stageNum)) {
-      state.completedStages.push(stageNum);
-    }
-    if (state.unlockedUntil <= stageNum && stageNum < STAGES.length) {
-      state.unlockedUntil = stageNum + 1;
-    }
-    saveState();
-    updateScorecard();
-
-    const cpBox = document.getElementById(`cp_box_${stageNum}`);
-    if (cpBox) cpBox.classList.add('passed');
-
-    const badge = document.getElementById(`badge_s_${stageNum}`);
-    if (badge) {
-      badge.className = 'stage-badge done';
-      badge.textContent = '✓ Đã hoàn thành';
-    }
-
-    const currentStageEl = document.getElementById(`stage-${stageNum}`);
-    if (currentStageEl) {
-      currentStageEl.className = 'stage completed';
-    }
-
-    if (stageNum < STAGES.length) {
-      const nextStageEl = document.getElementById(`stage-${stageNum + 1}`);
-      if (nextStageEl) {
-        nextStageEl.className = 'stage active';
-        const nextBadge = document.getElementById(`badge_s_${stageNum + 1}`);
-        if (nextBadge) {
-          nextBadge.className = 'stage-badge in-progress';
-          nextBadge.textContent = '● Đang thực hiện';
+    'component-triage-sim': function (mountEl) {
+      const cases = [
+        {
+          btn: '1. Nghẽn I/O do thiếu bộ nhớ đệm',
+          comp: 'Hardware (Hạ tầng phần cứng)',
+          diagnosis: 'Dung lượng RAM cấp cho vùng nhớ đệm (Buffer Pool) không đáp ứng được tập dữ liệu hoạt động, buộc hệ thống đọc/ghi đĩa vật lý liên tục.',
+          fix: 'Mở rộng tài nguyên RAM / thiết bị lưu trữ NVMe kết hợp tối ưu tham số bộ nhớ của DBMS.'
+        },
+        {
+          btn: '2. Kiểm kê tự động lược đồ 150 bảng',
+          comp: 'Data — Metadata (Siêu dữ liệu)',
+          diagnosis: 'Yêu cầu truy xuất thông tin mô tả về cấu trúc bảng, kiểu dữ liệu cột và các ràng buộc toàn vẹn của hệ thống.',
+          fix: 'Truy vấn trực tiếp trên từ điển dữ liệu (System Catalog / INFORMATION_SCHEMA) của DBMS.'
+        },
+        {
+          btn: '3. Gián đoạn kéo dài khi khôi phục sự cố',
+          comp: 'Procedures (Quy trình vận hành)',
+          diagnosis: 'Thiếu quy trình chuẩn về lưu trữ bản sao lưu dự phòng, phân quyền phê duyệt và kịch bản diễn tập phục hồi sau thảm họa.',
+          fix: 'Xây dựng quy trình sao lưu chuẩn hóa (3-2-1) và định kỳ kiểm thử quy trình khôi phục dữ liệu.'
+        },
+        {
+          btn: '4. Chồng chéo thẩm quyền tác động CSDL',
+          comp: 'People (Nhân sự & Phân công vai trò)',
+          diagnosis: 'Chưa phân tách rõ trách nhiệm giữa Người thiết kế CSDL (Designer), Lập trình viên ứng dụng (Developer) và Quản trị viên (DBA).',
+          fix: 'Chuẩn hóa vai trò: Designer thiết kế lược đồ, Developer phát triển truy vấn ứng dụng, DBA kiểm soát bảo mật, hiệu năng và sao lưu.'
         }
-        const nextBtn = document.getElementById(`btn_check_${stageNum + 1}`);
-        if (nextBtn) nextBtn.disabled = false;
-        nextStageEl.querySelectorAll('input[type="radio"]').forEach(r => r.disabled = false);
+      ];
+
+      mountEl.innerHTML =
+        '<div class="sim-box">' +
+          '<div class="sim-head">' +
+            '<span>Mô hình Phân tích Tình huống Vận hành theo 6 Thành phần Hệ thống DBMS</span>' +
+            '<span class="sim-badge">Phân tích Hệ thống</span>' +
+          '</div>' +
+          '<div class="sim-controls" id="triageBtns"></div>' +
+          '<div id="triageOut"></div>' +
+        '</div>';
+
+      const btns = mountEl.querySelector('#triageBtns');
+      const out = mountEl.querySelector('#triageOut');
+
+      function renderCase(i) {
+        const c = cases[i];
+        btns.querySelectorAll('button').forEach(function (b, idx) {
+          b.className = 'sim-btn' + (idx === i ? ' active' : '');
+        });
+        out.innerHTML =
+          '<div class="sim-grid-2">' +
+            '<div class="sim-panel bad"><h4>Thành phần trọng tâm: ' + c.comp + '</h4><div>' + c.diagnosis + '</div></div>' +
+            '<div class="sim-panel good"><h4>Giải pháp kỹ thuật &amp; quản trị</h4><div>' + c.fix + '</div></div>' +
+          '</div>';
       }
-      setTimeout(() => scrollToStage(stageNum + 1), 350);
-    } else {
-      updateScorecard();
-      setTimeout(() => {
-        const congrats = document.getElementById('congratsCard');
-        if (congrats) congrats.scrollIntoView({ behavior: 'smooth' });
-      }, 350);
+
+      cases.forEach(function (c, i) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'sim-btn';
+        b.textContent = c.btn;
+        b.onclick = function () { renderCase(i); };
+        btns.appendChild(b);
+      });
+      renderCase(0);
+    },
+
+    'sql-classifier-sim': function (mountEl) {
+      const items = [
+        {
+          cmd: 'CREATE TABLE courses (id INT PRIMARY KEY, title VARCHAR(120));',
+          group: 'DDL — Data Definition Language',
+          target: 'Phạm vi tác động: Cấu trúc lược đồ & Siêu dữ liệu (Data Dictionary)',
+          note: 'Định nghĩa cấu trúc đối tượng bảng mới trong cơ sở dữ liệu (cùng phân hệ với ALTER, DROP, TRUNCATE).'
+        },
+        {
+          cmd: 'UPDATE accounts SET balance = balance - 500000 WHERE acc_id = 102;',
+          group: 'DML — Data Manipulation Language',
+          target: 'Phạm vi tác động: Dữ liệu nghiệp vụ (Operational Data)',
+          note: 'Cập nhật giá trị các bản ghi bên trong bảng mà không làm thay đổi cấu trúc lược đồ (cùng phân hệ với INSERT, DELETE).'
+        },
+        {
+          cmd: 'SELECT dept, COUNT(*) FROM employees GROUP BY dept;',
+          group: 'DQL — Data Query Language',
+          target: 'Phạm vi tác động: Truy xuất & Tổng hợp thông tin (Read-only)',
+          note: 'Trích xuất, lọc và gom nhóm dữ liệu để tạo thông tin phục vụ báo cáo mà không làm biến đổi trạng thái lưu trữ.'
+        },
+        {
+          cmd: 'GRANT SELECT, INSERT ON shop_db.orders TO \'cashier\'@\'localhost\';',
+          group: 'DCL — Data Control Language',
+          target: 'Phạm vi tác động: Kiểm soát truy cập & Phân quyền bảo mật',
+          note: 'Cấp quyền thao tác tối thiểu cần thiết cho tài khoản người dùng theo nguyên tắc đặc quyền tối thiểu (cùng phân hệ với REVOKE).'
+        },
+        {
+          cmd: 'ROLLBACK TO SAVEPOINT before_discount_apply;',
+          group: 'TCL — Transaction Control Language',
+          target: 'Phạm vi tác động: Quản lý đơn vị giao dịch (Transaction)',
+          note: 'Hoàn tác các thay đổi dữ liệu chưa xác nhận về điểm mốc an toàn nhằm bảo toàn tính nhất quán (cùng phân hệ với COMMIT).'
+        }
+      ];
+
+      mountEl.innerHTML =
+        '<div class="sim-box">' +
+          '<div class="sim-head">' +
+            '<span>Mô hình Phân loại Chức năng: 5 Phân hệ Ngôn ngữ SQL</span>' +
+            '<span class="sim-badge">Phân tích Ngôn ngữ</span>' +
+          '</div>' +
+          '<div class="sim-controls" id="sqlSimBtns"></div>' +
+          '<div id="sqlSimOut"></div>' +
+        '</div>';
+
+      const btns = mountEl.querySelector('#sqlSimBtns');
+      const out = mountEl.querySelector('#sqlSimOut');
+      const labels = ['CREATE TABLE...', 'UPDATE accounts...', 'SELECT dept...', 'GRANT SELECT...', 'ROLLBACK...'];
+
+      function showSql(i) {
+        const it = items[i];
+        btns.querySelectorAll('button').forEach(function (b, idx) {
+          b.className = 'sim-btn' + (idx === i ? ' active' : '');
+        });
+        out.innerHTML =
+          '<div class="sim-panel good">' +
+            '<h4>' + it.group + ' &nbsp;·&nbsp; <span style="font-weight:500">' + it.target + '</span></h4>' +
+            '<div>' + it.note + '</div>' +
+            '<div class="sim-code">' + it.cmd + '</div>' +
+          '</div>';
+      }
+
+      labels.forEach(function (lbl, i) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'sim-btn';
+        b.textContent = lbl;
+        b.onclick = function () { showSql(i); };
+        btns.appendChild(b);
+      });
+      showSql(0);
     }
-  } else {
-    updateScorecard();
-    alert('Một số câu hỏi trả lời chưa chính xác. Vui lòng xem giải thích chi tiết màu đỏ bên dưới từng câu và thử lại!');
   }
-}
-
-function scrollToStage(stageNum) {
-  const el = document.getElementById(`stage-${stageNum}`);
-  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-function resetProgress() {
-  if (confirm('Bạn có chắc chắn muốn xóa toàn bộ tiến trình học tập và làm lại từ đầu không?')) {
-    localStorage.removeItem(STORAGE_KEY);
-    state = {
-      studentId: document.getElementById('studentId')?.value || '',
-      studentName: document.getElementById('studentName')?.value || '',
-      unlockedUntil: 1,
-      completedStages: [],
-      answers: {},
-      scores: {}
-    };
-    saveState();
-    renderStages();
-    updateScorecard();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-}
-
-function exportScoreCSV() {
-  saveState();
-  const mssv = (document.getElementById('studentId')?.value || '').trim();
-  const name = (document.getElementById('studentName')?.value || '').trim();
-  const rows = [
-    ['MSSV', 'HoTen', 'BaiHoc', 'ChangSo', 'TenChang', 'CauHoiID', 'TrangThai', 'Diem']
-  ];
-
-  STAGES.forEach(s => {
-    (s.questions || []).forEach(q => {
-      const isCor = state.scores[q.qid] === true;
-      rows.push([
-        mssv,
-        name,
-        LESSON_TITLE,
-        String(s.num),
-        s.title,
-        q.qid,
-        isCor ? 'Dung' : 'ChuaDung',
-        isCor ? '1' : '0'
-      ]);
-    });
-  });
-
-  const csvContent = String.fromCharCode(0xFEFF) + rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join(String.fromCharCode(10));
-  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `diem_${LESSON_CODE}_${mssv || 'sv'}.csv`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-function exportScorePNG() {
-  saveState();
-  const mssv = (document.getElementById('studentId')?.value || '').trim() || '(Chưa điền)';
-  const name = (document.getElementById('studentName')?.value || '').trim() || '(Chưa điền)';
-  const score = calculateTotalScore();
-  const total = TOTAL_QUESTIONS;
-  const pct = total > 0 ? Math.round((score / total) * 100) : 0;
-  const completedParts = state.completedStages.length;
-  const totalParts = STAGES.length;
-  const partsPct = totalParts > 0 ? Math.round((completedParts / totalParts) * 100) : 0;
-  const dateStr = new Date().toLocaleString('vi-VN');
-
-  // Kích thước chuẩn: Rộng 880px, chiều cao tính theo số chặng
-  const W = 880;
-  const rowH = 46;
-  const rowGap = 8;
-  const H = 340 + (STAGES.length * (rowH + rowGap)) + 40;
-
-  const canvas = document.createElement('canvas');
-  canvas.width = W * 2;
-  canvas.height = H * 2;
-  const ctx = canvas.getContext('2d');
-  ctx.scale(2, 2);
-
-  function drawRoundedRect(c, x, y, w, h, r, fillColor, strokeColor, lineWidth) {
-    c.save();
-    c.beginPath();
-    if (typeof r === 'number') {
-      r = [r, r, r, r];
-    } else if (!r) {
-      r = [0, 0, 0, 0];
-    }
-    const [tl, tr, br, bl] = r;
-    c.moveTo(x + tl, y);
-    c.lineTo(x + w - tr, y);
-    if (tr > 0) c.quadraticCurveTo(x + w, y, x + w, y + tr);
-    c.lineTo(x + w, y + h - br);
-    if (br > 0) c.quadraticCurveTo(x + w, y + h, x + w - br, y + h);
-    c.lineTo(x + bl, y + h);
-    if (bl > 0) c.quadraticCurveTo(x, y + h, x, y + h - bl);
-    c.lineTo(x, y + tl);
-    if (tl > 0) c.quadraticCurveTo(x, y, x + tl, y);
-    c.closePath();
-    if (fillColor) {
-      c.fillStyle = fillColor;
-      c.fill();
-    }
-    if (strokeColor) {
-      c.strokeStyle = strokeColor;
-      c.lineWidth = lineWidth || 1;
-      c.stroke();
-    }
-    c.restore();
-  }
-
-  // Khung nền chính
-  ctx.fillStyle = '#f6f8fc';
-  ctx.fillRect(0, 0, W, H);
-
-  // Thẻ chứa viền bo góc
-  drawRoundedRect(ctx, 16, 16, W - 32, H - 32, 16, '#ffffff', '#dae3f0', 1.5);
-
-  // Header Gradient Banner
-  const grad = ctx.createLinearGradient(16, 16, W - 16, 16);
-  grad.addColorStop(0, '#102c59');
-  grad.addColorStop(1, '#235cba');
-  drawRoundedRect(ctx, 16, 16, W - 32, 96, [16, 16, 0, 0], grad, null, 0);
-
-  ctx.save();
-  ctx.fillStyle = '#9cb8e8';
-  ctx.font = '600 12px Arial, sans-serif';
-  ctx.fillText('HỆ QUẢN TRỊ CƠ SỞ DỮ LIỆU (DBMS) · BÁO CÁO KẾT QUẢ HỌC TẬP', 40, 48);
-
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 22px Arial, sans-serif';
-  ctx.fillText(LESSON_TITLE, 40, 80);
-  ctx.restore();
-
-  // Card Thông tin Sinh viên (Trái)
-  const cardY = 132;
-  drawRoundedRect(ctx, 40, cardY, 460, 115, 10, '#f8fafc', '#e2e8f0', 1);
-
-  ctx.save();
-  ctx.font = '13px Arial, sans-serif';
-  ctx.fillStyle = '#64748b';
-  ctx.fillText('Họ và tên:', 56, cardY + 30);
-  ctx.fillText('Mã số sinh viên (MSSV):', 56, cardY + 62);
-  ctx.fillText('Thời gian xuất kết quả:', 56, cardY + 94);
-
-  ctx.font = 'bold 14px Arial, sans-serif';
-  ctx.fillStyle = '#0f172a';
-  ctx.fillText(name, 220, cardY + 30);
-  ctx.fillText(mssv, 220, cardY + 62);
-  ctx.font = '13px Arial, sans-serif';
-  ctx.fillStyle = '#334155';
-  ctx.fillText(dateStr, 220, cardY + 94);
-  ctx.restore();
-
-  // Card Tổng kết Tiến độ & Điểm số (Phải)
-  const scoreBoxX = 520;
-  const scoreBoxW = 320;
-  const isDoneAll = completedParts === totalParts && totalParts > 0;
-  drawRoundedRect(ctx, scoreBoxX, cardY, scoreBoxW, 115, 10, isDoneAll ? '#f0fdf4' : '#eff6ff', isDoneAll ? '#bbf7d0' : '#bfdbfe', 1);
-
-  ctx.save();
-  ctx.fillStyle = isDoneAll ? '#166534' : '#1e40af';
-  ctx.font = 'bold 12px Arial, sans-serif';
-  ctx.fillText('TIẾN ĐỘ HOÀN THÀNH TOÀN BÀI', scoreBoxX + 18, cardY + 28);
-
-  ctx.fillStyle = '#0f172a';
-  ctx.font = 'bold 22px Arial, sans-serif';
-  ctx.fillText(`${completedParts} / ${totalParts} phần`, scoreBoxX + 18, cardY + 58);
-
-  ctx.font = 'bold 13px Arial, sans-serif';
-  ctx.fillStyle = isDoneAll ? '#15803d' : '#2563eb';
-  ctx.fillText(`Tổng điểm: ${score} / ${total} câu (${pct}%)`, scoreBoxX + 18, cardY + 80);
-  ctx.restore();
-
-  // Thanh tiến độ đồ họa
-  drawRoundedRect(ctx, scoreBoxX + 18, cardY + 92, scoreBoxW - 36, 10, 5, '#cbd5e1', null, 0);
-  if (completedParts > 0 && totalParts > 0) {
-    const fillW = Math.max(10, (scoreBoxW - 36) * (completedParts / totalParts));
-    drawRoundedRect(ctx, scoreBoxX + 18, cardY + 92, fillW, 10, 5, isDoneAll ? '#16a34a' : '#2563eb', null, 0);
-  }
-
-  // Tiêu đề bảng chi tiết điểm từng phần
-  let y = 274;
-  ctx.save();
-  ctx.fillStyle = '#1e293b';
-  ctx.font = 'bold 15px Arial, sans-serif';
-  ctx.fillText(`Chi tiết kết quả theo từng phần bài học (${STAGES.length} phần):`, 40, y);
-  ctx.restore();
-  y += 18;
-
-  // Render từng phần bài học
-  STAGES.forEach((s) => {
-    const isStageDone = state.completedStages.includes(s.num);
-    const qCount = (s.questions || []).length;
-    let sCorrect = 0;
-    (s.questions || []).forEach(q => { if (state.scores[q.qid]) sCorrect++; });
-
-    drawRoundedRect(ctx, 40, y, W - 80, rowH, 8, '#ffffff', isStageDone ? '#bbf7d0' : '#e2e8f0', isStageDone ? 1.5 : 1);
-
-    ctx.save();
-    ctx.fillStyle = '#1e293b';
-    ctx.font = 'bold 13.5px Arial, sans-serif';
-    const label = s.title.length > 56 ? s.title.slice(0, 55) + '…' : s.title;
-    ctx.fillText(label, 56, y + 28);
-
-    ctx.textAlign = 'right';
-    if (isStageDone) {
-      ctx.fillStyle = '#16a34a';
-      ctx.font = 'bold 12.5px Arial, sans-serif';
-      ctx.fillText(`✓ ĐÃ HOÀN THÀNH  ·  Điểm: ${sCorrect}/${qCount}`, W - 56, y + 28);
-    } else {
-      ctx.fillStyle = '#64748b';
-      ctx.font = 'bold 12.5px Arial, sans-serif';
-      ctx.fillText(`⏳ CHƯA HOÀN THÀNH  ·  Điểm: ${sCorrect}/${qCount}`, W - 56, y + 28);
-    }
-    ctx.restore();
-
-    y += rowH + rowGap;
-  });
-
-  // Footer ghi chú
-  y += 14;
-  ctx.save();
-  ctx.fillStyle = '#94a3b8';
-  ctx.font = '11.5px Arial, sans-serif';
-  ctx.fillText('Báo cáo kết quả bài học tương tác DBMS · Dữ liệu được xác thực tự động trên thiết bị người học.', 40, y);
-  ctx.textAlign = 'right';
-  ctx.fillText('Hệ thống học tập DBMS', W - 40, y);
-  ctx.restore();
-
-  // Kích hoạt tải ảnh PNG
-  const a = document.createElement('a');
-  const safeMssv = (mssv && mssv !== '(Chưa điền)' ? mssv : 'sv').replace(/[^a-zA-Z0-9_-]+/g, '_');
-  a.download = `bao_cao_${LESSON_CODE}_${safeMssv}.png`;
-  a.href = canvas.toDataURL('image/png');
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-}
-
-window.addEventListener('DOMContentLoaded', () => {
-  loadState();
-  renderStages();
-  updateScorecard();
-
-  document.getElementById('exportPng')?.addEventListener('click', exportScorePNG);
-  document.getElementById('exportCsv')?.addEventListener('click', exportScoreCSV);
-  document.getElementById('resetProg')?.addEventListener('click', resetProgress);
-  document.getElementById('studentId')?.addEventListener('input', saveState);
-  document.getElementById('studentName')?.addEventListener('input', saveState);
-});
+};
 </script>
 </body>
 </html>

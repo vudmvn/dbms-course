@@ -4,6 +4,8 @@ title: "Mô hình Enhanced ER trong DBMS"
 permalink: /Data-Modeling/enhanced-er-model/
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)
+
 # Bài giảng: Mô hình Enhanced ER
 
 **Cập nhật lần cuối:** 16/06/2026
@@ -1356,3 +1358,7 @@ Staff   ----/
 **Gợi ý trả lời:**
 
 Có thể tạo bảng `Employee(eno, name, ...)`, bảng `Teacher(eno, teaching_area, ...)` và bảng `Researcher(eno, research_area, ...)`. Cột `eno` trong `Teacher` và `Researcher` vừa là khóa chính, vừa là khóa ngoại tham chiếu `Employee(eno)`. Cách này hỗ trợ overlapping subclassing vì cùng một `eno` có thể xuất hiện đồng thời trong cả `Teacher` và `Researcher`.
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../index.md)

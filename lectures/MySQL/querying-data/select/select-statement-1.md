@@ -9,6 +9,8 @@ prerequisites:
 summary: "Thực hành truy vấn dữ liệu một bảng bằng SELECT trên cơ sở dữ liệu mẫu classicmodels."
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)
+
 # Tutorial: Sử dụng câu lệnh `SELECT` cơ bản với `classicmodels`
 
 ## Link tham khảo
@@ -1437,3 +1439,7 @@ Các kiến thức chính trong tutorial:
 - NOT
 - Alias
 - classicmodels
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)

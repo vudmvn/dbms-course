@@ -1,0 +1,97 @@
+% ==========================================================================
+% DBMS Course Shared Beamer Style Package (Compile with XeLaTeX)
+% Usage: \usepackage{../../../../assets/beamer/dbmsbeamer}
+% ==========================================================================
+\usetheme{AnnArbor}
+\usecolortheme{dolphin}
+\usefonttheme{professionalfonts}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{caption}[numbered]
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{enumerate items}[default]
+
+\RequirePackage{fontspec}
+\setsansfont{DejaVu Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=0.86]
+\RequirePackage{amsmath,amssymb}
+\RequirePackage{booktabs}
+\RequirePackage{array}
+\RequirePackage{tabularx}
+\RequirePackage{adjustbox}
+\RequirePackage{graphicx}
+\RequirePackage{listings}
+\RequirePackage{xcolor}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\RequirePackage{hyperref}
+
+% DBMS Unified Brand Palette
+\definecolor{dbblue}{RGB}{20,74,135}
+\definecolor{dblight}{RGB}{235,243,255}
+\definecolor{dbgreen}{RGB}{21,128,61}
+\definecolor{dbgreenbg}{RGB}{240,253,244}
+\definecolor{dborange}{RGB}{194,106,20}
+\definecolor{dborangebg}{RGB}{255,251,235}
+\definecolor{dbred}{RGB}{185,28,28}
+\definecolor{dbredbg}{RGB}{254,242,242}
+\definecolor{dbpurple}{RGB}{109,40,217}
+\definecolor{dbpurplebg}{RGB}{245,243,255}
+\definecolor{codebg}{RGB}{246,248,250}
+\definecolor{codekw}{RGB}{0,80,180}
+\definecolor{codestr}{RGB}{180,60,20}
+\definecolor{codecomm}{RGB}{100,110,120}
+
+\hypersetup{colorlinks=true,linkcolor=dbblue,urlcolor=dbblue}
+
+\setbeamercolor{structure}{fg=dbblue}
+\setbeamercolor{title}{fg=white,bg=dbblue}
+\setbeamercolor{frametitle}{fg=white,bg=dbblue}
+\setbeamercolor{block title}{fg=white,bg=dbblue}
+\setbeamercolor{block body}{bg=dblight,fg=black}
+\setbeamercolor{block title example}{fg=white,bg=dbgreen}
+\setbeamercolor{block body example}{bg=dbgreenbg,fg=black}
+\setbeamercolor{block title alerted}{fg=white,bg=dborange}
+\setbeamercolor{block body alerted}{bg=dborangebg,fg=black}
+
+% Standardized SQL Listings Configuration
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{codekw}\bfseries,
+  stringstyle=\color{codestr},
+  commentstyle=\color{codecomm}\itshape,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{dbblue!25},
+  breaklines=true,
+  columns=fullflexible,
+  showstringspaces=false,
+  keepspaces=true,
+  aboveskip=3pt,
+  belowskip=3pt,
+  language=SQL,
+  morekeywords={START,TRANSACTION,COMMIT,ROLLBACK,SAVEPOINT,RELEASE,AUTOCOMMIT,ISOLATION,LEVEL,READ,UNCOMMITTED,COMMITTED,REPEATABLE,SERIALIZABLE,ENGINE,INNODB,MYISAM,GRANT,REVOKE,TRUNCATE,DATABASE,SHOW,DATABASES,TABLES,EXPLAIN},
+  tabsize=2
+}
+
+% TikZ Reusable Node & Arrow Styles
+\tikzset{
+  dbbox/.style={rectangle, draw=dbblue!80, fill=dblight, rounded corners=4pt, thick, align=center, inner sep=6pt, font=\footnotesize},
+  dbboxaccent/.style={rectangle, draw=dbblue, fill=dbblue, text=white, rounded corners=4pt, thick, align=center, inner sep=6pt, font=\footnotesize\bfseries},
+  dbboxgreen/.style={rectangle, draw=dbgreen, fill=dbgreenbg, rounded corners=4pt, thick, align=center, inner sep=6pt, font=\footnotesize},
+  dbboxwarn/.style={rectangle, draw=dborange, fill=dborangebg, rounded corners=4pt, thick, align=center, inner sep=6pt, font=\footnotesize},
+  dbboxred/.style={rectangle, draw=dbred, fill=dbredbg, rounded corners=4pt, thick, align=center, inner sep=6pt, font=\footnotesize},
+  dbarrow/.style={-{Stealth[length=2.4mm]}, thick, draw=dbblue}
+}
+
+% Pedagogical Helper Macros
+\newcommand{\code}[1]{\texttt{\textcolor{dbblue}{#1}}}
+\newcommand{\keyword}[1]{\textcolor{dbblue}{\textbf{#1}}}
+\newcommand{\tightitems}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+
+\newenvironment{pollblock}[1]{%
+  \setbeamercolor{block title}{fg=white,bg=dbpurple}%
+  \setbeamercolor{block body}{bg=dbpurplebg,fg=black}%
+  \begin{block}{#1}%
+}{%
+  \end{block}%
+}

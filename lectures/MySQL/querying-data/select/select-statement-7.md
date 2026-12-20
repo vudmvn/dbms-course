@@ -10,6 +10,8 @@ prerequisites:
 summary: "Thực hành subquery trong MySQL với EXISTS, NOT EXISTS, ALL, ANY/SOME trên cơ sở dữ liệu mẫu classicmodels."
 ---
 
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)
+
 # Lab: Subquery với `EXISTS`, `NOT EXISTS`, `ALL` và `ANY` trong `classicmodels`
 
 ## Link tham khảo
@@ -1274,3 +1276,7 @@ ORDER BY c.customerNumber;
 - `orderdetails`
 - `products`
 - `payments`
+
+---
+
+[← Quay lại Trang chủ / Back to Homepage](../../../../index.md)
