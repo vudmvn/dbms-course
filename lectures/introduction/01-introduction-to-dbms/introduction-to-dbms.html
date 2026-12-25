@@ -7,6 +7,128 @@
 <meta name="description" content="Bài học tương tác và phân tích tình huống Bài 1: Đối chiếu hệ thống tệp và DBMS, phân tích 6 thành phần hệ thống, phân loại 5 phân hệ ngôn ngữ SQL và đánh giá theo chặng.">
 <link rel="icon" href="../../../favicon.ico" type="image/x-icon">
 <link rel="stylesheet" href="../../../assets/interactive/dbms-interactive.css">
+<style>
+  .theory-deep-box {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    margin-bottom: 18px;
+    overflow: hidden;
+  }
+  .theory-deep-box summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+    background: #f1f5f9;
+    cursor: pointer;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--blue-dark);
+    list-style: none;
+    user-select: none;
+    border-bottom: 1px solid transparent;
+  }
+  .theory-deep-box summary::-webkit-details-marker { display: none; }
+  .theory-deep-box[open] summary {
+    background: var(--blue-sub);
+    border-bottom-color: #bfdbfe;
+  }
+  .theory-toggle-hint {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    padding: 2px 9px;
+  }
+  .theory-deep-body {
+    padding: 16px 18px 14px;
+    font-size: 13.8px;
+    line-height: 1.62;
+    color: #1e293b;
+  }
+  .theory-deep-body h4 {
+    margin: 14px 0 6px;
+    font-size: 14px;
+    color: #0f2d59;
+  }
+  .theory-deep-body h4:first-child { margin-top: 0; }
+  .theory-deep-body p { margin: 0 0 8px; }
+  .theory-deep-body ul {
+    margin: 4px 0 10px;
+    padding-left: 19px;
+  }
+  .theory-deep-body li { margin-bottom: 4px; }
+  .theory-table-wrap {
+    overflow-x: auto;
+    margin: 8px 0 12px;
+  }
+  .theory-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .theory-table th,
+  .theory-table td {
+    border: 1px solid var(--line);
+    padding: 7px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .theory-table th {
+    background: var(--surface-alt);
+    color: #0f2d59;
+    font-weight: 700;
+  }
+  .theory-flow {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 12.5px;
+    color: #0f3274;
+    white-space: pre-wrap;
+    margin: 8px 0 12px;
+  }
+  .theory-note {
+    background: var(--amber-sub);
+    border: 1px solid #fde68a;
+    border-left: 4px solid var(--amber);
+    border-radius: 8px;
+    padding: 10px 13px;
+    font-size: 13px;
+    color: #78350f;
+    margin: 10px 0 4px;
+  }
+  .theory-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 8px 0 10px;
+  }
+  .theory-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 8px 0 10px;
+  }
+  @media (max-width: 720px) {
+    .theory-grid-2,
+    .theory-grid-3 { grid-template-columns: 1fr; }
+  }
+  .theory-mini-card {
+    background: var(--surface-alt);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .theory-mini-card b { color: #0f2d59; }
+</style>
 </head>
 <body>
 
@@ -21,9 +143,9 @@
     </div>
     <div class="eyebrow">DBMS · KHỐI 01: TỔNG QUAN HỆ CSDL · MÔ PHỎNG &amp; PHÂN TÍCH TÌNH HUỐNG</div>
     <h1>Bài 1: Tổng quan về Cơ sở dữ liệu và Hệ quản trị CSDL</h1>
-    <p>Hệ thống hóa ngắn gọn các luận điểm trọng tâm theo từng chặng (kèm liên kết tra cứu sâu về giáo trình <code>.md</code>), kết hợp <b>3 mô hình mô phỏng trực quan</b> và <b>10 câu hỏi phân tích tình huống kỹ thuật</b>.</p>
+    <p>Mỗi chặng gồm <b>phần lý thuyết nền tảng chi tiết</b> (đối chiếu bảng, ví dụ và sơ đồ trực quan), kèm liên kết tra cứu giáo trình <code>.md</code>, kết hợp <b>3 mô hình mô phỏng tương tác</b> và <b>10 câu hỏi phân tích tình huống kỹ thuật</b>.</p>
     <div class="tags">
-      <span>Tóm tắt Trọng tâm</span>
+      <span>Lý thuyết Nền tảng theo Chặng</span>
       <span>3 Mô hình Mô phỏng</span>
       <span>10 Câu hỏi Phân tích Tình huống</span>
       <span>Đồng bộ Tiến độ Chương</span>
@@ -96,6 +218,46 @@ window.DBMS_LESSON_CONFIG = {
         '<b>Phân định khái niệm:</b> <b>Database</b> là tập hợp dữ liệu có tổ chức và liên kết logic; <b>DBMS</b> (MySQL, PostgreSQL, Oracle...) là hệ thống phần mềm quản trị truy xuất, bảo mật, đồng thời và phục hồi.',
         '<b>Mô hình quan hệ (RDBMS):</b> Tổ chức dữ liệu dưới dạng các <b>Quan hệ / Bảng (Relations / Tables)</b> và bảo toàn tính nhất quán thông qua hệ thống khóa (<code>Primary Key &rarr; Foreign Key</code>).'
       ],
+      theoryTitle: 'Lý thuyết chi tiết Chặng 1: Database, DBMS, RDBMS & Kiến trúc Lớp trung gian',
+      theoryHtml:
+        '<h4>1. Phân biệt Data, Information và Database</h4>' +
+        '<p>Trong hệ thống thông tin, ba khái niệm này có mối quan hệ chuyển hóa chặt chẽ nhưng không đồng nghĩa:</p>' +
+        '<div class="theory-grid-3">' +
+          '<div class="theory-mini-card"><b>Data (Dữ liệu thô)</b><br>Các sự kiện, ký hiệu, con số rời rạc chưa gắn ngữ cảnh.<br><i>Ví dụ:</i> <code>SV01</code>, <code>9.2</code>, <code>2026-12-25</code>.</div>' +
+          '<div class="theory-mini-card"><b>Information (Thông tin)</b><br>Dữ liệu đã được xử lý và đặt trong ngữ cảnh có ý nghĩa để ra quyết định.<br><i>Ví dụ:</i> “Sinh viên SV01 đạt điểm tổng kết 9.2.”</div>' +
+          '<div class="theory-mini-card"><b>Database (Cơ sở dữ liệu)</b><br>Tập hợp dữ liệu có tổ chức, liên kết logic, lưu trữ lâu dài để tìm kiếm, cập nhật và quản lý thống nhất.<br><i>Ví dụ:</i> <code>university_db</code>.</div>' +
+        '</div>' +
+        '<h4>2. DBMS đóng vai trò lớp trung gian (Abstraction Layer)</h4>' +
+        '<p><b>DBMS (Database Management System)</b> là phần mềm đứng giữa người dùng/ứng dụng và kho dữ liệu vật lý. Thay vì để mỗi ứng dụng tự đọc/ghi tệp thô trên ổ đĩa, mọi yêu cầu đều đi qua DBMS để được kiểm tra ràng buộc, phân quyền và điều phối đồng thời.</p>' +
+        '<div class="theory-flow">Người dùng / Ứng dụng (Web, Mobile, API, BI Tool)\n                    │\n                    ▼\n    DBMS (Xử lý truy vấn · Bảo mật · Đồng thời · Phục hồi)\n                    │\n                    ▼\n        Database / Storage (Dữ liệu vật lý &amp; Metadata)</div>' +
+        '<h4>3. Tám năng lực cốt lõi của một DBMS</h4>' +
+        '<div class="theory-table-wrap"><table class="theory-table">' +
+          '<thead><tr><th>Năng lực</th><th>Ý nghĩa kỹ thuật khái quát</th></tr></thead>' +
+          '<tbody>' +
+            '<tr><td><b>Lưu trữ dữ liệu</b></td><td>Tổ chức dữ liệu có cấu trúc để sử dụng lâu dài và bền vững trên thiết bị lưu trữ.</td></tr>' +
+            '<tr><td><b>Cập nhật dữ liệu</b></td><td>Thêm, sửa, xóa bản ghi an toàn khi nghiệp vụ thay đổi mà không làm sai lệch cấu trúc.</td></tr>' +
+            '<tr><td><b>Truy vấn dữ liệu</b></td><td>Tìm kiếm, lọc, kết nối và tổng hợp thông tin nhanh bằng ngôn ngữ truy vấn (như SQL).</td></tr>' +
+            '<tr><td><b>Quản lý đồng thời</b></td><td>Điều phối nhiều người dùng/ứng dụng cùng đọc–ghi mà không ghi đè mất dữ liệu lẫn nhau.</td></tr>' +
+            '<tr><td><b>Bảo mật</b></td><td>Quản lý tài khoản, vai trò (role) và phân quyền chi tiết đến từng bảng, cột hoặc thao tác.</td></tr>' +
+            '<tr><td><b>Khôi phục</b></td><td>Hỗ trợ sao lưu (backup), nhật ký giao dịch (log) và phục hồi (recovery) khi xảy ra sự cố.</td></tr>' +
+            '<tr><td><b>Quản lý Metadata</b></td><td>Lưu giữ từ điển dữ liệu mô tả tên bảng, kiểu dữ liệu, khóa và ràng buộc toàn vẹn.</td></tr>' +
+            '<tr><td><b>Hỗ trợ hiệu năng</b></td><td>Tối ưu kế hoạch truy vấn, bộ nhớ đệm (buffer pool) và chỉ mục khi quy mô dữ liệu tăng.</td></tr>' +
+          '</tbody>' +
+        '</table></div>' +
+        '<h4>4. RDBMS và bảng phân biệt nhanh 6 khái niệm nền tảng</h4>' +
+        '<p><b>RDBMS (Relational DBMS)</b> là nhóm DBMS tổ chức dữ liệu theo mô hình <b>bảng (table/relation)</b> gồm hàng và cột, liên kết chặt chẽ bằng khóa chính (<i>Primary Key</i>) và khóa ngoại (<i>Foreign Key</i>). Các hệ RDBMS phổ biến: <code>MySQL</code>, <code>PostgreSQL</code>, <code>Oracle Database</code>, <code>SQL Server</code>, <code>SQLite</code>.</p>' +
+        '<div class="theory-table-wrap"><table class="theory-table">' +
+          '<thead><tr><th>Khái niệm</th><th>Bản chất</th><th>Ví dụ</th></tr></thead>' +
+          '<tbody>' +
+            '<tr><td><b>Data</b></td><td>Giá trị dữ liệu được lưu và sử dụng</td><td>Tên sinh viên, đơn hàng, điểm thi</td></tr>' +
+            '<tr><td><b>Database</b></td><td>Tập dữ liệu có tổ chức, liên kết logic</td><td><code>university_db</code></td></tr>' +
+            '<tr><td><b>DBMS</b></td><td>Phần mềm quản trị database nói chung</td><td>MySQL, MongoDB, Redis</td></tr>' +
+            '<tr><td><b>RDBMS</b></td><td>DBMS theo mô hình bảng/quan hệ</td><td>PostgreSQL, MySQL, Oracle</td></tr>' +
+            '<tr><td><b>Application</b></td><td>Phần mềm mà người dùng cuối tương tác</td><td>Cổng thông tin sinh viên, app bán hàng</td></tr>' +
+            '<tr><td><b>DB Server</b></td><td>Máy chủ/tiến trình chạy dịch vụ DBMS</td><td>MySQL Server</td></tr>' +
+          '</tbody>' +
+        '</table></div>' +
+        '<div class="theory-note"><b>Lưu ý khi làm bài tập:</b> Nếu quy tắc nghiệp vụ (ví dụ: không cho tồn kho âm, không ghi điểm cho mã lớp chưa tồn tại) chỉ được kiểm tra ở mã nguồn của <i>một</i> ứng dụng, ứng dụng khác truy cập trực tiếp tệp dữ liệu vẫn có thể vi phạm quy tắc. RDBMS khắc phục bằng cách cưỡng chế ràng buộc (<code>CHECK</code>, <code>PRIMARY KEY</code>, <code>FOREIGN KEY</code>) trực tiếp tại tầng quản trị dữ liệu.</div>',
       figure: {
         src: 'images/image.png',
         alt: 'DBMS đóng vai trò lớp trung gian giữa ứng dụng và cơ sở dữ liệu',
@@ -150,6 +312,40 @@ window.DBMS_LESSON_CONFIG = {
         '<b>Giải pháp kỹ thuật của DBMS:</b> Quản lý giao dịch ACID kết hợp khóa mức bản ghi, đảm bảo tính độc lập dữ liệu, phân quyền hạt mịn và cơ chế nhật ký phục hồi (<code>Write-Ahead Logging</code>).',
         '<b>Phạm vi phù hợp của hệ thống tệp / Object Storage:</b> Lưu trữ các đối tượng đa phương tiện dung lượng lớn (video, hình ảnh độ phân giải cao) hoặc các tệp cấu hình tĩnh của ứng dụng.'
       ],
+      theoryTitle: 'Lý thuyết chi tiết Chặng 2: Hệ thống Tệp Truyền thống vs. DBMS',
+      theoryHtml:
+        '<h4>1. Bảy hạn chế cấu trúc của hệ thống quản lý bằng tệp rời rạc</h4>' +
+        '<p>Khi một tổ chức lưu dữ liệu ở nhiều tệp độc lập (như <code>students.csv</code>, <code>tuition.xlsx</code>, <code>hostel_students.csv</code>), quy mô tăng lên sẽ làm phát sinh 7 nhóm vấn đề lớn:</p>' +
+        '<ul>' +
+          '<li><b>Dư thừa dữ liệu (Data Redundancy):</b> Cùng một thông tin (họ tên, email, số điện thoại) bị sao chép lặp ở nhiều tệp khác nhau, gây tốn tài nguyên lưu trữ và công cập nhật.</li>' +
+          '<li><b>Không nhất quán dữ liệu (Data Inconsistency):</b> Hệ quả trực tiếp của dư thừa — khi sinh viên đổi email nhưng chỉ sửa ở <code>students.csv</code>, các tệp khác vẫn giữ email cũ mâu thuẫn.</li>' +
+          '<li><b>Khó truy cập và tổng hợp:</b> Muốn trả lời truy vấn kết hợp nhiều phòng ban (ví dụ: sinh viên năm 3 chưa nộp học phí và đang đăng ký môn CSDL), người dùng phải mở và ghép tệp thủ công.</li>' +
+          '<li><b>Bảo mật yếu:</b> Tệp dễ bị sao chép sang USB, gửi qua email hoặc mở bởi người không có thẩm quyền; khó kiểm soát quyền chi tiết ở mức bảng/cột/dòng.</li>' +
+          '<li><b>Khó hỗ trợ nhiều người dùng đồng thời:</b> Hai tiến trình cùng đọc và ghi đè một tệp dễ gây <i>mất cập nhật (Lost Update)</i> hoặc sinh ra nhiều phiên bản xung đột.</li>' +
+          '<li><b>Backup và Recovery hạn chế:</b> Sao lưu thường rời rạc theo từng tệp; khi hỏng hoặc mất điện giữa chừng khó khôi phục về trạng thái nhất quán gần nhất.</li>' +
+          '<li><b>Phụ thuộc chương trình – dữ liệu (Program-Data Dependence):</b> Nếu ứng dụng đọc tệp CSV theo chỉ số vị trí cột cố định, việc chèn/đổi cột có thể làm hỏng mã nguồn ứng dụng.</li>' +
+        '</ul>' +
+        '<h4>2. Bảng đối chiếu trực diện: File-based System vs. DBMS</h4>' +
+        '<div class="theory-table-wrap"><table class="theory-table">' +
+          '<thead><tr><th>Tiêu chí</th><th>Hệ thống tệp (File-based)</th><th>DBMS</th></tr></thead>' +
+          '<tbody>' +
+            '<tr><td><b>Nơi lưu dữ liệu</b></td><td>Nhiều tệp rời rạc theo phòng ban</td><td>Database có tổ chức, quản lý tập trung</td></tr>' +
+            '<tr><td><b>Dữ liệu lặp</b></td><td>Dễ dư thừa cao</td><td>Kiểm soát được nhờ chuẩn hóa và khóa liên kết</td></tr>' +
+            '<tr><td><b>Tính nhất quán</b></td><td>Khó kiểm soát khi cập nhật cục bộ</td><td>Hỗ trợ qua ràng buộc toàn vẹn và giao dịch</td></tr>' +
+            '<tr><td><b>Truy vấn phức tạp</b></td><td>Thường phải viết code/ghép thủ công</td><td>Có Query Engine xử lý lọc, nối, tổng hợp</td></tr>' +
+            '<tr><td><b>Nhiều người dùng</b></td><td>Dễ xung đột, ghi đè (Lost Update)</td><td>Điều phối bằng Concurrency Control (Lock/MVCC)</td></tr>' +
+            '<tr><td><b>Bảo mật</b></td><td>Phân quyền đơn giản mức tệp/thư mục</td><td>User, Role và Privilege chi tiết</td></tr>' +
+            '<tr><td><b>Backup / Recovery</b></td><td>Rời rạc, dễ mất giao dịch dở dang</td><td>Cơ chế DB-level kèm Undo/Redo Log (WAL)</td></tr>' +
+            '<tr><td><b>Độc lập dữ liệu</b></td><td>Phụ thuộc chặt vào định dạng/layout tệp</td><td>Giảm phụ thuộc nhờ lược đồ và Metadata</td></tr>' +
+          '</tbody>' +
+        '</table></div>' +
+        '<h4>3. Khi nào hệ thống tệp / Object Storage vẫn là lựa chọn phù hợp?</h4>' +
+        '<div class="theory-grid-3">' +
+          '<div class="theory-mini-card"><b>Lưu trữ cá nhân &amp; HĐH</b><br>Tài liệu, ảnh, video cá nhân quản lý qua NTFS, ext4, APFS.</div>' +
+          '<div class="theory-mini-card"><b>Hệ thống nhúng &amp; IoT</b><br>Ghi log thô trên bộ nhớ flash giới hạn tài nguyên, không cần SQL engine nặng.</div>' +
+          '<div class="theory-mini-card"><b>Media &amp; Nội dung tĩnh</b><br>Video 4K, ảnh độ phân giải cao lưu trên File System / Object Storage (S3, CDN); DBMS chỉ lưu siêu dữ liệu và đường dẫn.</div>' +
+        '</div>' +
+        '<div class="theory-note"><b>Giới hạn vai trò của DBMS &amp; Kiểm soát tập trung:</b> <i>Centralized Control</i> nghĩa là dữ liệu được quản lý theo quy tắc, lược đồ và bảo mật thống nhất — <b>không</b> bắt buộc chạy trên một máy chủ vật lý duy nhất. Ngoài ra, DBMS không tự nghĩ ra yêu cầu nghiệp vụ hay quy tắc đúng (ví dụ: cấm đăng ký trùng lịch học); con người vẫn phải phân tích và khai báo rõ ràng trước.</div>',
       widgetId: 'file-vs-dbms-sim',
       questions: [
         {
@@ -200,6 +396,39 @@ window.DBMS_LESSON_CONFIG = {
         '<b>Từ điển dữ liệu (Data Dictionary / System Catalog):</b> Lưu trữ <b>Metadata</b> (như lược đồ <code>INFORMATION_SCHEMA</code>) mô tả cấu trúc bảng, kiểu dữ liệu, ràng buộc và quyền hạn.',
         '<b>Tính đồng bộ vận hành:</b> Độ tin cậy của hệ thống phụ thuộc vào cả hạ tầng kỹ thuật lẫn sự hoàn chỉnh của quy trình vận hành (<code>Procedures</code>) và phân công trách nhiệm nhân sự (<code>People</code>).'
       ],
+      theoryTitle: 'Lý thuyết chi tiết Chặng 3: Sáu Thành phần của Môi trường Hệ thống DBMS',
+      theoryHtml:
+        '<h4>1. Tổng quan 6 thành phần cấu thành một ứng dụng DBMS</h4>' +
+        '<p>Một hệ thống cơ sở dữ liệu vận hành tin cậy không chỉ có phần mềm DBMS, mà là sự phối hợp đồng bộ của 6 thành phần:</p>' +
+        '<div class="theory-table-wrap"><table class="theory-table">' +
+          '<thead><tr><th>Thành phần</th><th>Vai trò cốt lõi</th><th>Ví dụ (Hệ thống đăng ký học phần)</th></tr></thead>' +
+          '<tbody>' +
+            '<tr><td><b>1. Hardware</b></td><td>Thiết bị vật lý lưu trữ, xử lý và truyền dữ liệu.</td><td>Application/DB server, CPU, RAM, SSD/NVMe, thiết bị mạng, kho backup.</td></tr>' +
+            '<tr><td><b>2. Software</b></td><td>Lớp phần mềm vận hành, quản trị dữ liệu và giao tiếp.</td><td>DBMS (MySQL/PostgreSQL), HĐH, cổng sinh viên, công cụ backup &amp; giám sát.</td></tr>' +
+            '<tr><td><b>3. Data</b></td><td>Trọng tâm tồn tại của hệ thống, gồm dữ liệu nghiệp vụ và siêu dữ liệu.</td><td>Hồ sơ sinh viên, lớp học phần, điểm thi &amp; định nghĩa lược đồ bảng.</td></tr>' +
+            '<tr><td><b>4. Procedures</b></td><td>Quy trình, hướng dẫn chuẩn để vận hành và xử lý sự cố nhất quán.</td><td>Quy trình mở/đóng đăng ký, backup định kỳ, khôi phục thử nghiệm, cấp/thu hồi quyền.</td></tr>' +
+            '<tr><td><b>5. Access Language</b></td><td>Ngôn ngữ để ứng dụng/quản trị viên tương tác với database.</td><td>SQL (định nghĩa, cập nhật, truy vấn, phân quyền và điều khiển giao dịch).</td></tr>' +
+            '<tr><td><b>6. People</b></td><td>Nhân sự thiết kế, phát triển, vận hành và sử dụng hệ thống.</td><td>DBA, Designer, Developer, Data Analyst, Sinh viên, Giảng viên, Hỗ trợ kỹ thuật.</td></tr>' +
+          '</tbody>' +
+        '</table></div>' +
+        '<h4>2. Phân biệt Operational Data và Metadata (Siêu dữ liệu)</h4>' +
+        '<div class="theory-grid-2">' +
+          '<div class="theory-mini-card"><b>Operational Data (Dữ liệu nghiệp vụ)</b><br>Các bản ghi phản ánh hoạt động thực tế hằng ngày của tổ chức.<br><i>Ví dụ:</i> Họ tên sinh viên, số dư tài khoản, điểm học phần.</div>' +
+          '<div class="theory-mini-card"><b>Metadata (Siêu dữ liệu — dữ liệu về dữ liệu)</b><br>Lưu trong <b>Data Dictionary / System Catalog</b> (như <code>INFORMATION_SCHEMA</code>), mô tả tên bảng, tên cột, kiểu dữ liệu, khóa và quyền truy cập.</div>' +
+        '</div>' +
+        '<h4>3. Phân công trách nhiệm nhân sự (People)</h4>' +
+        '<div class="theory-table-wrap"><table class="theory-table">' +
+          '<thead><tr><th>Vai trò</th><th>Trách nhiệm chính</th></tr></thead>' +
+          '<tbody>' +
+            '<tr><td><b>DBA (Database Administrator)</b></td><td>Cấu hình, sao lưu/phục hồi, bảo mật, giám sát và tối ưu hiệu năng CSDL.</td></tr>' +
+            '<tr><td><b>Database Designer</b></td><td>Phân tích yêu cầu nghiệp vụ và thiết kế lược đồ, bảng, ràng buộc.</td></tr>' +
+            '<tr><td><b>Developer</b></td><td>Xây dựng ứng dụng, API và câu truy vấn tương tác với DBMS.</td></tr>' +
+            '<tr><td><b>Data Analyst</b></td><td>Xây dựng báo cáo (reporting), dashboard và phân tích xu hướng dữ liệu.</td></tr>' +
+            '<tr><td><b>End User</b></td><td>Sử dụng phần mềm để thực hiện nghiệp vụ hằng ngày (không thao tác trực tiếp lược đồ).</td></tr>' +
+            '<tr><td><b>Security / Ops Team</b></td><td>Hỗ trợ hạ tầng, chính sách an toàn thông tin và phối hợp ứng phó sự cố.</td></tr>' +
+          '</tbody>' +
+        '</table></div>' +
+        '<div class="theory-note"><b>Góc nhìn chẩn đoán sự cố:</b> Khi hệ thống ngừng hoạt động lâu vì thiếu kịch bản phục hồi bản sao lưu dù phần cứng và DBMS vẫn tốt, lỗi nằm ở <b>Procedures</b> (quy trình vận hành &amp; Disaster Recovery). Ngược lại, khi cần kiểm kê cấu trúc hàng trăm bảng, nơi truy xuất chuẩn xác nhất là <b>Metadata</b> trong <code>INFORMATION_SCHEMA</code>.</div>',
       widgetId: 'component-triage-sim',
       questions: [
         {
@@ -249,6 +478,34 @@ window.DBMS_LESSON_CONFIG = {
         '<b>Phân loại theo mô hình dữ liệu:</b> <code>RDBMS</code> (bảng có cấu trúc chặt chẽ, tuân thủ ACID) &middot; <code>Key-Value</code> (lưu trữ khóa–giá trị tốc độ cao cho bộ nhớ đệm/phiên làm việc) &middot; <code>Document</code> (tài liệu bán cấu trúc JSON/BSON) &middot; <code>Graph</code> (mô hình đỉnh–cạnh cho mạng lưới liên kết phức tạp).',
         '<b>Năm phân hệ ngôn ngữ SQL:</b> <code>DDL</code> (định nghĩa cấu trúc: <code>CREATE, ALTER, DROP, TRUNCATE</code>) &middot; <code>DML</code> (cập nhật bản ghi: <code>INSERT, UPDATE, DELETE</code>) &middot; <code>DQL</code> (truy vấn: <code>SELECT</code>) &middot; <code>DCL</code> (phân quyền: <code>GRANT, REVOKE</code>) &middot; <code>TCL</code> (điều khiển giao dịch: <code>COMMIT, ROLLBACK, SAVEPOINT</code>).'
       ],
+      theoryTitle: 'Lý thuyết chi tiết Chặng 4: Phân loại DBMS & 5 Phân hệ Ngôn ngữ SQL',
+      theoryHtml:
+        '<h4>1. Phân loại DBMS theo Mô hình dữ liệu (Data Model)</h4>' +
+        '<div class="theory-table-wrap"><table class="theory-table">' +
+          '<thead><tr><th>Nhóm / Mô hình</th><th>Cách tổ chức dữ liệu</th><th>Ví dụ tiêu biểu</th><th>Bài toán phù hợp</th></tr></thead>' +
+          '<tbody>' +
+            '<tr><td><b>RDBMS</b></td><td>Bảng (hàng &amp; cột), liên kết bằng khóa</td><td>MySQL, PostgreSQL, Oracle, SQL Server</td><td>Đơn hàng, hóa đơn, ngân hàng, dữ liệu cần ACID</td></tr>' +
+            '<tr><td><b>NoSQL — Key-Value</b></td><td>Cặp <code>key &rarr; value</code></td><td>Redis, DynamoDB</td><td>Cache, session token độ trễ dưới 1 ms trên RAM</td></tr>' +
+            '<tr><td><b>NoSQL — Document</b></td><td>Tài liệu JSON/BSON linh hoạt</td><td>MongoDB</td><td>Danh mục sản phẩm đa ngành, hồ sơ thuộc tính biến đổi</td></tr>' +
+            '<tr><td><b>NoSQL — Wide-Column</b></td><td>Họ cột (column families) phân tán</td><td>Cassandra</td><td>Ghi dữ liệu quy mô lớn, phân tán nhiều vùng</td></tr>' +
+            '<tr><td><b>NoSQL — Graph</b></td><td>Đỉnh (nodes) và cạnh (edges)</td><td>Neo4j</td><td>Mạng xã hội, gợi ý, phát hiện vòng tròn gian lận</td></tr>' +
+            '<tr><td><b>Object-Oriented</b></td><td>Đối tượng hướng đối tượng</td><td>ObjectDB, db4o</td><td>Mô phỏng kỹ thuật, đồ thị đối tượng phức tạp</td></tr>' +
+            '<tr><td><b>Hierarchical / Network</b></td><td>Cây phân cấp cố định / đồ thị nhiều liên kết</td><td>IDS, TurboIMAGE (lịch sử)</td><td>Hệ thống kế thừa có phân cấp tổ chức cứng nhắc</td></tr>' +
+          '</tbody>' +
+        '</table></div>' +
+        '<div class="theory-note"><b>Phân biệt Data Model và Deployment Model:</b> <b>Cloud Database</b> (Amazon RDS, Azure SQL, Google Cloud SQL, MongoDB Atlas, BigQuery) <i>không</i> phải là một mô hình dữ liệu đối lập với RDBMS hay NoSQL, mà mô tả <b>mô hình triển khai dịch vụ</b> trên đám mây. Trong thực tế, hệ thống lớn thường kết hợp nhiều mô hình (<i>Polyglot Persistence</i>): dùng RDBMS cho giao dịch cốt lõi và Redis cho session cache.</div>' +
+        '<h4>2. Năm phân hệ ngôn ngữ SQL chuẩn hóa</h4>' +
+        '<div class="theory-table-wrap"><table class="theory-table">' +
+          '<thead><tr><th>Phân hệ</th><th>Tên đầy đủ</th><th>Phạm vi tác động</th><th>Lệnh tiêu biểu</th></tr></thead>' +
+          '<tbody>' +
+            '<tr><td><code>DDL</code></td><td>Data Definition Language</td><td>Cấu trúc lược đồ &amp; Metadata (tạo/sửa/xóa bảng)</td><td><code>CREATE, ALTER, DROP, TRUNCATE</code></td></tr>' +
+            '<tr><td><code>DML</code></td><td>Data Manipulation Language</td><td>Nội dung bản ghi nghiệp vụ bên trong bảng</td><td><code>INSERT, UPDATE, DELETE</code></td></tr>' +
+            '<tr><td><code>DQL</code></td><td>Data Query Language</td><td>Truy xuất, lọc, tổng hợp thông tin (chỉ đọc)</td><td><code>SELECT</code></td></tr>' +
+            '<tr><td><code>DCL</code></td><td>Data Control Language</td><td>Kiểm soát truy cập &amp; cấp/thu hồi quyền</td><td><code>GRANT, REVOKE</code></td></tr>' +
+            '<tr><td><code>TCL</code></td><td>Transaction Control Language</td><td>Xác nhận hoặc hoàn tác một chuỗi thay đổi</td><td><code>COMMIT, ROLLBACK, SAVEPOINT</code></td></tr>' +
+          '</tbody>' +
+        '</table></div>' +
+        '<p><i>Gợi ý ghi nhớ nhanh:</i> Thay đổi <b>khung bảng</b> &rarr; <code>DDL</code>; thay đổi <b>dòng dữ liệu</b> &rarr; <code>DML</code>; <b>đọc/báo cáo</b> &rarr; <code>DQL</code>; <b>phân quyền</b> &rarr; <code>DCL</code>; <b>chốt hoặc hủy giao dịch</b> &rarr; <code>TCL</code>.</p>',
       figure: {
         src: 'images/image-5.png',
         alt: 'Năm phân hệ ngôn ngữ SQL chuẩn hóa',
@@ -304,6 +561,28 @@ window.DBMS_LESSON_CONFIG = {
         '<b>Hệ thống phân tích dữ liệu lịch sử (OLAP / Analytics):</b> Thực hiện các truy vấn tổng hợp trên tập dữ liệu lịch sử quy mô lớn; cần được tách biệt tải khỏi máy chủ giao dịch trực tiếp nhằm bảo đảm thời gian phản hồi.',
         '<b>Mô hình chia sẻ trách nhiệm trên Cloud DBMS:</b> Nhà cung cấp dịch vụ quản lý hạ tầng vật lý, nhưng tổ chức sử dụng vẫn chịu trách nhiệm toàn diện đối với thiết kế lược đồ, chính sách phân quyền và kiểm thử phục hồi.'
       ],
+      theoryTitle: 'Lý thuyết chi tiết Chặng 5: Ứng dụng Thực tiễn — OLTP vs. OLAP',
+      theoryHtml:
+        '<h4>1. Phân biệt hai kiểu tải công việc: OLTP và OLAP</h4>' +
+        '<div class="theory-table-wrap"><table class="theory-table">' +
+          '<thead><tr><th>Tiêu chí</th><th>OLTP (Giao dịch tác nghiệp)</th><th>OLAP / Analytics (Phân tích dữ liệu)</th></tr></thead>' +
+          '<tbody>' +
+            '<tr><td><b>Mục đích</b></td><td>Phục vụ nghiệp vụ thời gian thực (mua hàng, đặt vé, chuyển tiền)</td><td>Tổng hợp lịch sử nhiều năm để báo cáo, dự báo và ra quyết định</td></tr>' +
+            '<tr><td><b>Đặc điểm truy vấn</b></td><td>Rất nhiều giao dịch ngắn, đọc/ghi vài bản ghi</td><td>Ít truy vấn hơn nhưng quét và tổng hợp lượng dữ liệu rất lớn</td></tr>' +
+            '<tr><td><b>Ưu tiên kỹ thuật</b></td><td>Độ trễ thấp, khóa chính xác, bảo toàn tính chất <b>ACID</b></td><td>Thông lượng đọc lớn, nén dữ liệu, không ảnh hưởng máy chủ bán hàng</td></tr>' +
+            '<tr><td><b>Kiến trúc tách tải</b></td><td>Chạy trên máy chủ DB chính (Primary DB)</td><td>Chạy trên <b>Read Replica</b> hoặc <b>Data Warehouse</b> đồng bộ định kỳ</td></tr>' +
+          '</tbody>' +
+        '</table></div>' +
+        '<h4>2. Ứng dụng DBMS trong 6 lĩnh vực kinh tế – xã hội</h4>' +
+        '<div class="theory-grid-2">' +
+          '<div class="theory-mini-card"><b>Ngân hàng (Banking)</b><br>Tài khoản, giao dịch, khoản vay, thẻ. Ưu tiên tuyệt đối: chính xác, bảo mật, phục hồi và kiểm soát đồng thời (ACID).</div>' +
+          '<div class="theory-mini-card"><b>Thương mại điện tử (E-commerce)</b><br>Sản phẩm, giỏ hàng, đơn hàng, tồn kho, thanh toán, vận chuyển. Cần khóa dòng chống bán vượt tồn kho.</div>' +
+          '<div class="theory-mini-card"><b>Y tế (Healthcare)</b><br>Bệnh nhân, lịch hẹn, chẩn đoán, đơn thuốc, xét nghiệm. Trọng tâm: bí mật riêng tư, toàn vẹn, audit và sẵn sàng cao.</div>' +
+          '<div class="theory-mini-card"><b>Giáo dục (Education)</b><br>Sinh viên, môn học, lớp học phần, đăng ký, điểm thi, học phí. Đảm bảo ràng buộc lịch học và khóa ngoại.</div>' +
+          '<div class="theory-mini-card"><b>Mạng xã hội (Social Media)</b><br>Hồ sơ, bài viết, bình luận, tương tác, tin nhắn, thông báo. Thường kết hợp RDBMS với NoSQL/Graph.</div>' +
+          '<div class="theory-mini-card"><b>Khoa học dữ liệu &amp; Analytics</b><br>Sự kiện hoạt động, hành vi khách hàng, dữ liệu lịch sử và chỉ số tổng hợp phục vụ BI và học máy.</div>' +
+        '</div>' +
+        '<div class="theory-note"><b>Hai nguyên tắc thiết kế thực tế:</b> (1) Với tài nguyên hữu hạn (như một mã ghế 12A cuối cùng trên chuyến bay), thiếu <i>Row-level Locking</i> và cô lập giao dịch sẽ dẫn đến cấp phát trùng. (2) Không chạy truy vấn tổng hợp lịch sử nhiều năm trực tiếp trên máy chủ giao dịch giờ cao điểm — hãy tách tải sang <i>Read Replica</i> hoặc <i>Data Warehouse</i>.</div>',
       figure: {
         src: 'images/image-4.png',
         alt: 'Ứng dụng của DBMS trong các lĩnh vực kinh tế - xã hội',
@@ -571,6 +850,40 @@ window.DBMS_LESSON_CONFIG = {
     }
   }
 };
+
+(function () {
+  function injectTheorySections() {
+    var stages = (window.DBMS_LESSON_CONFIG && window.DBMS_LESSON_CONFIG.stages) || [];
+    stages.forEach(function (s) {
+      if (!s.theoryHtml) return;
+      var stageEl = document.getElementById('stage-' + s.num);
+      if (!stageEl || stageEl.querySelector('.theory-deep-box')) return;
+      var anchor = stageEl.querySelector('.cheat-sheet-box');
+      if (!anchor) return;
+      var details = document.createElement('details');
+      details.className = 'theory-deep-box';
+      details.open = true;
+      details.innerHTML =
+        '<summary>' +
+          '<span>📘 ' + (s.theoryTitle || 'Lý thuyết nền tảng') + '</span>' +
+          '<span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span>' +
+        '</summary>' +
+        '<div class="theory-deep-body">' + s.theoryHtml + '</div>';
+      anchor.insertAdjacentElement('afterend', details);
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', function () {
+    injectTheorySections();
+    var container = document.getElementById('stagesContainer');
+    if (container && window.MutationObserver) {
+      var obs = new MutationObserver(function () {
+        injectTheorySections();
+      });
+      obs.observe(container, { childList: true });
+    }
+  });
+})();
 </script>
 </body>
 </html>

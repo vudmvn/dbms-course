@@ -7,6 +7,30 @@
 <meta name="description" content="Bài học tương tác và phân tích tình huống Bài 2: Mô phỏng tải kết nối và bảo mật qua các kiến trúc 1-Tier, 2-Tier, 3-Tier, N-Tier cùng 8 câu hỏi đánh giá theo chặng.">
 <link rel="icon" href="../../../favicon.ico" type="image/x-icon">
 <link rel="stylesheet" href="../../../assets/interactive/dbms-interactive.css">
+<style>
+  .theory-deep-box { background:#fff; border:1px solid var(--line); border-radius:12px; margin-bottom:18px; overflow:hidden; }
+  .theory-deep-box summary { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 16px; background:#f1f5f9; cursor:pointer; font-size:13.5px; font-weight:700; color:var(--blue-dark); list-style:none; user-select:none; border-bottom:1px solid transparent; }
+  .theory-deep-box summary::-webkit-details-marker { display:none; }
+  .theory-deep-box[open] summary { background:var(--blue-sub); border-bottom-color:#bfdbfe; }
+  .theory-toggle-hint { font-size:11.5px; font-weight:600; color:var(--muted); background:#fff; border:1px solid #cbd5e1; border-radius:999px; padding:2px 9px; }
+  .theory-deep-body { padding:16px 18px 14px; font-size:13.8px; line-height:1.62; color:#1e293b; }
+  .theory-deep-body h4 { margin:14px 0 6px; font-size:14px; color:#0f2d59; }
+  .theory-deep-body h4:first-child { margin-top:0; }
+  .theory-deep-body p { margin:0 0 8px; }
+  .theory-deep-body ul { margin:4px 0 10px; padding-left:19px; }
+  .theory-deep-body li { margin-bottom:4px; }
+  .theory-table-wrap { overflow-x:auto; margin:8px 0 12px; }
+  .theory-table { width:100%; border-collapse:collapse; font-size:13px; }
+  .theory-table th, .theory-table td { border:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top; }
+  .theory-table th { background:var(--surface-alt); color:#0f2d59; font-weight:700; }
+  .theory-flow { background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px 14px; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:12.5px; color:#0f3274; white-space:pre-wrap; margin:8px 0 12px; }
+  .theory-note { background:var(--amber-sub); border:1px solid #fde68a; border-left:4px solid var(--amber); border-radius:8px; padding:10px 13px; font-size:13px; color:#78350f; margin:10px 0 4px; }
+  .theory-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:8px 0 10px; }
+  .theory-grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:8px 0 10px; }
+  @media (max-width:720px) { .theory-grid-2, .theory-grid-3 { grid-template-columns:1fr; } }
+  .theory-mini-card { background:var(--surface-alt); border:1px solid var(--line); border-radius:8px; padding:10px 12px; font-size:13px; }
+  .theory-mini-card b { color:#0f2d59; }
+</style>
 </head>
 <body>
 
@@ -21,9 +45,9 @@
     </div>
     <div class="eyebrow">DBMS · KHỐI 01: TỔNG QUAN HỆ CSDL · MÔ PHỎNG &amp; PHÂN TÍCH KIẾN TRÚC</div>
     <h1>Bài 2: Kiến trúc Triển khai Hệ thống DBMS (1/2/3/N-Tier)</h1>
-    <p>Hệ thống hóa ngắn gọn nguyên lý phân tầng theo 4 chặng (kèm liên kết tra cứu sâu về giáo trình <code>.md</code>), kết hợp <b>2 mô hình mô phỏng tải kết nối &amp; phân bổ trách nhiệm tầng</b> cùng <b>8 câu hỏi phân tích kiến trúc</b>.</p>
+    <p>Mỗi chặng gồm <b>phần lý thuyết nền tảng chi tiết</b> (sơ đồ kiến trúc, bảng so sánh và lưu ý thiết kế), kèm liên kết tra cứu giáo trình <code>.md</code>, kết hợp <b>2 mô hình mô phỏng tải kết nối &amp; phân bổ trách nhiệm tầng</b> cùng <b>8 câu hỏi phân tích kiến trúc</b>.</p>
     <div class="tags">
-      <span>Tóm tắt Trọng tâm</span>
+      <span>Lý thuyết Nền tảng theo Chặng</span>
       <span>Mô phỏng Tải Kết nối</span>
       <span>8 Câu hỏi Phân tích (4 Chặng)</span>
       <span>Đồng bộ Tiến độ Chương</span>
@@ -94,6 +118,20 @@ window.DBMS_LESSON_CONFIG = {
         '<b>Ứng dụng công nghiệp hiện đại:</b> CSDL nhúng (<code>SQLite</code> trên Android/iOS, trình duyệt, thiết bị nhúng IoT) và môi trường phát triển/phân tích đơn máy.',
         '<b>Giới hạn kiến trúc:</b> Trạng thái dữ liệu bị cô lập trên từng thiết bị; không đáp ứng giao dịch đồng bộ thời gian thực giữa nhiều người dùng từ xa.'
       ],
+      theoryTitle: 'Lý thuyết chi tiết Chặng 1: Kiến trúc 1 Tầng (1-Tier) & CSDL Nhúng',
+      theoryHtml:
+        '<h4>1. Sơ đồ và bản chất kiến trúc 1 tầng</h4>' +
+        '<p>Trong kiến trúc <b>1-Tier</b>, cả ba lớp chức năng — <i>Presentation</i> (giao diện), <i>Business Logic</i> (nghiệp vụ) và <i>Database Engine</i> (lưu trữ/truy vấn) — đều nằm gọn trên <b>một máy vật lý duy nhất</b>, không có tầng mạng trung gian.</p>' +
+        '<div class="theory-flow">[ Một thiết bị cục bộ duy nhất ]\n  Giao diện (UI)  ──►  Logic ứng dụng  ──►  DBMS nhúng (vd. SQLite)\n                                                 │\n                                                 ▼\n                                         Tệp DB trên đĩa cục bộ</div>' +
+        '<h4>2. Ưu điểm, hạn chế và phạm vi ứng dụng</h4>' +
+        '<div class="theory-grid-2">' +
+          '<div class="theory-mini-card"><b>Ưu điểm nổi bật</b><br>• Độ trễ truy xuất cực thấp (I/O cục bộ, không qua mạng).<br>• Hoạt động <b>100% ngoại tuyến (offline-first)</b>.<br>• Cài đặt, triển khai đơn giản, chi phí máy chủ bằng 0.</div>' +
+          '<div class="theory-mini-card"><b>Giới hạn kiến trúc</b><br>• Dữ liệu cô lập trên từng máy, khó chia sẻ trực tiếp.<br>• Không phù hợp nhiều người dùng cùng ghi đồng thời qua mạng.<br>• Khó quản lý phân quyền và sao lưu tập trung toàn tổ chức.</div>' +
+        '</div>' +
+        '<ul>' +
+          '<li><b>Ứng dụng tiêu biểu:</b> <code>SQLite</code> nhúng trong ứng dụng di động Android/iOS, trình duyệt web, thiết bị IoT, ứng dụng kiểm kê thực địa không có sóng mạng và môi trường học tập/lập trình cục bộ.</li>' +
+        '</ul>' +
+        '<div class="theory-note"><b>Khi nào phải rời khỏi 1-Tier?</b> Ngay khi nhiều máy trạm hoặc nhiều phòng ban cần <i>đọc–ghi đồng thời theo thời gian thực trên cùng một nguồn dữ liệu chung</i>, kiến trúc 1 tầng không còn đáp ứng được — cần chuyển lên mô hình có Database Server tập trung (2-Tier hoặc 3-Tier).</div>',
       figure: {
         src: 'images/image-1.png',
         alt: 'Mô hình kiến trúc DBMS 1 tầng',
@@ -148,6 +186,20 @@ window.DBMS_LESSON_CONFIG = {
         '<b>Điểm nghẽn mở rộng:</b> Mỗi client giữ riêng kết nối trực tiếp tới DB; khi số lượng client tăng lớn sẽ gây cạn kiệt tài nguyên kết nối (<code>max_connections</code>) và bộ nhớ phiên trên máy chủ CSDL.',
         '<b>Giới hạn bảo mật:</b> Không được phép áp dụng mô hình kết nối trực tiếp 2 tầng từ thiết bị người dùng cuối qua Internet công cộng vào máy chủ CSDL.'
       ],
+      theoryTitle: 'Lý thuyết chi tiết Chặng 2: Kiến trúc 2 Tầng (Client–Server)',
+      theoryHtml:
+        '<h4>1. Sơ đồ và cơ chế giao tiếp 2 tầng</h4>' +
+        '<p>Kiến trúc <b>2-Tier</b> tách Database Server ra máy chủ riêng để nhiều máy trạm cùng truy cập dữ liệu tập trung qua mạng nội bộ (LAN). Máy trạm (<i>Fat Client</i>) vừa hiển thị giao diện, vừa chứa logic nghiệp vụ và mở kết nối SQL trực tiếp qua <code>ODBC / JDBC</code>.</p>' +
+        '<div class="theory-flow">[Client 1: UI + Logic] ──┐\n[Client 2: UI + Logic] ──┼──(ODBC / JDBC trực tiếp)──► [Database Server]\n[Client N: UI + Logic] ──┘                              (max_connections)</div>' +
+        '<h4>2. Hai điểm yếu cốt lõi khiến 2-Tier khó mở rộng</h4>' +
+        '<div class="theory-grid-2">' +
+          '<div class="theory-mini-card"><b>1. Cạn kiệt kết nối (Connection Exhaustion)</b><br>Mỗi client giữ cố định 1 kết nối vật lý suốt phiên làm việc kể cả khi người dùng chỉ đang nhìn màn hình. Khi số client vượt <code>max_connections</code>, DB báo lỗi <code>Too many connections</code> dù CPU vẫn thấp.</div>' +
+          '<div class="theory-mini-card"><b>2. Rủi ro bảo mật nghiêm trọng</b><br>Nếu đưa ra Internet hoặc nhúng tài khoản/mật khẩu DB vào app di động/desktop, kẻ tấn công có thể dịch ngược ứng dụng để lấy mật khẩu và gửi SQL trực tiếp tới cổng DB (vd. <code>3306</code>).</div>' +
+        '</div>' +
+        '<ul>' +
+          '<li><b>Phân tán logic nghiệp vụ:</b> Khi quy tắc thay đổi (ví dụ: đổi công thức tính thuế/phí), đội kỹ thuật phải cập nhật và cài đặt lại phần mềm trên từng máy trạm.</li>' +
+          '<li><b>Phạm vi phù hợp:</b> Công cụ nội bộ quy mô nhỏ trong mạng LAN tin cậy (vài chục máy trạm) như phần mềm kế toán/kho nhỏ có kiểm soát chặt thiết bị.</li>' +
+        '</ul>',
       figure: {
         src: 'images/image-2.png',
         alt: 'Mô hình kiến trúc DBMS 2 tầng Client-Server',
@@ -203,6 +255,25 @@ window.DBMS_LESSON_CONFIG = {
         '<b>Hiệu quả Connection Pooling:</b> Hàng nghìn người dùng gửi yêu cầu HTTP ngắn tới tầng ứng dụng, được ghép kênh qua một tập nhỏ (ví dụ 30–50) kết nối CSDL tái sử dụng liên tục.',
         '<b>Tính nhất quán đa nền tảng:</b> Mọi thiết bị (Web, iOS, Android) dùng chung một nguồn logic nghiệp vụ duy nhất tại tầng máy chủ ứng dụng.'
       ],
+      theoryTitle: 'Lý thuyết chi tiết Chặng 3: Kiến trúc 3 Tầng (3-Tier)',
+      theoryHtml:
+        '<h4>1. Phân tách 3 tầng chức năng độc lập</h4>' +
+        '<p>Kiến trúc <b>3-Tier</b> chèn thêm <b>Application / Business Logic Tier</b> vào giữa máy khách và máy chủ CSDL. Máy khách (<i>Thin Client</i>: trình duyệt, app di động) <b>không bao giờ</b> kết nối trực tiếp tới DBMS.</p>' +
+        '<div class="theory-flow">[Presentation Tier]          [Application Tier]             [Database Tier]\n Web / iOS / Android  ──HTTP/API──►  Xác thực + Nghiệp vụ  ──Pool──►  DBMS\n   (Thin Client)                    + Connection Pool           (Private Subnet)</div>' +
+        '<h4>2. Vai trò của từng tầng trong kiến trúc 3-Tier</h4>' +
+        '<div class="theory-table-wrap"><table class="theory-table">' +
+          '<thead><tr><th>Tầng</th><th>Trách nhiệm chính</th><th>Lợi ích kỹ thuật</th></tr></thead>' +
+          '<tbody>' +
+            '<tr><td><b>Presentation Tier</b></td><td>Hiển thị giao diện, nhận thao tác và kiểm tra định dạng sơ bộ.</td><td>Nhẹ, hỗ trợ đồng thời Web, iOS, Android.</td></tr>' +
+            '<tr><td><b>Application Tier</b></td><td>Xác thực/phân quyền, thực thi quy tắc nghiệp vụ tập trung và quản lý <code>Connection Pool</code>.</td><td>Đổi biểu phí/nghiệp vụ 1 nơi áp dụng ngay cho mọi kênh; ẩn DB khỏi Internet.</td></tr>' +
+            '<tr><td><b>Database Tier</b></td><td>Lưu trữ bền vững, cưỡng chế ràng buộc toàn vẹn (PK/FK) và đảm bảo giao dịch ACID.</td><td>Nằm trong mạng riêng (Private Subnet), chỉ chấp nhận kết nối từ App Tier.</td></tr>' +
+          '</tbody>' +
+        '</table></div>' +
+        '<h4>3. Connection Pooling và chẩn đoán hiệu năng theo tầng</h4>' +
+        '<ul>' +
+          '<li><b>Connection Pooling:</b> Thay vì mở 5.000 kết nối trực tiếp, App Tier giữ sẵn một tập nhỏ kết nối mở (ví dụ 30–50 kết nối) và cấp mượn ngắn hạn cho từng yêu cầu API rồi trả lại Pool ngay khi xong.</li>' +
+          '<li><b>Quan sát &amp; khoanh vùng nút thắt (Observability):</b> Khi phản hồi chậm, cần đo độ trễ tách biệt qua từng chặng (<code>Client &harr; App Server &harr; DB Server</code>) để biết lỗi nằm ở mạng, logic/Pool hay truy vấn thiếu chỉ mục.</li>' +
+        '</ul>',
       figure: {
         src: 'images/image-3.png',
         alt: 'Mô hình kiến trúc DBMS 3 tầng',
@@ -257,6 +328,23 @@ window.DBMS_LESSON_CONFIG = {
         '<b>Nguyên tắc chống thiết kế thừa (Avoid Over-engineering):</b> Không áp đặt kiến trúc N-Tier phức tạp cho bài toán đơn máy hoặc công cụ nội bộ ít người dùng.',
         '<b>Ranh giới trách nhiệm chuẩn:</b> Giao diện không giữ bí mật bảo mật; Tầng ứng dụng điều phối quy tắc và phiên; Tầng CSDL là chốt chặn cuối cùng bảo toàn ràng buộc dữ liệu và ACID.'
       ],
+      theoryTitle: 'Lý thuyết chi tiết Chặng 4: Kiến trúc Đa tầng (N-Tier) & So sánh Tổng hợp',
+      theoryHtml:
+        '<h4>1. Sơ đồ tiến hóa lên kiến trúc N-Tier quy mô lớn</h4>' +
+        '<p>Khi hệ thống web/thương mại điện tử vượt quá khả năng chịu tải của một máy App và một máy DB đơn lẻ, ta tách thêm các tầng chuyên biệt để mở rộng ngang và phân tải đọc/ghi:</p>' +
+        '<div class="theory-flow">Clients ──► [Load Balancer / API Gateway]\n                  │\n                  ▼\n       [Stateless App Server Cluster]\n           │                   │\n           ▼                   ▼\n  [Redis Cache (RAM)]   [Primary DB (Ghi ACID)]\n                               │ (Replication)\n                               ▼\n                        [Read Replicas (Đọc)]</div>' +
+        '<h4>2. Bảng đối chiếu tổng hợp 1-Tier, 2-Tier, 3-Tier và N-Tier</h4>' +
+        '<div class="theory-table-wrap"><table class="theory-table">' +
+          '<thead><tr><th>Tiêu chí</th><th>1-Tier</th><th>2-Tier</th><th>3-Tier</th><th>N-Tier</th></tr></thead>' +
+          '<tbody>' +
+            '<tr><td><b>Số lượng tầng</b></td><td>1 (cục bộ)</td><td>2 (Client–DB)</td><td>3 (UI–App–DB)</td><td>4+ (LB, App, Cache, DB...)</td></tr>' +
+            '<tr><td><b>Quản lý kết nối</b></td><td>Không qua mạng</td><td>1 client = 1 kết nối DB</td><td>Connection Pool</td><td>Pool + LB + Read Replicas</td></tr>' +
+            '<tr><td><b>Bảo mật DB</b></td><td>Cô lập thiết bị</td><td>Kém nếu ra Internet</td><td>Cao (DB ở Private Subnet)</td><td>Rất cao (nhiều lớp phòng thủ)</td></tr>' +
+            '<tr><td><b>Độ phức tạp vận hành</b></td><td>Rất thấp</td><td>Thấp</td><td>Trung bình</td><td>Cao (giám sát, đồng bộ)</td></tr>' +
+            '<tr><td><b>Trường hợp phù hợp</b></td><td>App offline, SQLite</td><td>LAN nội bộ ít máy</td><td>Web/Mobile chuẩn</td><td>Lưu lượng lớn, đọc/ghi lệch</td></tr>' +
+          '</tbody>' +
+        '</table></div>' +
+        '<div class="theory-note"><b>Nguyên tắc Right-sizing (Tránh Over-engineering):</b> Không phải hệ thống nào càng nhiều tầng càng tốt. Chọn kiến trúc <b>đơn giản nhất</b> đáp ứng trọn vẹn yêu cầu hiện tại về đồng thời, bảo mật và khả năng bảo trì; dùng 1-Tier cho app cá nhân offline, 3-Tier cho phần lớn ứng dụng Web/Mobile, và nâng lên N-Tier khi tải thực tế đòi hỏi.</div>',
       figure: {
         src: 'images/image.png',
         alt: 'Đối chiếu sự tiến hóa từ kiến trúc đơn tầng lên đa tầng',
@@ -448,6 +536,38 @@ window.DBMS_LESSON_CONFIG = {
     }
   }
 };
+
+(function () {
+  function injectTheorySections() {
+    var stages = (window.DBMS_LESSON_CONFIG && window.DBMS_LESSON_CONFIG.stages) || [];
+    stages.forEach(function (s) {
+      if (!s.theoryHtml) return;
+      var stageEl = document.getElementById('stage-' + s.num);
+      if (!stageEl || stageEl.querySelector('.theory-deep-box')) return;
+      var anchor = stageEl.querySelector('.cheat-sheet-box');
+      if (!anchor) return;
+      var details = document.createElement('details');
+      details.className = 'theory-deep-box';
+      details.open = true;
+      details.innerHTML =
+        '<summary>' +
+          '<span>📘 ' + (s.theoryTitle || 'Lý thuyết nền tảng') + '</span>' +
+          '<span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span>' +
+        '</summary>' +
+        '<div class="theory-deep-body">' + s.theoryHtml + '</div>';
+      anchor.insertAdjacentElement('afterend', details);
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', function () {
+    injectTheorySections();
+    var container = document.getElementById('stagesContainer');
+    if (container && window.MutationObserver) {
+      new MutationObserver(function () { injectTheorySections(); })
+        .observe(container, { childList: true });
+    }
+  });
+})();
 </script>
 </body>
 </html>

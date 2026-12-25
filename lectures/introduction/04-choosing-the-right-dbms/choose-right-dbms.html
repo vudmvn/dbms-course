@@ -7,6 +7,30 @@
 <meta name="description" content="Bài học tương tác và phân tích tình huống Bài 4: Mô phỏng lựa chọn DBMS theo Workload (OLTP, OLAP, Cache, Time-Series, Graph), đánh đổi CAP/ACID/BASE và kiến trúc Polyglot Persistence.">
 <link rel="icon" href="../../../favicon.ico" type="image/x-icon">
 <link rel="stylesheet" href="../../../assets/interactive/dbms-interactive.css">
+<style>
+  .theory-deep-box { background:#fff; border:1px solid var(--line); border-radius:12px; margin-bottom:18px; overflow:hidden; }
+  .theory-deep-box summary { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 16px; background:#f1f5f9; cursor:pointer; font-size:13.5px; font-weight:700; color:var(--blue-dark); list-style:none; user-select:none; border-bottom:1px solid transparent; }
+  .theory-deep-box summary::-webkit-details-marker { display:none; }
+  .theory-deep-box[open] summary { background:var(--blue-sub); border-bottom-color:#bfdbfe; }
+  .theory-toggle-hint { font-size:11.5px; font-weight:600; color:var(--muted); background:#fff; border:1px solid #cbd5e1; border-radius:999px; padding:2px 9px; }
+  .theory-deep-body { padding:16px 18px 14px; font-size:13.8px; line-height:1.62; color:#1e293b; }
+  .theory-deep-body h4 { margin:14px 0 6px; font-size:14px; color:#0f2d59; }
+  .theory-deep-body h4:first-child { margin-top:0; }
+  .theory-deep-body p { margin:0 0 8px; }
+  .theory-deep-body ul { margin:4px 0 10px; padding-left:19px; }
+  .theory-deep-body li { margin-bottom:4px; }
+  .theory-table-wrap { overflow-x:auto; margin:8px 0 12px; }
+  .theory-table { width:100%; border-collapse:collapse; font-size:13px; }
+  .theory-table th, .theory-table td { border:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top; }
+  .theory-table th { background:var(--surface-alt); color:#0f2d59; font-weight:700; }
+  .theory-flow { background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px 14px; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:12.5px; color:#0f3274; white-space:pre-wrap; margin:8px 0 12px; }
+  .theory-note { background:var(--amber-sub); border:1px solid #fde68a; border-left:4px solid var(--amber); border-radius:8px; padding:10px 13px; font-size:13px; color:#78350f; margin:10px 0 4px; }
+  .theory-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:8px 0 10px; }
+  .theory-grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:8px 0 10px; }
+  @media (max-width:720px) { .theory-grid-2, .theory-grid-3 { grid-template-columns:1fr; } }
+  .theory-mini-card { background:var(--surface-alt); border:1px solid var(--line); border-radius:8px; padding:10px 12px; font-size:13px; }
+  .theory-mini-card b { color:#0f2d59; }
+</style>
 </head>
 <body>
 
@@ -21,9 +45,9 @@
     </div>
     <div class="eyebrow">DBMS · KHỐI 01: TỔNG QUAN HỆ CSDL · MÔ PHỎNG &amp; RA QUYẾT ĐỊNH KIẾN TRÚC</div>
     <h1>Bài 4: Phân loại và Lựa chọn Hệ quản trị CSDL Phù hợp</h1>
-    <p>Hệ thống hóa khung tiêu chí ra quyết định lựa chọn DBMS theo 5 chặng (kèm liên kết tra cứu sâu về giáo trình <code>.md</code>), kết hợp <b>2 mô hình tư vấn kiến trúc theo Workload &amp; Polyglot Persistence</b> cùng <b>10 câu hỏi phân tích tình huống</b>.</p>
+    <p>Mỗi chặng gồm <b>phần lý thuyết nền tảng chi tiết</b> (khung tiêu chí, bảng đánh đổi CAP/ACID và quy trình PoC/ADR), kèm liên kết tra cứu giáo trình <code>.md</code>, kết hợp <b>2 mô hình tư vấn kiến trúc theo Workload &amp; Polyglot Persistence</b> cùng <b>10 câu hỏi phân tích tình huống</b>.</p>
     <div class="tags">
-      <span>Tóm tắt Trọng tâm</span>
+      <span>Lý thuyết Nền tảng theo Chặng</span>
       <span>Mô phỏng Chọn DBMS</span>
       <span>10 Câu hỏi Phân tích (5 Chặng)</span>
       <span>Đồng bộ Tiến độ Chương</span>
@@ -94,6 +118,20 @@ window.DBMS_LESSON_CONFIG = {
         '<b>Tiếp cận hướng tải (Workload-Driven):</b> Đo lường tỷ lệ Đọc/Ghi, mẫu truy vấn quan trọng nhất, yêu cầu toàn vẹn giao dịch và ngưỡng phục hồi <code>RPO / RTO</code> trước khi chọn công nghệ.',
         '<b>Nguyên tắc chẩn đoán:</b> Hệ thống truy vấn chậm thường xuất phát từ thiết kế lược đồ, thiếu chỉ mục hoặc trộn lẫn OLTP/OLAP hơn là do bản thân phần mềm DBMS không đủ năng lực.'
       ],
+      theoryTitle: 'Lý thuyết chi tiết Chặng 1: Phân tích Workload & Chỉ số RPO / RTO',
+      theoryHtml:
+        '<h4>1. Phân biệt ba chiều khi đánh giá một giải pháp CSDL</h4>' +
+        '<div class="theory-grid-3">' +
+          '<div class="theory-mini-card"><b>Data Model</b><br>Cách tổ chức dữ liệu logic: Quan hệ (Bảng), Document (JSON), Key-Value, Graph, Time-Series.</div>' +
+          '<div class="theory-mini-card"><b>DBMS Engine</b><br>Sản phẩm phần mềm cụ thể: MySQL, PostgreSQL, MongoDB, Redis, Neo4j, ClickHouse.</div>' +
+          '<div class="theory-mini-card"><b>Deployment Model</b><br>Môi trường vận hành: Tự quản lý (Self-managed / On-Premise) hoặc Cloud Managed (RDS, Cloud SQL, Atlas).</div>' +
+        '</div>' +
+        '<h4>2. Hai chỉ số phục hồi bắt buộc: RPO và RTO</h4>' +
+        '<div class="theory-grid-2">' +
+          '<div class="theory-mini-card"><b>RPO (Recovery Point Objective)</b><br>Lượng dữ liệu tối đa <i>chấp nhận bị mất</i> tính từ thời điểm xảy ra sự cố trở về trước.<br><i>Ví dụ:</i> <code>RPO = 0</code> &rarr; bắt buộc nhân bản đồng bộ (Synchronous Replication), không được mất giao dịch đã <code>COMMIT</code>.</div>' +
+          '<div class="theory-mini-card"><b>RTO (Recovery Time Objective)</b><br>Thời gian ngừng hoạt động tối đa <i>cho phép</i> để khôi phục dịch vụ trở lại bình thường.<br><i>Ví dụ:</i> <code>RTO &le; 60s</code> &rarr; cần cơ chế phát hiện lỗi và chuyển đổi dự phòng tự động (Automated Failover).</div>' +
+        '</div>' +
+        '<div class="theory-note"><b>Kiểm tra nguyên nhân gốc trước khi đổi DBMS:</b> Khi truy vấn chậm, luôn chạy <code>EXPLAIN</code> để kiểm tra <i>Full Table Scan</i> (thiếu chỉ mục), kiểm tra cấu hình <i>Buffer Pool</i> và xem có báo cáo nặng đang tranh chấp trên nút giao dịch hay không trước khi cân nhắc thay nền tảng.</div>',
       figure: {
         src: 'images/choose-your-right-database.png',
         alt: 'Khung tiêu chí lựa chọn cơ sở dữ liệu theo yêu cầu hệ thống',
@@ -148,6 +186,22 @@ window.DBMS_LESSON_CONFIG = {
         '<b>Mở rộng dọc (Vertical Scaling / Scale-up):</b> Nâng cấp CPU, RAM, NVMe trên một nút — giữ nguyên đơn giản giao dịch ACID, không phát sinh giao dịch phân tán.',
         '<b>Mở rộng ngang (Horizontal Scaling / Scale-out):</b> Phân mảnh dữ liệu (<i>Sharding</i>) qua nhiều nút khi vượt trần phần cứng đơn lẻ, đổi lại tăng mạnh độ phức tạp nối bảng liên phân mảnh và đồng bộ giao dịch.'
       ],
+      theoryTitle: 'Lý thuyết chi tiết Chặng 2: ACID / Eventual Consistency, CAP & Scaling',
+      theoryHtml:
+        '<h4>1. Strong Consistency (ACID) vs. Eventual Consistency</h4>' +
+        '<div class="theory-table-wrap"><table class="theory-table">' +
+          '<thead><tr><th>Mức nhất quán</th><th>Hành vi</th><th>Ưu / Nhược</th><th>Bài toán phù hợp</th></tr></thead>' +
+          '<tbody>' +
+            '<tr><td><b>Strong Consistency (ACID)</b></td><td>Mọi thao tác đọc ngay sau ghi đều thấy giá trị mới nhất</td><td>An toàn tuyệt đối, chống <i>double-spending</i>; chi phí khóa/đồng bộ cao hơn</td><td>Số dư ví điện tử, chuyển khoản, tồn kho, đặt ghế</td></tr>' +
+            '<tr><td><b>Eventual Consistency</b></td><td>Các bản sao tạm lệch trong thời gian ngắn rồi hội tụ đồng nhất</td><td>Độ trễ thấp, tính sẵn sàng (Availability) cao; có thể đọc tạm dữ liệu cũ</td><td>Bộ đếm lượt thích, bình luận, bảng tin mạng xã hội</td></tr>' +
+          '</tbody>' +
+        '</table></div>' +
+        '<h4>2. Mở rộng dọc (Scale-up) vs. Mở rộng ngang (Scale-out / Sharding)</h4>' +
+        '<div class="theory-grid-2">' +
+          '<div class="theory-mini-card"><b>Vertical Scaling (Scale-up)</b><br>Tăng vCPU, RAM, ổ NVMe trên nút hiện tại (thường kèm Read Replica). Giữ nguyên giao dịch ACID và <code>JOIN</code> đơn giản. <b>Luôn ưu tiên trước!</b></div>' +
+          '<div class="theory-mini-card"><b>Horizontal Scaling (Scale-out / Sharding)</b><br>Chia mảnh dữ liệu ra nhiều nút máy chủ khi vượt trần phần cứng đơn. Đổi lại tăng rất mạnh độ phức tạp vận hành, <code>JOIN</code> và giao dịch liên phân mảnh.</div>' +
+        '</div>' +
+        '<div class="theory-note"><b>Định lý CAP thực tiễn:</b> Phân vùng mạng (<b>P</b>) là sự cố không thể tránh khỏi trong hệ phân tán. Khi <b>P</b> xảy ra, kiến trúc sư phải chọn ưu tiên <b>C</b> (CP: bảo đảm nhất quán, có thể tạm từ chối yêu cầu) hay ưu tiên <b>A</b> (AP: vẫn phục vụ yêu cầu nhưng dữ liệu giữa các nút tạm thời chưa đồng bộ).</div>',
       questions: [
         {
           qid: 'q2_1',
@@ -197,6 +251,20 @@ window.DBMS_LESSON_CONFIG = {
         '<b>Document (MongoDB) &amp; Key-Value (Redis):</b> Document tối ưu cho tổ hợp thực thể lồng nhau đọc/ghi trọn gói; Key-Value tối ưu cho bộ nhớ đệm và tra cứu khóa đơn độ trễ dưới mili-giây.',
         '<b>Time-Series, Columnar OLAP &amp; Graph:</b> Time-Series chuyên trị chuỗi đo cảm biến/metrics theo thời gian; Columnar chuyên quét tổng hợp kho dữ liệu lớn; Graph chuyên duyệt mạng lưới liên kết nhiều bậc.'
       ],
+      theoryTitle: 'Lý thuyết chi tiết Chặng 3: Bản đồ RDBMS và Các Hệ Chuyên biệt',
+      theoryHtml:
+        '<h4>1. Bảng so sánh nhanh các họ DBMS theo đặc trưng bài toán</h4>' +
+        '<div class="theory-table-wrap"><table class="theory-table">' +
+          '<thead><tr><th>Họ DBMS</th><th>Thế mạnh chuyên biệt</th><th>Ví dụ tiêu biểu</th><th>Trường hợp KHÔNG nên dùng</th></tr></thead>' +
+          '<tbody>' +
+            '<tr><td><b>RDBMS</b></td><td>Quan hệ rõ ràng, khóa PK/FK, giao dịch ACID đa bảng</td><td>MySQL, PostgreSQL, Oracle</td><td>Quét phân tích cột hàng tỷ dòng trực tiếp trên nút OLTP</td></tr>' +
+            '<tr><td><b>Document</b></td><td>Tài liệu JSON/BSON lồng nhau, đọc/ghi trọn gói</td><td>MongoDB</td><td>Đối soát tài chính nhiều bảng cần giao dịch phức tạp</td></tr>' +
+            '<tr><td><b>Key-Value (RAM)</b></td><td>Tra cứu <code>O(1)</code> theo khóa, độ trễ &lt; 1 ms, hỗ trợ TTL</td><td>Redis</td><td>Làm nguồn lưu trữ gốc duy nhất cho dữ liệu kế toán</td></tr>' +
+            '<tr><td><b>Time-Series</b></td><td>Ghi nối tiếp gắn nhãn thời gian, nén cao, retention tự động</td><td>TimescaleDB, InfluxDB</td><td>Quản lý hồ sơ khách hàng/hợp đồng nhiều quan hệ</td></tr>' +
+            '<tr><td><b>Graph</b></td><td>Duyệt đường đi/vòng tròn liên kết nhiều bậc (5–9 chặng)</td><td>Neo4j</td><td>Lưu trữ chuỗi phép đo cảm biến tuần tự mỗi giây</td></tr>' +
+            '<tr><td><b>Columnar OLAP</b></td><td>Quét và tính tổng hợp (<code>SUM/AVG</code>) hàng tỷ dòng cực nhanh</td><td>ClickHouse, BigQuery</td><td>Giao dịch <code>UPDATE</code> từng dòng đơn lẻ cường độ cao</td></tr>' +
+          '</tbody>' +
+        '</table></div>',
       figure: {
         src: 'images/types-of-databases.png',
         alt: 'Phân loại các nhóm hệ quản trị cơ sở dữ liệu phổ biến',
@@ -252,6 +320,18 @@ window.DBMS_LESSON_CONFIG = {
         '<b>Polyglot Persistence có kỷ luật:</b> Phối hợp RDBMS (nguồn chân lý giao dịch) với các tầng bổ trợ (Cache, Search, Warehouse) qua cơ chế đồng bộ rõ ràng — tuyệt đối không coi Cache là nguồn dữ liệu gốc mặc định.',
         '<b>Database-per-Service trong Microservices:</b> Nhằm cô lập biên giới lược đồ giữa các dịch vụ, <b>không</b> có nghĩa bắt buộc mỗi dịch vụ phải dùng một hãng phần mềm DBMS khác nhau.'
       ],
+      theoryTitle: 'Lý thuyết chi tiết Chặng 4: Managed vs. Self-Managed & Polyglot Persistence',
+      theoryHtml:
+        '<h4>1. So sánh triển khai Cloud Managed vs. Self-Managed</h4>' +
+        '<div class="theory-grid-2">' +
+          '<div class="theory-mini-card"><b>Cloud Managed (RDS, Cloud SQL, Atlas)</b><br>Nhà cung cấp lo hạ tầng, vá lỗi, backup tự động và failover. <b>Tổ chức vẫn chịu trách nhiệm</b> về thiết kế lược đồ, chỉ mục, phân quyền và diễn tập khôi phục.</div>' +
+          '<div class="theory-mini-card"><b>Self-Managed (On-Premise / VM riêng)</b><br>Toàn quyền tinh chỉnh sâu hệ điều hành/phần cứng và đáp ứng yêu cầu lưu trú dữ liệu nội bộ; đổi lại cần đội ngũ DBA chuyên trách trực vận hành.</div>' +
+        '</div>' +
+        '<h4>2. Hai nguyên tắc kỷ luật trong kiến trúc đa kho dữ liệu</h4>' +
+        '<ul>' +
+          '<li><b>Cache &ne; System of Record:</b> Redis trên RAM có thể mất khóa khi khởi động lại hoặc <i>eviction</i> do đầy bộ nhớ. Dữ liệu giao dịch (đơn hàng, tồn kho, số dư) luôn phải ghi bền vững xuống RDBMS.</li>' +
+          '<li><b>Database-per-Service &ne; 8 dịch vụ phải dùng 8 hãng DB khác nhau:</b> Mục tiêu là cô lập <i>quyền sở hữu schema/bảng</i> giữa các dịch vụ (giao tiếp qua API/Events). Chuẩn hóa trên một nền tảng DBMS chủ đạo giúp giảm mạnh chi phí giám sát, sao lưu và đào tạo nhân sự.</li>' +
+        '</ul>',
       widgetId: 'polyglot-architect-sim',
       questions: [
         {
@@ -302,6 +382,11 @@ window.DBMS_LESSON_CONFIG = {
         '<b>Kiểm thử khôi phục thực tế:</b> Một tiến trình sao lưu báo "Thành công" chưa có giá trị đảm bảo cho tới khi đội ngũ thực hiện thành công bài diễn tập <b>khôi phục thử (Restore Drill)</b> đúng ngưỡng RTO/RPO.',
         '<b>Tránh bẫy kiến trúc theo trào lưu (Resume-Driven Development):</b> Luôn đo đạc bằng dữ liệu và truy vấn đại diện của chính hệ thống trước khi đưa công nghệ mới vào vận hành chính thức.'
       ],
+      theoryTitle: 'Lý thuyết chi tiết Chặng 5: Quy trình Kiểm chứng (PoC, ADR) & Restore Drill',
+      theoryHtml:
+        '<h4>1. Quy trình 6 bước lựa chọn DBMS chuẩn mực</h4>' +
+        '<div class="theory-flow">1. Non-negotiables  ──►  Xác định ràng buộc bất biến (ACID, bảo mật, RPO/RTO, lưu trú dữ liệu)\n2. Workload Matrix  ──►  Đo tỷ lệ Đọc/Ghi, mẫu truy vấn, tốc độ tăng trưởng 18–24 tháng\n3. Simplest Fit     ──►  Ưu tiên giải pháp tối giản nhất đáp ứng đủ (thường bắt đầu từ RDBMS)\n4. Failure Modes    ──►  Phân tích kịch bản sập nút, đầy đĩa, phân vùng mạng, lỗi người dùng\n5. Empirical PoC    ──►  Chạy thử nghiệm với dữ liệu gần thực tế, đo độ trễ p95/p99 &amp; failover\n6. Record ADR       ──►  Ghi lại Architecture Decision Record (lý do chọn, đánh đổi, hệ quả)</div>' +
+        '<div class="theory-note"><b>Quy tắc vàng về Backup:</b> <i>“Một bản sao lưu chưa từng được khôi phục thử nghiệm thành công thì chưa được coi là một bản sao lưu hợp lệ.”</i> Luôn diễn tập <b>Periodic Restore Testing</b> trên môi trường độc lập để kiểm chứng cả tệp backup lẫn khóa giải mã và quy trình thực thi trong đúng ngưỡng RTO/RPO.</div>',
       questions: [
         {
           qid: 'q5_1',
@@ -470,6 +555,38 @@ window.DBMS_LESSON_CONFIG = {
     }
   }
 };
+
+(function () {
+  function injectTheorySections() {
+    var stages = (window.DBMS_LESSON_CONFIG && window.DBMS_LESSON_CONFIG.stages) || [];
+    stages.forEach(function (s) {
+      if (!s.theoryHtml) return;
+      var stageEl = document.getElementById('stage-' + s.num);
+      if (!stageEl || stageEl.querySelector('.theory-deep-box')) return;
+      var anchor = stageEl.querySelector('.cheat-sheet-box');
+      if (!anchor) return;
+      var details = document.createElement('details');
+      details.className = 'theory-deep-box';
+      details.open = true;
+      details.innerHTML =
+        '<summary>' +
+          '<span>📘 ' + (s.theoryTitle || 'Lý thuyết nền tảng') + '</span>' +
+          '<span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span>' +
+        '</summary>' +
+        '<div class="theory-deep-body">' + s.theoryHtml + '</div>';
+      anchor.insertAdjacentElement('afterend', details);
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', function () {
+    injectTheorySections();
+    var container = document.getElementById('stagesContainer');
+    if (container && window.MutationObserver) {
+      new MutationObserver(function () { injectTheorySections(); })
+        .observe(container, { childList: true });
+    }
+  });
+})();
 </script>
 </body>
 </html>

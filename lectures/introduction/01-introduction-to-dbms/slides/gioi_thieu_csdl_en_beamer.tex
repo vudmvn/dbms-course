@@ -43,34 +43,35 @@
 
 % 3. Lecture Structure
 \begin{frame}{Lecture Outline}
+  \small
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.48\textwidth}
-      \begin{block}{1. Core Concepts \& The Mediating DBMS Layer}
-        \begin{itemize}\tightitems
-          \item Conceptual hierarchy: \keyword{Data} $\rightarrow$ \keyword{Information} $\rightarrow$ \keyword{Database}.
-          \item Formal distinction among \keyword{Database}, \keyword{DBMS}, and \keyword{RDBMS}.
+      \begin{block}{1. Core Concepts \& DBMS Layer}
+        \begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+          \item Hierarchy: \keyword{Data} $\rightarrow$ \keyword{Information} $\rightarrow$ \keyword{Database}.
+          \item Distinction among \keyword{Database}, \keyword{DBMS}, and \keyword{RDBMS}.
         \end{itemize}
       \end{block}
-      \vspace{0.3em}
+      \vspace{0.25em}
       \begin{block}{2. File-Processing Systems vs DBMS}
-        \begin{itemize}\tightitems
+        \begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
           \item Structural limitations of traditional file systems.
           \item Appropriate architectural use cases for each paradigm.
         \end{itemize}
       \end{block}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \begin{block}{3. The 6-Component DBMS Environment}
-        \begin{itemize}\tightitems
+      \begin{block}{3. The 6-Component Environment}
+        \begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
           \item Hardware $\cdot$ Software $\cdot$ Data $\cdot$ Procedures $\cdot$ Language $\cdot$ People.
-          \item Role of the \keyword{Metadata Catalog} and the \keyword{DBA}.
+          \item Role of the \keyword{Metadata Catalog} and \keyword{DBA}.
         \end{itemize}
       \end{block}
-      \vspace{0.3em}
-      \begin{block}{4. DBMS Taxonomy \& SQL Sub-languages}
-        \begin{itemize}\tightitems
+      \vspace{0.25em}
+      \begin{block}{4. Taxonomy \& SQL Sub-languages}
+        \begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
           \item Classification by data model and deployment model.
-          \item \code{DDL}, \code{DML}, \code{DQL}, \code{DCL}, \code{TCL}, and \keyword{ACID} properties.
+          \item \code{DDL}, \code{DML}, \code{DQL}, \code{DCL}, \code{TCL}, and \keyword{ACID}.
         \end{itemize}
       \end{block}
     \end{column}
@@ -80,48 +81,56 @@
 % 4. Data -> Information -> Database
 \begin{frame}{1. Data, Information, and Database}
   \centering
-  \begin{tikzpicture}[node distance=1.1cm, >=Stealth]
-    \node[dbbox, text width=3.4cm] (data) {\textbf{Data}\\Raw, unprocessed facts and symbols\\\code{"SV01"}, \code{9.2}, \code{"INS2080"}};
-    \node[dbboxwarn, right=0.9cm of data, text width=3.7cm] (info) {\textbf{Information}\\Processed data placed in context\\``SV01 achieved 9.2 in INS2080''};
-    \node[dbboxgreen, right=0.9cm of info, text width=3.8cm] (db) {\textbf{Database}\\Structured, logically related persistent data collection};
-    \draw[dbarrow] (data) -- node[above, font=\scriptsize]{Process} (info);
-    \draw[dbarrow] (info) -- node[above, font=\scriptsize]{Organize} (db);
-  \end{tikzpicture}
-  \vspace{0.55em}
+  \resizebox{0.97\textwidth}{!}{%
+  \begin{tikzpicture}[>=Stealth]
+    \node[dbbox, text width=3.2cm, inner sep=7pt] (data) {\textbf{Data}\\Raw, unprocessed facts and symbols\\\code{"SV01"}, \code{9.2}, \code{"INS2080"}};
+    \node[dbboxwarn, right=1.8cm of data, text width=3.6cm, inner sep=7pt] (info) {\textbf{Information}\\Processed data placed in context\\``SV01 achieved 9.2 in INS2080''};
+    \node[dbboxgreen, right=1.8cm of info, text width=3.6cm, inner sep=7pt] (db) {\textbf{Database}\\Structured, logically related persistent data collection};
+    \draw[dbarrow] (data.east) -- node[above=4pt, font=\scriptsize]{Process} (info.west);
+    \draw[dbarrow] (info.east) -- node[above=4pt, font=\scriptsize]{Organize} (db.west);
+  \end{tikzpicture}%
+  }
+  \vspace{0.6em}
   \begin{block}{Formal Definition}
     A \textbf{Database} is a shared, logically related collection of structured data managed systematically to serve multiple users and applications concurrently.
   \end{block}
 \end{frame}
 
 % 5. DBMS as Mediating Layer
-\begin{frame}{Architectural Role of the Database Management System (DBMS)}
+\begin{frame}{Architectural Role of the DBMS}
   \centering
-  \begin{tikzpicture}[node distance=0.9cm, >=Stealth]
-    \node[dbbox, minimum width=2.8cm] (web) {Web Application};
-    \node[dbbox, below=0.35cm of web, minimum width=2.8cm] (mob) {Mobile Client};
-    \node[dbbox, below=0.35cm of mob, minimum width=2.8cm] (bi) {Analytics / BI};
+  \resizebox{0.97\textwidth}{!}{%
+  \begin{tikzpicture}[>=Stealth]
+    \node[dbbox, minimum width=2.9cm, minimum height=0.7cm] (web) {Web Application};
+    \node[dbbox, below=0.4cm of web, minimum width=2.9cm, minimum height=0.7cm] (mob) {Mobile Client};
+    \node[dbbox, below=0.4cm of mob, minimum width=2.9cm, minimum height=0.7cm] (bi) {Analytics / BI};
 
-    \node[dbboxaccent, right=1.35cm of mob, text width=4.3cm, minimum height=2.5cm] (dbms) {
-      \textbf{DBMS Software Layer}\\
-      \scriptsize (MySQL / PostgreSQL / Oracle)\\[3pt]
-      \scriptsize $\bullet$ Query Parsing \& Optimization\\
-      \scriptsize $\bullet$ Authentication \& Authorization\\
-      \scriptsize $\bullet$ Concurrency \& Transaction Control\\
-      \scriptsize $\bullet$ Write-Ahead Logging \& Recovery
+    \node[dbboxaccent, right=2.3cm of mob, text width=4.9cm, minimum height=2.9cm, inner sep=7pt] (dbms) {
+      \textbf{DBMS Software Layer}\\[1pt]
+      \scriptsize\normalfont (MySQL / PostgreSQL / Oracle)\\[5pt]
+      \begin{minipage}{4.5cm}\raggedright\scriptsize\normalfont
+      $\bullet$ Query Parsing \& Optimization\\[2pt]
+      $\bullet$ Authentication \& Authorization\\[2pt]
+      $\bullet$ Concurrency \& Transaction Control\\[2pt]
+      $\bullet$ Write-Ahead Logging \& Recovery
+      \end{minipage}
     };
 
-    \node[dbboxgreen, right=1.35cm of dbms, text width=3.2cm, minimum height=2.5cm] (store) {
-      \textbf{Storage Layer}\\
-      \scriptsize $\bullet$ Operational Data\\
-      \scriptsize $\bullet$ System Catalog (Metadata)\\
-      \scriptsize $\bullet$ Indexes \& Transaction Logs
+    \node[dbboxgreen, right=2.3cm of dbms, text width=3.7cm, minimum height=2.7cm, inner sep=7pt] (store) {
+      \textbf{Storage Layer}\\[5pt]
+      \begin{minipage}{3.3cm}\raggedright\scriptsize
+      $\bullet$ Operational Data\\[2pt]
+      $\bullet$ System Catalog (Metadata)\\[2pt]
+      $\bullet$ Indexes \& Transaction Logs
+      \end{minipage}
     };
 
     \draw[dbarrow] (web.east) -- (dbms.west);
-    \draw[dbarrow] (mob.east) -- node[above, font=\scriptsize]{SQL Queries} (dbms.west);
+    \draw[dbarrow] (mob.east) -- node[above=4pt, font=\scriptsize]{SQL Queries} (dbms.west);
     \draw[dbarrow] (bi.east) -- (dbms.west);
-    \draw[dbarrow] (dbms.east) -- node[above, font=\scriptsize]{Controlled I/O} (store.west);
-  \end{tikzpicture}
+    \draw[dbarrow] (dbms.east) -- node[above=4pt, font=\scriptsize]{Controlled I/O} (store.west);
+  \end{tikzpicture}%
+  }
 \end{frame}
 
 % 6. Database vs DBMS vs RDBMS
@@ -152,12 +161,13 @@
 
 % 7. Structural Limitations of File Systems
 \begin{frame}{2. Structural Limitations of Traditional File-Processing Systems}
+  \small
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.48\textwidth}
       \begin{alertblock}{1. Data Redundancy \& Inconsistency}
         Replicating identical entity attributes across independent files leads to state divergence when updates are not synchronized.
       \end{alertblock}
-      \vspace{0.25em}
+      \vspace{0.3em}
       \begin{alertblock}{2. Program--Data Dependence}
         Physical file layouts are tightly coupled to application code; schema modifications require rewriting file-parsing routines.
       \end{alertblock}
@@ -166,7 +176,7 @@
       \begin{alertblock}{3. Concurrency Anomalies}
         Absence of record-level locking causes concurrent write operations to overwrite one another (\emph{Lost Update}).
       \end{alertblock}
-      \vspace{0.25em}
+      \vspace{0.3em}
       \begin{alertblock}{4. Limited Authorization \& Recovery}
         Operating-system file permissions lack attribute-level granularity; unexpected power loss risks partially written corrupted files.
       \end{alertblock}
@@ -176,7 +186,8 @@
 
 % 8. Comparison Table
 \begin{frame}{Comparative Analysis: File-Processing System vs DBMS}
-  \footnotesize
+  \scriptsize
+  \renewcommand{\arraystretch}{1.18}
   \begin{tabularx}{\textwidth}{>{\bfseries}l X X}
     \toprule
     Evaluation Criterion & File-Processing System & Database Management System (DBMS) \\
@@ -188,7 +199,7 @@
     Crash Recovery & Vulnerable to partial write corruption & Automated \code{Undo/Redo} via Write-Ahead Logs \\
     \bottomrule
   \end{tabularx}
-  \vspace{0.2em}
+  \vspace{0.35em}
   \footnotesize
   \begin{exampleblock}{Appropriate Scope for File Systems / Object Storage}
     Well-suited for large unstructured multimedia objects (video/image streaming via CDN/S3), static software configuration files, and sequential system logs.
@@ -235,22 +246,23 @@
 
 % 11. Operational Data vs Metadata & Personnel Roles
 \begin{frame}{Data Categories and Personnel Responsibilities}
+  \small
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.48\textwidth}
-      \begin{block}{Two Categories Within the Data Component}
-        \begin{itemize}\tightitems
+      \begin{block}{Data Component Categories}
+        \begin{itemize}\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
           \item \keyword{Operational Data:} Domain records reflecting organizational transactions (students, orders, invoices).
           \item \keyword{Metadata:} Structural definitions describing schemas, data types, constraints, and privileges stored in the \textbf{Data Dictionary / System Catalog}.
         \end{itemize}
       \end{block}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \begin{exampleblock}{Four Personnel Categories (People)}
-        \begin{itemize}\tightitems
+      \begin{exampleblock}{Personnel Categories (People)}
+        \begin{itemize}\setlength{\itemsep}{2.5pt}\setlength{\parskip}{0pt}
           \item \keyword{Database Designer:} Defines conceptual and logical schemas.
-          \item \keyword{DBA (Database Administrator):} Oversees security, performance tuning, backup, and recovery.
+          \item \keyword{DBA:} Oversees security, tuning, backup, and recovery.
           \item \keyword{Application Developer:} Implements database-driven software.
-          \item \keyword{End User:} Interacts with data through application interfaces.
+          \item \keyword{End User:} Interacts with data via application interfaces.
         \end{itemize}
       \end{exampleblock}
     \end{column}
@@ -259,22 +271,23 @@
 
 % 12. DBMS Classification
 \begin{frame}{4. Classification of Database Management Systems}
+  \small
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.56\textwidth}
       \begin{block}{Classification by Data Model}
-        \begin{itemize}\tightitems
-          \item \keyword{RDBMS (Relational):} Structured schemas, SQL querying, ACID compliance (\emph{MySQL, PostgreSQL, Oracle, SQL Server}).
-          \item \keyword{NoSQL Key-Value:} Low-latency in-memory key lookup for caching/sessions (\emph{Redis}).
+        \begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+          \item \keyword{RDBMS (Relational):} Structured schemas, SQL, ACID compliance (\emph{MySQL, PostgreSQL, Oracle, SQL Server}).
+          \item \keyword{NoSQL Key-Value:} Low-latency in-memory lookup for caching/sessions (\emph{Redis}).
           \item \keyword{NoSQL Document:} Semi-structured JSON/BSON documents (\emph{MongoDB}).
-          \item \keyword{NoSQL Graph:} Vertex--edge representation for highly connected networks (\emph{Neo4j}).
+          \item \keyword{NoSQL Graph:} Vertex--edge model for connected networks (\emph{Neo4j}).
         \end{itemize}
       \end{block}
     \end{column}
     \begin{column}{0.41\textwidth}
       \begin{alertblock}{By Deployment Model}
-        \begin{itemize}\tightitems
+        \begin{itemize}\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
           \item \textbf{On-Premise:} Self-managed physical or virtual infrastructure on site.
-          \item \textbf{Cloud Managed DBMS:} Provider-managed cloud service (\emph{AWS RDS, Cloud SQL}) supporting either RDBMS or NoSQL engines.
+          \item \textbf{Cloud Managed DBMS:} Provider-managed service (\emph{AWS RDS, Cloud SQL}) for RDBMS or NoSQL engines.
         \end{itemize}
       \end{alertblock}
     \end{column}
@@ -353,12 +366,13 @@ GRANT SELECT ON accounts TO 'auditor'@'localhost';
   \end{columns}
 \end{frame}
 
-% 16. Industry Applications: OLTP vs OLAP
-\begin{frame}{Practical Domains: Transactional (OLTP) and Analytical (OLAP) Workloads}
+% 17. Industry Applications: OLTP vs OLAP
+\begin{frame}{Practical Domains: OLTP and OLAP Workloads}
+  \small
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.48\textwidth}
       \begin{block}{Online Transaction Processing (OLTP)}
-        \begin{itemize}\tightitems
+        \begin{itemize}\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
           \item \textbf{Banking \& Finance:} High-concurrency account updates requiring strict ACID guarantees.
           \item \textbf{Aviation \& Telecom:} Real-time seat reservation and call-detail recording.
           \item \textbf{Healthcare \& Education:} Fine-grained access control over sensitive records.
@@ -366,8 +380,8 @@ GRANT SELECT ON accounts TO 'auditor'@'localhost';
       \end{block}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \begin{exampleblock}{Analytical Processing \& Decision Support (OLAP)}
-        \begin{itemize}\tightitems
+      \begin{exampleblock}{Analytical Processing (OLAP)}
+        \begin{itemize}\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
           \item \textbf{Commerce \& Data Science:} Aggregating multi-year historical datasets for trend analysis.
           \item \textbf{Architectural Principle:} Isolate heavy analytical queries onto \emph{Read Replicas} or a \emph{Data Warehouse} to preserve low latency on operational systems.
         \end{itemize}
@@ -378,26 +392,27 @@ GRANT SELECT ON accounts TO 'auditor'@'localhost';
 
 % 18. Lecture Summary (Pure Academic Synthesis)
 \begin{frame}{Lecture Summary}
+  \small
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.48\textwidth}
-      \begin{block}{1. Core Concepts \& DBMS Advantages}
-        \begin{itemize}\tightitems
-          \item A \textbf{Database} is an organized collection of logically related data; a \textbf{DBMS} is the mediating software governing access and integrity.
-          \item Overcomes file-system redundancy, inconsistency, program--data dependence, and concurrent update anomalies.
+      \begin{block}{1. Core Concepts \& Advantages}
+        \begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+          \item A \textbf{Database} stores related data; a \textbf{DBMS} mediates access and integrity.
+          \item Prevents redundancy, inconsistency, program--data dependence, and lost updates.
         \end{itemize}
       \end{block}
       \vspace{0.25em}
-      \begin{block}{2. Six-Component System Environment}
-        \begin{itemize}\tightitems
-          \item Integrates \emph{Hardware, Software, Data (Operational \& Metadata), Procedures, Access Language}, and \emph{People}.
+      \begin{block}{2. Six-Component Environment}
+        \begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+          \item \emph{Hardware, Software, Data (Operational \& Metadata), Procedures, Access Language}, and \emph{People}.
         \end{itemize}
       \end{block}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \begin{block}{3. DBMS Taxonomy \& SQL Sub-languages}
-        \begin{itemize}\tightitems
-          \item Aligns data models (\emph{RDBMS, Key-Value, Document, Graph}) and deployment models with workload profiles (\emph{OLTP / OLAP}).
-          \item Standardizes operations across \code{DDL}, \code{DML}, \code{DQL}, \code{DCL}, and \code{TCL} under \textbf{ACID} guarantees.
+      \begin{block}{3. Taxonomy \& SQL Sub-languages}
+        \begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+          \item Matches data models (\emph{RDBMS, Key-Value, Document, Graph}) to \emph{OLTP / OLAP} workloads.
+          \item Standardizes \code{DDL}, \code{DML}, \code{DQL}, \code{DCL}, \code{TCL} with \textbf{ACID}.
         \end{itemize}
       \end{block}
       \vspace{0.25em}

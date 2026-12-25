@@ -7,6 +7,30 @@
 <meta name="description" content="Bài học tương tác và phân tích tình huống Bài 3: Mô phỏng tác động thay đổi lược đồ qua 3 mức ANSI/SPARC, phân biệt Schema vs Instance, Physical vs Logical Data Independence và lựa chọn mô hình lược đồ.">
 <link rel="icon" href="../../../favicon.ico" type="image/x-icon">
 <link rel="stylesheet" href="../../../assets/interactive/dbms-interactive.css">
+<style>
+  .theory-deep-box { background:#fff; border:1px solid var(--line); border-radius:12px; margin-bottom:18px; overflow:hidden; }
+  .theory-deep-box summary { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 16px; background:#f1f5f9; cursor:pointer; font-size:13.5px; font-weight:700; color:var(--blue-dark); list-style:none; user-select:none; border-bottom:1px solid transparent; }
+  .theory-deep-box summary::-webkit-details-marker { display:none; }
+  .theory-deep-box[open] summary { background:var(--blue-sub); border-bottom-color:#bfdbfe; }
+  .theory-toggle-hint { font-size:11.5px; font-weight:600; color:var(--muted); background:#fff; border:1px solid #cbd5e1; border-radius:999px; padding:2px 9px; }
+  .theory-deep-body { padding:16px 18px 14px; font-size:13.8px; line-height:1.62; color:#1e293b; }
+  .theory-deep-body h4 { margin:14px 0 6px; font-size:14px; color:#0f2d59; }
+  .theory-deep-body h4:first-child { margin-top:0; }
+  .theory-deep-body p { margin:0 0 8px; }
+  .theory-deep-body ul { margin:4px 0 10px; padding-left:19px; }
+  .theory-deep-body li { margin-bottom:4px; }
+  .theory-table-wrap { overflow-x:auto; margin:8px 0 12px; }
+  .theory-table { width:100%; border-collapse:collapse; font-size:13px; }
+  .theory-table th, .theory-table td { border:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top; }
+  .theory-table th { background:var(--surface-alt); color:#0f2d59; font-weight:700; }
+  .theory-flow { background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px 14px; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:12.5px; color:#0f3274; white-space:pre-wrap; margin:8px 0 12px; }
+  .theory-note { background:var(--amber-sub); border:1px solid #fde68a; border-left:4px solid var(--amber); border-radius:8px; padding:10px 13px; font-size:13px; color:#78350f; margin:10px 0 4px; }
+  .theory-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:8px 0 10px; }
+  .theory-grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:8px 0 10px; }
+  @media (max-width:720px) { .theory-grid-2, .theory-grid-3 { grid-template-columns:1fr; } }
+  .theory-mini-card { background:var(--surface-alt); border:1px solid var(--line); border-radius:8px; padding:10px 12px; font-size:13px; }
+  .theory-mini-card b { color:#0f2d59; }
+</style>
 </head>
 <body>
 
@@ -21,9 +45,9 @@
     </div>
     <div class="eyebrow">DBMS · KHỐI 01: TỔNG QUAN HỆ CSDL · MÔ PHỎNG &amp; PHÂN TÍCH LƯỢC ĐỒ</div>
     <h1>Bài 3: Kiến trúc 3 Mức ANSI/SPARC &amp; Tính Độc lập Dữ liệu</h1>
-    <p>Hệ thống hóa ngắn gọn nguyên lý trừu tượng hóa dữ liệu theo 5 chặng (kèm liên kết tra cứu sâu về giáo trình <code>.md</code>), kết hợp <b>2 mô hình mô phỏng lan truyền thay đổi lược đồ</b> và <b>10 câu hỏi phân tích tình huống kỹ thuật</b>.</p>
+    <p>Mỗi chặng gồm <b>phần lý thuyết nền tảng chi tiết</b> (sơ đồ ANSI/SPARC, bảng đối chiếu và lưu ý thực tiễn), kèm liên kết tra cứu giáo trình <code>.md</code>, kết hợp <b>2 mô hình mô phỏng lan truyền thay đổi lược đồ</b> và <b>10 câu hỏi phân tích tình huống kỹ thuật</b>.</p>
     <div class="tags">
-      <span>Tóm tắt Trọng tâm</span>
+      <span>Lý thuyết Nền tảng theo Chặng</span>
       <span>Mô phỏng ANSI/SPARC</span>
       <span>10 Câu hỏi Phân tích (5 Chặng)</span>
       <span>Đồng bộ Tiến độ Chương</span>
@@ -94,6 +118,21 @@ window.DBMS_LESSON_CONFIG = {
         '<b>Conceptual / Logical Level:</b> Mô tả <i>dữ liệu nào được lưu trữ và mối quan hệ giữa chúng</i> trên toàn hệ thống (bảng, thuộc tính, kiểu dữ liệu, ràng buộc khóa chính/khóa ngoại).',
         '<b>External / View Level:</b> Mô tả <i>khung nhìn dữ liệu chuyên biệt cho từng vai trò hoặc ứng dụng</i> (SQL <code>VIEW</code>, hợp đồng phản hồi API, biểu mẫu báo cáo theo quyền hạn).'
       ],
+      theoryTitle: 'Lý thuyết chi tiết Chặng 1: Ba Mức Trừu tượng Hóa ANSI/SPARC',
+      theoryHtml:
+        '<h4>1. Mục tiêu của trừu tượng hóa dữ liệu (Data Abstraction)</h4>' +
+        '<p>Người dùng và ứng dụng không nên phải biết dữ liệu được lưu ở tệp đĩa nào hay dùng chỉ mục B+Tree nào. Kiến trúc <b>ANSI/SPARC</b> chia việc mô tả cơ sở dữ liệu thành <b>3 mức trừu tượng</b> liên kết qua các ánh xạ (<i>mappings</i>):</p>' +
+        '<div class="theory-flow">   [View 1: Tuyển dụng]    [View 2: Tiền lương]    [View 3: API]   ◄── External / View Level\n              \\                     |                    /\n               ────────── Ánh xạ External–Conceptual ──────────\n                                    │\n                       [Conceptual / Logical Schema]               ◄── Toàn bộ bảng &amp; ràng buộc\n                                    │\n               ────────── Ánh xạ Internal–Conceptual ──────────\n                                    │\n                    [Internal / Physical Schema]                   ◄── Tệp, Page, B+Tree, Nén</div>' +
+        '<h4>2. Bảng đối chiếu 3 mức trong kiến trúc ANSI/SPARC</h4>' +
+        '<div class="theory-table-wrap"><table class="theory-table">' +
+          '<thead><tr><th>Mức kiến trúc</th><th>Câu hỏi trả lời</th><th>Thành phần đại diện</th><th>Đối tượng sử dụng</th></tr></thead>' +
+          '<tbody>' +
+            '<tr><td><b>External / View Level</b></td><td>Từng vai trò <i>nhìn thấy</i> gì?</td><td>SQL <code>VIEW</code>, API response, báo cáo giới hạn cột</td><td>End User, Analyst, Ứng dụng</td></tr>' +
+            '<tr><td><b>Conceptual / Logical Level</b></td><td>Toàn hệ thống lưu <i>những gì</i>?</td><td>Bảng, thuộc tính, kiểu dữ liệu, PK/FK, ràng buộc</td><td>Database Designer, Developer</td></tr>' +
+            '<tr><td><b>Internal / Physical Level</b></td><td>Lưu trữ <i>như thế nào</i> trên đĩa?</td><td>Datafile, page/block, B+Tree index, nén, mã hóa</td><td>DBA, Storage Engine của DBMS</td></tr>' +
+          '</tbody>' +
+        '</table></div>' +
+        '<div class="theory-note"><b>Lưu ý bảo mật &amp; trừu tượng:</b> External Schema giúp che giấu thuộc tính nhạy cảm (như cột lương chỉ mở cho bộ phận Tiền lương). Ngược lại, mọi thiết kế buộc người dùng phải tự chọn tên chỉ mục vật lý trên giao diện đều vi phạm nguyên lý <i>Data Abstraction</i>.</div>',
       figure: {
         src: 'images/data-independence-(1).png',
         alt: 'Kiến trúc ba mức trừu tượng ANSI/SPARC',
@@ -148,6 +187,24 @@ window.DBMS_LESSON_CONFIG = {
         '<b>Database Instance (Extension):</b> Tập hợp các bản ghi dữ liệu thực tế tồn tại trong cơ sở dữ liệu tại một thời điểm xác định; biến đổi liên tục qua từng lệnh <code>INSERT / UPDATE / DELETE</code>.',
         '<b>Trạng thái khởi tạo rỗng:</b> Ngay sau khi chạy xong tập lệnh <code>CREATE TABLE</code> (chưa nạp dữ liệu), cơ sở dữ liệu đã có <b>Schema hợp lệ</b> nhưng đang ở trạng thái <b>Instance rỗng</b>.'
       ],
+      theoryTitle: 'Lý thuyết chi tiết Chặng 2: Database Schema vs. Database Instance',
+      theoryHtml:
+        '<h4>1. So sánh trực diện Schema và Instance</h4>' +
+        '<div class="theory-table-wrap"><table class="theory-table">' +
+          '<thead><tr><th>Tiêu chí</th><th>Database Schema (Lược đồ / Intension)</th><th>Database Instance (Thể hiện / Extension)</th></tr></thead>' +
+          '<tbody>' +
+            '<tr><td><b>Bản chất</b></td><td>Thiết kế cấu trúc: bảng, cột, kiểu dữ liệu, ràng buộc</td><td>Ảnh chụp (snapshot) dữ liệu thực tế tại một thời điểm</td></tr>' +
+            '<tr><td><b>Tần suất thay đổi</b></td><td>Ít thay đổi (chỉ khi nâng cấp thiết kế)</td><td>Biến đổi liên tục sau từng giao dịch nghiệp vụ</td></tr>' +
+            '<tr><td><b>Ngôn ngữ tác động</b></td><td><code>DDL</code> (<code>CREATE</code>, <code>ALTER</code>, <code>DROP</code>)</td><td><code>DML</code> (<code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>)</td></tr>' +
+            '<tr><td><b>Nơi lưu trữ</b></td><td>System Catalog / Data Dictionary (Metadata)</td><td>Các trang dữ liệu nghiệp vụ (Tablespace / Datafiles)</td></tr>' +
+            '<tr><td><b>Ví dụ minh họa</b></td><td>Bản thiết kế bảng <code>Orders(id, total, status)</code></td><td>250.000 dòng đơn hàng có mặt lúc 14:00 hôm nay</td></tr>' +
+          '</tbody>' +
+        '</table></div>' +
+        '<h4>2. Trạng thái hợp lệ của cơ sở dữ liệu</h4>' +
+        '<div class="theory-grid-2">' +
+          '<div class="theory-mini-card"><b>Instance rỗng vẫn hợp lệ</b><br>Vừa chạy xong <code>CREATE TABLE</code> (0 bản ghi): <b>Schema đã tồn tại đầy đủ</b>, còn <b>Instance hiện là tập rỗng</b>.</div>' +
+          '<div class="theory-mini-card"><b>Valid State (Trạng thái nhất quán)</b><br>DBMS đảm bảo mọi giao dịch DML chuyển DB từ một Instance thỏa mãn mọi ràng buộc Schema sang một Instance hợp lệ mới.</div>' +
+        '</div>',
       figure: {
         src: 'images/database_instance.webp',
         alt: 'Đối chiếu Database Schema và Database Instance',
@@ -202,6 +259,20 @@ window.DBMS_LESSON_CONFIG = {
         '<b>Logical Data Independence:</b> Nhờ ánh xạ <i>External–Conceptual</i> (ví dụ <code>Compatibility View</code>), việc mở rộng hoặc tách cấu trúc bảng mức quan niệm có thể được che chắn để giảm tác động lên các khung nhìn/ứng dụng cũ.',
         '<b>Thách thức thực tế:</b> Độc lập mức logic khó đạt tuyệt đối hơn nhiều vì các thao tác ghi (<code>INSERT/UPDATE</code>) qua View nối nhiều bảng và thói quen viết <code>SELECT *</code> dễ bị ảnh hưởng khi đổi cấu trúc bảng.'
       ],
+      theoryTitle: 'Lý thuyết chi tiết Chặng 3: Ánh xạ & Độc lập Dữ liệu (Physical vs. Logical)',
+      theoryHtml:
+        '<h4>1. Phân biệt hai mức độ độc lập dữ liệu</h4>' +
+        '<div class="theory-table-wrap"><table class="theory-table">' +
+          '<thead><tr><th>Tiêu chí</th><th>Physical Data Independence</th><th>Logical Data Independence</th></tr></thead>' +
+          '<tbody>' +
+            '<tr><td><b>Lớp thay đổi</b></td><td>Internal (vật lý) Schema</td><td>Conceptual (logic) Schema</td></tr>' +
+            '<tr><td><b>Lớp được bảo vệ</b></td><td>Conceptual Schema &amp; External/App</td><td>External Schema (View) &amp; Ứng dụng</td></tr>' +
+            '<tr><td><b>Ánh xạ hấp thụ thay đổi</b></td><td>Ánh xạ <i>Internal–Conceptual</i></td><td>Ánh xạ <i>External–Conceptual</i> (vd. Compatibility View)</td></tr>' +
+            '<tr><td><b>Ví dụ thay đổi điển hình</b></td><td>Thêm/xóa chỉ mục B+Tree, chuyển ổ đĩa NVMe, nén trang, phân vùng tệp</td><td>Tách 1 bảng thành 2 bảng, thêm/bớt cột, đổi kiểu/tên thuộc tính</td></tr>' +
+            '<tr><td><b>Mức độ đạt được trong thực tế</b></td><td>Dễ đạt cao và tự động trên hầu hết DBMS hiện đại</td><td>Khó đạt tuyệt đối (đặc biệt với <code>INSERT/UPDATE</code> qua View có JOIN)</td></tr>' +
+          '</tbody>' +
+        '</table></div>' +
+        '<div class="theory-note"><b>Kỹ thuật bảo vệ khi tách bảng (Compatibility View):</b> Khi chuẩn hóa <code>Employees(emp_id, full_name, dept_name, dept_location)</code> thành hai bảng <code>Employees</code> và <code>Departments</code>, tạo <code>CREATE OR REPLACE VIEW EmployeeDirectory AS SELECT ... JOIN ...</code> giúp các báo cáo cũ vẫn đọc đúng danh sách cột như trước.</div>',
       widgetId: 'schema-impact-sim',
       questions: [
         {
@@ -252,6 +323,19 @@ window.DBMS_LESSON_CONFIG = {
         '<b>Lược đồ Hình sao (Star Schema):</b> Một bảng sự kiện trung tâm (<code>Fact</code>) nối trực tiếp 1 bước tới các bảng chiều phẳng (<code>Dimension</code>) — tối ưu tốc độ quét và gom nhóm cho báo cáo <code>OLAP / BI</code>.',
         '<b>Lược đồ Bông tuyết (Snowflake Schema):</b> Chuẩn hóa phân cấp các bảng chiều của Star Schema nhằm tiết kiệm dung lượng chiều lớn, đổi lại truy vấn báo cáo cần nhiều phép <code>JOIN</code> hơn.'
       ],
+      theoryTitle: 'Lý thuyết chi tiết Chặng 4: Các Mô hình Biểu diễn Lược đồ',
+      theoryHtml:
+        '<h4>1. Bảng so sánh 3 mô hình lược đồ quan hệ phổ biến</h4>' +
+        '<div class="theory-table-wrap"><table class="theory-table">' +
+          '<thead><tr><th>Mô hình lược đồ</th><th>Cấu trúc chính</th><th>Tải phù hợp</th><th>Ưu thế / Đánh đổi</th></tr></thead>' +
+          '<tbody>' +
+            '<tr><td><b>Normalized (3NF/BCNF)</b></td><td>Nhiều bảng tách gọn, liên kết PK/FK để giảm dư thừa</td><td><b>OLTP</b> (giao dịch hằng ngày)</td><td>Tránh dị thường cập nhật; báo cáo phức tạp cần nhiều <code>JOIN</code>.</td></tr>' +
+            '<tr><td><b>Star Schema</b></td><td>1 bảng <code>Fact</code> trung tâm + các bảng <code>Dimension</code> phẳng (phi chuẩn hóa)</td><td><b>OLAP / BI</b> (Data Warehouse)</td><td>Chỉ 1 bước <code>JOIN</code>, tổng hợp rất nhanh; lặp dữ liệu có kiểm soát ở chiều.</td></tr>' +
+            '<tr><td><b>Snowflake Schema</b></td><td>Chuẩn hóa phân cấp các bảng <code>Dimension</code> thành nhiều nhánh con</td><td>OLAP có bảng chiều phân cấp rất lớn</td><td>Tiết kiệm lưu trữ danh mục chiều; truy vấn cần thêm <code>JOIN</code> dọc nhánh.</td></tr>' +
+          '</tbody>' +
+        '</table></div>' +
+        '<div class="theory-flow">         [Dim_Date]\n             │\n[Dim_Store]──┼──[Fact_Sales]──[Dim_Product]\n             │\n       [Dim_Region]     (Star Schema: mọi Dimension nối 1 bước vào Fact)</div>' +
+        '<div class="theory-note"><b>Vì sao doanh nghiệp thường dùng cả hai lược đồ?</b> Không một thiết kế đơn lẻ nào vừa tối ưu cho ghi giao dịch ngắn đồng thời (OLTP — cần chuẩn hóa) vừa tối ưu cho quét tổng hợp hàng trăm triệu dòng lịch sử (OLAP — cần Star/Snowflake Schema).</div>',
       figure: {
         src: 'images/star_schema.jpg',
         alt: 'Mô hình lược đồ hình sao Star Schema',
@@ -307,6 +391,16 @@ window.DBMS_LESSON_CONFIG = {
         '<b>Chiến lược tiến hóa lược đồ không gián đoạn (Expand–Contract Migration):</b> Mở rộng cấu trúc mới + duy trì <code>Compatibility View</code> / phiên bản API song song &rarr; chuyển đổi dần các ứng dụng tiêu thụ &rarr; thu hồi cấu trúc cũ sau khi kiểm thử hồi quy.',
         '<b>Phân biệt Trừu tượng hóa vs Độc lập dữ liệu:</b> Có màn hình giao diện riêng (<i>Abstraction</i>) chưa tự động đảm bảo hệ thống không bị lỗi khi sửa bảng nếu mã nguồn bên dưới gắn chặt vào cấu trúc cũ.'
       ],
+      theoryTitle: 'Lý thuyết chi tiết Chặng 5: Quản trị Thay đổi Lược đồ An toàn',
+      theoryHtml:
+        '<h4>1. Ba lỗi lập trình thường phá vỡ Logical Data Independence</h4>' +
+        '<ul>' +
+          '<li><b>Dùng <code>SELECT *</code> kết hợp đọc theo chỉ số vị trí (<code>row[5]</code>):</b> Khi thêm một cột mới ở giữa bảng, mọi chỉ số phía sau bị lệch gây sai kiểu dữ liệu hoặc tính sai nghiệp vụ.</li>' +
+          '<li><b>Tham chiếu trực tiếp bảng gốc không qua hợp đồng API / View:</b> Khi tách hoặc đổi tên cột, toàn bộ báo cáo và dịch vụ phụ thuộc đồng loạt lỗi <code>Unknown column</code>.</li>' +
+          '<li><b>Nhầm lẫn <i>Data Abstraction</i> với <i>Data Independence</i>:</b> Có Dashboard đẹp chỉ là có mức khung nhìn ngoài (Abstraction); nếu truy vấn nguồn vẫn bám cứng bảng gốc thì chưa đạt Data Independence.</li>' +
+        '</ul>' +
+        '<h4>2. Chiến lược Expand–Contract Migration (Không gián đoạn)</h4>' +
+        '<div class="theory-flow">Bước 1 (Expand)   : Thêm cột/bảng mới, đồng bộ song song dữ liệu cũ–mới,\n                    giữ Compatibility View / API phiên bản cũ hoạt động.\nBước 2 (Migrate)  : Chuyển đổi dần từng ứng dụng/ETL sang liệt kê tên cột mới.\nBước 3 (Contract) : Sau khi kiểm thử hồi quy xác nhận 0 truy vấn cũ, mới xóa cấu trúc cũ.</div>',
       figure: {
         src: 'images/image-10.png',
         alt: 'Quy trình đánh giá và quản trị lựa chọn lược đồ',
@@ -499,6 +593,38 @@ window.DBMS_LESSON_CONFIG = {
     }
   }
 };
+
+(function () {
+  function injectTheorySections() {
+    var stages = (window.DBMS_LESSON_CONFIG && window.DBMS_LESSON_CONFIG.stages) || [];
+    stages.forEach(function (s) {
+      if (!s.theoryHtml) return;
+      var stageEl = document.getElementById('stage-' + s.num);
+      if (!stageEl || stageEl.querySelector('.theory-deep-box')) return;
+      var anchor = stageEl.querySelector('.cheat-sheet-box');
+      if (!anchor) return;
+      var details = document.createElement('details');
+      details.className = 'theory-deep-box';
+      details.open = true;
+      details.innerHTML =
+        '<summary>' +
+          '<span>📘 ' + (s.theoryTitle || 'Lý thuyết nền tảng') + '</span>' +
+          '<span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span>' +
+        '</summary>' +
+        '<div class="theory-deep-body">' + s.theoryHtml + '</div>';
+      anchor.insertAdjacentElement('afterend', details);
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', function () {
+    injectTheorySections();
+    var container = document.getElementById('stagesContainer');
+    if (container && window.MutationObserver) {
+      new MutationObserver(function () { injectTheorySections(); })
+        .observe(container, { childList: true });
+    }
+  });
+})();
 </script>
 </body>
 </html>

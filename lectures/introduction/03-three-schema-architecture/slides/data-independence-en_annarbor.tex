@@ -1,0 +1,449 @@
+% Compile with XeLaTeX
+% Clean Beamer AnnArbor style (native wolverine yellow + blue)
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usetheme{AnnArbor}
+\usefonttheme{professionalfonts}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamertemplate{itemize items}[circle]
+
+\usepackage{fontspec}
+\setsansfont{DejaVu Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=0.86]
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{hyperref}
+
+\definecolor{accent}{RGB}{0,39,76}
+\definecolor{accentlight}{RGB}{242,245,250}
+\definecolor{ink}{RGB}{30,36,44}
+\definecolor{muted}{RGB}{95,105,118}
+\definecolor{rulegray}{RGB}{200,208,218}
+\definecolor{codebg}{RGB}{248,248,246}
+\definecolor{codekw}{RGB}{0,55,115}
+\definecolor{codestr}{RGB}{150,55,25}
+\definecolor{codecomm}{RGB}{105,110,118}
+
+\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent}
+\setbeamercolor{normal text}{fg=ink}
+
+\newcommand{\colhead}[1]{%
+  {\small\bfseries\color{accent}#1}\par
+  \vspace{0.1em}%
+  {\color{rulegray}\hrule height 0.6pt}%
+  \vspace{0.3em}%
+}
+\newcommand{\code}[1]{\texttt{\color{accent}#1}}
+\newcommand{\tightitems}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize\color{ink},
+  keywordstyle=\color{codekw}\bfseries,
+  stringstyle=\color{codestr},
+  commentstyle=\color{codecomm}\itshape,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{rulegray},
+  breaklines=true,
+  columns=fullflexible,
+  showstringspaces=false,
+  keepspaces=true,
+  aboveskip=4pt,
+  belowskip=4pt,
+  language=SQL,
+  morekeywords={REPLACE,VIEW,ALTER,TABLE,ADD,DROP},
+  tabsize=2
+}
+
+\tikzset{
+  nodeflat/.style={rectangle, draw=accent!55, fill=white, rounded corners=2pt, line width=0.7pt, align=center, inner sep=6pt, font=\footnotesize},
+  nodefocus/.style={rectangle, draw=accent, fill=accentlight, rounded corners=2pt, line width=1.1pt, align=center, inner sep=6pt, font=\footnotesize},
+  arrowflat/.style={-{Stealth[length=2.2mm,width=1.6mm]}, line width=0.8pt, draw=accent}
+}
+
+\title[ANSI/SPARC Three-Schema]{ANSI/SPARC Three-Schema Architecture\\and Data Independence}
+\subtitle{Topic 01 $\cdot$ Lesson 03: Data Abstraction $\cdot$ Schema vs Instance $\cdot$ Physical \& Logical Independence}
+\author[DBMS Course]{Course: Database Management Systems (DBMS)}
+\institute[VNUIS / NEU]{University Lecture Slides}
+\date{Academic Year 2026--2027}
+
+\begin{document}
+
+% 1. Title
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% 2. Problem Motivation
+\begin{frame}{Problem Motivation: Storage and Schema Evolution}
+  \begin{block}{Long-Term Lifecycle Challenge}
+    \small Over a ten-year lifecycle, a core banking database must migrate files to NVMe arrays, add composite B+Tree indexes, and normalize customer address tables. How can these changes be executed \textbf{without breaking dozens of dependent applications and reports}?
+  \end{block}
+
+  \vspace{0.45cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \colhead{Root Failure in File Systems}
+      \small Application routines are hardcoded against physical storage layouts (\emph{Program--Data Dependence}).
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \colhead{Foundational DBMS Solution}
+      \small Decouple data representation across the \textbf{ANSI/SPARC Three-Schema Architecture (1975)} to achieve \textbf{Data Independence}.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 3. Lecture Outline
+\begin{frame}{Lecture Outline}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \colhead{1. Three ANSI/SPARC Levels}
+      \small
+      \begin{itemize}\tightitems
+        \item Hiding low-level storage details.
+        \item \emph{Internal}, \emph{Conceptual}, and \emph{External} levels.
+      \end{itemize}
+
+      \vspace{0.45cm}
+      \colhead{2. Schema vs Instance}
+      \small
+      \begin{itemize}\tightitems
+        \item Structural intension versus time-varying extension.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \colhead{3. Mappings \& Data Independence}
+      \small
+      \begin{itemize}\tightitems
+        \item \textbf{Physical} vs \textbf{Logical Data Independence}.
+        \item Mitigating breaking changes via \emph{Compatibility Views}.
+      \end{itemize}
+
+      \vspace{0.45cm}
+      \colhead{4. Schema Representation Models}
+      \small
+      \begin{itemize}\tightitems
+        \item Normalized \emph{Relational} (OLTP) vs \emph{Star / Snowflake} (OLAP).
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 4. ANSI/SPARC Three-Schema Diagram
+\begin{frame}{1. The ANSI/SPARC Three-Schema Architecture}
+  \centering
+  \resizebox{0.92\textwidth}{!}{%
+  \begin{tikzpicture}[>=Stealth]
+    \node[nodeflat, minimum width=3.3cm] (v1) {\textbf{External View 1}\\(Student Portal)};
+    \node[nodeflat, right=0.8cm of v1, minimum width=3.3cm] (v2) {\textbf{External View 2}\\(Registrar Office)};
+    \node[nodeflat, right=0.8cm of v2, minimum width=3.3cm] (v3) {\textbf{External View 3}\\(Finance Office)};
+
+    \node[nodeflat, below=1.0cm of v2, minimum width=9.6cm] (conc) {\textbf{Conceptual / Logical Schema} --- Global Structure: Tables, Keys \& Constraints};
+    \node[nodefocus, below=1.0cm of conc, minimum width=9.6cm] (int) {\textbf{Internal / Physical Schema} --- Files, Pages, B+Tree Indexes, Compression};
+    \node[nodeflat, below=0.6cm of int, minimum width=6.2cm] (disk) {Physical Storage Media (SSD / NVMe / SAN)};
+
+    \draw[arrowflat] (v1.south) -- (conc.north west);
+    \draw[arrowflat] (v2.south) -- node[right=5pt, font=\scriptsize\color{muted}]{External--Conceptual Mapping} (conc.north);
+    \draw[arrowflat] (v3.south) -- (conc.north east);
+    \draw[arrowflat] (conc.south) -- node[right=5pt, font=\scriptsize\color{muted}]{Conceptual--Internal Mapping} (int.north);
+    \draw[arrowflat] (int.south) -- (disk.north);
+  \end{tikzpicture}%
+  }
+\end{frame}
+
+% 5. Technical Profile of the Three Levels
+\begin{frame}{Characteristics of the Three Abstraction Levels}
+  \scriptsize
+  \renewcommand{\arraystretch}{1.18}
+  \begin{tabularx}{\textwidth}{>{\bfseries\color{accent}}l p{2.25cm} X p{2.35cm}}
+    \toprule
+    Level & Core Question & Representation Scope & Stakeholders \\
+    \midrule
+    External / View & What subset is seen? & Role-tailored views (\code{VIEW}s, APIs, reports) exposing only relevant data. & End Users, API Devs \\
+    Conceptual / Logical & What data is stored? & Complete logical model: entities, relations, types, \code{PK/FK}, integrity rules. & Designers, Backend \\
+    Internal / Physical & How is it stored? & Page sizes, \code{.ibd} tablespaces, B+Tree/Hash indexes, partitioning, encryption. & DBAs, Storage Engine \\
+    \bottomrule
+  \end{tabularx}
+
+  \vspace{0.35cm}
+  \begin{block}{Scope of the External Level}
+    \footnotesize Extends beyond SQL \code{CREATE VIEW} objects to any role-specific projection (forms, reports, versioned API contracts) derived from the conceptual schema.
+  \end{block}
+\end{frame}
+
+% 6. Concrete University Database Example
+\begin{frame}[fragile]{Three-Level Illustration: University Database}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \colhead{Conceptual Level (Global Table)}
+\begin{lstlisting}
+CREATE TABLE Students (
+  student_id   CHAR(8) PRIMARY KEY,
+  full_name    VARCHAR(100) NOT NULL,
+  gpa          DECIMAL(3,2),
+  tuition_debt DECIMAL(12,2)
+);
+\end{lstlisting}
+      \vspace{0.25cm}
+      \colhead{Internal Level (Physical Layout)}
+      \footnotesize Stored in \code{students.ibd} using \code{16KB} pages, clustered on \code{student\_id}, secondary B+Tree index on \code{gpa}.
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \colhead{External Level (Instructor View)}
+\begin{lstlisting}
+-- Conceals sensitive financial column
+CREATE VIEW LecturerStudentView AS
+SELECT student_id, full_name, gpa
+FROM Students;
+\end{lstlisting}
+      \vspace{0.25cm}
+      \colhead{Architectural Benefit}
+      \footnotesize Instructors query \code{LecturerStudentView} without accessing \code{tuition\_debt} or knowing about \code{16KB} page layouts.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 7. Schema vs Instance
+\begin{frame}{2. Database Schema vs Database Instance}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.28}
+  \begin{tabularx}{\textwidth}{>{\bfseries}l X X}
+    \toprule
+    Dimension & Database Schema (Intension) & Database Instance (Extension) \\
+    \midrule
+    Nature & Structural specification and integrity rules & Snapshot of stored data at instant $t$ \\
+    Change Frequency & Infrequent (schema redesign only) & Continuous (every write transaction) \\
+    SQL Sub-language & \code{DDL} (\code{CREATE}, \code{ALTER}) & \code{DML} (\code{INSERT}, \code{UPDATE}, \code{DELETE}) \\
+    Storage Location & System Catalog / Data Dictionary (\emph{Metadata}) & Operational data pages in tablespaces \\
+    State After DDL & Fully defined and valid & Valid \emph{Empty Instance} (zero rows) \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+% 8. Discussion Question 1
+\begin{frame}{Discussion Question 1: Abstraction vs Security}
+  \begin{block}{Proposition}
+    \small ``Hiding employee salary columns on an application screen (External Level) completely eliminates the need for database-level authorization (\code{GRANT/REVOKE}).'' --- Evaluate this claim.
+  \end{block}
+
+  \vspace{0.5cm}
+  \colhead{Conclusion}
+  \small \textbf{Invalid.} UI abstraction simplifies domain views but does not enforce security if the DB account retains unrestricted \code{SELECT} rights on the base table. External \code{VIEW}s must be paired with strict \code{DCL} privilege enforcement.
+\end{frame}
+
+% 9. Mappings & Data Independence
+\begin{frame}{3. Schema Mappings and Data Independence}
+  \begin{block}{Definition}
+    \small The capacity to \textbf{modify a schema at one level without requiring changes to the schema or applications at the next higher level}.
+  \end{block}
+
+  \vspace{0.45cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \colhead{1. Physical Data Independence}
+      \small
+      \begin{itemize}\tightitems
+        \item Insulates the \textbf{Conceptual Schema} from changes in the \textbf{Internal Schema}.
+        \item Sustained via the \emph{Conceptual--Internal Mapping}.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \colhead{2. Logical Data Independence}
+      \small
+      \begin{itemize}\tightitems
+        \item Insulates \textbf{External Views / Apps} from changes in the \textbf{Conceptual Schema}.
+        \item Sustained via the \emph{External--Conceptual Mapping}.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 10. Physical Data Independence
+\begin{frame}{Anatomy of Physical Data Independence}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.51\textwidth}
+      \colhead{Representative Physical Changes}
+      \small
+      \begin{itemize}\tightitems
+        \item Creating, rebuilding, or dropping B+Tree / Hash indexes.
+        \item Relocating tablespaces across disk arrays or storage tiers.
+        \item Adjusting page sizes, compression, or buffer allocation.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \colhead{Impact on Application Layer}
+      \small
+      \begin{itemize}\tightitems
+        \item \textbf{Zero lines of application SQL require alteration.}
+        \item The \emph{Query Optimizer} transparently resolves logical queries against updated physical paths.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 11. Logical Data Independence & Compatibility Views
+\begin{frame}[fragile]{Logical Data Independence \& Compatibility Views}
+  \footnotesize When splitting \code{Customers} into \code{Customers\_Core} and \code{Customer\_Addresses} at the Conceptual Level, read-only consumers can be insulated with a \textbf{Compatibility View}:
+\begin{lstlisting}
+-- Preserves legacy virtual relation contract for existing reports
+CREATE OR REPLACE VIEW Customers AS
+SELECT c.customer_id, c.full_name, a.street, a.city, a.postal_code
+FROM Customers_Core c
+LEFT JOIN Customer_Addresses a ON c.primary_addr_id = a.addr_id;
+\end{lstlisting}
+  \vspace{0.35cm}
+  \begin{block}{Why Is Logical Independence Harder?}
+    \footnotesize Logical changes alter table topology and semantics; writes (\code{INSERT/UPDATE}) through multi-table join views face updatability limits, and \code{SELECT *} queries break when column order shifts.
+  \end{block}
+\end{frame}
+
+% 12. Head-to-Head Comparison
+\begin{frame}{Physical vs Logical Data Independence}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.28}
+  \begin{tabularx}{\textwidth}{>{\bfseries}l X X}
+    \toprule
+    Dimension & Physical Data Independence & Logical Data Independence \\
+    \midrule
+    Level Modified & \emph{Internal / Physical Schema} & \emph{Conceptual / Logical Schema} \\
+    Level Insulated & Conceptual Schema \& upper apps & \emph{External Views} \& consuming apps \\
+    Mapping & \emph{Conceptual--Internal Mapping} & \emph{External--Conceptual Mapping} \\
+    Examples & Adding indexes, NVMe migration, compression & Splitting tables, merging entities, adding columns \\
+    Automation & Very high (handled by DBMS engine) & Challenging (needs views / adapters) \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+% 13. Discussion Question 2
+\begin{frame}{Discussion Question 2: Fragility of \code{SELECT *}}
+  \begin{block}{Code Review Scenario}
+    \small An ETL job runs \code{SELECT * FROM Orders} and reads order totals by positional index (\code{row[3]}). After a DBA inserts \code{coupon\_code} at position 3, downstream financial totals are corrupted. Why did Logical Data Independence fail?
+  \end{block}
+
+  \vspace{0.45cm}
+  \small
+  \begin{itemize}\tightitems
+    \item \textbf{Diagnosis:} Combining \code{SELECT *} with positional indexing couples code tightly to physical column ordering.
+    \item \textbf{Engineering Rule:} Always name explicit columns (\code{SELECT order\_id, total\_amount...}) or query versioned views/APIs.
+  \end{itemize}
+\end{frame}
+
+% 14. Schema Models by Workload
+\begin{frame}{4. Schema Representation Models Across Workloads}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \colhead{Operational Workloads (OLTP)}
+      \small
+      \begin{itemize}\tightitems
+        \item \textbf{Normalized Relational (3NF/BCNF):} Decomposes entities into linked tables via foreign keys.
+        \item Minimizes redundancy, prevents update anomalies, and keeps row locks brief.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \colhead{Analytical Warehousing (OLAP)}
+      \small
+      \begin{itemize}\tightitems
+        \item \textbf{Star Schema:} Central \emph{Fact} table joined in 1 hop to denormalized \emph{Dimensions} $\rightarrow$ fast aggregations.
+        \item \textbf{Snowflake Schema:} Normalizes dimension hierarchies to save space at the cost of extra \code{JOIN}s.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 15. Visual Star Schema Topology
+\begin{frame}{Topology of an Analytical Star Schema}
+  \centering
+  \resizebox{!}{0.58\textheight}{%
+  \begin{tikzpicture}[>=Stealth]
+    \node[nodefocus, text width=4.1cm] (fact) {\textbf{Fact\_Sales}\\(Central Fact Table)\\[2pt]\scriptsize\code{date\_key}, \code{prod\_key}, \code{store\_key}\\\code{quantity}, \code{revenue}};
+    \node[nodeflat, above left=0.45cm and 1.3cm of fact, text width=3.1cm] (d1) {\textbf{Dim\_Date}\\\scriptsize Day, Month, Quarter, Year};
+    \node[nodeflat, below left=0.45cm and 1.3cm of fact, text width=3.1cm] (d2) {\textbf{Dim\_Product}\\\scriptsize SKU, Name, Category, Brand};
+    \node[nodeflat, above right=0.45cm and 1.3cm of fact, text width=3.1cm] (d3) {\textbf{Dim\_Store}\\\scriptsize Store, City, Region};
+    \node[nodeflat, below right=0.45cm and 1.3cm of fact, text width=3.1cm] (d4) {\textbf{Dim\_Customer}\\\scriptsize Tier, Segment};
+
+    \draw[arrowflat] (fact.north west) -- (d1.east);
+    \draw[arrowflat] (fact.south west) -- (d2.east);
+    \draw[arrowflat] (fact.north east) -- (d3.west);
+    \draw[arrowflat] (fact.south east) -- (d4.west);
+  \end{tikzpicture}%
+  }
+
+  \vspace{0.35cm}
+  {\footnotesize\color{muted}\emph{Enterprises pair a normalized \textbf{Relational Schema} (OLTP) with an ETL-populated \textbf{Star Schema} (OLAP).}}
+\end{frame}
+
+% 16. Schema Model Comparison Table
+\begin{frame}{Comparative Matrix of Schema Models}
+  \scriptsize
+  \renewcommand{\arraystretch}{1.24}
+  \begin{tabularx}{\textwidth}{>{\bfseries\color{accent}}l X X X}
+    \toprule
+    Schema Model & Topology & Key Advantage & Canonical Domain \\
+    \midrule
+    Flat Model & Single 2D table/file & Trivial parsing \& import & CSV exchange, ETL staging \\
+    Hierarchical / Graph & Tree or vertex--edge graph & Fast multi-hop traversal & Taxonomies, social, fraud \\
+    Relational (3NF) & Normalized tables (\code{PK/FK}) & Strong integrity \& ACID & Core operational (\emph{OLTP}) \\
+    Star Schema & Central Fact + flat Dimensions & Fast BI aggregations & Data Warehouses (\emph{OLAP}) \\
+    Snowflake Schema & Multi-level Dimensions & Reduces dimension duplication & Complex dimension trees \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+% 17. Non-Disruptive Schema Evolution Governance
+\begin{frame}{5. Governing Non-Disruptive Schema Evolution}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \colhead{Pre-Migration Impact Audit}
+      \small
+      \begin{enumerate}\tightitems
+        \item Classify change as \emph{Physical} or \emph{Logical}.
+        \item Inventory dependent apps, ORMs, ETL jobs, and BI reports.
+        \item Design an insulation layer (\emph{Compatibility View} or \emph{API Adapter}).
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \colhead{Expand -- Migrate -- Contract}
+      \small
+      \begin{enumerate}\tightitems
+        \item \textbf{Expand:} Add new columns/tables beside legacy ones.
+        \item \textbf{Migrate:} Backfill data and transition consumers gradually.
+        \item \textbf{Contract:} Drop old columns only after verification.
+      \end{enumerate}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 18. Lecture Summary
+\begin{frame}{Lecture Summary}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \colhead{1. Three-Schema \& Schema/Instance}
+      \small
+      \begin{itemize}\tightitems
+        \item \textbf{ANSI/SPARC} separates \emph{Internal}, \emph{Conceptual}, and \emph{External (View)} levels.
+        \item A \textbf{Schema} defines invariant structure; an \textbf{Instance} captures data at instant $t$.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \colhead{2. Data Independence \& Models}
+      \small
+      \begin{itemize}\tightitems
+        \item \textbf{Physical} shields queries from storage tuning; \textbf{Logical} uses mappings and \emph{Compatibility Views}.
+        \item Pair \emph{Relational (OLTP)} with \emph{Star/Snowflake (OLAP)}.
+      \end{itemize}
+
+      \vspace{0.42cm}
+      \colhead{Next Lecture (Lesson 04)}
+      \small Workload analysis, CAP trade-offs, and choosing the right DBMS.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}

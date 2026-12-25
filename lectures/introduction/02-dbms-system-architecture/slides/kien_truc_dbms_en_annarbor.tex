@@ -1,0 +1,447 @@
+% Compile with XeLaTeX
+% Clean Beamer AnnArbor style (native wolverine yellow + blue)
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usetheme{AnnArbor}
+\usefonttheme{professionalfonts}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamertemplate{itemize items}[circle]
+
+\usepackage{fontspec}
+\setsansfont{DejaVu Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=0.86]
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{hyperref}
+
+\definecolor{accent}{RGB}{0,39,76}
+\definecolor{accentlight}{RGB}{242,245,250}
+\definecolor{ink}{RGB}{30,36,44}
+\definecolor{muted}{RGB}{95,105,118}
+\definecolor{rulegray}{RGB}{200,208,218}
+
+\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent}
+\setbeamercolor{normal text}{fg=ink}
+
+\newcommand{\colhead}[1]{%
+  {\small\bfseries\color{accent}#1}\par
+  \vspace{0.1em}%
+  {\color{rulegray}\hrule height 0.6pt}%
+  \vspace{0.3em}%
+}
+\newcommand{\code}[1]{\texttt{\color{accent}#1}}
+\newcommand{\tightitems}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+
+\tikzset{
+  nodeflat/.style={rectangle, draw=accent!55, fill=white, rounded corners=2pt, line width=0.7pt, align=center, inner sep=7pt, font=\footnotesize},
+  nodefocus/.style={rectangle, draw=accent, fill=accentlight, rounded corners=2pt, line width=1.1pt, align=center, inner sep=7pt, font=\footnotesize},
+  arrowflat/.style={-{Stealth[length=2.3mm,width=1.6mm]}, line width=0.8pt, draw=accent}
+}
+
+\title[DBMS System Architecture]{Database Management System\\Deployment Architectures}
+\subtitle{Topic 01 $\cdot$ Lesson 02: 1-Tier, 2-Tier, 3-Tier, and Multi-Tier (N-Tier) Models}
+\author[DBMS Course]{Course: Database Management Systems (DBMS)}
+\institute[VNUIS / NEU]{University Lecture Slides}
+\date{Academic Year 2026--2027}
+
+\begin{document}
+
+% 1. Title
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% 2. Problem Motivation
+\begin{frame}{Problem Motivation: Scalability and Security Boundaries}
+  \begin{block}{System Evolution Scenario}
+    \small An internal management application works reliably with 20 desktop workstations connecting directly to a MySQL server. Exposed over the public Internet to 10,000 concurrent users under the same direct-connection model, it suffers connection exhaustion and credential exposure.
+  \end{block}
+
+  \vspace{0.45cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \colhead{Resulting Bottlenecks}
+      \small
+      \begin{itemize}\tightitems
+        \item Exhaustion of stateful client connection slots on the database engine.
+        \item Direct exposure of the database port to untrusted networks.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \colhead{Design Objective}
+      \small
+      Partition presentation, business logic, and data management layers according to concurrency scale and trust boundaries.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 3. Lecture Outline
+\begin{frame}{Lecture Outline}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \colhead{1. Foundations \& 1-Tier}
+      \small
+      \begin{itemize}\tightitems
+        \item Three core functional layers of database applications.
+        \item Co-located execution and embedded engines (\emph{SQLite}).
+      \end{itemize}
+
+      \vspace{0.45cm}
+      \colhead{2. 2-Tier Client--Server}
+      \small
+      \begin{itemize}\tightitems
+        \item \emph{Fat Client} design, \code{ODBC/JDBC} drivers, and scaling limits.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \colhead{3. 3-Tier Enterprise Architecture}
+      \small
+      \begin{itemize}\tightitems
+        \item Decoupled business logic tier and \emph{Connection Pooling}.
+      \end{itemize}
+
+      \vspace{0.45cm}
+      \colhead{4. N-Tier Scaling \& Comparison}
+      \small
+      \begin{itemize}\tightitems
+        \item Load balancers, distributed caches, and read replicas.
+        \item Engineering criteria for architecture selection.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 4. Three Functional Layers
+\begin{frame}{1. Three Functional Layers of a Database Application}
+  \centering
+  \resizebox{0.96\textwidth}{!}{%
+  \begin{tikzpicture}[>=Stealth]
+    \node[nodeflat, text width=3.5cm] (pres) {\textbf{Presentation Layer}\\[3pt]UI rendering \& input capture};
+    \node[nodeflat, right=1.3cm of pres, text width=3.9cm] (biz) {\textbf{Business Logic Layer}\\[3pt]Domain rules, auth \& workflow orchestration};
+    \node[nodefocus, right=1.3cm of biz, text width=3.8cm] (data) {\textbf{Data Management Layer}\\[3pt]Query execution, ACID \& persistent storage};
+    \draw[arrowflat] (pres.east) -- (biz.west);
+    \draw[arrowflat] (biz.east) -- (data.west);
+  \end{tikzpicture}%
+  }
+
+  \vspace{0.6cm}
+  \begin{block}{Essence of 1-Tier $\cdot$ 2-Tier $\cdot$ 3-Tier $\cdot$ N-Tier}
+    \small Deployment architectures differ in how these three layers are \textbf{co-located or distributed across physical hosts and network boundaries}.
+  \end{block}
+\end{frame}
+
+% 5. 1-Tier Architecture
+\begin{frame}{2. Single-Tier (1-Tier) Architecture}
+  \centering
+  \resizebox{0.95\textwidth}{!}{%
+  \begin{tikzpicture}[>=Stealth]
+    \node[draw=accent, fill=accentlight!60, rounded corners=3pt, line width=0.8pt, minimum width=11.4cm, minimum height=2.55cm] (host) {};
+    \node[anchor=north west, font=\footnotesize\bfseries, text=accent] at ([xshift=10pt,yshift=-6pt]host.north west) {Single Local Computing Device (Workstation / Mobile Host)};
+    \node[nodeflat, minimum width=2.9cm] at ([xshift=-3.65cm,yshift=-8pt]host.center) (u1) {Local Interface};
+    \node[nodeflat, minimum width=2.9cm] at ([xshift=0cm,yshift=-8pt]host.center) (b1) {Application Logic};
+    \node[nodefocus, minimum width=3.2cm] at ([xshift=3.75cm,yshift=-8pt]host.center) (d1) {DBMS \& Local Files};
+    \draw[arrowflat] (u1.east) -- (b1.west);
+    \draw[arrowflat] (b1.east) -- (d1.west);
+  \end{tikzpicture}%
+  }
+
+  \vspace{0.45cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \colhead{Strengths \& Use Cases}
+      \small
+      \begin{itemize}\tightitems
+        \item Zero network latency; full offline capability; minimal cost.
+        \item Embedded \textbf{SQLite} (mobile/IoT), MS Access, local dev sandboxes.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \colhead{Structural Limitations}
+      \small
+      \begin{itemize}\tightitems
+        \item Data isolated per device; unsuitable for real-time collaboration.
+        \item Exposed to hardware loss without centralized backup.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 6. 2-Tier Architecture
+\begin{frame}{3. Two-Tier (Client--Server) Architecture}
+  \centering
+  \resizebox{0.96\textwidth}{!}{%
+  \begin{tikzpicture}[>=Stealth]
+    \node[nodeflat, text width=4.4cm] (c1) {\textbf{Tier 1: Client (Fat Client)}\\[3pt]Presentation UI + \textbf{Business Logic}\\(Desktop C\#/Java/Python App)};
+    \node[nodefocus, right=3.2cm of c1, text width=4.4cm] (s1) {\textbf{Tier 2: Database Server}\\[3pt]SQL Execution, Row Locking,\\ACID Transactions \& Storage};
+    \draw[arrowflat] ([yshift=6pt]c1.east) -- node[above=4pt, font=\scriptsize\color{muted}]{SQL Requests (\code{ODBC/JDBC})} ([yshift=6pt]s1.west);
+    \draw[arrowflat] ([yshift=-6pt]s1.west) -- node[below=4pt, font=\scriptsize\color{muted}]{Query Result Sets} ([yshift=-6pt]c1.east);
+  \end{tikzpicture}%
+  }
+
+  \vspace{0.6cm}
+  \begin{block}{Operational Profile}
+    \small Effective for small-to-medium departmental systems (10--50 workstations) inside a \textbf{trusted local-area network (LAN)}, such as campus libraries or laboratory tools.
+  \end{block}
+\end{frame}
+
+% 7. Technical Limitations of 2-Tier at Scale
+\begin{frame}{Limitations of 2-Tier Architecture at Scale}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \colhead{1. Direct Connection Exhaustion}
+      \small Each client holds a dedicated database session; scaling to hundreds of clients exhausts memory and \code{max\_connections}.
+
+      \vspace{0.5cm}
+      \colhead{2. Broad Attack Surface}
+      \small Clients connect directly to the DB port and store credentials, making public Internet deployment unsafe.
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \colhead{3. Update Friction}
+      \small Business rules reside inside each \emph{Fat Client}; modifying pricing or validation requires redeploying to every workstation.
+
+      \vspace{0.5cm}
+      \colhead{Architectural Motivation}
+      \small Moving business rules and connection multiplexing into an intermediate server tier yields \textbf{3-Tier Architecture}.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 8. Discussion Question 1
+\begin{frame}{Discussion Question 1: Internal 2-Tier System}
+  \begin{block}{Case for Analysis}
+    \small An enterprise runs a desktop billing client on 180 workstations connecting directly to PostgreSQL. When discount rules change, IT needs two days to patch all machines, causing outdated invoices. What is the primary architectural cause?
+  \end{block}
+
+  \vspace{0.45cm}
+  \small
+  \begin{itemize}\setlength{\itemsep}{6pt}
+    \item \textbf{A.} PostgreSQL lacks fixed-point numeric types for discount calculations.
+    \item \textbf{B.} The \textbf{2-Tier Fat Client model} embeds business logic on workstations instead of centralizing it in an application tier.
+    \item \textbf{C.} The JDBC driver alters arithmetic expressions during transmission.
+  \end{itemize}
+\end{frame}
+
+% 9. 3-Tier Architecture
+\begin{frame}{4. Three-Tier (3-Tier) Architecture}
+  \centering
+  \resizebox{0.97\textwidth}{!}{%
+  \begin{tikzpicture}[>=Stealth]
+    \node[nodeflat, text width=3.4cm] (p3) {\textbf{1. Presentation Tier}\\[2pt](Thin Client)\\Web Browser / Mobile UI\\Zero DB Credentials};
+    \node[nodeflat, right=2.0cm of p3, text width=3.8cm] (a3) {\textbf{2. Application Tier}\\[2pt](Business Logic / API)\\Auth, Domain Rules \&\\\textbf{Connection Pool}};
+    \node[nodefocus, right=2.0cm of a3, text width=3.5cm] (d3) {\textbf{3. Database Tier}\\[2pt](Private Subnet)\\Accepts traffic only\\from Application Tier};
+
+    \draw[arrowflat] ([yshift=5pt]p3.east) -- node[above=4pt, font=\scriptsize\color{muted}]{HTTPS / JSON} ([yshift=5pt]a3.west);
+    \draw[arrowflat] ([yshift=-5pt]a3.west) -- ([yshift=-5pt]p3.east);
+    \draw[arrowflat] ([yshift=5pt]a3.east) -- node[above=4pt, font=\scriptsize\color{muted}]{SQL Pool} ([yshift=5pt]d3.west);
+    \draw[arrowflat] ([yshift=-5pt]d3.west) -- ([yshift=-5pt]a3.east);
+  \end{tikzpicture}%
+  }
+
+  \vspace{0.55cm}
+  \begin{block}{Defense-in-Depth Isolation}
+    \small End-user devices \textbf{never} communicate directly with the database server; every request is authenticated and validated at the application tier.
+  \end{block}
+\end{frame}
+
+% 10. Connection Pooling
+\begin{frame}{Connection Multiplexing via Connection Pooling}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.53\textwidth}
+      \colhead{Cost of Raw Sessions}
+      \small Establishing a new TCP handshake and DBMS auth context per HTTP request incurs high CPU and memory overhead.
+
+      \vspace{0.45cm}
+      \colhead{Application-Tier Pooling}
+      \small
+      \begin{itemize}\tightitems
+        \item Maintains a pre-warmed pool of persistent DB connections (e.g., \code{30--50} sockets).
+        \item Short-lived requests borrow a socket for a few milliseconds and immediately return it.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \centering
+      \resizebox{0.96\linewidth}{!}{%
+      \begin{tikzpicture}[>=Stealth]
+        \node[nodeflat, minimum width=3.4cm] (u) {5,000 HTTP Clients};
+        \node[nodeflat, below=0.95cm of u, minimum width=3.6cm] (pool) {App Tier + Pool (40 conn)};
+        \node[nodefocus, below=0.95cm of pool, minimum width=3.4cm] (db) {Database Server};
+        \draw[arrowflat] (u.south) -- node[right=5pt, font=\scriptsize\color{muted}]{Multiplexed} (pool.north);
+        \draw[arrowflat] (pool.south) -- node[right=5pt, font=\scriptsize\color{muted}]{40 warm sockets} (db.north);
+      \end{tikzpicture}%
+      }
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 11. Layer Responsibility Mapping
+\begin{frame}{Layer Responsibilities: E-Commerce Transaction}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.28}
+  \begin{tabularx}{\textwidth}{>{\bfseries\color{accent}}l l X}
+    \toprule
+    Tier & Runtime Environment & Engineering Responsibilities \\
+    \midrule
+    Presentation & Browser, iOS/Android Apps & Render catalog and cart views; basic input formatting; transmit HTTPS requests. \\
+    Application & Backend API Cluster & Verify session tokens; validate promos; compute shipping; coordinate pooled transactions. \\
+    Database & RDBMS in Private Subnet & Enforce foreign keys; acquire row locks (\code{FOR UPDATE}); persist orders under ACID. \\
+    \bottomrule
+  \end{tabularx}
+
+  \vspace{0.45cm}
+  \begin{block}{Omnichannel Maintainability}
+    \small Updating shipping or promo logic at the \textbf{Application Tier} takes effect uniformly across Web, iOS, and Android clients.
+  \end{block}
+\end{frame}
+
+% 12. Multi-Tier (N-Tier) Expansion
+\begin{frame}{5. Scaling Further: Multi-Tier (N-Tier) Architecture}
+  \centering
+  \resizebox{0.97\textwidth}{!}{%
+  \begin{tikzpicture}[>=Stealth]
+    \node[nodeflat, text width=2.2cm] (cli) {\textbf{Clients}\\Web / Mobile};
+    \node[nodeflat, right=0.85cm of cli, text width=2.5cm] (lb) {\textbf{Edge Gateway}\\Load Balancer\\API Gateway};
+    \node[nodeflat, right=0.85cm of lb, text width=2.7cm] (app) {\textbf{App Cluster}\\Stateless Services\\(Auto-scaling)};
+    \node[nodeflat, above right=0.45cm and 1.1cm of app, text width=2.9cm] (cache) {\textbf{Cache Tier}\\Redis / Memcached};
+    \node[nodefocus, right=1.1cm of app, text width=2.9cm] (pri) {\textbf{Primary DB}\\ACID Writes};
+    \node[nodeflat, below right=0.45cm and 1.1cm of app, text width=2.9cm] (rep) {\textbf{Read Replicas}\\Read \& Reporting};
+
+    \draw[arrowflat] (cli.east) -- (lb.west);
+    \draw[arrowflat] (lb.east) -- (app.west);
+    \draw[arrowflat] (app.north east) -- (cache.west);
+    \draw[arrowflat] (app.east) -- (pri.west);
+    \draw[arrowflat] (app.south east) -- (rep.west);
+    \draw[arrowflat, dashed] (pri.south) -- node[right=4pt, font=\scriptsize\color{muted}]{Replication} (rep.north);
+  \end{tikzpicture}%
+  }
+
+  \vspace{0.45cm}
+  {\footnotesize\color{muted}\emph{N-Tier isolates specialized workloads using load balancers, distributed RAM caches, and primary--replica topologies.}}
+\end{frame}
+
+% 13. Comparative Matrix
+\begin{frame}{Comparative Evaluation of Deployment Architectures}
+  \scriptsize
+  \renewcommand{\arraystretch}{1.22}
+  \begin{tabularx}{\textwidth}{>{\bfseries}l X X X}
+    \toprule
+    Criterion & 1-Tier & 2-Tier & 3-Tier / N-Tier \\
+    \midrule
+    Topology & UI, logic \& DBMS on 1 host & Fat Client $\leftrightarrow$ DB Server & Thin Client $\leftrightarrow$ App (+Cache/LB) $\leftrightarrow$ DB \\
+    Access Path & Local file/process call & Direct driver (\code{ODBC/JDBC}) & API \& \emph{Connection Pool} \\
+    Concurrency & Low (single user) & Moderate (DB conn limit) & High (horizontal scaling) \\
+    Security & Device-level only & Trusted private LANs & High (DB in private subnet) \\
+    Maintenance & Single-host update & Update every client & Centralized at app tier \\
+    Cost & Minimal & Moderate & Higher (multi-tier ops) \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+% 14. Discussion Question 2
+\begin{frame}{Discussion Question 2: Latency vs Scalability}
+  \begin{block}{Engineering Trade-off}
+    \small On a single-user LAN benchmark, a 3-Tier API query takes \code{6 ms} while a direct 2-Tier query takes \code{2 ms}. Should the team remove the application tier for a public portal serving 50,000 concurrent users?
+  \end{block}
+
+  \vspace{0.45cm}
+  \colhead{Conclusion}
+  \small \textbf{No.} A few milliseconds of internal hop latency is a deliberate trade-off enabling \textbf{connection multiplexing, private-subnet isolation, and centralized business governance}.
+\end{frame}
+
+% 15. Architecture Selection Framework
+\begin{frame}{6. Decision Framework for Architecture Selection}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \colhead{When to Choose 1-Tier or 2-Tier}
+      \small
+      \begin{itemize}\tightitems
+        \item \textbf{1-Tier:} Offline-first mobile/embedded apps (\emph{SQLite}), personal tools, local dev setups.
+        \item \textbf{2-Tier:} Small internal tools (10--30 hosts) inside a trusted LAN with stable rules.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \colhead{When 3-Tier / N-Tier Is Mandatory}
+      \small
+      \begin{itemize}\tightitems
+        \item Public networks or multi-platform clients (Web + Mobile).
+        \item Frequently changing business rules and strict security compliance.
+        \item High concurrency requiring horizontal elasticity.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 16. Common Anti-Patterns
+\begin{frame}{Common Architectural Anti-Patterns}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \colhead{1. Public DB Ports}
+      \small Exposing \code{3306} (MySQL) or \code{5432} (PostgreSQL) to a public IP instead of restricting ingress to the app tier.
+
+      \vspace{0.5cm}
+      \colhead{2. Client-Embedded Credentials}
+      \small Shipping DB usernames and passwords in frontend JavaScript or mobile bundles.
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \colhead{3. Unpooled Connections}
+      \small Opening and closing physical DB sockets on every HTTP request instead of using a connection pool.
+
+      \vspace{0.5cm}
+      \colhead{4. Premature Over-Engineering}
+      \small Building distributed clusters for single-user offline utilities suited to 1-Tier embedded DBs.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 17. Deployment vs Schema Abstraction
+\begin{frame}{Two Complementary Architectural Perspectives}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.32}
+  \begin{tabularx}{\textwidth}{>{\bfseries\color{accent}}l X X}
+    \toprule
+    Perspective & Question Addressed & Constituent Tiers / Levels \\
+    \midrule
+    Deployment Architecture (Lesson 02) & How are components \textbf{distributed across hosts and networks}? & \textbf{1-Tier}, \textbf{2-Tier}, \textbf{3-Tier}, and \textbf{N-Tier}. \\
+    ANSI/SPARC 3-Schema (Lesson 03) & How is data \textbf{abstracted inside the DBMS} from storage details? & \textbf{Internal}, \textbf{Conceptual}, and \textbf{External (View)}. \\
+    \bottomrule
+  \end{tabularx}
+
+  \vspace{0.45cm}
+  \begin{block}{Relationship}
+    \small A Web platform deployed as a \textbf{3-Tier network system} simultaneously relies on \textbf{ANSI/SPARC 3-schema abstraction} inside its DBMS tier.
+  \end{block}
+\end{frame}
+
+% 18. Lecture Summary
+\begin{frame}{Lecture Summary}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \colhead{1. Local \& Departmental Topologies}
+      \small
+      \begin{itemize}\tightitems
+        \item \textbf{1-Tier:} Single host; ideal for offline embedded DBs (\emph{SQLite}) and personal tools.
+        \item \textbf{2-Tier:} \emph{Fat Client} $\leftrightarrow$ DB Server via \code{ODBC/JDBC}; fits small private LANs only.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \colhead{2. Enterprise 3-Tier \& N-Tier}
+      \small
+      \begin{itemize}\tightitems
+        \item Separates Presentation, Logic, and DB tiers with private-subnet isolation and \emph{Connection Pooling}.
+        \item Scales via load balancers, caches, and \emph{Read Replicas}.
+      \end{itemize}
+
+      \vspace{0.45cm}
+      \colhead{Next Lecture (Lesson 03)}
+      \small ANSI/SPARC Three-Schema Architecture, Schema vs Instance, and Data Independence.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}
