@@ -264,6 +264,29 @@ header.hero .hero-tag, .hero .hero-tag { color: #1d4ed8 !important; background: 
 header.hero .hero-nav a, .hero .hero-nav a, header.hero .nav-back, .hero .nav-back { color: #1d4ed8 !important; background: #f8fafc !important; border: 1px solid #dbe4f0 !important; padding: 3px 9px; border-radius: 6px; }
 header.hero .hero-nav a:hover, .hero .hero-nav a:hover, header.hero .nav-back:hover, .hero .nav-back:hover { background: #eff6ff !important; color: #1e40af !important; }
 header.hero .hero-chip, .hero .hero-chip, header.hero .chip, .hero .chip, header.hero .tags span, .hero .tags span { background: #f8fafc !important; color: #334155 !important; border: 1px solid #dbe4f0 !important; }
+.theory-deep-box { background:#fff; border:1px solid var(--line, #e2e8f0); border-radius:12px; margin:14px 0 18px; overflow:hidden; }
+.theory-deep-box summary { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 16px; background:#f1f5f9; cursor:pointer; font-size:13.5px; font-weight:700; color:var(--blue-dark, #1e3a8a); list-style:none; user-select:none; border-bottom:1px solid transparent; }
+.theory-deep-box summary::-webkit-details-marker { display:none; }
+.theory-deep-box[open] summary { background:var(--blue-sub, #eff6ff); border-bottom-color:#bfdbfe; }
+.theory-toggle-hint { font-size:11.5px; font-weight:600; color:var(--muted, #64748b); background:#fff; border:1px solid #cbd5e1; border-radius:999px; padding:2px 9px; }
+.theory-deep-body { padding:16px 18px 14px; font-size:13.8px; line-height:1.62; color:#1e293b; }
+.theory-deep-body h4 { margin:14px 0 6px; font-size:14px; color:#0f2d59; }
+.theory-deep-body h4:first-child { margin-top:0; }
+.theory-deep-body p { margin:0 0 8px; }
+.theory-deep-body ul, .theory-deep-body ol { margin:4px 0 10px; padding-left:19px; }
+.theory-deep-body li { margin-bottom:4px; }
+.theory-table-wrap { overflow-x:auto; margin:8px 0 12px; }
+.theory-table { width:100%; border-collapse:collapse; font-size:13px; }
+.theory-table th, .theory-table td { border:1px solid var(--line, #e2e8f0); padding:7px 10px; text-align:left; vertical-align:top; }
+.theory-table th { background:#f1f5f9; color:#0f2d59; font-weight:700; }
+.theory-flow { background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px 14px; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:12.5px; color:#0f3274; white-space:pre-wrap; margin:8px 0 12px; overflow-x:auto; }
+.theory-note { background:var(--amber-sub, #fffbeb); border:1px solid #fde68a; border-left:4px solid var(--amber, #b45309); border-radius:8px; padding:10px 13px; font-size:13px; color:#78350f; margin:10px 0 4px; }
+.theory-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:8px 0 10px; }
+.theory-grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:8px 0 10px; }
+@media (max-width:720px) { .theory-grid-2, .theory-grid-3 { grid-template-columns:1fr; } }
+.theory-mini-card { background:#f8fafc; border:1px solid var(--line, #e2e8f0); border-radius:8px; padding:10px 12px; font-size:13px; }
+.theory-mini-card b { color:#0f2d59; }
+.theory-deep-body code { background:#f1f5f9; padding:1px 5px; border-radius:4px; font-size:12.5px; color:#0f3274; }
 </style>
 </head>
 <body>
@@ -322,6 +345,54 @@ CREATE SCHEMA sales_db;</code></pre>
       <pre><code>SELECT DATABASE(); -- Trả về NULL nếu phiên làm việc chưa chọn database nào</code></pre>
     </div>
 
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 1: Kiến trúc Namespace Database &amp; Schema trong MySQL</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Phân biệt rõ 5 tầng khái niệm trong hệ quản trị MySQL</h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead><tr><th>Khái niệm</th><th>Ví dụ thực tế</th><th>Vai trò &amp; phạm vi</th></tr></thead>
+            <tbody>
+              <tr><td><b>MySQL Server</b></td><td>Tiến trình <code>mysqld</code></td><td>Máy chủ quản lý nhiều database, bộ nhớ, khóa, bảo mật và đĩa cứng</td></tr>
+              <tr><td><b>Database / Schema</b></td><td><code>classicmodels</code>, <code>sales_lab</code></td><td>Không gian tên (namespace) chứa tables, views, routines, triggers, events</td></tr>
+              <tr><td><b>Table / Object</b></td><td><code>classicmodels.customers</code></td><td>Đối tượng lưu trữ dòng/cột dữ liệu hoặc định nghĩa logic</td></tr>
+              <tr><td><b>Session (Phiên)</b></td><td>Một tab Workbench / kết nối CLI</td><td>Kết nối độc lập của client, giữ <i>default database</i> riêng</td></tr>
+              <tr><td><b>User Account</b></td><td><code>'student'@'localhost'</code></td><td>Định danh xác thực và tập quyền (privileges) được cấp</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>2. So sánh mô hình Database/Schema giữa các RDBMS phổ biến</h4>
+        <div class="theory-grid-3">
+          <div class="theory-mini-card">
+            <b>MySQL / MariaDB</b>
+            <p><code>DATABASE</code> ≡ <code>SCHEMA</code> (đồng nghĩa hoàn toàn). Một instance chứa nhiều schema ngang hàng.</p>
+          </div>
+          <div class="theory-mini-card">
+            <b>PostgreSQL</b>
+            <p>Một <code>DATABASE</code> chứa nhiều <code>SCHEMA</code> (mặc định là <code>public</code>). Tên đầy đủ: <code>db.schema.table</code>.</p>
+          </div>
+          <div class="theory-mini-card">
+            <b>SQL Server / Oracle</b>
+            <p>Phân cấp rõ giữa instance, database/PDB và schema sở hữu đối tượng (ví dụ: <code>dbo.Orders</code>).</p>
+          </div>
+        </div>
+
+        <h4>3. Cấu trúc ánh xạ tên đối tượng đầy đủ (Fully Qualified Name)</h4>
+        <div class="theory-flow">MySQL Server (mysqld)
+  ├── sales_lab        ──► sales_lab.orders        (Khác hoàn toàn)
+  ├── archive_lab      ──► archive_lab.orders      (Hai bảng trùng tên vẫn hợp lệ!)
+  └── classicmodels    ──► classicmodels.customers</div>
+        <p>Hai database hoàn toàn có thể chứa hai bảng trùng tên <code>orders</code> mà không xung đột. Khi dùng backticks cho tên có ký tự đặc biệt (ví dụ <code>`sales-report`.orders</code>), MySQL vẫn phân giải chính xác, nhưng quy ước tốt nhất là <b>lowercase + snake_case</b>, không dấu tiếng Việt và không chứa khoảng trắng.</p>
+
+        <h4>4. Kiểm tra ngữ cảnh phiên làm việc (Session Context)</h4>
+        <pre><code>SELECT DATABASE() AS current_db,
+       CURRENT_USER() AS privilege_account,
+       USER() AS login_account;</code></pre>
+        <div class="theory-note"><b>Lưu ý quan trọng:</b> Nếu chưa chọn database mặc định (<code>DATABASE()</code> trả về <code>NULL</code>) và câu lệnh SQL không có tiền tố schema, MySQL sẽ báo lỗi <code>ERROR 1046 (3D000): No database selected</code>.</div>
+      </div>
+    </details>
+
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 1</div>
       
@@ -372,6 +443,56 @@ CREATE SCHEMA sales_db;</code></pre>
         <li>Nếu chỉ định một database không tồn tại, MySQL trả về lỗi: <code>ERROR 1049 (42000): Unknown database 'ten_db'</code>.</li>
       </ul>
     </div>
+
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 2: Phạm vi Session của USE &amp; Truy vấn Đa Schema</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Cơ chế cách ly Default Database giữa các kết nối</h4>
+        <div class="theory-flow">Client A (Session #101): USE sales_db;      ──► default_db = 'sales_db'
+Client B (Session #102): USE hr_db;         ──► default_db = 'hr_db'
+Client C (Session #103): (chưa chạy USE)    ──► default_db = NULL</div>
+        <p>Lệnh <code>USE</code> <b>không</b> thay đổi cấu hình toàn server, <b>không</b> cấp thêm quyền truy cập (privilege) và <b>không</b> ngăn cản session truy vấn sang database khác nếu tài khoản có đủ quyền.</p>
+
+        <h4>2. Ba cách thiết lập Default Database khi làm việc</h4>
+        <div class="theory-grid-2">
+          <div class="theory-mini-card">
+            <b>Trong phiên SQL / Script</b>
+            <pre><code>USE classicmodels;
+SELECT DATABASE();</code></pre>
+            <p>Phổ biến nhất ở đầu script đơn-schema.</p>
+          </div>
+          <div class="theory-mini-card">
+            <b>Ngay khi mở kết nối CLI</b>
+            <pre><code>mysql -u student -p classicmodels</code></pre>
+            <p>Tiện lợi trong automation; trong Workbench có thể double-click tên schema ở panel <b>SCHEMAS</b>.</p>
+          </div>
+        </div>
+
+        <h4>3. Truy vấn liên database (Cross-Database Query)</h4>
+        <p>Trong MySQL, bạn có thể <code>JOIN</code> bảng từ hai database khác nhau trong cùng một câu truy vấn mà không cần chuyển đổi <code>USE</code>:</p>
+        <pre><code>USE classicmodels;
+
+SELECT c.customerNumber,
+       c.customerName,
+       a.archived_at
+FROM customers AS c                     -- Tự hiểu là classicmodels.customers
+JOIN archive_lab.customer_archive AS a  -- Chỉ định rõ schema khác
+  ON a.customer_number = c.customerNumber;</code></pre>
+
+        <h4>4. Xử lý các lỗi thường gặp với lệnh USE</h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead><tr><th>Mã lỗi</th><th>Thông điệp điển hình</th><th>Nguyên nhân &amp; Cách xử lý</th></tr></thead>
+            <tbody>
+              <tr><td><code>1049</code></td><td><code>Unknown database 'xyz'</code></td><td>Sai chính tả tên DB hoặc DB chưa được tạo; kiểm tra bằng <code>SHOW DATABASES;</code></td></tr>
+              <tr><td><code>1044</code></td><td><code>Access denied for user ... to database 'xyz'</code></td><td>Tài khoản chưa được cấp quyền trên schema đó; kiểm tra bằng <code>SHOW GRANTS;</code></td></tr>
+              <tr><td><code>1046</code></td><td><code>No database selected</code></td><td>Chưa gọi <code>USE</code> và câu SQL thiếu tiền tố <code>db_name.</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="theory-note"><b>Best practice bảo mật:</b> <i>Default database</i> chỉ là ngữ cảnh tiện lợi, <b>không phải ranh giới bảo mật</b>. Ranh giới bảo mật thực sự nằm ở hệ thống phân quyền (<code>GRANT</code> / <code>REVOKE</code>). Trong script triển khai multi-schema, nên nhất quán dùng tên đầy đủ <code>schema.table</code> để tránh thao tác nhầm DB.</div>
+      </div>
+    </details>
 
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 2</div>
@@ -434,6 +555,57 @@ CREATE SCHEMA sales_db;</code></pre>
       </ul>
     </div>
 
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 3: CREATE DATABASE, Bảng mã utf8mb4 &amp; Chiến lược Collation</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. So sánh bảng mã ký tự (Character Set) trong MySQL 8.0</h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead><tr><th>Charset</th><th>Số byte/ký tự tối đa</th><th>Hỗ trợ tiếng Việt</th><th>Hỗ trợ Emoji / Hán tự hiếm</th><th>Khuyến nghị</th></tr></thead>
+            <tbody>
+              <tr><td><code>latin1</code></td><td>1 byte</td><td>Không đầy đủ</td><td>Không</td><td>Tránh dùng cho app mới</td></tr>
+              <tr><td><code>utf8</code> (<code>utf8mb3</code>)</td><td>3 bytes</td><td>Có</td><td><b>Không</b> (lỗi cắt/chặn dữ liệu)</td><td>Đã lỗi thời (deprecated)</td></tr>
+              <tr><td><code>utf8mb4</code></td><td>4 bytes</td><td><b>Có đầy đủ</b></td><td><b>Có đầy đủ</b> (😀, 𠜎, …)</td><td><b>Chuẩn mặc định MySQL 8.0+</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>2. Giải mã tên Collation &amp; So sánh các Collation phổ biến</h4>
+        <div class="theory-grid-2">
+          <div class="theory-mini-card">
+            <b><code>utf8mb4_0900_ai_ci</code> (Mặc định 8.0)</b>
+            <p>Dựa trên chuẩn Unicode 9.0.0. <b>Không phân biệt dấu</b> (<code>'cafe' = 'café'</code>) và <b>không phân biệt hoa/thường</b> (<code>'A' = 'a'</code>). Tối ưu cho tìm kiếm người dùng tiếng Việt/tiếng Anh.</p>
+          </div>
+          <div class="theory-mini-card">
+            <b><code>utf8mb4_0900_as_cs</code> / <code>utf8mb4_bin</code></b>
+            <p><code>as_cs</code> phân biệt cả dấu lẫn hoa/thường. <code>_bin</code> so sánh nhị phân từng byte — phù hợp cho mã định danh case-sensitive (mã token, SKU, hash).</p>
+          </div>
+        </div>
+        <pre><code>-- Kiểm tra danh sách charset và collation khả dụng trên server
+SHOW CHARACTER SET LIKE 'utf8%';
+SHOW COLLATION LIKE 'utf8mb4_0900%';
+
+-- Tạo database chuẩn Unicode 8.0 có chú thích rõ ràng
+CREATE DATABASE IF NOT EXISTS ecommerce_db
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_0900_ai_ci;</code></pre>
+
+        <h4>3. Cạm bẫy của mệnh đề <code>IF NOT EXISTS</code></h4>
+        <p>Mệnh đề <code>IF NOT EXISTS</code> chỉ giúp câu lệnh không ném lỗi <code>ERROR 1007 (Can't create database; database exists)</code> khi DB đã tồn tại. Nó <b>KHÔNG</b> tự động:</p>
+        <ul>
+          <li>Kiểm tra hay cập nhật charset/collation của database cũ sang cấu hình mới.</li>
+          <li>Đảm bảo database đang trống hoặc các bảng bên trong đã khớp phiên bản schema.</li>
+        </ul>
+
+        <h4>4. Quy ước đặt tên theo môi trường (Environment Separation)</h4>
+        <div class="theory-flow">ecommerce_dev     ──► Phát triển tính năng, có thể reset thường xuyên
+ecommerce_test    ──► Chạy kiểm thử tự động (CI/CD)
+ecommerce_stage   ──► Giống production để nghiệm thu migration/backup
+ecommerce_prod    ──► Dữ liệu thật, phân quyền nghiêm ngặt, cấm DROP tùy tiện</div>
+        <div class="theory-note"><b>Cấm kỵ ở tầng hệ điều hành:</b> Tuyệt đối <b>không</b> tạo database bằng lệnh <code>mkdir</code> trong thư mục <code>datadir</code> của MySQL. Từ MySQL 8.0, metadata schema được lưu trong Data Dictionary nội bộ (InnoDB), nên thao tác tạo thư mục thủ công sẽ làm lệch đồng bộ server.</div>
+      </div>
+    </details>
+
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 3</div>
       
@@ -486,6 +658,46 @@ FROM INFORMATION_SCHEMA.SCHEMATA
 WHERE SCHEMA_NAME NOT IN ('mysql', 'information_schema', 'performance_schema', 'sys');</code></pre>
       <p>Bảng <code>SCHEMATA</code> cho phép lọc, sắp xếp và báo cáo các database tồn tại trên máy chủ.</p>
     </div>
+
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 4: Kiểm tra DDL &amp; Báo cáo Metadata Database</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Đọc hiểu kết quả <code>SHOW CREATE DATABASE</code></h4>
+        <pre><code>SHOW CREATE DATABASE ecommerce_db;
+/* Kết quả mẫu trong MySQL 8.0:
+CREATE DATABASE `ecommerce_db`
+  /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci */
+  /*!80016 DEFAULT ENCRYPTION='N' */
+*/</code></pre>
+        <p>Các khối <code>/*!40100 ... */</code> và <code>/*!80016 ... */</code> là <b>conditional comments</b> của MySQL: chỉ được thực thi nếu server đích có phiên bản tối thiểu tương ứng (ví dụ <code>80016</code> = MySQL 8.0.16+), giúp file DDL tương thích ngược khi chuyển môi trường.</p>
+
+        <h4>2. Các cột quan trọng trong <code>INFORMATION_SCHEMA.SCHEMATA</code></h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead><tr><th>Cột</th><th>Ý nghĩa</th><th>Ứng dụng quản trị</th></tr></thead>
+            <tbody>
+              <tr><td><code>SCHEMA_NAME</code></td><td>Tên database / schema</td><td>Lọc danh sách DB nghiệp vụ, kiểm tra quy ước đặt tên</td></tr>
+              <tr><td><code>DEFAULT_CHARACTER_SET_NAME</code></td><td>Bảng mã mặc định</td><td>Phát hiện DB cũ còn dùng <code>latin1</code> hoặc <code>utf8mb3</code></td></tr>
+              <tr><td><code>DEFAULT_COLLATION_NAME</code></td><td>Collation mặc định</td><td>Kiểm toán tính đồng nhất khi nối chuỗi / <code>JOIN</code> đa DB</td></tr>
+              <tr><td><code>DEFAULT_ENCRYPTION</code></td><td>Mã hóa tablespace mặc định (<code>YES</code>/<code>NO</code>)</td><td>Đánh giá tuân thủ bảo mật (MySQL 8.0.16+)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>3. Truy vấn báo cáo DBA thực tế: Thống kê dung lượng &amp; số bảng mỗi Database</h4>
+        <pre><code>SELECT s.SCHEMA_NAME,
+       s.DEFAULT_CHARACTER_SET_NAME AS charset,
+       COUNT(t.TABLE_NAME) AS total_objects,
+       ROUND(COALESCE(SUM(t.DATA_LENGTH + t.INDEX_LENGTH), 0) / 1024 / 1024, 2) AS size_mb
+FROM INFORMATION_SCHEMA.SCHEMATA AS s
+LEFT JOIN INFORMATION_SCHEMA.TABLES AS t
+  ON t.TABLE_SCHEMA = s.SCHEMA_NAME
+WHERE s.SCHEMA_NAME NOT IN ('mysql', 'information_schema', 'performance_schema', 'sys')
+GROUP BY s.SCHEMA_NAME, s.DEFAULT_CHARACTER_SET_NAME
+ORDER BY size_mb DESC;</code></pre>
+        <div class="theory-note"><b>Lưu ý quyền truy cập:</b> Cả <code>SHOW CREATE DATABASE</code> lẫn <code>INFORMATION_SCHEMA.SCHEMATA</code> đều chịu sự kiểm soát của quyền tài khoản. User chỉ nhìn thấy các schema mà mình có ít nhất một quyền hoặc quyền toàn cục <code>SHOW DATABASES</code>.</div>
+      </div>
+    </details>
 
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 4</div>
@@ -549,6 +761,62 @@ WHERE SCHEMA_NAME NOT IN ('mysql', 'information_schema', 'performance_schema', '
         </li>
       </ul>
     </div>
+
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 5: Cơ chế DROP DATABASE &amp; Quy trình An toàn Production</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Chọn đúng lệnh xóa theo mục đích (Tránh "bắn đại bác vào chim sẻ")</h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead><tr><th>Mục tiêu cần làm</th><th>Lệnh phù hợp</th><th>Có rollback trong Transaction?</th></tr></thead>
+            <tbody>
+              <tr><td>Xóa một số dòng dữ liệu</td><td><code>DELETE FROM tbl WHERE ...;</code></td><td>Có (InnoDB DML)</td></tr>
+              <tr><td>Làm rỗng toàn bộ 1 bảng nhanh</td><td><code>TRUNCATE TABLE tbl;</code></td><td>Không (DDL, reset AUTO_INCREMENT)</td></tr>
+              <tr><td>Xóa một bảng cụ thể</td><td><code>DROP TABLE tbl;</code></td><td>Không (DDL)</td></tr>
+              <tr><td>Xóa một cột khỏi bảng</td><td><code>ALTER TABLE tbl DROP COLUMN col;</code></td><td>Không (DDL)</td></tr>
+              <tr><td>Xóa toàn bộ database &amp; mọi đối tượng</td><td><code>DROP DATABASE db_name;</code></td><td><b>Không — xóa vĩnh viễn trên đĩa!</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>2. Hành vi đặc biệt cần biết khi chạy <code>DROP DATABASE</code></h4>
+        <ul>
+          <li><b>Nếu đang xóa chính default database:</b> Ngay sau lệnh <code>DROP DATABASE db_name;</code>, hàm <code>SELECT DATABASE();</code> trong session đó sẽ tự động trả về <code>NULL</code>.</li>
+          <li><b>Quyền (Grants) không tự bị thu hồi hết:</b> Nếu trước đó đã chạy <code>GRANT SELECT ON test_lab.* TO 'reader'@'localhost';</code>, sau khi drop DB bạn vẫn cần kiểm tra và thu hồi quyền (<code>REVOKE</code>) hoặc xóa user thừa nếu cần.</li>
+          <li><b>Cần quyền <code>DROP</code>:</b> Tài khoản chỉ có <code>SELECT</code>/<code>INSERT</code>/<code>UPDATE</code> sẽ bị từ chối khi cố thực thi lệnh này.</li>
+        </ul>
+
+        <h4>3. Quy trình 4 bước an toàn trước khi DROP trên môi trường thực tế</h4>
+        <div class="theory-flow">[1] Xác minh đích: SELECT @@hostname, DATABASE(), CURRENT_USER();
+      ↓
+[2] Backup đầy đủ: mysqldump --single-transaction --routines --triggers --events ...
+      ↓
+[3] Diễn tập Restore thử sang môi trường test độc lập để đảm bảo file dump sống
+      ↓
+[4] Kiểm tra active connections (SHOW PROCESSLIST), replication &amp; approval ──► DROP</div>
+
+        <h4>4. Vai trò 4 Database hệ thống tuyệt đối cấm xóa</h4>
+        <div class="theory-grid-2">
+          <div class="theory-mini-card">
+            <b><code>mysql</code></b>
+            <p>Lưu tài khoản người dùng, mật khẩu băm, bảng phân quyền, múi giờ và bảng hệ thống nội bộ.</p>
+          </div>
+          <div class="theory-mini-card">
+            <b><code>information_schema</code></b>
+            <p>Từ điển dữ liệu chỉ đọc (read-only) mô tả toàn bộ schema, bảng, cột, khóa, ràng buộc.</p>
+          </div>
+          <div class="theory-mini-card">
+            <b><code>performance_schema</code></b>
+            <p>Thu thập sự kiện hiệu năng thời gian thực: wait events, I/O, bộ nhớ, locks.</p>
+          </div>
+          <div class="theory-mini-card">
+            <b><code>sys</code></b>
+            <p>Tập hợp view &amp; procedure thân thiện giúp DBA đọc nhanh dữ liệu từ <code>performance_schema</code>.</p>
+          </div>
+        </div>
+        <div class="theory-note"><b>Nguyên tắc vàng:</b> <code>DROP DATABASE IF EXISTS</code> chỉ giúp script không văng lỗi <code>ERROR 1008</code> khi DB chưa tồn tại — nó <b>không tạo bản sao lưu</b> và <b>không hỏi xác nhận</b>. Chỉ đặt nó ở đầu script lab cô lập, tuyệt đối không đặt trong script migration production.</div>
+      </div>
+    </details>
 
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 5</div>

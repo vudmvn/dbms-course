@@ -263,6 +263,29 @@ header.hero .hero-tag, .hero .hero-tag { color: #1d4ed8 !important; background: 
 header.hero .hero-nav a, .hero .hero-nav a, header.hero .nav-back, .hero .nav-back { color: #1d4ed8 !important; background: #f8fafc !important; border: 1px solid #dbe4f0 !important; padding: 3px 9px; border-radius: 6px; }
 header.hero .hero-nav a:hover, .hero .hero-nav a:hover, header.hero .nav-back:hover, .hero .nav-back:hover { background: #eff6ff !important; color: #1e40af !important; }
 header.hero .hero-chip, .hero .hero-chip, header.hero .chip, .hero .chip, header.hero .tags span, .hero .tags span { background: #f8fafc !important; color: #334155 !important; border: 1px solid #dbe4f0 !important; }
+.theory-deep-box { background:#fff; border:1px solid var(--line, #e2e8f0); border-radius:12px; margin:14px 0 18px; overflow:hidden; }
+.theory-deep-box summary { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 16px; background:#f1f5f9; cursor:pointer; font-size:13.5px; font-weight:700; color:var(--blue-dark, #1e3a8a); list-style:none; user-select:none; border-bottom:1px solid transparent; }
+.theory-deep-box summary::-webkit-details-marker { display:none; }
+.theory-deep-box[open] summary { background:var(--blue-sub, #eff6ff); border-bottom-color:#bfdbfe; }
+.theory-toggle-hint { font-size:11.5px; font-weight:600; color:var(--muted, #64748b); background:#fff; border:1px solid #cbd5e1; border-radius:999px; padding:2px 9px; }
+.theory-deep-body { padding:16px 18px 14px; font-size:13.8px; line-height:1.62; color:#1e293b; }
+.theory-deep-body h4 { margin:14px 0 6px; font-size:14px; color:#0f2d59; }
+.theory-deep-body h4:first-child { margin-top:0; }
+.theory-deep-body p { margin:0 0 8px; }
+.theory-deep-body ul, .theory-deep-body ol { margin:4px 0 10px; padding-left:19px; }
+.theory-deep-body li { margin-bottom:4px; }
+.theory-table-wrap { overflow-x:auto; margin:8px 0 12px; }
+.theory-table { width:100%; border-collapse:collapse; font-size:13px; }
+.theory-table th, .theory-table td { border:1px solid var(--line, #e2e8f0); padding:7px 10px; text-align:left; vertical-align:top; }
+.theory-table th { background:#f1f5f9; color:#0f2d59; font-weight:700; }
+.theory-flow { background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px 14px; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:12.5px; color:#0f3274; white-space:pre-wrap; margin:8px 0 12px; overflow-x:auto; }
+.theory-note { background:var(--amber-sub, #fffbeb); border:1px solid #fde68a; border-left:4px solid var(--amber, #b45309); border-radius:8px; padding:10px 13px; font-size:13px; color:#78350f; margin:10px 0 4px; }
+.theory-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:8px 0 10px; }
+.theory-grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:8px 0 10px; }
+@media (max-width:720px) { .theory-grid-2, .theory-grid-3 { grid-template-columns:1fr; } }
+.theory-mini-card { background:#f8fafc; border:1px solid var(--line, #e2e8f0); border-radius:8px; padding:10px 12px; font-size:13px; }
+.theory-mini-card b { color:#0f2d59; }
+.theory-deep-body code { background:#f1f5f9; padding:1px 5px; border-radius:4px; font-size:12.5px; color:#0f3274; }
 </style>
 </head>
 <body>
@@ -341,6 +364,55 @@ header.hero .hero-chip, .hero .hero-chip, header.hero .chip, .hero .chip, header
       <p><b>Cảnh báo quan trọng:</b> <i>Encoding (như Base64) hoàn toàn KHÔNG PHẢI là bảo mật! Bất kỳ ai cũng có thể giải mã Base64 tức thì.</i></p>
     </div>
 
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 1: Phân biệt Encoding, Hashing &amp; Encryption trong Thực tế</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Cây quyết định chọn đúng kỹ thuật biến đổi dữ liệu</h4>
+        <div class="theory-flow">Bạn cần làm gì với dữ liệu?
+ ├── Chỉ đổi định dạng để hiển thị / truyền qua JSON, URL, Email?
+ │     └──► ENCODING (HEX, Base64) — Khả nghịch, KHÔNG cần khóa, KHÔNG bảo mật
+ ├── Chỉ kiểm tra dữ liệu có bị sửa đổi / so khớp dấu vân tay?
+ │     └──► HASHING (SHA-256, SHA-512) — 1 chiều, KHÔNG giải mã ngược được
+ └── Cần che giấu bí mật nhưng vẫn phải đọc lại khi được phép?
+       └──► ENCRYPTION (AES) — 2 chiều, BẮT BUỘC có khóa bí mật (Secret Key)</div>
+
+        <h4>2. Ba trụ cột và tính chất mật mã học</h4>
+        <div class="theory-grid-3">
+          <div class="theory-mini-card">
+            <b>Encoding</b><br>
+            Chuyển đổi biểu diễn dữ liệu theo bảng quy tắc công khai. Không cung cấp <i>Confidentiality</i> (tính bí mật) hay <i>Integrity</i> (tính toàn vẹn).
+          </div>
+          <div class="theory-mini-card">
+            <b>Hashing</b><br>
+            Ánh xạ đầu vào độ dài bất kỳ thành chuỗi digest độ dài cố định. Đảm bảo tính toàn vẹn nhờ tính chất kháng va chạm và hiệu ứng tuyết lở.
+          </div>
+          <div class="theory-mini-card">
+            <b>Encryption</b><br>
+            Biến plaintext thành ciphertext dựa trên khóa bí mật. Không có khóa đúng thì không thể khôi phục nội dung gốc.
+          </div>
+        </div>
+
+        <h4>3. Chọn kỹ thuật đúng cho các tình huống thực tế</h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead>
+              <tr><th>Bài toán</th><th>Kỹ thuật đúng</th><th>Lý do</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Đính kèm ảnh/chứng chỉ nhị phân vào payload JSON</td><td><code>Base64 Encoding</code></td><td>JSON chỉ hỗ trợ text UTF-8 an toàn, không chứa raw binary</td></tr>
+              <tr><td>Lưu checksum kiểm tra file hợp đồng PDF bị chỉnh sửa</td><td><code>SHA-256 Hashing</code></td><td>Sửa 1 bit là mã hash thay đổi hoàn toàn; không cần lưu bản sao để so</td></tr>
+              <tr><td>Lưu số CCCD/số thẻ cần hiển thị lại cho nghiệp vụ được phép</td><td><code>AES Encryption</code></td><td>Cần bảo mật khi lưu trữ (at rest) và giải mã có kiểm soát</td></tr>
+              <tr><td>Lưu mật khẩu đăng nhập người dùng</td><td><code>Argon2id / bcrypt</code> (ở Backend)</td><td>Password hashing chậm có salt riêng, chống brute-force GPU</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="theory-note">
+          <b>Sai lầm kinh điển:</b> Nhiều hệ thống cũ mã hóa dữ liệu nhạy cảm bằng <code>TO_BASE64()</code> hoặc băm mật khẩu bằng <code>MD5()</code> không salt. Cả hai đều bị phá vỡ gần như tức thì khi database bị lộ (data breach).
+        </div>
+      </div>
+    </details>
+
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 1</div>
       
@@ -399,6 +471,50 @@ SELECT CONVERT(FROM_BASE64('RGF0YWJhc2UgTWFuYWdlbWVudA==') USING utf8mb4);</code
       <p><i>Ứng dụng thực tế:</i> Dữ liệu sau khi mã hóa AES là nhị phân (binary data). Việc bọc hàm <code>HEX()</code> hoặc <code>TO_BASE64()</code> giúp hiển thị an toàn trên terminal hoặc nhúng vào chuỗi JSON/REST API mà không bị lỗi ký tự điều khiển.</p>
     </div>
 
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 2: Cơ chế <code>HEX</code>, <code>UNHEX</code>, <code>BASE64</code> &amp; Xử lý Nhị phân</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. So sánh chi tiết HEX và Base64</h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead>
+              <tr><th>Tiêu chí</th><th>HEX (Hexadecimal)</th><th>Base64</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><b>Bộ ký tự đầu ra</b></td><td><code>0-9</code> và <code>A-F</code> (16 ký tự)</td><td><code>A-Z</code>, <code>a-z</code>, <code>0-9</code>, <code>+</code>, <code>/</code> (và <code>=</code> padding)</td></tr>
+              <tr><td><b>Số bit trên mỗi ký tự</b></td><td>4 bit (2 ký tự = 1 byte)</td><td>6 bit (4 ký tự = 3 byte)</td></tr>
+              <tr><td><b>Độ phình kích thước</b></td><td><b>×2 (+100%)</b> so với dữ liệu gốc</td><td><b>×4/3 (+33%)</b> so với dữ liệu gốc</td></tr>
+              <tr><td><b>Ứng dụng tiêu biểu</b></td><td>Hiển thị/debug ciphertext AES, biểu diễn UUID nhị phân, hash digest</td><td>Đưa binary/ciphertext vào JSON, XML, email MIME, REST API</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>2. Lưu ý kiểu trả về nhị phân (Binary String) khi giải mã</h4>
+        <p>Trong MySQL, cả <code>UNHEX()</code> và <code>FROM_BASE64()</code> đều trả về chuỗi nhị phân (<code>VARBINARY</code>/<code>BLOB</code>) chứ không phải text UTF-8. Vì vậy, khi muốn hiển thị hoặc so sánh với cột văn bản, hãy chuyển bảng mã tường minh bằng <code>CONVERT(... USING utf8mb4)</code>:</p>
+        <div class="theory-flow">-- Giải mã Base64 có hỗ trợ tiếng Việt UTF-8 đầy đủ
+SELECT CONVERT(FROM_BASE64(TO_BASE64('Cơ sở dữ liệu MySQL')) USING utf8mb4) AS decoded_text;
+
+-- Xem dữ liệu AES dưới dạng Hex để kiểm tra trực quan (debug)
+SELECT HEX(AES_ENCRYPT('secret note', 'LAB_KEY_2026')) AS cipher_hex;</div>
+
+        <h4>3. Cách lưu trữ tối ưu trong thiết kế Schema</h4>
+        <div class="theory-grid-2">
+          <div class="theory-mini-card">
+            <b>Nên lưu dạng raw binary trong DB</b><br>
+            Với ciphertext AES hoặc SHA-256 digest lớn, lưu bằng <code>VARBINARY</code>/<code>BINARY</code> giúp tiết kiệm 33%–50% dung lượng lưu trữ và index so với lưu chuỗi Base64/HEX.
+          </div>
+          <div class="theory-mini-card">
+            <b>Encode ở lớp trình diễn / API</b><br>
+            Chỉ bọc <code>HEX()</code> hoặc <code>TO_BASE64()</code> khi truy xuất dữ liệu ra terminal, báo cáo CSV hoặc payload JSON.
+          </div>
+        </div>
+
+        <div class="theory-note">
+          <b>Lưu ý kỹ thuật:</b> <code>FROM_BASE64()</code> trả về <code>NULL</code> nếu chuỗi đầu vào không hợp lệ. Ngoài ra, hàm <code>TO_BASE64()</code> của MySQL tự động chèn ký tự xuống dòng sau mỗi 76 ký tự cho chuỗi dài (theo chuẩn MIME) — cần lưu ý nếu đưa trực tiếp vào HTTP header hoặc URL.
+        </div>
+      </div>
+    </details>
+
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 2</div>
       
@@ -453,6 +569,47 @@ SELECT CONVERT(FROM_BASE64('RGF0YWJhc2UgTWFuYWdlbWVudA==') USING utf8mb4);</code
       <h4>2. Ứng dụng của Hashing:</h4>
       <p>Tạo mã kiểm tra toàn vẹn (Checksum). Nếu nội dung tài liệu bị sửa đổi dù chỉ 1 ký tự, giá trị băm SHA-256 sẽ thay đổi hoàn toàn (hiệu ứng tuyết lở - Avalanche Effect).</p>
     </div>
+
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 3: Hàm băm <code>MD5</code>, <code>SHA1</code>, <code>SHA2</code> &amp; Kiểm tra Toàn vẹn</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Bảng so sánh độ dài digest và mức độ an toàn</h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead>
+              <tr><th>Hàm trong MySQL</th><th>Kích thước (bit)</th><th>Độ dài chuỗi Hex</th><th>Kiểu cột khuyên dùng</th><th>Trạng thái bảo mật</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>MD5(str)</code></td><td>128-bit</td><td>32 ký tự</td><td><code>CHAR(32)</code> / <code>BINARY(16)</code></td><td><b>Không an toàn</b> (dễ tạo va chạm)</td></tr>
+              <tr><td><code>SHA1(str)</code></td><td>160-bit</td><td>40 ký tự</td><td><code>CHAR(40)</code> / <code>BINARY(20)</code></td><td><b>Lỗi thời</b> (đã có va chạm thực nghiệm)</td></tr>
+              <tr><td><code>SHA2(str, 256)</code></td><td>256-bit</td><td>64 ký tự</td><td><code>CHAR(64)</code> / <code>BINARY(32)</code></td><td><b>Khuyên dùng</b> (chuẩn NIST hiện hành)</td></tr>
+              <tr><td><code>SHA2(str, 512)</code></td><td>512-bit</td><td>128 ký tự</td><td><code>CHAR(128)</code> / <code>BINARY(64)</code></td><td><b>Khuyên dùng</b> (mức an toàn rất cao)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>2. Ba tính chất cốt lõi của Cryptographic Hash</h4>
+        <ul>
+          <li><b>Deterministic (Tất định):</b> Cùng một input luôn cho ra chính xác một giá trị hash giống hệt nhau.</li>
+          <li><b>Avalanche Effect (Hiệu ứng tuyết lở):</b> Chỉ cần thay đổi 1 ký tự (hoặc 1 dấu cách cuối dòng), toàn bộ chuỗi hash thay đổi hoàn toàn không thể đoán trước.</li>
+          <li><b>Collision Resistance (Kháng va chạm):</b> Với SHA-256, hiện không thể tìm ra hai đầu vào khác nhau có cùng mã hash. Ngược lại, MD5 và SHA-1 đã bị phá vỡ tính chất này.</li>
+        </ul>
+
+        <h4>3. Thực hành kiểm tra tính toàn vẹn tài liệu trong MySQL</h4>
+        <div class="theory-flow">-- Lưu tài liệu kèm mã kiểm tra SHA-256
+INSERT INTO documents (document_name, document_content, content_sha256)
+VALUES ('policy_v1', 'Noi dung chinh sach goc', SHA2('Noi dung chinh sach goc', 256));
+
+-- Phát hiện bản ghi bị sửa đổi trái phép so với mã hash đã lưu
+SELECT document_name,
+       (SHA2(document_content, 256) = content_sha256) AS is_intact
+FROM documents;</div>
+
+        <div class="theory-note">
+          <b>Lưu ý với giá trị <code>NULL</code> và tham số không hợp lệ:</b> Trong MySQL, <code>SHA2(NULL, 256)</code> trả về <code>NULL</code>. Nếu truyền <code>hash_length</code> không nằm trong tập <code>{0, 224, 256, 384, 512}</code> (trong đó <code>0</code> tương đương <code>256</code>), hàm cũng trả về <code>NULL</code>.
+        </div>
+      </div>
+    </details>
 
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 3</div>
@@ -511,6 +668,45 @@ SELECT AES_DECRYPT(@ciphertext, 'WrongKey123'); -- Trả về NULL!</code></pre>
       <p>Vì đầu ra của <code>AES_ENCRYPT</code> là chuỗi nhị phân thuần túy, cột lưu trữ trong bảng bắt buộc phải có kiểu <b><code>VARBINARY</code></b> hoặc <b><code>BLOB</code></b>. Nếu cố tình lưu vào cột <code>VARCHAR</code> thông thường có thể làm hỏng ciphertext do các quy tắc chuyển đổi ký tự (charset collation).</p>
     </div>
 
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 4: Chế độ Mã hóa AES, Vector Khởi tạo (IV) &amp; Lưu trữ Nhị phân</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Biến hệ thống <code>block_encryption_mode</code> &amp; nhược điểm của ECB mặc định</h4>
+        <p>Trong MySQL, chế độ mặc định của <code>AES_ENCRYPT()</code> thường là <code>aes-128-ecb</code> (Electronic Codebook). Chế độ ECB <b>không sử dụng IV</b>, nghĩa là <b>hai plaintext giống nhau sẽ tạo ra hai ciphertext giống hệt nhau</b> — kẻ tấn công nhìn vào bảng dữ liệu có thể suy luận ra những khách hàng nào có cùng giá trị nhạy cảm.</p>
+        <div class="theory-flow">-- Chuyển sang chế độ AES-256-CBC an toàn hơn (cần truyền IV 16 byte ngẫu nhiên)
+SET block_encryption_mode = 'aes-256-cbc';
+SET @iv  = RANDOM_BYTES(16);
+SET @key = UNHEX(SHA2('MySecretKey_2026', 256)); -- khóa 256-bit chuẩn 32 byte
+
+-- Mã hóa và giải mã kèm đúng IV
+SET @cipher = AES_ENCRYPT('4111-2222-3333-4444', @key, @iv);
+SELECT CONVERT(AES_DECRYPT(@cipher, @key, @iv) USING utf8mb4) AS plain_text;</div>
+
+        <h4>2. Vì sao <code>VARBINARY</code> / <code>BLOB</code> bắt buộc thay vì <code>VARCHAR</code>?</h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead>
+              <tr><th>Kiểu cột</th><th>Rủi ro khi lưu ciphertext AES</th><th>Khuyến nghị</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>VARCHAR</code> / <code>TEXT</code></td><td>MySQL kiểm tra tính hợp lệ UTF-8, cắt bỏ khoảng trắng cuối (trailing spaces) hoặc biến đổi byte không hợp lệ → giải mã ra <code>NULL</code></td><td><b>Không dùng</b></td></tr>
+              <tr><td><code>VARBINARY(N)</code></td><td>Lưu chính xác từng byte thô (raw byte), không áp dụng collation hay charset conversion</td><td><b>Khuyên dùng</b> cho dữ liệu ngắn/trung bình</td></tr>
+              <tr><td><code>BLOB</code></td><td>Lưu raw byte dung lượng lớn (tới 64KB, hoặc <code>MEDIUMBLOB</code>/<code>LONGBLOB</code>)</td><td><b>Khuyên dùng</b> cho tệp/ghi chú dài</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>3. Công thức ước lượng kích thước cột <code>VARBINARY</code></h4>
+        <p>AES là thuật toán mã hóa khối (block cipher) với kích thước khối cố định <b>16 byte</b> và sử dụng đệm (PKCS#7 padding). Độ dài ciphertext tối thiểu là:</p>
+        <div class="theory-flow">cipher_bytes = 16 × (FLOOR(plaintext_bytes / 16) + 1)
+-- Ví dụ: chuỗi UTF-8 dài 20 byte → 16 × (1 + 1) = 32 byte (nếu lưu thêm IV thì +16 byte)</div>
+
+        <div class="theory-note">
+          <b>Lưu ý thực tiễn:</b> <code>AES_ENCRYPT()</code> / <code>AES_DECRYPT()</code> là hàm mã hóa ở tầng ứng dụng/SQL. Nếu mục tiêu là mã hóa toàn bộ file dữ liệu trên ổ đĩa (Encryption at Rest) mà không phải sửa truy vấn SQL, doanh nghiệp thường kết hợp thêm <b>InnoDB Tablespace Encryption (TDE)</b> và <b>TLS/SSL</b> cho dữ liệu trên đường truyền (Encryption in Transit).
+        </div>
+      </div>
+    </details>
+
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 4</div>
       
@@ -564,6 +760,52 @@ SELECT AES_DECRYPT(@ciphertext, 'WrongKey123'); -- Trả về NULL!</code></pre>
         <li><b>Khuyến nghị chính thức của OWASP:</b> Luôn sử dụng các thuật toán <i>Password-Hashing thích ứng chậm (Slow adaptive hashing with Salt)</i> như: <b>Argon2id</b>, <b>bcrypt</b>, hoặc <b>PBKDF2</b> tại tầng backend của ứng dụng.</li>
       </ul>
     </div>
+
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 5: Quản lý Khóa (Key Management) &amp; Chuẩn Lưu Mật khẩu OWASP</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Các điểm rò rỉ Secret Key khi mã hóa trong SQL</h4>
+        <div class="theory-flow">Client App ──► "SELECT AES_DECRYPT(col, 'SECRET_KEY') ..." ──► MySQL Server
+                    │                                               ├── General Query Log
+                    │ (nếu thiếu TLS → lộ trên mạng)                ├── Slow Query Log
+                    ▼                                               ├── Binary Log (khi ghi INSERT/UPDATE)
+              Packet Sniffer                                        └── SHOW PROCESSLIST / Performance Schema</div>
+        <p>Chính vì vậy, mô hình kiến trúc an toàn nhất là <b>mã hóa/giải mã ở tầng Backend (Application-Level Encryption)</b> trước khi gửi ciphertext xuống MySQL, và lưu khóa trong <b>KMS / Vault / Secret Manager</b>.</p>
+
+        <h4>2. So sánh các thuật toán lưu mật khẩu theo khuyến nghị OWASP</h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead>
+              <tr><th>Thuật toán</th><th>Salt riêng từng user</th><th>Chống GPU / ASIC</th><th>Đánh giá cho hệ thống mới</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><b>Plaintext / Base64</b></td><td>Không</td><td>Không</td><td><b>Cấm tuyệt đối</b></td></tr>
+              <tr><td><b>MD5 / SHA-1 / SHA-256</b></td><td>Thường không</td><td><b>Không</b> (rất nhanh trên GPU)</td><td><b>Không dùng để lưu mật khẩu</b></td></tr>
+              <tr><td><b>AES_ENCRYPT</b></td><td>Không phải hash</td><td>Không</td><td><b>Sai mục đích</b> (lộ key là mất hết mật khẩu)</td></tr>
+              <tr><td><b>PBKDF2</b></td><td>Có</td><td>Trung bình (chỉ tốn CPU)</td><td>Chấp nhận được khi cần chuẩn FIPS</td></tr>
+              <tr><td><b>bcrypt</b></td><td>Có (tích hợp sẵn)</td><td>Khá tốt</td><td>Tốt và phổ biến rộng rãi</td></tr>
+              <tr><td><b>Argon2id</b></td><td>Có (tích hợp sẵn)</td><td><b>Tối ưu</b> (tốn cả RAM &amp; CPU)</td><td><b>Khuyến nghị số 1 của OWASP</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>3. Bốn nguyên tắc vàng quản lý khóa (Key Lifecycle)</h4>
+        <div class="theory-grid-2">
+          <div class="theory-mini-card">
+            <b>Tách biệt dữ liệu và khóa</b><br>
+            Tuyệt đối không lưu bảng chứa <code>encryption_key</code> chung database với bảng dữ liệu đã mã hóa — sao lưu bị lộ là kẻ xấu có cả két lẫn chìa.
+          </div>
+          <div class="theory-mini-card">
+            <b>Xoay vòng khóa (Key Rotation)</b><br>
+            Đính kèm cột <code>key_version</code> bên cạnh ciphertext để có thể định kỳ xoay vòng khóa mới và mã hóa lại dần (re-encrypt) không gây downtime.
+          </div>
+        </div>
+
+        <div class="theory-note">
+          <b>Nguyên tắc phòng thủ theo chiều sâu (Defense in Depth):</b> Kết hợp <b>Least Privilege</b> (bài trước) + <b>TLS/SSL</b> trên đường truyền + <b>Encryption at Rest</b> (AES/TDE) + <b>Argon2id/bcrypt</b> cho mật khẩu + <b>Quản lý khóa ngoài DB</b> để tạo thành hàng rào bảo mật hoàn chỉnh.
+        </div>
+      </div>
+    </details>
 
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 5</div>

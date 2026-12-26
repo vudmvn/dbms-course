@@ -261,6 +261,29 @@ header.hero .hero-tag, .hero .hero-tag { color: #1d4ed8 !important; background: 
 header.hero .hero-nav a, .hero .hero-nav a, header.hero .nav-back, .hero .nav-back { color: #1d4ed8 !important; background: #f8fafc !important; border: 1px solid #dbe4f0 !important; padding: 3px 9px; border-radius: 6px; }
 header.hero .hero-nav a:hover, .hero .hero-nav a:hover, header.hero .nav-back:hover, .hero .nav-back:hover { background: #eff6ff !important; color: #1e40af !important; }
 header.hero .hero-chip, .hero .hero-chip, header.hero .chip, .hero .chip, header.hero .tags span, .hero .tags span { background: #f8fafc !important; color: #334155 !important; border: 1px solid #dbe4f0 !important; }
+.theory-deep-box { background:#fff; border:1px solid var(--line, #e2e8f0); border-radius:12px; margin:14px 0 18px; overflow:hidden; }
+.theory-deep-box summary { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 16px; background:#f1f5f9; cursor:pointer; font-size:13.5px; font-weight:700; color:var(--teal-dark, #00546b); list-style:none; user-select:none; border-bottom:1px solid transparent; }
+.theory-deep-box summary::-webkit-details-marker { display:none; }
+.theory-deep-box[open] summary { background:var(--teal-sub, #e6f4f8); border-bottom-color:#b6dce8; }
+.theory-toggle-hint { font-size:11.5px; font-weight:600; color:var(--muted, #64748b); background:#fff; border:1px solid #cbd5e1; border-radius:999px; padding:2px 9px; }
+.theory-deep-body { padding:16px 18px 14px; font-size:13.8px; line-height:1.62; color:#1e293b; }
+.theory-deep-body h4 { margin:14px 0 6px; font-size:14px; color:var(--teal-dark, #00546b); }
+.theory-deep-body h4:first-child { margin-top:0; }
+.theory-deep-body p { margin:0 0 8px; }
+.theory-deep-body ul, .theory-deep-body ol { margin:4px 0 10px; padding-left:19px; }
+.theory-deep-body li { margin-bottom:4px; }
+.theory-table-wrap { overflow-x:auto; margin:8px 0 12px; }
+.theory-table { width:100%; border-collapse:collapse; font-size:13px; }
+.theory-table th, .theory-table td { border:1px solid var(--line, #e2e8f0); padding:7px 10px; text-align:left; vertical-align:top; }
+.theory-table th { background:#f1f5f9; color:var(--teal-dark, #00546b); font-weight:700; }
+.theory-flow { background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px 14px; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:12.5px; color:#0f3d4c; white-space:pre-wrap; margin:8px 0 12px; overflow-x:auto; }
+.theory-note { background:var(--orange-sub, #fef5e7); border:1px solid #fcd89c; border-left:4px solid var(--orange, #f29111); border-radius:8px; padding:10px 13px; font-size:13px; color:#7c4200; margin:10px 0 4px; }
+.theory-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:8px 0 10px; }
+.theory-grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:8px 0 10px; }
+@media (max-width:720px) { .theory-grid-2, .theory-grid-3 { grid-template-columns:1fr; } }
+.theory-mini-card { background:#f8fafc; border:1px solid var(--line, #e2e8f0); border-radius:8px; padding:10px 12px; font-size:13px; }
+.theory-mini-card b { color:var(--teal-dark, #00546b); }
+.theory-deep-body code { background:#f1f5f9; padding:1px 5px; border-radius:4px; font-size:12.5px; color:#0f3d4c; }
 </style>
 </head>
 <body>
@@ -318,6 +341,48 @@ header.hero .hero-chip, .hero .hero-chip, header.hero .chip, .hero .chip, header
       </ul>
     </div>
 
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 1: Chuẩn bị Hệ thống, Config Type &amp; Cấu trúc Thư mục sau Cài đặt</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. So sánh các lựa chọn Setup Type &amp; Config Type trong MySQL Installer</h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead>
+              <tr><th>Hạng mục</th><th>Lựa chọn</th><th>Ý nghĩa kỹ thuật</th><th>Khuyến nghị</th></tr>
+            </thead>
+            <tbody>
+              <tr><td rowspan="3"><b>Config Type</b></td><td><code>Development Computer</code></td><td>Cấp ít bộ nhớ RAM nhất cho MySQL, nhường tài nguyên cho IDE/trình duyệt</td><td>Máy cá nhân học tập, lập trình</td></tr>
+              <tr><td><code>Server Computer</code></td><td>Mức RAM trung bình (~50%), dùng chung với web server (Nginx/Apache)</td><td>Máy chủ ứng dụng vừa &amp; nhỏ</td></tr>
+              <tr><td><code>Dedicated Computer</code></td><td>Tối ưu chiếm phần lớn RAM hệ thống cho InnoDB Buffer Pool</td><td>Máy chủ chuyên biệt chỉ chạy DB</td></tr>
+              <tr><td rowspan="2"><b>Setup Type</b></td><td><code>Server only</code></td><td>Chỉ cài engine <code>mysqld</code> và công cụ CLI cơ bản</td><td>Server Linux/Windows Production</td></tr>
+              <tr><td><code>Custom</code></td><td>Chủ động chọn Server + Workbench + Shell theo đúng phiên bản</td><td>Cài môi trường thực hành sạch</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>2. So sánh plugin xác thực: <code>caching_sha2_password</code> vs <code>mysql_native_password</code></h4>
+        <div class="theory-grid-2">
+          <div class="theory-mini-card"><b>caching_sha2_password (Mặc định 8.0+):</b><br>Dùng thuật toán băm SHA-256 an toàn hơn và có bộ nhớ đệm cache xác thực trong RAM để tăng tốc đăng nhập lại. Nên dùng cho tất cả dự án mới.</div>
+          <div class="theory-mini-card"><b>mysql_native_password (Cũ):</b><br>Dùng SHA-1 đơn giản hơn, tương thích với các client/extension thế hệ cũ (bị deprecated từ MySQL 8.0.34 và gỡ bỏ ở các bản mới hơn).</div>
+        </div>
+
+        <h4>3. Hai thư mục quan trọng nhất sau khi cài MySQL trên Windows</h4>
+        <div class="theory-flow">1. Thư mục chương trình (Binary):
+   C:\Program Files\MySQL\MySQL Server 8.0\bin\
+   ├── mysqld.exe       (Server daemon)
+   ├── mysql.exe        (CLI client)
+   ├── mysqldump.exe    (Sao lưu logic)
+   └── mysqladmin.exe   (Quản trị nhanh)
+
+2. Thư mục dữ liệu &amp; cấu hình (Data Directory):
+   C:\ProgramData\MySQL\MySQL Server 8.0\
+   ├── my.ini           (File cấu hình chính: port, datadir, buffer_pool...)
+   └── Data\            (Chứa database, file .ibd, redo log, error log .err)</div>
+
+        <div class="theory-note"><b>Lưu ý quan trọng:</b> Thư mục <code>C:\ProgramData</code> mặc định bị ẩn trên Windows Explorer. Nếu gõ <code>mysql</code> hoặc <code>mysqld</code> trong CMD báo <i>"is not recognized"</i>, hãy thêm đường dẫn <code>...\MySQL Server 8.0\bin</code> vào biến môi trường <b>Path</b> của hệ thống rồi mở lại cửa sổ terminal mới.</div>
+      </div>
+    </details>
+
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 1</div>
       
@@ -373,6 +438,39 @@ header.hero .hero-chip, .hero .hero-chip, header.hero .chip, .hero .chip, header
         <li><b>Result Grid:</b> Bảng hiển thị kết quả truy vấn, cho phép chỉnh sửa dữ liệu trực tiếp và xuất dữ liệu ra file CSV/JSON.</li>
       </ul>
     </div>
+
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 2: Làm chủ Không gian làm việc MySQL Workbench</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Bốn nhóm tính năng cốt lõi trong MySQL Workbench</h4>
+        <div class="theory-grid-2">
+          <div class="theory-mini-card"><b>SQL Development:</b><br>Soạn thảo script SQL, highlight cú pháp, gợi ý bảng/cột (autocomplete), xem Execution Plan trực quan (Visual Explain).</div>
+          <div class="theory-mini-card"><b>Data Modeling (EER):</b><br>Vẽ sơ đồ thực thể liên kết nâng cao, <i>Forward Engineer</i> sinh SQL từ hình vẽ và <i>Reverse Engineer</i> vẽ lại ERD từ DB có sẵn.</div>
+          <div class="theory-mini-card"><b>Server Administration:</b><br>Giám sát biểu đồ CPU/Connections/I/O, quản lý Users &amp; Privileges, bật/tắt service và xem file log.</div>
+          <div class="theory-mini-card"><b>Data Export / Import:</b><br>Xuất nhanh từng bảng hoặc cả schema sang tệp <code>.sql</code>, CSV hoặc JSON; nhập dữ liệu mẫu như <code>classicmodels</code>.</div>
+        </div>
+
+        <h4>2. Các phím tắt &amp; thao tác tăng tốc trong SQL Editor</h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead>
+              <tr><th>Phím tắt (Windows)</th><th>Tác dụng</th><th>Mẹo thực hành</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>Ctrl + Enter</code></td><td>Thực thi câu lệnh tại vị trí con trỏ</td><td>Luôn kết thúc mỗi câu lệnh bằng dấu chấm phẩy <code>;</code></td></tr>
+              <tr><td><code>Ctrl + Shift + Enter</code></td><td>Thực thi toàn bộ nội dung file script</td><td>Cẩn thận khi script có chứa <code>DROP</code> hoặc <code>DELETE</code></td></tr>
+              <tr><td><code>Ctrl + B</code></td><td>Định dạng lại (Beautify) câu lệnh SQL</td><td>Giúp câu lệnh <code>JOIN</code> dài dễ đọc hơn</td></tr>
+              <tr><td><code>Ctrl + /</code></td><td>Bật/tắt comment cho dòng đang chọn</td><td>Tiện khi thử nghiệm nhiều phương án truy vấn</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>3. Khái niệm Schema trong MySQL và các công cụ khác</h4>
+        <p>Trong MySQL, <b>Schema</b> và <b>Database</b> là <b>hai từ đồng nghĩa hoàn toàn</b> (<code>CREATE SCHEMA shop;</code> tương đương <code>CREATE DATABASE shop;</code>). Điều này khác với SQL Server hoặc PostgreSQL, nơi một database có thể chứa nhiều schema con (ví dụ: <code>public</code>, <code>dbo</code>).</p>
+
+        <div class="theory-note"><b>Lưu ý khi chỉnh sửa trên Result Grid:</b> Chỉnh sửa ô dữ liệu trong Result Grid chỉ có hiệu lực khi bảng có <b>Primary Key</b> và bạn nhấn nút <b>Apply</b> (xác nhận câu lệnh <code>UPDATE</code> do Workbench sinh ra).</div>
+      </div>
+    </details>
 
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 2</div>
@@ -442,6 +540,42 @@ USE classicmodels;
 EXIT;</code></pre>
     </div>
 
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 3: Tùy chọn Nâng cao, Chế độ Non-Interactive &amp; Bảo mật Mật khẩu CLI</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Các tùy chọn mở rộng thường dùng khi thao tác qua dòng lệnh</h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead>
+              <tr><th>Tùy chọn</th><th>Chức năng</th><th>Ví dụ thực tế</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>-D db</code> / <code>--database</code></td><td>Chọn ngay database làm việc lúc đăng nhập</td><td><code>mysql -u root -p -D classicmodels</code></td></tr>
+              <tr><td><code>-e "SQL"</code></td><td>Chạy 1 câu lệnh SQL rồi thoát (non-interactive)</td><td><code>mysql -u root -p -e "SHOW DATABASES;"</code></td></tr>
+              <tr><td><code>--default-character-set</code></td><td>Chỉ định bảng mã cho phiên CLI</td><td><code>--default-character-set=utf8mb4</code></td></tr>
+              <tr><td><code>\G</code> (bên trong CLI)</td><td>Hiển thị kết quả theo chiều dọc dễ đọc</td><td><code>SELECT * FROM orders LIMIT 1\G</code></td></tr>
+              <tr><td><code>SOURCE file.sql</code></td><td>Nạp và thực thi file script SQL bên trong CLI</td><td><code>SOURCE C:/labs/classicmodels.sql;</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>2. So sánh các cách truyền mật khẩu trong môi trường học tập &amp; thực tế</h4>
+        <div class="theory-grid-2">
+          <div class="theory-mini-card"><b>Cách an toàn (Dùng cờ <code>-p</code> riêng):</b><br>Terminal sẽ hiện <code>Enter password:</code> và ẩn ký tự khi gõ. Mật khẩu không bị lưu vào lịch sử lệnh (PowerShell/Bash history) hay lộ trong danh sách tiến trình (<code>ps aux</code>).</div>
+          <div class="theory-mini-card"><b>Cách tự động hóa (Option File / <code>login-path</code>):</b><br>Dùng tiện ích <code>mysql_config_editor set --login-path=local --host=localhost --user=root --password</code> để lưu thông tin mã hóa an toàn cho script.</div>
+        </div>
+
+        <h4>3. Import / Export nhanh file SQL qua Terminal (không cần mở GUI)</h4>
+        <div class="theory-flow"># Export (Sao lưu) toàn bộ database classicmodels ra file .sql
+mysqldump -h 127.0.0.1 -P 3306 -u root -p classicmodels &gt; backup_classic.sql
+
+# Import (Phục hồi) file .sql vào một database đích có sẵn
+mysql -h 127.0.0.1 -P 3306 -u root -p classicmodels &lt; backup_classic.sql</div>
+
+        <div class="theory-note"><b>Lưu ý khi gặp dấu nhắc <code>-&gt;</code> trong <code>mysql&gt;</code>:</b> Điều đó nghĩa là bạn chưa kết thúc câu lệnh bằng dấu chấm phẩy <code>;</code>. Hãy gõ <code>;</code> rồi nhấn Enter để thực thi, hoặc gõ <code>\c</code> để hủy câu lệnh đang nhập dở.</div>
+      </div>
+    </details>
+
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 3</div>
       
@@ -503,6 +637,43 @@ Database:        classicmodels (tùy chọn)</code></pre>
         </li>
       </ul>
     </div>
+
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 4: Cấu hình Driver, Lỗi Plugin Xác thực &amp; Quy trình Dev trong VS Code</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Kiến trúc kết nối của Extension VS Code tới MySQL Server</h4>
+        <div class="theory-flow">VS Code (Extension: Database Client / SQLTools)
+   │  (Sử dụng driver Node.js mysql2 / mysql)
+   ▼
+TCP/IP Loopback (127.0.0.1:3306)
+   │
+   ▼
+Tiến trình mysqld ──► Xác thực user/host/plugin ──► Trả Result Set JSON/Grid</div>
+
+        <h4>2. Phân biệt địa chỉ Host: <code>localhost</code> vs <code>127.0.0.1</code> vs <code>0.0.0.0</code></h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead>
+              <tr><th>Giá trị Host</th><th>Ý nghĩa kỹ thuật</th><th>Dùng ở đâu?</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>127.0.0.1</code></td><td>Địa chỉ IP loopback nội bộ, ép buộc kết nối qua giao thức TCP/IP</td><td>Rất ổn định trên cả Windows &amp; Linux client</td></tr>
+              <tr><td><code>localhost</code></td><td>Tên máy cục bộ; trên Linux thường đi qua Unix Socket, trên Windows là TCP</td><td>Phổ biến khi tạo user dạng <code>'u'@'localhost'</code></td></tr>
+              <tr><td><code>0.0.0.0</code></td><td>Địa chỉ <i>bind/listen</i> (lắng nghe mọi card mạng) phía server</td><td><b>Không dùng</b> làm địa chỉ đích để client kết nối</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>3. Xử lý lỗi xác thực plugin trên một số Extension cũ</h4>
+        <p>Một số driver cũ trong VS Code chưa hỗ trợ <code>caching_sha2_password</code> của MySQL 8.x. Trong môi trường học tập cục bộ, <b>không nên hạ cấp bảo mật tài khoản <code>root</code></b>; thay vào đó hãy tạo một tài khoản thực hành riêng và chỉ cấp quyền trên database bài tập:</p>
+        <div class="theory-flow">-- Đăng nhập bằng root qua CLI để tạo tài khoản thực hành riêng
+CREATE USER 'labuser'@'localhost' IDENTIFIED WITH mysql_native_password BY 'LabPass!2026';
+GRANT ALL PRIVILEGES ON myrestaurant.* TO 'labuser'@'localhost';
+FLUSH PRIVILEGES;</div>
+
+        <div class="theory-note"><b>Thực hành tốt:</b> Nếu extension mới hỗ trợ đầy đủ <code>caching_sha2_password</code> (như <i>Database Client</i> bản mới), hãy giữ nguyên chuẩn SHA-256 mặc định và vẫn dùng tài khoản quyền tối thiểu (Least Privilege) thay vì dùng trực tiếp <code>root</code> khi viết code backend.</div>
+      </div>
+    </details>
 
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 4</div>
@@ -577,6 +748,58 @@ Database:        classicmodels (tùy chọn)</code></pre>
         </tbody>
       </table>
     </div>
+
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 5: Quy trình Chẩn đoán Lỗi Kết nối Có Hệ thống (Troubleshooting Runbook)</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Cây quyết định chẩn đoán lỗi kết nối theo 4 lớp</h4>
+        <div class="theory-flow">Bước 1 [Service]: mysqld có đang Running? (services.msc / systemctl status mysql)
+   ├── Chưa chạy ──► Start service; nếu Start thất bại thì đọc file Error Log (.err)
+   └── Đang chạy
+        ▼
+Bước 2 [Port/Network]: Có lắng nghe đúng cổng (3306/3307)? (netstat -ano | findstr 3306)
+   ├── Sai cổng / Bị chiếm ──► Đổi port trong my.ini hoặc dừng dịch vụ xung đột (XAMPP/MariaDB)
+   └── Đúng cổng
+        ▼
+Bước 3 [Auth]: Sai user/password/host? (ERROR 1045 / ERROR 1130)
+   ├── Kiểm tra Caps Lock, bộ gõ Unikey, host '%' vs 'localhost'
+   └── Khôi phục mật khẩu bằng --init-file nếu quên mật khẩu root
+        ▼
+Bước 4 [Plugin / SSL]: Lỗi giao thức xác thực? (Client does not support authentication protocol)
+   └── Cập nhật driver/extension mới hoặc kiểm tra plugin của user trong mysql.user</div>
+
+        <h4>2. Tổng hợp các mã lỗi kết nối hay gặp ngoài 1045 &amp; 2003</h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead>
+              <tr><th>Mã lỗi</th><th>Thông báo ngắn</th><th>Nguyên nhân &amp; Hướng xử lý</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><b>1044 (42000)</b></td><td>Access denied to database</td><td>Đăng nhập đúng nhưng user chưa được <code>GRANT</code> quyền trên database đó</td></tr>
+              <tr><td><b>1049 (42000)</b></td><td>Unknown database</td><td>Gõ sai tên schema hoặc database chưa được tạo</td></tr>
+              <tr><td><b>1130 (HY000)</b></td><td>Host is not allowed to connect</td><td>Tài khoản chỉ cho phép <code>localhost</code> nhưng đang kết nối từ IP khác</td></tr>
+              <tr><td><b>1251 (08004)</b></td><td>Client does not support auth protocol</td><td>Client quá cũ so với <code>caching_sha2_password</code> của MySQL 8.x</td></tr>
+              <tr><td><b>2002 (HY000)</b></td><td>Can't connect through socket</td><td>Trên Linux, file <code>mysqld.sock</code> sai đường dẫn hoặc service chưa chạy</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>3. Các lệnh kiểm tra nhanh cổng &amp; kết nối trên Windows PowerShell / CMD</h4>
+        <div class="theory-flow"># Kiểm tra dịch vụ MySQL80 đang chạy hay dừng
+Get-Service MySQL*
+
+# Tìm tiến trình đang chiếm cổng 3306 (cột cuối là PID)
+netstat -ano | findstr :3306
+
+# Kiểm tra tên tiến trình từ PID vừa tìm được
+tasklist /FI "PID eq &lt;PID&gt;"
+
+# Thử thông mạng tới cổng 3306 từ PowerShell
+Test-NetConnection -ComputerName 127.0.0.1 -Port 3306</div>
+
+        <div class="theory-note"><b>Lưu ý khi dùng cả XAMPP và MySQL Server:</b> XAMPP đi kèm MariaDB cũng mặc định chiếm cổng <code>3306</code>. Hãy đổi cổng của một trong hai (ví dụ để MySQL Server ở <code>3306</code> và MariaDB XAMPP ở <code>3307</code> trong <code>my.ini</code>) để hai dịch vụ chạy song song ổn định.</div>
+      </div>
+    </details>
 
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 5</div>

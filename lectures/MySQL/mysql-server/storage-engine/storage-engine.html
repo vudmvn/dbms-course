@@ -261,6 +261,29 @@ header.hero .hero-tag, .hero .hero-tag { color: #1d4ed8 !important; background: 
 header.hero .hero-nav a, .hero .hero-nav a, header.hero .nav-back, .hero .nav-back { color: #1d4ed8 !important; background: #f8fafc !important; border: 1px solid #dbe4f0 !important; padding: 3px 9px; border-radius: 6px; }
 header.hero .hero-nav a:hover, .hero .hero-nav a:hover, header.hero .nav-back:hover, .hero .nav-back:hover { background: #eff6ff !important; color: #1e40af !important; }
 header.hero .hero-chip, .hero .hero-chip, header.hero .chip, .hero .chip, header.hero .tags span, .hero .tags span { background: #f8fafc !important; color: #334155 !important; border: 1px solid #dbe4f0 !important; }
+.theory-deep-box { background:#fff; border:1px solid var(--line, #e2e8f0); border-radius:12px; margin:14px 0 18px; overflow:hidden; }
+.theory-deep-box summary { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 16px; background:#f1f5f9; cursor:pointer; font-size:13.5px; font-weight:700; color:var(--teal-dark, #00546b); list-style:none; user-select:none; border-bottom:1px solid transparent; }
+.theory-deep-box summary::-webkit-details-marker { display:none; }
+.theory-deep-box[open] summary { background:var(--teal-sub, #e6f4f8); border-bottom-color:#b6dce8; }
+.theory-toggle-hint { font-size:11.5px; font-weight:600; color:var(--muted, #64748b); background:#fff; border:1px solid #cbd5e1; border-radius:999px; padding:2px 9px; }
+.theory-deep-body { padding:16px 18px 14px; font-size:13.8px; line-height:1.62; color:#1e293b; }
+.theory-deep-body h4 { margin:14px 0 6px; font-size:14px; color:var(--teal-dark, #00546b); }
+.theory-deep-body h4:first-child { margin-top:0; }
+.theory-deep-body p { margin:0 0 8px; }
+.theory-deep-body ul, .theory-deep-body ol { margin:4px 0 10px; padding-left:19px; }
+.theory-deep-body li { margin-bottom:4px; }
+.theory-table-wrap { overflow-x:auto; margin:8px 0 12px; }
+.theory-table { width:100%; border-collapse:collapse; font-size:13px; }
+.theory-table th, .theory-table td { border:1px solid var(--line, #e2e8f0); padding:7px 10px; text-align:left; vertical-align:top; }
+.theory-table th { background:#f1f5f9; color:var(--teal-dark, #00546b); font-weight:700; }
+.theory-flow { background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px 14px; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:12.5px; color:#0f3d4c; white-space:pre-wrap; margin:8px 0 12px; overflow-x:auto; }
+.theory-note { background:var(--orange-sub, #fef5e7); border:1px solid #fcd89c; border-left:4px solid var(--orange, #f29111); border-radius:8px; padding:10px 13px; font-size:13px; color:#7c4200; margin:10px 0 4px; }
+.theory-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:8px 0 10px; }
+.theory-grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:8px 0 10px; }
+@media (max-width:720px) { .theory-grid-2, .theory-grid-3 { grid-template-columns:1fr; } }
+.theory-mini-card { background:#f8fafc; border:1px solid var(--line, #e2e8f0); border-radius:8px; padding:10px 12px; font-size:13px; }
+.theory-mini-card b { color:var(--teal-dark, #00546b); }
+.theory-deep-body code { background:#f1f5f9; padding:1px 5px; border-radius:4px; font-size:12.5px; color:#0f3d4c; }
 </style>
 </head>
 <body>
@@ -316,6 +339,54 @@ header.hero .hero-chip, .hero .hero-chip, header.hero .chip, .hero .chip, header
       <p>Nếu không chỉ định rõ, MySQL sẽ tự động gán engine mặc định được quy định bởi biến <code>default_storage_engine</code> (mặc định là <b>InnoDB</b>).</p>
     </div>
 
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 1: Kiến trúc Pluggable Storage Engine</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Kiến trúc 2 tầng tách biệt của MySQL Server</h4>
+        <div class="theory-flow">Client (Workbench, CLI, Python, Java...)
+         ↓
+┌────────────────────────────────────────────────────────┐
+│ TẦNG SQL (SQL Layer):                                  │
+│ Parser → Phân quyền → Query Optimizer → Executor       │
+└────────────────────────────────────────────────────────┘
+         ↓  (Storage Engine Handler API thống nhất)
+┌─────────┬─────────┬─────────┬─────────┬────────────────┐
+│ InnoDB  │ MyISAM  │ MEMORY  │   CSV   │ ARCHIVE / ...  │
+└─────────┴─────────┴─────────┴─────────┴────────────────┘
+         ↓
+   Đĩa cứng (.ibd / .MYD / .csv) hoặc RAM (MEMORY)</div>
+        <p>Nhờ giao tiếp qua tầng Handler API, bạn có thể giữ nguyên câu lệnh SQL (<code>SELECT</code>, <code>INSERT</code>, <code>UPDATE</code>...) nhưng thay đổi hoàn toàn cơ chế lưu trữ vật lý bên dưới cho từng bảng.</p>
+
+        <h4>2. Kiểm tra các Storage Engine được hỗ trợ trên Server</h4>
+        <pre><code>SHOW ENGINES;
+
+-- Hoặc truy vấn từ bảng hệ thống information_schema
+SELECT engine, support, transactions, comment
+FROM information_schema.engines
+ORDER BY engine;</code></pre>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead>
+              <tr><th>Giá trị cột <code>Support</code></th><th>Ý nghĩa</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>DEFAULT</code></td><td>Engine được hỗ trợ và đang là lựa chọn mặc định khi tạo bảng mới</td></tr>
+              <tr><td><code>YES</code></td><td>Engine khả dụng và có thể chỉ định bằng mệnh đề <code>ENGINE = ...</code></td></tr>
+              <tr><td><code>NO</code></td><td>Engine không được biên dịch/hỗ trợ trong bản cài đặt hiện tại</td></tr>
+              <tr><td><code>DISABLED</code></td><td>Engine có sẵn nhưng đang bị quản trị viên vô hiệu hóa</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>3. Kiểm tra & chuyển đổi Engine của bảng hiện có</h4>
+        <p>Xem engine của từng bảng trong database bằng <code>SHOW TABLE STATUS FROM classicmodels;</code>. Khi cần đổi engine của một bảng đã tạo, dùng <code>ALTER TABLE ten_bang ENGINE = InnoDB;</code> (lưu ý MySQL sẽ dựng lại bảng nên có thể tốn thời gian với bảng lớn).</p>
+
+        <div class="theory-note">
+          <b>Lưu ý cú pháp:</b> Từ MySQL 5.5 trở đi, <b>InnoDB</b> là engine mặc định. Trong câu lệnh <code>CREATE TABLE</code>, luôn dùng mệnh đề chuẩn <code>ENGINE = ...</code>; từ khóa cũ <code>TYPE = ...</code> đã bị loại bỏ hoàn toàn trên MySQL hiện đại.
+        </div>
+      </div>
+    </details>
+
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 1</div>
       
@@ -367,6 +438,47 @@ header.hero .hero-chip, .hero .hero-chip, header.hero .chip, .hero .chip, header
         <li><b>Phục hồi khi gặp sự cố (Crash Recovery):</b> Tự động sử dụng Redo Log và Undo Log để tái lập tính nhất quán của dữ liệu ngay khi khởi động lại sau crash.</li>
       </ul>
     </div>
+
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 2: Cơ chế Bên trong InnoDB</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Cơ chế đọc không chặn (MVCC — Multi-Version Concurrency Control)</h4>
+        <div class="theory-flow">Giao dịch A (UPDATE id=10):  Đang sửa dòng id=10 (giữ row lock trên bản mới)
+                               │
+                               └──► Phiên bản cũ được lưu trong Undo Log
+                                       ▲
+Giao dịch B (SELECT id=10):  Đọc bản chụp nhất quán (Snapshot) từ Undo Log
+                             → KHÔNG phải chờ giao dịch A COMMIT!</div>
+        <p>Nhờ MVCC, câu lệnh <code>SELECT</code> thông thường không chặn lệnh ghi (<code>UPDATE</code>/<code>INSERT</code>) và lệnh ghi cũng không chặn <code>SELECT</code>, giúp hệ thống web/thương mại điện tử chịu tải rất cao.</p>
+
+        <h4>2. Các thành phần kiến trúc cốt lõi của InnoDB</h4>
+        <div class="theory-grid-3">
+          <div class="theory-mini-card">
+            <b>Clustered Index:</b><br>
+            Dữ liệu dòng được lưu trực tiếp trong nút lá của cây B+Tree theo <b>Primary Key</b>. Truy vấn theo khóa chính cực nhanh vì không phải nhảy thêm lần tra cứu phụ.
+          </div>
+          <div class="theory-mini-card">
+            <b>Buffer Pool:</b><br>
+            Vùng RAM cache cả trang dữ liệu và trang chỉ mục (cấu hình qua <code>innodb_buffer_pool_size</code>), giảm tối đa số lần đọc đĩa vật lý.
+          </div>
+          <div class="theory-mini-card">
+            <b>Doublewrite Buffer:</b><br>
+            Ghi bản sao an toàn trước khi ghi đè vào file <code>.ibd</code> để chống hiện tượng <i>torn page</i> (trang ghi dở dang) khi mất điện.
+          </div>
+        </div>
+
+        <h4>3. Ràng buộc Khóa ngoại (Referential Integrity)</h4>
+        <ul>
+          <li><code>RESTRICT</code> / <code>NO ACTION</code> (mặc định): Chặn xóa/sửa dòng cha nếu vẫn còn dòng con tham chiếu.</li>
+          <li><code>CASCADE</code>: Tự động xóa hoặc cập nhật các dòng con tương ứng khi dòng cha thay đổi.</li>
+          <li><code>SET NULL</code>: Gán giá trị cột khóa ngoại ở bảng con thành <code>NULL</code> khi dòng cha bị xóa (cột phải cho phép NULL).</li>
+        </ul>
+
+        <div class="theory-note">
+          <b>Best practice thiết kế bảng InnoDB:</b> Luôn khai báo một <code>PRIMARY KEY</code> ngắn gọn, tăng dần (như <code>INT AUTO_INCREMENT</code> hoặc <code>BIGINT</code>). Nếu bảng không có PK, InnoDB phải tự tạo khóa ẩn 6-byte và hiệu năng chèn/phân mảnh trang sẽ kém hơn khi dữ liệu lớn.
+        </div>
+      </div>
+    </details>
 
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 2</div>
@@ -460,6 +572,63 @@ header.hero .hero-chip, .hero .hero-chip, header.hero .chip, .hero .chip, header
       </table>
     </div>
 
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 3: Toàn cảnh Các Engine & Tiêu chí Chọn</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Bảng đối sánh mở rộng 8 Storage Engine phổ biến trong MySQL</h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead>
+              <tr><th>Engine</th><th>Giao dịch (ACID)</th><th>Khóa ngoại</th><th>Độ bền đĩa</th><th>Trường hợp sử dụng điển hình</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><b>InnoDB</b></td><td>Có</td><td>Có</td><td>Có</td><td>Mặc định cho hầu hết bảng nghiệp vụ (OLTP, Web, Tài chính)</td></tr>
+              <tr><td><b>MyISAM</b></td><td>Không</td><td>Không</td><td>Có</td><td>Hệ thống cũ đọc nhiều, ghi ít (không còn khuyến nghị cho bảng mới)</td></tr>
+              <tr><td><b>MEMORY</b></td><td>Không</td><td>Không</td><td><b>Không (RAM)</b></td><td>Bảng tạm, cache phiên/kết quả trung gian truy xuất siêu nhanh</td></tr>
+              <tr><td><b>ARCHIVE</b></td><td>Không</td><td>Không</td><td>Có (nén)</td><td>Lưu trữ log lịch sử lớn, chỉ chèn (INSERT) và đọc, ít cập nhật</td></tr>
+              <tr><td><b>CSV</b></td><td>Không</td><td>Không</td><td>Có (.csv)</td><td>Xuất/nhập dữ liệu văn bản phân tách dấu phẩy cho bảng tính</td></tr>
+              <tr><td><b>BLACKHOLE</b></td><td>Không</td><td>Không</td><td>Không lưu</td><td>Nhận ghi nhưng bỏ dữ liệu; dùng kiểm thử hoặc replication trung gian</td></tr>
+              <tr><td><b>MERGE</b></td><td>Không</td><td>Không</td><td>Có</td><td>Gộp nhiều bảng <code>MyISAM</code> cùng cấu trúc thành một bảng logic</td></tr>
+              <tr><td><b>FEDERATED</b></td><td>Không</td><td>Không</td><td>Server xa</td><td>Truy vấn dữ liệu trực tiếp từ một MySQL Server khác qua mạng</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>2. Bốn tiêu chí quyết định khi chọn Storage Engine</h4>
+        <div class="theory-grid-2">
+          <div class="theory-mini-card">
+            <b>1. Tính toàn vẹn (Integrity):</b><br>
+            Cần <code>COMMIT</code>/<code>ROLLBACK</code> hoặc khóa ngoại <code>FOREIGN KEY</code> → bắt buộc chọn <b>InnoDB</b>.
+          </div>
+          <div class="theory-mini-card">
+            <b>2. Độ bền dữ liệu (Durability):</b><br>
+            Dữ liệu phải còn nguyên sau khi restart → tuyệt đối không dùng <b>MEMORY</b> làm kho lưu chính.
+          </div>
+          <div class="theory-mini-card">
+            <b>3. Mức độ đồng thời (Concurrency):</b><br>
+            Nhiều người cùng ghi song song → chọn khóa dòng (<b>InnoDB</b>) để tránh tắc nghẽn do khóa toàn bảng của <b>MyISAM</b>.
+          </div>
+          <div class="theory-mini-card">
+            <b>4. Vòng đời dữ liệu (Lifecycle):</b><br>
+            Log lịch sử nén → cân nhắc <b>ARCHIVE</b>; trao đổi file bảng tính đơn giản → cân nhắc <b>CSV</b>.
+          </div>
+        </div>
+
+        <h4>3. Ví dụ khai báo engine đặc thù</h4>
+        <pre><code>CREATE TABLE audit_logs (
+    log_id INT, action_name VARCHAR(100), action_time DATETIME
+) ENGINE = ARCHIVE;
+
+CREATE TABLE event_sink (
+    event_id INT, event_data TEXT
+) ENGINE = BLACKHOLE;</code></pre>
+
+        <div class="theory-note">
+          <b>Cảnh báo thực tế:</b> Dữ liệu trong bảng <code>MEMORY</code> bị xóa trắng hoàn toàn (chỉ giữ lại cấu trúc bảng) mỗi khi MySQL Server restart hoặc mất điện. Bảng <code>CSV</code> cũng không hỗ trợ chỉ mục (index) và yêu cầu các cột phải khai báo <code>NOT NULL</code>.
+        </div>
+      </div>
+    </details>
+
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 3</div>
       
@@ -514,6 +683,52 @@ header.hero .hero-chip, .hero .hero-chip, header.hero .chip, .hero .chip, header
         <li><b>payments (Thanh toán):</b> Lưu lịch sử thanh toán của khách hàng. Khóa chính ghép: <code>(customerNumber, checkNumber)</code>.</li>
       </ul>
     </div>
+
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 4: Sơ đồ Quan hệ & Khóa trong classicmodels</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Sơ đồ quan hệ giữa 8 bảng của <code>classicmodels</code></h4>
+        <div class="theory-flow">productlines (1) ────&lt; (N) products (1)
+                                │
+                                └──&lt; (N) orderdetails (N) &gt;──┐
+                                                             │
+offices (1) ──&lt; (N) employees (1)                            │
+                     ▲   │  └── (self-ref: reportsTo)        │
+                     └───┘                                   │
+                     (1) ──&lt; (N) customers (1) ──&lt; (N) orders (1)
+                                    │
+                                    └──&lt; (N) payments</div>
+
+        <h4>2. Tổng hợp Khóa chính (PK) & Khóa ngoại (FK) của cả 8 bảng</h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead>
+              <tr><th>Tên bảng</th><th>Khóa chính (PK)</th><th>Khóa ngoại (FK)</th><th>Vai trò nghiệp vụ</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>offices</code></td><td><code>officeCode</code></td><td>—</td><td>Chi nhánh văn phòng toàn cầu</td></tr>
+              <tr><td><code>employees</code></td><td><code>employeeNumber</code></td><td><code>officeCode</code> → offices<br><code>reportsTo</code> → employees</td><td>Nhân viên &amp; cây quản lý cấp trên</td></tr>
+              <tr><td><code>customers</code></td><td><code>customerNumber</code></td><td><code>salesRepEmployeeNumber</code> → employees</td><td>Hồ sơ khách hàng &amp; hạn mức tín dụng</td></tr>
+              <tr><td><code>payments</code></td><td><code>(customerNumber, checkNumber)</code></td><td><code>customerNumber</code> → customers</td><td>Lịch sử séc/khoản thanh toán</td></tr>
+              <tr><td><code>orders</code></td><td><code>orderNumber</code></td><td><code>customerNumber</code> → customers</td><td>Thông tin đầu đơn đặt hàng</td></tr>
+              <tr><td><code>orderdetails</code></td><td><code>(orderNumber, productCode)</code></td><td><code>orderNumber</code> → orders<br><code>productCode</code> → products</td><td>Bảng nối N–N lưu số lượng, đơn giá bán</td></tr>
+              <tr><td><code>products</code></td><td><code>productCode</code></td><td><code>productLine</code> → productlines</td><td>Danh mục mô hình xe, tồn kho, giá nhập/MSRP</td></tr>
+              <tr><td><code>productlines</code></td><td><code>productLine</code></td><td>—</td><td>Phân loại dòng sản phẩm</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>3. Ví dụ truy vấn khai thác quan hệ tự tham chiếu</h4>
+        <pre><code>-- Hiển thị tên nhân viên cùng tên người quản lý trực tiếp
+SELECT e.firstName AS nhanVien, m.firstName AS quanLy
+FROM employees e
+LEFT JOIN employees m ON e.reportsTo = m.employeeNumber;</code></pre>
+
+        <div class="theory-note">
+          <b>Ý nghĩa thiết kế chuẩn hóa:</b> Bảng <code>orderdetails</code> giải quyết quan hệ <b>nhiều–nhiều (N–N)</b> giữa <code>orders</code> và <code>products</code>. Khóa chính ghép <code>(orderNumber, productCode)</code> đảm bảo cùng một sản phẩm không bị chèn trùng thành hai dòng riêng biệt trong cùng một đơn hàng.
+        </div>
+      </div>
+    </details>
 
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 4</div>
@@ -576,6 +791,50 @@ SELECT COUNT(*) FROM customers;
 -- Kiểm tra số lượng đơn hàng (chuẩn là 326 dòng)
 SELECT COUNT(*) FROM orders;</code></pre>
     </div>
+
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 5: Các Cách Nạp Script & Xử lý Lỗi Thường gặp</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. So sánh 3 phương pháp nạp file SQL phổ biến</h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead>
+              <tr><th>Phương pháp</th><th>Cú pháp / Công cụ</th><th>Ưu điểm nổi bật</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><b>Lệnh <code>SOURCE</code></b></td><td>Bên trong <code>mysql&gt;</code>: <code>SOURCE C:/path/file.sql;</code></td><td>Đơn giản, trực tiếp trong phiên đang mở, tiện theo dõi lỗi ngay</td></tr>
+              <tr><td><b>Shell Redirection</b></td><td>CMD/Bash: <code>mysql -u root -p &lt; file.sql</code></td><td>Nhanh gọn khi tự động hóa CI/CD hoặc nạp file dump cực lớn</td></tr>
+              <tr><td><b>MySQL Workbench</b></td><td>Menu <i>File → Open SQL Script</i> hoặc <i>Data Import</i></td><td>Trực quan với giao diện đồ họa, phù hợp người mới làm quen</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>2. Truy vấn kiểm toán toàn vẹn sau khi nạp <code>classicmodels</code></h4>
+        <pre><code>-- Xác nhận tất cả 8 bảng đều tồn tại và dùng InnoDB
+SELECT table_name, engine, table_rows
+FROM information_schema.tables
+WHERE table_schema = 'classicmodels'
+ORDER BY table_name;</code></pre>
+
+        <h4>3. Bảng tra cứu lỗi thường gặp khi import bằng <code>SOURCE</code></h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead>
+              <tr><th>Triệu chứng / Lỗi</th><th>Nguyên nhân phổ biến</th><th>Cách khắc phục</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>Failed to open file</code></td><td>Dùng dấu <code>\</code> trên Windows gây hiểu nhầm ký tự escape (<code>\n</code>, <code>\t</code>) hoặc sai đường dẫn</td><td>Đổi toàn bộ sang dấu gạch chéo xuôi <code>/</code> (vd: <code>E:/.../classicmodels.sql</code>)</td></tr>
+              <tr><td><code>Got a packet bigger than 'max_allowed_packet'</code></td><td>Câu lệnh <code>INSERT</code> gộp quá lớn so với giới hạn mặc định</td><td>Tăng tạm bằng <code>SET GLOBAL max_allowed_packet = 67108864;</code> rồi kết nối lại</td></tr>
+              <tr><td><code>Access denied for user</code></td><td>Tài khoản thiếu quyền <code>CREATE</code> / <code>INSERT</code></td><td>Đăng nhập bằng tài khoản có đủ quyền (như <code>root</code> trên môi trường lab)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="theory-note">
+          <b>Checklist hoàn tất nạp dữ liệu:</b> Sau khi <code>SOURCE</code> chạy xong không báo lỗi đỏ, hãy kiểm tra nhanh cả 3 điều kiện: (1) <code>SHOW TABLES;</code> đủ 8 bảng, (2) <code>customers</code> có <b>122 dòng</b> và <code>orders</code> có <b>326 dòng</b>, (3) tất cả bảng đều ở chế độ <code>ENGINE = InnoDB</code> để hỗ trợ transaction và khóa ngoại.
+        </div>
+      </div>
+    </details>
 
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 5</div>

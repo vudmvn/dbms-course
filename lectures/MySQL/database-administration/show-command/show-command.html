@@ -263,6 +263,29 @@ header.hero .hero-tag, .hero .hero-tag { color: #1d4ed8 !important; background: 
 header.hero .hero-nav a, .hero .hero-nav a, header.hero .nav-back, .hero .nav-back { color: #1d4ed8 !important; background: #f8fafc !important; border: 1px solid #dbe4f0 !important; padding: 3px 9px; border-radius: 6px; }
 header.hero .hero-nav a:hover, .hero .hero-nav a:hover, header.hero .nav-back:hover, .hero .nav-back:hover { background: #eff6ff !important; color: #1e40af !important; }
 header.hero .hero-chip, .hero .hero-chip, header.hero .chip, .hero .chip, header.hero .tags span, .hero .tags span { background: #f8fafc !important; color: #334155 !important; border: 1px solid #dbe4f0 !important; }
+.theory-deep-box { background:#fff; border:1px solid var(--line, #e2e8f0); border-radius:12px; margin:14px 0 18px; overflow:hidden; }
+.theory-deep-box summary { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 16px; background:#f1f5f9; cursor:pointer; font-size:13.5px; font-weight:700; color:var(--blue-dark, #1e3a8a); list-style:none; user-select:none; border-bottom:1px solid transparent; }
+.theory-deep-box summary::-webkit-details-marker { display:none; }
+.theory-deep-box[open] summary { background:var(--blue-sub, #eff6ff); border-bottom-color:#bfdbfe; }
+.theory-toggle-hint { font-size:11.5px; font-weight:600; color:var(--muted, #64748b); background:#fff; border:1px solid #cbd5e1; border-radius:999px; padding:2px 9px; }
+.theory-deep-body { padding:16px 18px 14px; font-size:13.8px; line-height:1.62; color:#1e293b; }
+.theory-deep-body h4 { margin:14px 0 6px; font-size:14px; color:#0f2d59; }
+.theory-deep-body h4:first-child { margin-top:0; }
+.theory-deep-body p { margin:0 0 8px; }
+.theory-deep-body ul, .theory-deep-body ol { margin:4px 0 10px; padding-left:19px; }
+.theory-deep-body li { margin-bottom:4px; }
+.theory-table-wrap { overflow-x:auto; margin:8px 0 12px; }
+.theory-table { width:100%; border-collapse:collapse; font-size:13px; }
+.theory-table th, .theory-table td { border:1px solid var(--line, #e2e8f0); padding:7px 10px; text-align:left; vertical-align:top; }
+.theory-table th { background:#f1f5f9; color:#0f2d59; font-weight:700; }
+.theory-flow { background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px 14px; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:12.5px; color:#0f3274; white-space:pre-wrap; margin:8px 0 12px; overflow-x:auto; }
+.theory-note { background:var(--amber-sub, #fffbeb); border:1px solid #fde68a; border-left:4px solid var(--amber, #b45309); border-radius:8px; padding:10px 13px; font-size:13px; color:#78350f; margin:10px 0 4px; }
+.theory-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:8px 0 10px; }
+.theory-grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:8px 0 10px; }
+@media (max-width:720px) { .theory-grid-2, .theory-grid-3 { grid-template-columns:1fr; } }
+.theory-mini-card { background:#f8fafc; border:1px solid var(--line, #e2e8f0); border-radius:8px; padding:10px 12px; font-size:13px; }
+.theory-mini-card b { color:#0f2d59; }
+.theory-deep-body code { background:#f1f5f9; padding:1px 5px; border-radius:4px; font-size:12.5px; color:#0f3274; }
 </style>
 </head>
 <body>
@@ -321,6 +344,45 @@ SHOW DATABASES LIKE 'classic%'; -- Lọc theo mẫu ký tự</code></pre>
       </ul>
     </div>
 
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 1: Lọc nâng cao &amp; Quy tắc hiển thị của SHOW DATABASES</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Ký tự đại diện (Wildcards) trong mệnh đề <code>LIKE</code></h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead><tr><th>Ký tự</th><th>Ý nghĩa</th><th>Ví dụ lệnh</th><th>Kết quả khớp</th></tr></thead>
+            <tbody>
+              <tr><td><code>%</code></td><td>Khớp 0, 1 hoặc nhiều ký tự bất kỳ</td><td><code>SHOW DATABASES LIKE '%lab%';</code></td><td><code>lab</code>, <code>sales_lab</code>, <code>lab_01</code></td></tr>
+              <tr><td><code>_</code></td><td>Khớp đúng 1 ký tự duy nhất</td><td><code>SHOW DATABASES LIKE 'test_';</code></td><td><code>test1</code>, <code>testA</code> (không khớp <code>test</code>, <code>test12</code>)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>2. Lọc bằng mệnh đề <code>WHERE</code> trên cột <code>Database</code></h4>
+        <p>Ngoài <code>LIKE</code>, MySQL hỗ trợ <code>WHERE</code> trực tiếp trên tên cột đầu ra (đặt trong backticks <code>`Database`</code>):</p>
+        <pre><code>SHOW DATABASES WHERE `Database` LIKE '%model%';
+SHOW DATABASES WHERE `Database` = 'classicmodels';</code></pre>
+
+        <h4>3. Cơ chế Visibility (Hiển thị theo phân quyền)</h4>
+        <div class="theory-flow">User gửi SHOW DATABASES;
+   ├── Có quyền toàn cục SHOW DATABASES? ──► Thấy TẤT CẢ database trên server
+   └── Không có quyền SHOW DATABASES?    ──► Chỉ thấy DB mà user có ≥ 1 privilege</div>
+        <div class="theory-grid-2">
+          <div class="theory-mini-card">
+            <b>Kiểm tra cấu hình server nhanh</b>
+            <pre><code>SHOW GLOBAL VARIABLES LIKE 'character_set_server';
+SHOW GLOBAL STATUS LIKE 'Threads_connected';</code></pre>
+            <p><code>VARIABLES</code> = tham số cấu hình; <code>STATUS</code> = số liệu vận hành.</p>
+          </div>
+          <div class="theory-mini-card">
+            <b>Lỗi suy luận phổ biến</b>
+            <p>Không thấy database trong kết quả <code>SHOW DATABASES;</code> của user thường <b>không đồng nghĩa</b> database đó chưa tồn tại trên server — có thể user chỉ thiếu quyền xem.</p>
+          </div>
+        </div>
+        <div class="theory-note"><b>Lưu ý MySQL 8.0:</b> Lệnh <code>SHOW DATABASES</code> không hỗ trợ <code>ORDER BY</code> hay <code>LIMIT</code>. Khi cần sắp xếp hoặc nối metadata phức tạp, hãy truy vấn <code>INFORMATION_SCHEMA.SCHEMATA</code>.</div>
+      </div>
+    </details>
+
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 1</div>
       
@@ -377,6 +439,53 @@ SHOW TABLES FROM classicmodels; -- Xem bảng ở DB khác mà không cần USE<
       </ul>
       <p>Bạn cũng có thể lọc chỉ lấy View: <code>SHOW FULL TABLES WHERE Table_type = 'VIEW';</code>.</p>
     </div>
+
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 2: SHOW TABLES, SHOW FULL TABLES &amp; SHOW TABLE STATUS</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Các biến thể cú pháp hữu dụng của <code>SHOW TABLES</code></h4>
+        <pre><code>-- Xem bảng mà không cần gọi USE trước (FROM và IN tương đương)
+SHOW TABLES FROM classicmodels;
+SHOW TABLES IN classicmodels LIKE 'order%';
+
+-- Phân biệt BASE TABLE và VIEW
+SHOW FULL TABLES FROM classicmodels;
+SHOW FULL TABLES FROM classicmodels WHERE Table_type = 'BASE TABLE';
+SHOW FULL TABLES FROM classicmodels WHERE Table_type = 'VIEW';</code></pre>
+
+        <h4>2. Ba loại giá trị trong cột <code>Table_type</code></h4>
+        <div class="theory-grid-3">
+          <div class="theory-mini-card">
+            <b><code>BASE TABLE</code></b>
+            <p>Bảng vật lý thực sự lưu trữ dữ liệu dòng/cột trên đĩa cứng (InnoDB, MyISAM, …).</p>
+          </div>
+          <div class="theory-mini-card">
+            <b><code>VIEW</code></b>
+            <p>Khung nhìn ảo lưu định nghĩa truy vấn <code>SELECT</code>, không tự lưu bản sao dòng dữ liệu.</p>
+          </div>
+          <div class="theory-mini-card">
+            <b><code>SYSTEM VIEW</code></b>
+            <p>Bảng hệ thống chỉ đọc bên trong <code>information_schema</code> hoặc <code>performance_schema</code>.</p>
+          </div>
+        </div>
+
+        <h4>3. Mở rộng: Xem thông tin vận hành bảng bằng <code>SHOW TABLE STATUS</code></h4>
+        <pre><code>SHOW TABLE STATUS FROM classicmodels LIKE 'orders'\G</code></pre>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead><tr><th>Trường đầu ra</th><th>Ý nghĩa</th><th>Lưu ý độ chính xác</th></tr></thead>
+            <tbody>
+              <tr><td><code>Engine</code></td><td>Storage engine (<code>InnoDB</code>, …)</td><td>Chính xác</td></tr>
+              <tr><td><code>Rows</code></td><td>Số dòng của bảng</td><td>Với <b>InnoDB là giá trị ước lượng</b> (không thay thế <code>COUNT(*)</code>!)</td></tr>
+              <tr><td><code>Data_length</code> / <code>Index_length</code></td><td>Dung lượng dữ liệu &amp; chỉ mục (bytes)</td><td>Dùng ước tính kích thước đĩa nhanh</td></tr>
+              <tr><td><code>Auto_increment</code></td><td>Giá trị ID tự tăng tiếp theo</td><td>Hữu ích khi kiểm tra đồng bộ khóa chính</td></tr>
+              <tr><td><code>Collation</code></td><td>Collation mặc định của bảng</td><td>Kiểm tra chuẩn <code>utf8mb4_0900_ai_ci</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="theory-note"><b>Lỗi thường gặp:</b> Chạy <code>SHOW TABLES;</code> khi chưa gọi <code>USE db_name;</code> sẽ gặp <code>ERROR 1046: No database selected</code>. Khắc phục bằng <code>USE classicmodels;</code> hoặc chỉ định tường minh <code>SHOW TABLES FROM classicmodels;</code>.</div>
+      </div>
+    </details>
 
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 2</div>
@@ -441,6 +550,49 @@ SHOW COLUMNS FROM classicmodels.customers;</code></pre>
       </table>
     </div>
 
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 3: SHOW FULL COLUMNS, Giải mã Key &amp; Lọc cột</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Mở rộng với <code>SHOW FULL COLUMNS</code></h4>
+        <p>Khi thêm từ khóa <code>FULL</code>, MySQL trả về thêm 3 cột thông tin cực hữu ích cho kiểm toán cấu trúc:</p>
+        <pre><code>SHOW FULL COLUMNS FROM classicmodels.products;</code></pre>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead><tr><th>Cột bổ sung</th><th>Ý nghĩa</th><th>Ứng dụng thực tế</th></tr></thead>
+            <tbody>
+              <tr><td><code>Collation</code></td><td>Collation riêng của cột chuỗi (<code>NULL</code> với cột số/ngày)</td><td>Phát hiện cột bị lệch collation gây chậm <code>JOIN</code></td></tr>
+              <tr><td><code>Privileges</code></td><td>Quyền account hiện tại có trên cột (<code>select,insert,update,references</code>)</td><td>Kiểm tra phân quyền mức cột (column-level security)</td></tr>
+              <tr><td><code>Comment</code></td><td>Chú thích nghiệp vụ gắn trên cột</td><td>Tạo tài liệu từ điển dữ liệu (data dictionary)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>2. Cạm bẫy khi đọc cột <code>Key</code> (Composite Key &amp; Index)</h4>
+        <div class="theory-grid-2">
+          <div class="theory-mini-card">
+            <b>Ý nghĩa các nhãn <code>Key</code></b>
+            <ul>
+              <li><code>PRI</code>: Thuộc khóa chính (Primary Key đơn hoặc ghép).</li>
+              <li><code>UNI</code>: Cột đầu của Unique Index.</li>
+              <li><code>MUL</code>: Cột đầu của Non-unique Index (hoặc Foreign Key).</li>
+              <li><i>Trống</i>: Không đánh index, hoặc là cột thứ 2+ của composite index.</li>
+            </ul>
+          </div>
+          <div class="theory-mini-card">
+            <b>Lọc cột nhanh bằng LIKE / WHERE</b>
+            <pre><code>-- Tìm mọi cột giá
+SHOW COLUMNS FROM classicmodels.products
+  LIKE '%Price%';
+
+-- Tìm cột không cho phép NULL
+SHOW COLUMNS FROM classicmodels.orders
+  WHERE `Null` = 'NO';</code></pre>
+          </div>
+        </div>
+        <div class="theory-note"><b>Giới hạn quan trọng:</b> Với khóa chính ghép như <code>orderdetails (orderNumber, productCode)</code> hay chỉ mục nhiều cột, <code>SHOW COLUMNS</code> <b>không cho biết thứ tự cột trong index</b>. Hãy luôn kiểm chứng bằng <code>SHOW INDEX FROM table_name;</code> hoặc <code>SHOW CREATE TABLE table_name;</code>.</div>
+      </div>
+    </details>
+
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 3</div>
       
@@ -495,6 +647,52 @@ SHOW COLUMNS FROM classicmodels.customers;</code></pre>
         <li>Tên <code>ENGINE=InnoDB</code>, bảng mã <code>DEFAULT CHARSET=utf8mb4</code> và collation của bảng.</li>
       </ul>
     </div>
+
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 4: Đọc hiểu DDL từ SHOW CREATE TABLE &amp; Các lệnh SHOW liên quan</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Giải phẫu kết quả <code>SHOW CREATE TABLE classicmodels.orders\G</code></h4>
+        <pre><code>CREATE TABLE `orders` (
+  `orderNumber` int NOT NULL,
+  `orderDate` date NOT NULL,
+  `status` varchar(15) NOT NULL,
+  `customerNumber` int NOT NULL,
+  PRIMARY KEY (`orderNumber`),
+  KEY `customerNumber` (`customerNumber`),
+  CONSTRAINT `orders_ibfk_1`
+    FOREIGN KEY (`customerNumber`)
+    REFERENCES `customers` (`customerNumber`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci</code></pre>
+        <div class="theory-grid-3">
+          <div class="theory-mini-card">
+            <b>Kiểm tra Khóa ngoại</b>
+            <p>Thấy chính xác tên constraint (<code>orders_ibfk_1</code>), bảng cha tham chiếu và quy tắc <code>ON DELETE</code> / <code>ON UPDATE</code>.</p>
+          </div>
+          <div class="theory-mini-card">
+            <b>Kiểm tra Composite Key</b>
+            <p>Thấy đúng thứ tự cột trong <code>PRIMARY KEY (`orderNumber`, `productCode`)</code> để tối ưu truy vấn theo tiền tố trái.</p>
+          </div>
+          <div class="theory-mini-card">
+            <b>Tái tạo &amp; So sánh DDL</b>
+            <p>Dùng để sao chép cấu trúc bảng sang môi trường dev/test hoặc kiểm tra lệch schema giữa các server.</p>
+          </div>
+        </div>
+
+        <h4>2. Họ lệnh <code>SHOW CREATE</code> &amp; kiểm tra chỉ mục bổ trợ</h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead><tr><th>Lệnh</th><th>Thông tin trích xuất</th></tr></thead>
+            <tbody>
+              <tr><td><code>SHOW CREATE TABLE tbl\G</code></td><td>Toàn bộ DDL bảng (cột, PK, FK, Index, Engine, Charset)</td></tr>
+              <tr><td><code>SHOW CREATE VIEW v_name\G</code></td><td>Câu lệnh <code>SELECT</code> gốc, <code>DEFINER</code> và <code>SQL SECURITY</code> của view</td></tr>
+              <tr><td><code>SHOW CREATE PROCEDURE sp_name\G</code></td><td>Mã nguồn Stored Procedure kèm <code>sql_mode</code> lúc tạo</td></tr>
+              <tr><td><code>SHOW INDEX FROM tbl;</code></td><td>Chi tiết từng index: <code>Seq_in_index</code>, <code>Non_unique</code>, <code>Cardinality</code>, <code>Index_type</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="theory-note"><b>Mẹo CLI MySQL:</b> Hậu tố <code>\G</code> chỉ hoạt động trong giao diện dòng lệnh <code>mysql</code> (không phải cú pháp SQL chuẩn gửi qua JDBC/ORM hay một số tab GUI). Trong MySQL Workbench, có thể dùng dấu chấm phẩy <code>;</code> rồi bấm chuột phải vào ô kết quả chọn <i>Open Value in Viewer</i>.</div>
+      </div>
+    </details>
 
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 4</div>
@@ -570,6 +768,55 @@ SHOW COLUMNS FROM classicmodels.customers;</code></pre>
         </tbody>
       </table>
     </div>
+
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 5: Ba tầng quan sát Metadata &amp; Truy vấn INFORMATION_SCHEMA thực chiến</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Kiến trúc 3 tầng quan sát hệ thống trong MySQL 8.0</h4>
+        <div class="theory-flow">[Tầng 1] SHOW Statements        ──► Tương tác nhanh, cú pháp ngắn (CLI / Workbench)
+[Tầng 2] INFORMATION_SCHEMA     ──► Siêu dữ liệu cấu trúc chuẩn SQL (JOIN, SUM, báo cáo DBA)
+[Tầng 3] performance_schema/sys ──► Hiệu năng thời gian thực (I/O, wait, lock, query chậm)</div>
+
+        <h4>2. Bản đồ ánh xạ giữa lệnh <code>SHOW</code> và View trong <code>INFORMATION_SCHEMA</code></h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead><tr><th>Lệnh <code>SHOW</code></th><th>View tương ứng trong <code>INFORMATION_SCHEMA</code></th><th>Điểm mạnh khi dùng <code>SELECT</code></th></tr></thead>
+            <tbody>
+              <tr><td><code>SHOW DATABASES</code></td><td><code>SCHEMATA</code></td><td>Lọc charset/collation, nối thống kê dung lượng</td></tr>
+              <tr><td><code>SHOW FULL TABLES</code></td><td><code>TABLES</code></td><td>Xếp hạng top bảng nặng nhất theo <code>DATA_LENGTH + INDEX_LENGTH</code></td></tr>
+              <tr><td><code>SHOW FULL COLUMNS</code></td><td><code>COLUMNS</code></td><td>Tìm mọi bảng có cột tên <code>customerNumber</code> trên toàn server</td></tr>
+              <tr><td><code>SHOW CREATE TABLE</code> (FK)</td><td><code>KEY_COLUMN_USAGE</code></td><td>Vẽ sơ đồ quan hệ khóa ngoại tự động</td></tr>
+              <tr><td><code>SHOW INDEX</code></td><td><code>STATISTICS</code></td><td>Phát hiện bảng thiếu khóa chính hoặc chỉ mục trùng lặp</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>3. Hai truy vấn kiểm toán DBA hay dùng nhất</h4>
+        <div class="theory-grid-2">
+          <div class="theory-mini-card">
+            <b>Top 5 bảng nặng nhất server</b>
+            <pre><code>SELECT TABLE_SCHEMA, TABLE_NAME,
+  ROUND((DATA_LENGTH + INDEX_LENGTH)
+        / 1024 / 1024, 2) AS size_mb
+FROM INFORMATION_SCHEMA.TABLES
+WHERE TABLE_TYPE = 'BASE TABLE'
+ORDER BY size_mb DESC
+LIMIT 5;</code></pre>
+          </div>
+          <div class="theory-mini-card">
+            <b>Liệt kê toàn bộ khóa ngoại của schema</b>
+            <pre><code>SELECT TABLE_NAME, COLUMN_NAME,
+       CONSTRAINT_NAME,
+       REFERENCED_TABLE_NAME,
+       REFERENCED_COLUMN_NAME
+FROM INFORMATION_SCHEMA.KEY_COLUMN_USAGE
+WHERE TABLE_SCHEMA = 'classicmodels'
+  AND REFERENCED_TABLE_NAME IS NOT NULL;</code></pre>
+          </div>
+        </div>
+        <div class="theory-note"><b>Lưu ý kỹ thuật MySQL 8.0:</b> Tất cả view trong <code>INFORMATION_SCHEMA</code> là <b>chỉ đọc (read-only)</b> — bạn không thể <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code> hay <code>DROP</code> chúng. Ngoài ra, cột <code>TABLE_ROWS</code> với InnoDB chỉ là ước lượng thống kê; luôn dùng <code>SELECT COUNT(*)</code> khi cần đếm chính xác tuyệt đối.</div>
+      </div>
+    </details>
 
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 5</div>

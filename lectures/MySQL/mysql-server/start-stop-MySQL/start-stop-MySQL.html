@@ -261,6 +261,29 @@ header.hero .hero-tag, .hero .hero-tag { color: #1d4ed8 !important; background: 
 header.hero .hero-nav a, .hero .hero-nav a, header.hero .nav-back, .hero .nav-back { color: #1d4ed8 !important; background: #f8fafc !important; border: 1px solid #dbe4f0 !important; padding: 3px 9px; border-radius: 6px; }
 header.hero .hero-nav a:hover, .hero .hero-nav a:hover, header.hero .nav-back:hover, .hero .nav-back:hover { background: #eff6ff !important; color: #1e40af !important; }
 header.hero .hero-chip, .hero .hero-chip, header.hero .chip, .hero .chip, header.hero .tags span, .hero .tags span { background: #f8fafc !important; color: #334155 !important; border: 1px solid #dbe4f0 !important; }
+.theory-deep-box { background:#fff; border:1px solid var(--line, #e2e8f0); border-radius:12px; margin:14px 0 18px; overflow:hidden; }
+.theory-deep-box summary { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 16px; background:#f1f5f9; cursor:pointer; font-size:13.5px; font-weight:700; color:var(--teal-dark, #00546b); list-style:none; user-select:none; border-bottom:1px solid transparent; }
+.theory-deep-box summary::-webkit-details-marker { display:none; }
+.theory-deep-box[open] summary { background:var(--teal-sub, #e6f4f8); border-bottom-color:#b6dce8; }
+.theory-toggle-hint { font-size:11.5px; font-weight:600; color:var(--muted, #64748b); background:#fff; border:1px solid #cbd5e1; border-radius:999px; padding:2px 9px; }
+.theory-deep-body { padding:16px 18px 14px; font-size:13.8px; line-height:1.62; color:#1e293b; }
+.theory-deep-body h4 { margin:14px 0 6px; font-size:14px; color:var(--teal-dark, #00546b); }
+.theory-deep-body h4:first-child { margin-top:0; }
+.theory-deep-body p { margin:0 0 8px; }
+.theory-deep-body ul, .theory-deep-body ol { margin:4px 0 10px; padding-left:19px; }
+.theory-deep-body li { margin-bottom:4px; }
+.theory-table-wrap { overflow-x:auto; margin:8px 0 12px; }
+.theory-table { width:100%; border-collapse:collapse; font-size:13px; }
+.theory-table th, .theory-table td { border:1px solid var(--line, #e2e8f0); padding:7px 10px; text-align:left; vertical-align:top; }
+.theory-table th { background:#f1f5f9; color:var(--teal-dark, #00546b); font-weight:700; }
+.theory-flow { background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px 14px; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:12.5px; color:#0f3d4c; white-space:pre-wrap; margin:8px 0 12px; overflow-x:auto; }
+.theory-note { background:var(--orange-sub, #fef5e7); border:1px solid #fcd89c; border-left:4px solid var(--orange, #f29111); border-radius:8px; padding:10px 13px; font-size:13px; color:#7c4200; margin:10px 0 4px; }
+.theory-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:8px 0 10px; }
+.theory-grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:8px 0 10px; }
+@media (max-width:720px) { .theory-grid-2, .theory-grid-3 { grid-template-columns:1fr; } }
+.theory-mini-card { background:#f8fafc; border:1px solid var(--line, #e2e8f0); border-radius:8px; padding:10px 12px; font-size:13px; }
+.theory-mini-card b { color:var(--teal-dark, #00546b); }
+.theory-deep-body code { background:#f1f5f9; padding:1px 5px; border-radius:4px; font-size:12.5px; color:#0f3d4c; }
 </style>
 </head>
 <body>
@@ -321,6 +344,41 @@ header.hero .hero-chip, .hero .hero-chip, header.hero .chip, .hero .chip, header
         </tbody>
       </table>
     </div>
+
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 1: Dynamic vs Static Variables &amp; Chiến lược Restart An toàn</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Phân biệt Dynamic Variables và Static Variables trong MySQL 8.0</h4>
+        <div class="theory-grid-2">
+          <div class="theory-mini-card"><b>Dynamic Variables (Đổi nóng):</b><br>Có thể cập nhật ngay khi server đang chạy bằng <code>SET GLOBAL</code> hoặc <code>SET PERSIST</code> (ghi luôn vào file <code>mysqld-auto.cnf</code> để giữ sau khi restart). Ví dụ: <code>max_connections</code>, <code>slow_query_log</code>, <code>innodb_buffer_pool_size</code>.</div>
+          <div class="theory-mini-card"><b>Static Variables (Cần Restart):</b><br>Chỉ được đọc một lần khi tiến trình <code>mysqld</code> khởi động. Ví dụ: <code>port</code>, <code>datadir</code>, <code>socket</code>, <code>lower_case_table_names</code>, <code>innodb_page_size</code>.</div>
+        </div>
+
+        <h4>2. Vòng đời hoạt động của MySQL Server</h4>
+        <div class="theory-flow">STOPPED ──► (Start) ──► STARTING (Đọc my.ini, nạp Redo Log/Data Dict, mở port 3306)
+                              │
+                              ▼
+                          RUNNING (Tiếp nhận kết nối, xử lý query, làm ấm Buffer Pool)
+                              │
+                              ▼ (Stop / mysqladmin shutdown)
+                          STOPPING (Ngừng nhận kết nối mới, Flush Dirty Pages, Checkpoint)
+                              │
+                              ▼
+                           STOPPED</div>
+
+        <h4>3. Câu lệnh SQL kiểm tra trạng thái &amp; cấu hình runtime</h4>
+        <div class="theory-flow">-- Xem thời gian server đã chạy liên tục (giây)
+SHOW GLOBAL STATUS LIKE 'Uptime';
+
+-- Cập nhật biến động và lưu bền vững qua các lần restart (MySQL 8.0+)
+SET PERSIST max_connections = 300;
+
+-- Lưu ý: SET GLOBAL chỉ giữ trong RAM, mất đi nếu restart mà chưa sửa my.ini/my.cnf!
+SELECT @@GLOBAL.max_connections;</div>
+
+        <div class="theory-note"><b>Kinh nghiệm vận hành Production:</b> Trước khi restart máy chủ đang có người dùng, hãy kiểm tra <code>SHOW PROCESSLIST;</code> để xem có giao dịch dài đang chạy hay không, thông báo bảo trì (maintenance window) và cân nhắc sử dụng <b>Replica/Failover</b> để giảm downtime.</div>
+      </div>
+    </details>
 
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 1</div>
@@ -388,6 +446,42 @@ Restart-Service MySQL80</code></pre>
       </ul>
     </div>
 
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 2: So sánh Các Công cụ Điều khiển Windows Service</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Bảng so sánh 4 phương thức quản lý MySQL Service trên Windows</h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead>
+              <tr><th>Công cụ</th><th>Cú pháp / Thao tác</th><th>Quyền yêu cầu</th><th>Ưu điểm nổi bật</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>services.msc</code></td><td>Chuột phải <b>MySQL80</b> → Start/Stop/Restart</td><td>Administrator</td><td>Trực quan, xem &amp; đổi được Startup Type (Automatic / Manual)</td></tr>
+              <tr><td><code>net</code> (CMD)</td><td><code>net start MySQL80</code> / <code>net stop MySQL80</code></td><td>Administrator</td><td>Đơn giản, có sẵn mọi bản Windows, dễ nhớ</td></tr>
+              <tr><td><code>sc.exe</code> (CMD)</td><td><code>sc query MySQL80</code> / <code>sc qc MySQL80</code></td><td>Admin (khi đổi)</td><td>Xem được đường dẫn binary đầy đủ &amp; file <code>--defaults-file</code></td></tr>
+              <tr><td>PowerShell</td><td><code>Get-Service</code> / <code>Restart-Service MySQL80</code></td><td>Administrator</td><td>Hướng đối tượng, mạnh mẽ nhất khi viết script tự động</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>2. Kiểm tra chính xác file cấu hình <code>my.ini</code> mà service đang dùng</h4>
+        <div class="theory-flow"># Trong CMD hoặc PowerShell, dùng sc qc để xem tham số khởi chạy thực tế của service:
+sc.exe qc MySQL80
+
+# Kết quả dòng BINARY_PATH_NAME sẽ hiển thị rõ đường dẫn file my.ini:
+# "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysqld.exe"
+#   --defaults-file="C:\ProgramData\MySQL\MySQL Server 8.0\my.ini" MySQL80</div>
+
+        <h4>3. Phân biệt <code>Startup Type</code> của Windows Service</h4>
+        <div class="theory-grid-2">
+          <div class="theory-mini-card"><b>Automatic / Automatic (Delayed):</b><br>MySQL tự chạy ngay khi bật máy tính. Tiện cho việc học, nhưng chiếm một phần RAM nền liên tục.</div>
+          <div class="theory-mini-card"><b>Manual:</b><br>Không tự chạy khi bật máy; khi nào cần làm bài hoặc code thì chủ động chạy <code>Start-Service MySQL80</code>.</div>
+        </div>
+
+        <div class="theory-note"><b>Lưu ý khi chạy trực tiếp <code>mysqld.exe</code>:</b> Chạy <code>mysqld</code> trực tiếp trong CMD (không qua Windows Service) sẽ chiếm cửa sổ terminal và chạy dưới quyền user hiện tại thay vì tài khoản dịch vụ hệ thống. Trên Windows, luôn ưu tiên quản lý thông qua <b>Service</b> để tránh lỗi phân quyền file trong <code>Data\</code>.</div>
+      </div>
+    </details>
+
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 2</div>
       
@@ -450,6 +544,44 @@ sudo systemctl enable mysql
 sudo journalctl -u mysql -n 50 --no-pager</code></pre>
     </div>
 
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 3: Khác biệt Tên Service trên Linux &amp; Lệnh <code>systemctl</code> Nâng cao</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Khác biệt tên dịch vụ giữa các bản phân phối Linux</h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead>
+              <tr><th>Hệ điều hành Linux</th><th>Tên service mặc định</th><th>Đường dẫn config thường gặp</th><th>Đường dẫn Error Log mặc định</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Ubuntu / Debian</td><td><code>mysql</code></td><td><code>/etc/mysql/mysql.conf.d/mysqld.cnf</code></td><td><code>/var/log/mysql/error.log</code></td></tr>
+              <tr><td>RHEL / CentOS / Rocky / Fedora</td><td><code>mysqld</code></td><td><code>/etc/my.cnf</code></td><td><code>/var/log/mysqld.log</code></td></tr>
+              <tr><td>MariaDB (trên cả hai)</td><td><code>mariadb</code></td><td><code>/etc/mysql/mariadb.conf.d/</code></td><td><code>journalctl -u mariadb</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>2. Phân biệt <code>start</code> vs <code>enable</code> và <code>stop</code> vs <code>disable</code></h4>
+        <div class="theory-grid-2">
+          <div class="theory-mini-card"><b><code>start</code> / <code>stop</code> (Tức thời):</b><br>Điều khiển trạng thái <b>ngay lúc này</b>. Không thay đổi hành vi khi máy chủ khởi động lại (reboot).</div>
+          <div class="theory-mini-card"><b><code>enable</code> / <code>disable</code> (Lúc boot):</b><br>Quyết định dịch vụ có <b>tự chạy khi reboot</b> hay không. Dùng <code>enable --now</code> để vừa bật tự khởi động vừa chạy ngay.</div>
+        </div>
+
+        <h4>3. Chuỗi lệnh kiểm tra nhanh sức khỏe dịch vụ trên Linux</h4>
+        <div class="theory-flow"># 1. Xác nhận trạng thái active (running) và PID chính
+sudo systemctl is-active mysql
+sudo systemctl status mysql --no-pager
+
+# 2. Xem log khởi động trong vòng 10 phút gần nhất
+sudo journalctl -u mysql --since "10 minutes ago" --no-pager
+
+# 3. Kiểm tra cổng 3306 đang lắng nghe trên Linux
+sudo ss -tlnp | grep 3306</div>
+
+        <div class="theory-note"><b>Lưu ý khi chạy trong Docker / WSL:</b> Nếu dùng Linux container tối giản (không có systemd làm PID 1), các lệnh <code>systemctl</code> sẽ báo lỗi <i>"System has not been booted with systemd"</i>. Khi đó có thể dùng <code>service mysql status</code> hoặc điều khiển trực tiếp container bằng <code>docker restart &lt;container&gt;</code>.</div>
+      </div>
+    </details>
+
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 3</div>
       
@@ -506,6 +638,50 @@ sudo journalctl -u mysql -n 50 --no-pager</code></pre>
       <p>Việc ép tắt ngang process khiến các trang dữ liệu trên đĩa và trong log không đồng bộ, buộc MySQL phải kích hoạt quy trình <b>InnoDB Crash Recovery</b> khi khởi động lại, tiêu tốn nhiều thời gian và có nguy cơ hỏng cấu trúc dữ liệu nếu phần cứng gặp sự cố.</p>
     </div>
 
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 4: Cơ chế Graceful Shutdown, <code>innodb_fast_shutdown</code> &amp; <code>mysqladmin</code></span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Ba chế độ <code>innodb_fast_shutdown</code> trước khi dừng</h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead>
+              <tr><th>Giá trị</th><th>Tên gọi</th><th>Hành vi khi Shutdown</th><th>Khi nào dùng?</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><b>0</b></td><td>Slow Shutdown</td><td>Purge sạch toàn bộ undo log cũ và merge toàn bộ change buffer xuống đĩa</td><td>Bắt buộc trước khi nâng cấp major version hoặc hạ cấp</td></tr>
+              <tr><td><b>1</b> <i>(Mặc định)</i></td><td>Normal Shutdown</td><td>Flush đầy đủ Dirty Pages &amp; checkpoint Redo Log, bỏ qua bước purge đầy đủ</td><td>Dừng / khởi động lại vận hành hàng ngày</td></tr>
+              <tr><td><b>2</b></td><td>Crash-style Shutdown</td><td>Chỉ flush Redo Log rồi dừng ngay; sẽ chạy Crash Recovery ở lần boot kế tiếp</td><td>Chỉ dùng khi hệ thống cần dừng cực khẩn cấp</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>2. So sánh trực quan: Graceful Shutdown vs Forced Kill</h4>
+        <div class="theory-flow">[Graceful Shutdown: net stop / systemctl stop / mysqladmin shutdown]
+   1. Ngừng nhận kết nối mới ──► 2. Đợi transaction hiện tại kết thúc/rollback
+   3. Flush Dirty Pages (.ibd) ──► 4. Checkpoint Redo Log ──► 5. Đóng file an toàn
+   =&gt; Khởi động lại NHANH, dữ liệu nhất quán 100%.
+
+[Forced Kill: kill -9 / taskkill /F / mất điện đột ngột]
+   1. Hệ điều hành chấm dứt process ngay lập tức (không flush, không đóng file)
+   =&gt; Lần khởi động kế tiếp phải chạy INNODB CRASH RECOVERY (đọc lại Redo/Undo Log).</div>
+
+        <h4>3. Các lệnh hữu ích khác của công cụ <code>mysqladmin</code></h4>
+        <div class="theory-flow"># Kiểm tra server còn sống và phản hồi không (mysqld is alive)
+mysqladmin -u root -p ping
+
+# Xem nhanh phiên bản, uptime, số thread và số query/giây (QPS)
+mysqladmin -u root -p status
+
+# Tải lại bảng quyền mà không cần restart server
+mysqladmin -u root -p reload
+
+# Gửi tín hiệu dừng an toàn
+mysqladmin -u root -p shutdown</div>
+
+        <div class="theory-note"><b>Nguyên tắc vàng:</b> Không bao giờ dùng <code>kill -9</code> (Linux) hoặc <i>End Task</i> (Windows) cho <code>mysqld</code> trừ khi tiến trình thực sự bị treo cứng và không phản hồi sau khi đã chờ đủ thời gian timeout shutdown (mặc định systemd chờ tới vài phút cho hệ thống dữ liệu lớn).</div>
+      </div>
+    </details>
+
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 4</div>
       
@@ -559,6 +735,48 @@ sudo journalctl -u mysql -n 50 --no-pager</code></pre>
         <li><b>Lỗi cú pháp file cấu hình:</b> Gõ sai tên option hoặc sai định dạng trong file <code>my.ini</code> / <code>my.cnf</code>.</li>
       </ul>
     </div>
+
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 5: Giải mã Dòng Log trong File <code>.err</code> &amp; Kiểm tra File Cấu hình</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Cấu trúc một dòng Error Log chuẩn của MySQL 8.0</h4>
+        <div class="theory-flow">2026-12-26T06:15:02.123456Z 0 [ERROR] [MY-010262] [Server] Can't start server: Bind on TCP/IP port: Address already in use
+└────────────┬────────────┘ │ └──┬──┘ └────┬────┘ └──┬──┘ └───────────────────────────┬─────────────────────────────┘
+         Timestamp         TID Level   Mã lỗi     Subsystem                   Mô tả chi tiết lỗi</div>
+        <div class="theory-grid-3">
+          <div class="theory-mini-card"><b><code>[System]</code> / <code>[Note]</code>:</b><br>Thông tin bình thường (thời điểm khởi động, dừng, sẵn sàng lắng nghe cổng 3306).</div>
+          <div class="theory-mini-card"><b><code>[Warning]</code>:</b><br>Cảnh báo cần lưu ý (tham số deprecated, kết nối bất thường, dung lượng bộ đệm thấp).</div>
+          <div class="theory-mini-card"><b><code>[ERROR]</code>:</b><br>Lỗi nghiêm trọng khiến server từ chối khởi động hoặc gián đoạn chức năng.</div>
+        </div>
+
+        <h4>2. Các thông điệp lỗi khởi động kinh điển và cách xử lý</h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead>
+              <tr><th>Mẫu thông điệp trong <code>.err</code></th><th>Nguyên nhân gốc</th><th>Cách khắc phục</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>Address already in use</code> / <code>MY-010262</code></td><td>Cổng 3306 đang bị tiến trình khác chiếm</td><td>Dùng <code>netstat -ano | findstr 3306</code> tìm PID hoặc đổi port sang 3307</td></tr>
+              <tr><td><code>Permission denied</code> on <code>datadir</code></td><td>User chạy <code>mysqld</code> thiếu quyền đọc/ghi</td><td>Linux: <code>chown -R mysql:mysql /var/lib/mysql</code>; Windows: kiểm tra Security tab</td></tr>
+              <tr><td><code>unknown variable '...'</code></td><td>Gõ sai tên tham số trong <code>my.ini</code> / <code>my.cnf</code></td><td>Kiểm tra lại chính tả và đặt đúng mục <code>[mysqld]</code></td></tr>
+              <tr><td><code>Starting crash recovery...</code></td><td>Lần tắt trước bị đột ngột / <code>kill -9</code></td><td><b>Chờ kiên nhẫn</b> để InnoDB hoàn tất phục hồi, không tắt ngang nữa</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>3. Cách kiểm tra nhanh lỗi cú pháp cấu hình trước khi Start</h4>
+        <div class="theory-flow"># Kiểm tra lỗi cấu hình my.ini / my.cnf mà KHÔNG thực sự khởi động server
+mysqld --defaults-file="C:\ProgramData\MySQL\MySQL Server 8.0\my.ini" --validate-config
+
+# Trên Linux:
+mysqld --validate-config --verbose
+
+# Đọc 30 dòng cuối Error Log trên PowerShell:
+Get-Content "C:\ProgramData\MySQL\MySQL Server 8.0\Data\*.err" -Tail 30</div>
+
+        <div class="theory-note"><b>Mẹo học tập:</b> Tùy chọn <code>--validate-config</code> có sẵn từ MySQL 8.0 là công cụ rất hữu ích khi chỉnh sửa <code>my.ini</code> / <code>my.cnf</code>. Nó giúp phát hiện ngay biến viết sai tên hoặc sai kiểu dữ liệu trước khi bạn thực hiện restart dịch vụ!</div>
+      </div>
+    </details>
 
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 5</div>

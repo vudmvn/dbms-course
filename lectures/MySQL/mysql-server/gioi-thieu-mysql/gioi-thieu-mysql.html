@@ -388,6 +388,29 @@ header.hero .hero-tag, .hero .hero-tag { color: #1d4ed8 !important; background: 
 header.hero .hero-nav a, .hero .hero-nav a, header.hero .nav-back, .hero .nav-back { color: #1d4ed8 !important; background: #f8fafc !important; border: 1px solid #dbe4f0 !important; padding: 3px 9px; border-radius: 6px; }
 header.hero .hero-nav a:hover, .hero .hero-nav a:hover, header.hero .nav-back:hover, .hero .nav-back:hover { background: #eff6ff !important; color: #1e40af !important; }
 header.hero .hero-chip, .hero .hero-chip, header.hero .chip, .hero .chip, header.hero .tags span, .hero .tags span { background: #f8fafc !important; color: #334155 !important; border: 1px solid #dbe4f0 !important; }
+.theory-deep-box { background:#fff; border:1px solid var(--line, #e2e8f0); border-radius:12px; margin:14px 0 18px; overflow:hidden; }
+.theory-deep-box summary { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 16px; background:#f1f5f9; cursor:pointer; font-size:13.5px; font-weight:700; color:var(--teal-dark, #00546b); list-style:none; user-select:none; border-bottom:1px solid transparent; }
+.theory-deep-box summary::-webkit-details-marker { display:none; }
+.theory-deep-box[open] summary { background:var(--teal-sub, #e6f4f8); border-bottom-color:#b6dce8; }
+.theory-toggle-hint { font-size:11.5px; font-weight:600; color:var(--muted, #64748b); background:#fff; border:1px solid #cbd5e1; border-radius:999px; padding:2px 9px; }
+.theory-deep-body { padding:16px 18px 14px; font-size:13.8px; line-height:1.62; color:#1e293b; }
+.theory-deep-body h4 { margin:14px 0 6px; font-size:14px; color:var(--teal-dark, #00546b); }
+.theory-deep-body h4:first-child { margin-top:0; }
+.theory-deep-body p { margin:0 0 8px; }
+.theory-deep-body ul, .theory-deep-body ol { margin:4px 0 10px; padding-left:19px; }
+.theory-deep-body li { margin-bottom:4px; }
+.theory-table-wrap { overflow-x:auto; margin:8px 0 12px; }
+.theory-table { width:100%; border-collapse:collapse; font-size:13px; }
+.theory-table th, .theory-table td { border:1px solid var(--line, #e2e8f0); padding:7px 10px; text-align:left; vertical-align:top; }
+.theory-table th { background:#f1f5f9; color:var(--teal-dark, #00546b); font-weight:700; }
+.theory-flow { background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px 14px; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:12.5px; color:#0f3d4c; white-space:pre-wrap; margin:8px 0 12px; overflow-x:auto; }
+.theory-note { background:var(--orange-sub, #fef5e7); border:1px solid #fcd89c; border-left:4px solid var(--orange, #f29111); border-radius:8px; padding:10px 13px; font-size:13px; color:#7c4200; margin:10px 0 4px; }
+.theory-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:8px 0 10px; }
+.theory-grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:8px 0 10px; }
+@media (max-width:720px) { .theory-grid-2, .theory-grid-3 { grid-template-columns:1fr; } }
+.theory-mini-card { background:#f8fafc; border:1px solid var(--line, #e2e8f0); border-radius:8px; padding:10px 12px; font-size:13px; }
+.theory-mini-card b { color:var(--teal-dark, #00546b); }
+.theory-deep-body code { background:#f1f5f9; padding:1px 5px; border-radius:4px; font-size:12.5px; color:#0f3d4c; }
 </style>
 </head>
 <body>
@@ -441,6 +464,62 @@ header.hero .hero-chip, .hero .hero-chip, header.hero .chip, .hero .chip, header
         <li><b>Hệ thống xác thực mạnh mẽ:</b> Hỗ trợ mã hóa kết nối qua SSL/TLS và thuật toán băm mật khẩu hiện đại <code>caching_sha2_password</code>.</li>
       </ul>
     </div>
+
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 1: Hệ sinh thái RDBMS, Phân biệt SQL vs MySQL &amp; Kiến trúc ACID</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Phân biệt rõ ràng giữa SQL và MySQL</h4>
+        <p>Người mới học rất dễ nhầm lẫn giữa ngôn ngữ truy vấn và phần mềm quản trị dữ liệu. Bảng dưới đây làm rõ ranh giới này:</p>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead>
+              <tr><th>Tiêu chí</th><th>SQL (Structured Query Language)</th><th>MySQL (RDBMS)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><b>Bản chất</b></td><td>Ngôn ngữ truy vấn tiêu chuẩn (ISO/ANSI)</td><td>Phần mềm hệ quản trị cơ sở dữ liệu cụ thể</td></tr>
+              <tr><td><b>Vai trò</b></td><td>Mô tả cấu trúc, truy vấn và thao tác dữ liệu (DDL, DML, DCL, TCL)</td><td>Thực thi câu lệnh SQL, lưu trữ đĩa, quản lý kết nối &amp; bảo mật</td></tr>
+              <tr><td><b>Tính thay đổi</b></td><td>Chuẩn chung ít thay đổi giữa các hệ CSDL</td><td>Cập nhật liên tục theo phiên bản (MySQL 5.7, 8.0, 8.4 LTS)</td></tr>
+              <tr><td><b>Ví dụ tương tự</b></td><td>Ngôn ngữ lập trình Python / Java</td><td>Trình thông dịch CPython / JVM</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>2. So sánh nhanh MySQL với các RDBMS phổ biến khác</h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead>
+              <tr><th>Hệ quản trị</th><th>Giấy phép</th><th>Thế mạnh nổi bật</th><th>Hệ sinh thái điển hình</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><b>MySQL 8.0+</b></td><td>GPLv2 / Commercial (Oracle)</td><td>Tốc độ đọc cao, dễ triển khai, replication trưởng thành, hỗ trợ rộng trên web</td><td>WordPress, LAMP, Spring Boot, Laravel, Cloud DB</td></tr>
+              <tr><td><b>PostgreSQL</b></td><td>PostgreSQL License</td><td>Tuân thủ chuẩn SQL nghiêm ngặt, JSONB, PostGIS, kiểu dữ liệu mở rộng</td><td>Phân tích phức tạp, GIS, ứng dụng doanh nghiệp</td></tr>
+              <tr><td><b>SQL Server</b></td><td>Commercial (Microsoft)</td><td>Tích hợp chặt với Windows/Active Directory, SSIS/SSRS/SSAS</td><td>Doanh nghiệp .NET, Azure</td></tr>
+              <tr><td><b>SQLite</b></td><td>Public Domain</td><td>Nhúng trực tiếp vào 1 file duy nhất, không cần server chạy nền</td><td>Mobile app (Android/iOS), desktop, embedded</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>3. Bốn tính chất ACID trong giao dịch InnoDB (ví dụ chuyển tiền)</h4>
+        <div class="theory-grid-2">
+          <div class="theory-mini-card"><b>A — Atomicity (Nguyên tử):</b><br>Toàn bộ giao dịch (trừ tiền A và cộng tiền B) hoặc cùng thành công (<code>COMMIT</code>), hoặc cùng hoàn tác (<code>ROLLBACK</code>). Thực hiện nhờ <b>Undo Log</b>.</div>
+          <div class="theory-mini-card"><b>C — Consistency (Nhất quán):</b><br>CSDL chỉ chuyển từ trạng thái hợp lệ này sang trạng thái hợp lệ khác, tuân thủ khóa chính, khóa ngoại, <code>UNIQUE</code> và <code>CHECK</code>.</div>
+          <div class="theory-mini-card"><b>I — Isolation (Cô lập):</b><br>Các giao dịch chạy đồng thời không làm sai lệch lẫn nhau. MySQL InnoDB dùng <b>MVCC</b> và cơ chế khóa hàng (mặc định <code>REPEATABLE READ</code>).</div>
+          <div class="theory-mini-card"><b>D — Durability (Bền vững):</b><br>Khi đã báo <code>COMMIT</code> thành công, dữ liệu vẫn an toàn dù mất điện đột ngột nhờ ghi trước vào <b>Redo Log</b> (WAL).</div>
+        </div>
+
+        <h4>4. Vai trò Backend Database &amp; Câu lệnh kiểm tra nhanh trên MySQL 8.0</h4>
+        <div class="theory-flow">Client (Web / Mobile / CLI / Workbench)
+   │  (Gửi SQL qua TCP/IP port 3306 hoặc Unix Socket)
+   ▼
+Backend MySQL Server (mysqld) ──► Lưu trữ dữ liệu có cấu trúc (Bảng, Hàng, Cột)
+   │
+   ├── Kiểm tra phiên bản:  SELECT VERSION();
+   ├── Kiểm tra engine:     SHOW VARIABLES LIKE 'default_storage_engine';
+   └── Kiểm tra chế độ SQL: SELECT @@sql_mode;</div>
+
+        <div class="theory-note"><b>Lưu ý thực tiễn:</b> Ở các hệ thống hiện đại trên Cloud (AWS RDS for MySQL, Google Cloud SQL, Azure Database for MySQL, Oracle HeatWave), các tác vụ sao lưu tự động, vá lỗi và dự phòng đa vùng (Multi-AZ) được dịch vụ quản lý sẵn, nhưng lập trình viên vẫn cần hiểu sâu mô hình Client-Server và ACID để thiết kế schema và tối ưu giao dịch đúng cách.</div>
+      </div>
+    </details>
 
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 1 (2 câu hỏi - Yêu cầu đạt 100% để mở Chặng 2)</div>
@@ -521,6 +600,73 @@ header.hero .hero-chip, .hero .hero-chip, header.hero .chip, .hero .chip, header
       </ul>
     </div>
 
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 2: Giải phẫu 3 Tầng Kiến trúc &amp; Đường đi bên trong SQL Layer</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Chi tiết từng mô-đun bên trong 3 tầng</h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead>
+              <tr><th>Tầng</th><th>Thành phần con</th><th>Trách nhiệm kỹ thuật</th><th>Lỗi điển hình phát sinh</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>Tầng 1</b><br>Connection</td>
+                <td>Connection Manager, Auth Plugin, Thread Handler</td>
+                <td>Chấp nhận TCP/IP 3306 hoặc Socket, xác thực user/host/password, kiểm tra SSL/TLS, gán thread phục vụ</td>
+                <td><code>ERROR 1045</code> (sai mật khẩu), <code>ERROR 1040</code> (Too many connections)</td>
+              </tr>
+              <tr>
+                <td rowspan="3"><b>Tầng 2</b><br>SQL Layer</td>
+                <td>Lexer &amp; Parser</td>
+                <td>Tách token, kiểm tra ngữ pháp SQL, xây dựng Parse Tree (AST)</td>
+                <td><code>ERROR 1064</code> (Syntax error)</td>
+              </tr>
+              <tr>
+                <td>Preprocessor &amp; Optimizer</td>
+                <td>Kiểm tra tồn tại bảng/cột &amp; quyền, ước tính chi phí (Cost-based), chọn Index, thứ tự JOIN</td>
+                <td><code>ERROR 1146</code> (Table doesn't exist), chậm truy vấn do chọn sai plan</td>
+              </tr>
+              <tr>
+                <td>Execution Engine</td>
+                <td>Thực thi kế hoạch từng bước, áp dụng filter/sort/group, gọi Handler API xuống tầng 3</td>
+                <td><code>ERROR 1205</code> (Lock wait timeout)</td>
+              </tr>
+              <tr>
+                <td><b>Tầng 3</b><br>Storage Engine</td>
+                <td>InnoDB, MyISAM, Memory, CSV, Archive...</td>
+                <td>Quản lý định dạng lưu trữ đĩa, B+Tree Index, transaction, locking, buffer RAM</td>
+                <td><code>ERROR 1213</code> (Deadlock), đầy dung lượng đĩa</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>2. So sánh vai trò giữa Parser và Preprocessor</h4>
+        <div class="theory-grid-2">
+          <div class="theory-mini-card"><b>SQL Parser (Kiểm tra cú pháp):</b><br>Chỉ quan tâm câu lệnh có đúng ngữ pháp SQL không. Ví dụ: <code>SELEC * FROM users;</code> sẽ bị chặn ngay tại đây với mã lỗi <code>1064</code> trước khi chạm vào metadata bảng.</div>
+          <div class="theory-mini-card"><b>Preprocessor (Kiểm tra ngữ nghĩa):</b><br>Xác minh <i>tính hợp lệ đối tượng</i>: database hiện hành, bảng <code>users</code> có tồn tại trong <b>Data Dictionary</b> không, cột có hợp lệ không, và user hiện tại có quyền <code>SELECT</code> không.</div>
+        </div>
+
+        <h4>3. Thay đổi lớn trong MySQL 8.0: Loại bỏ Query Cache</h4>
+        <p>Từ phiên bản <b>MySQL 8.0</b>, thành phần <i>Query Cache</i> ở SQL Layer đã bị <b>gỡ bỏ hoàn toàn</b> vì gây tranh chấp khóa toàn cục (global mutex contention) khi hệ thống có nhiều truy vấn ghi đồng thời. Thay vào đó, người ta kết hợp <b>InnoDB Buffer Pool</b> và cache tầng ứng dụng (Redis / Memcached).</p>
+
+        <h4>4. Xem kế hoạch thực thi của Optimizer bằng lệnh <code>EXPLAIN</code></h4>
+        <div class="theory-flow">mysql&gt; EXPLAIN SELECT customerNumber, customerName
+       FROM customers
+       WHERE country = 'USA';
+
+-- Quan sát các cột quan trọng Optimizer trả về:
+-- type:          ALL (quét toàn bảng) | ref / range / const (dùng index tốt)
+-- possible_keys: Các index ứng viên Optimizer cân nhắc
+-- key:           Index thực tế Optimizer chọn dùng
+-- rows:          Số dòng ước tính cần đọc để trả kết quả
+-- Extra:         Using index (Covering Index) | Using filesort | Using temporary</div>
+
+        <div class="theory-note"><b>Lưu ý quan trọng:</b> Một truy vấn <code>SELECT</code> hợp lệ chưa chắc đã nhanh — Optimizer chọn kế hoạch dựa trên thống kê dữ liệu (statistics). Khi dữ liệu bảng biến động lớn, lệnh <code>ANALYZE TABLE ten_bang;</code> giúp cập nhật lại thống kê để Optimizer chọn đường đi chính xác hơn.</div>
+      </div>
+    </details>
+
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 2</div>
       
@@ -573,6 +719,54 @@ header.hero .hero-chip, .hero .hero-chip, header.hero .chip, .hero .chip, header
         <li><b>Trả kết quả:</b> Server gửi tập kết quả (Result Set) về client từng khối qua giao thức mạng.</li>
       </ol>
     </div>
+
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 3: Vòng đời Thread, Bộ nhớ InnoDB Buffer Pool &amp; Log Ghi đĩa</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Cơ chế đa luồng (Multi-threaded) của tiến trình <code>mysqld</code></h4>
+        <p>Khác với PostgreSQL (mỗi kết nối là một OS process riêng qua <code>fork()</code>), MySQL chạy một tiến trình chính <code>mysqld</code> duy nhất và cấp phát <b>một thread nhẹ</b> cho mỗi kết nối client. Điều này giúp tiêu tốn ít RAM hơn khi có nhiều kết nối ngắn hạn, đồng thời các thread có thể chia sẻ trực tiếp cùng một vùng nhớ đệm <b>InnoDB Buffer Pool</b>.</p>
+        <div class="theory-flow">Client 1 ──► [Thread 1] ──┐
+Client 2 ──► [Thread 2] ──┼──► SQL Layer ──► InnoDB Handler ──► Buffer Pool (RAM)
+Client N ──► [Thread N] ──┘                                          │
+                                                      ┌──────────────┴──────────────┐
+                                                      ▼                             ▼
+                                                Data Files (.ibd)            Redo Log (WAL)</div>
+
+        <h4>2. Các vùng nhớ &amp; file log cốt lõi khi thực thi truy vấn</h4>
+        <div class="theory-grid-3">
+          <div class="theory-mini-card"><b>Buffer Pool (RAM):</b><br>Lưu các trang dữ liệu và trang chỉ mục (mặc định 16KB/trang) thường xuyên truy cập. Có thể đặt 50–70% RAM trên máy chủ chuyên dụng DB.</div>
+          <div class="theory-mini-card"><b>Redo Log (Đĩa - Tuần tự):</b><br>Ghi lại mọi thay đổi vật lý của trang dữ liệu theo cơ chế Write-Ahead Logging (WAL). Tối ưu tốc độ ghi và phục hồi khi crash.</div>
+          <div class="theory-mini-card"><b>Undo Log (Đĩa / Tablespace):</b><br>Lưu ảnh dữ liệu trước khi sửa đổi để hỗ trợ <code>ROLLBACK</code> giao dịch và đọc nhất quán MVCC cho các transaction đồng thời.</div>
+        </div>
+
+        <h4>3. Đường đi của truy vấn <code>UPDATE</code> khác gì truy vấn <code>SELECT</code>?</h4>
+        <ol>
+          <li><b>SELECT:</b> Tìm trang trong Buffer Pool; nếu trượt (cache miss) thì đọc từ đĩa <code>.ibd</code> vào RAM rồi trả kết quả. Không phát sinh ghi đĩa (trừ khi tràn sort buffer ra bảng tạm).</li>
+          <li><b>UPDATE (trong InnoDB):</b>
+            <ul>
+              <li>Nạp trang cần sửa vào Buffer Pool và xin khóa cấp dòng (row-level lock).</li>
+              <li>Ghi bản sao cũ vào <b>Undo Log</b> để phòng khi cần rollback.</li>
+              <li>Cập nhật trang trong RAM (đánh dấu là <i>Dirty Page</i>).</li>
+              <li>Ghi thay đổi vào <b>Redo Log Buffer</b> → flush xuống đĩa khi <code>COMMIT</code>.</li>
+              <li>Tiến trình nền (background thread) sẽ flush các Dirty Pages xuống file <code>.ibd</code> dần dần.</li>
+            </ul>
+          </li>
+        </ol>
+
+        <h4>4. Lệnh SQL quan sát tiến trình &amp; kết nối đang chạy trên <code>mysqld</code></h4>
+        <div class="theory-flow">-- Xem các thread/session đang kết nối và câu lệnh hiện tại
+SHOW PROCESSLIST;
+
+-- Kiểm tra giới hạn số kết nối và số kết nối thực tế
+SHOW VARIABLES LIKE 'max_connections';
+SHOW STATUS LIKE 'Threads_connected';
+
+-- Kiểm tra kích thước InnoDB Buffer Pool (tính bằng byte)
+SELECT @@innodb_buffer_pool_size / 1024 / 1024 AS buffer_pool_mb;</div>
+
+        <div class="theory-note"><b>Cảnh báo thực tế:</b> Tránh để ứng dụng mở hàng nghìn kết nối nhàn rỗi (<i>Idle Connections</i>) mà không đóng. Hãy luôn sử dụng <b>Connection Pooling</b> ở tầng backend (HikariCP, SQLAlchemy Pool, mysql2 pool) để tái sử dụng kết nối và bảo vệ bộ nhớ của <code>mysqld</code>.</div>
+      </div>
+    </details>
 
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 3</div>
@@ -649,6 +843,43 @@ header.hero .hero-chip, .hero .hero-chip, header.hero .chip, .hero .chip, header
       <p><b>Ghi nhớ quan trọng:</b> Client (dù là Workbench hay CLI hay ứng dụng Spring Boot / Node.js) <i>không trực tiếp chạm vào các file dữ liệu trên ổ đĩa</i>, mà luôn phải giao tiếp qua tiến trình <code>mysqld</code>.</p>
     </div>
 
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 4: Hệ sinh thái Công cụ MySQL &amp; Giao thức Kết nối</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Mở rộng phân loại công cụ trong bộ cài MySQL 8.0</h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead>
+              <tr><th>Công cụ</th><th>Loại</th><th>Chức năng chính</th><th>Khi nào nên dùng?</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>mysqld</code></td><td>Server Daemon</td><td>Bộ máy cơ sở dữ liệu cốt lõi, quản lý đĩa, RAM, bảo mật &amp; cổng mạng</td><td>Luôn chạy nền khi cần truy cập CSDL</td></tr>
+              <tr><td><code>mysql</code></td><td>CLI Client</td><td>Gửi truy vấn SQL tương tác hoặc chạy file script <code>.sql</code> theo lô</td><td>Tự động hóa CI/CD, thao tác qua SSH, máy chủ Linux không GUI</td></tr>
+              <tr><td><code>mysqlsh</code></td><td>MySQL Shell</td><td>Client thế hệ mới hỗ trợ SQL, JavaScript và Python, quản trị InnoDB Cluster</td><td>Quản trị nâng cao, import dữ liệu tốc độ cao song song</td></tr>
+              <tr><td><code>mysqldump</code></td><td>Backup CLI</td><td>Xuất cấu trúc bảng và dữ liệu ra file SQL dạng văn bản</td><td>Sao lưu logic, chuyển CSDL giữa các phiên bản/máy chủ</td></tr>
+              <tr><td><code>mysqladmin</code></td><td>Admin CLI</td><td>Ping server, xem status, reload quyền, gửi lệnh shutdown an toàn</td><td>Giám sát nhanh và vận hành dịch vụ</td></tr>
+              <tr><td><code>MySQL Workbench</code></td><td>GUI Desktop</td><td>Viết SQL, vẽ mô hình EER, xem Performance Dashboard, quản lý user</td><td>Phát triển ứng dụng, thiết kế lược đồ và học tập trực quan</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>2. Các phương thức giao tiếp giữa Client và <code>mysqld</code></h4>
+        <div class="theory-grid-2">
+          <div class="theory-mini-card"><b>TCP/IP (Mặc định port 3306):</b><br>Dùng cho cả kết nối cục bộ (<code>127.0.0.1</code>) lẫn kết nối từ xa qua mạng LAN/Internet. Có thể bổ sung cổng <b>33060</b> cho giao thức mới <b>X Protocol</b> (MySQL Shell / Document Store).</div>
+          <div class="theory-mini-card"><b>Local Socket / Named Pipe:</b><br>Trên Linux/macOS dùng <i>Unix Domain Socket</i> (<code>/var/run/mysqld/mysqld.sock</code>); trên Windows có thể bật <i>Named Pipe</i>. Nhanh hơn TCP/IP nhẹ do bỏ qua lớp mạng khi client nằm cùng máy.</div>
+        </div>
+
+        <h4>3. Cách kiểm tra nhanh ranh giới Client ↔ Server</h4>
+        <div class="theory-flow"># Trên cùng máy tính hoặc từ máy khác qua mạng:
+mysql -h 127.0.0.1 -P 3306 -u root -p -e "SELECT @@hostname, @@port, CURRENT_USER();"
+
+# Lưu ý: Tắt MySQL Workbench KHÔNG làm tắt mysqld!
+# Dữ liệu vẫn phục vụ ứng dụng web bình thường miễn là mysqld đang Running.</div>
+
+        <div class="theory-note"><b>Thực hành bảo mật mạng:</b> Trên môi trường Production, <b>tuyệt đối không mở cổng 3306 công khai ra Internet</b> (<code>0.0.0.0/0</code>). Chỉ cho phép kết nối từ mạng nội bộ (VPC/Private Subnet), giới hạn tường lửa theo IP và bật mã hóa SSL/TLS (<code>require_secure_transport = ON</code>).</div>
+      </div>
+    </details>
+
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 4</div>
       
@@ -701,6 +932,63 @@ header.hero .hero-chip, .hero .hero-chip, header.hero .chip, .hero .chip, header
         <li><b>Lợi ích:</b> Người dùng có thể chọn các engine khác nhau cho từng bảng cụ thể trong cùng một cơ sở dữ liệu tùy thuộc vào đặc thù truy vấn (ví dụ: dùng <code>MEMORY</code> cho bảng session tra cứu cực nhanh, dùng <code>InnoDB</code> cho bảng giao dịch mua hàng).</li>
       </ul>
     </div>
+
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 5: So sánh Storage Engine &amp; Chọn Engine theo Tác vụ</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Bảng so sánh chi tiết các Storage Engine phổ biến trong MySQL 8.0</h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead>
+              <tr><th>Storage Engine</th><th>Giao dịch (ACID)</th><th>Mức khóa (Locking)</th><th>Foreign Key</th><th>File lưu trữ</th><th>Ứng dụng điển hình</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><b>InnoDB</b> <i>(Mặc định)</i></td><td>Có</td><td>Row-level</td><td>Có</td><td><code>.ibd</code> (tablespace)</td><td>Hầu hết ứng dụng OLTP, thương mại điện tử, ngân hàng</td></tr>
+              <tr><td><b>MyISAM</b></td><td>Không</td><td>Table-level</td><td>Không</td><td><code>.MYD</code>, <code>.MYI</code></td><td>Hệ thống cũ, chỉ đọc / ít ghi (hạn chế dùng mới)</td></tr>
+              <tr><td><b>MEMORY</b></td><td>Không</td><td>Table-level</td><td>Không</td><td>Chỉ nằm trong RAM</td><td>Bảng tra cứu tạm tốc độ cao, cache tạm (mất khi restart)</td></tr>
+              <tr><td><b>CSV</b></td><td>Không</td><td>Table-level</td><td>Không</td><td><code>.CSV</code>, <code>.CSM</code></td><td>Xuất/nhập dữ liệu đơn giản bằng tệp văn bản CSV</td></tr>
+              <tr><td><b>ARCHIVE</b></td><td>Không</td><td>Row-level</td><td>Không</td><td><code>.ARZ</code> (nén)</td><td>Lưu trữ nhật ký lịch sử (chỉ <code>INSERT</code> và <code>SELECT</code>)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>2. Vì sao Handler API tạo nên tính độc lập dữ liệu vật lý?</h4>
+        <div class="theory-flow">SQL Layer (Không biết dữ liệu nằm ở file .ibd, RAM hay .CSV)
+         │
+         ▼  Gọi giao diện chuẩn Handler API:
+         ├── ha_open()       : Mở bảng
+         ├── ha_rnd_next()   : Đọc dòng kế tiếp (Full Table Scan)
+         ├── ha_index_read() : Đọc dòng theo Index
+         ├── ha_write_row()  : Thêm dòng mới
+         ├── ha_update_row() : Cập nhật dòng
+         └── ha_delete_row() : Xóa dòng
+         │
+   ┌─────┴──────────┬──────────────┬─────────────┐
+   ▼                ▼              ▼             ▼
+[InnoDB]        [MyISAM]       [MEMORY]       [CSV]</div>
+
+        <h4>3. Câu lệnh SQL chỉ định và chuyển đổi Storage Engine</h4>
+        <div class="theory-flow">-- 1. Xem danh sách engine và trạng thái hỗ trợ (YES / DEFAULT / NO)
+SHOW ENGINES;
+
+-- 2. Tạo bảng với engine cụ thể
+CREATE TABLE temp_sessions (
+    session_id VARCHAR(64) PRIMARY KEY,
+    user_id    INT NOT NULL,
+    expires_at DATETIME NOT NULL
+) ENGINE = MEMORY;
+
+-- 3. Kiểm tra engine hiện tại của các bảng trong database
+SELECT table_name, engine, table_rows
+FROM information_schema.tables
+WHERE table_schema = DATABASE();
+
+-- 4. Chuyển đổi engine cho bảng có sẵn (nên backup trước khi chạy trên bảng lớn)
+ALTER TABLE old_logs ENGINE = InnoDB;</div>
+
+        <div class="theory-note"><b>Khuyến nghị cho hệ thống mới:</b> Trong 99% trường hợp, hãy luôn sử dụng <b>InnoDB</b> vì nó là engine mặc định duy nhất được Oracle tối ưu toàn diện trong MySQL 8.0+ (hỗ trợ ACID, crash recovery, MVCC, full-text index và bảng dữ liệu hệ thống Data Dictionary cũng lưu trên InnoDB).</div>
+      </div>
+    </details>
 
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 5</div>

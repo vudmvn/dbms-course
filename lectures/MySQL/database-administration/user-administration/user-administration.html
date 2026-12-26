@@ -263,6 +263,29 @@ header.hero .hero-tag, .hero .hero-tag { color: #1d4ed8 !important; background: 
 header.hero .hero-nav a, .hero .hero-nav a, header.hero .nav-back, .hero .nav-back { color: #1d4ed8 !important; background: #f8fafc !important; border: 1px solid #dbe4f0 !important; padding: 3px 9px; border-radius: 6px; }
 header.hero .hero-nav a:hover, .hero .hero-nav a:hover, header.hero .nav-back:hover, .hero .nav-back:hover { background: #eff6ff !important; color: #1e40af !important; }
 header.hero .hero-chip, .hero .hero-chip, header.hero .chip, .hero .chip, header.hero .tags span, .hero .tags span { background: #f8fafc !important; color: #334155 !important; border: 1px solid #dbe4f0 !important; }
+.theory-deep-box { background:#fff; border:1px solid var(--line, #e2e8f0); border-radius:12px; margin:14px 0 18px; overflow:hidden; }
+.theory-deep-box summary { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 16px; background:#f1f5f9; cursor:pointer; font-size:13.5px; font-weight:700; color:var(--blue-dark, #1e3a8a); list-style:none; user-select:none; border-bottom:1px solid transparent; }
+.theory-deep-box summary::-webkit-details-marker { display:none; }
+.theory-deep-box[open] summary { background:var(--blue-sub, #eff6ff); border-bottom-color:#bfdbfe; }
+.theory-toggle-hint { font-size:11.5px; font-weight:600; color:var(--muted, #64748b); background:#fff; border:1px solid #cbd5e1; border-radius:999px; padding:2px 9px; }
+.theory-deep-body { padding:16px 18px 14px; font-size:13.8px; line-height:1.62; color:#1e293b; }
+.theory-deep-body h4 { margin:14px 0 6px; font-size:14px; color:#0f2d59; }
+.theory-deep-body h4:first-child { margin-top:0; }
+.theory-deep-body p { margin:0 0 8px; }
+.theory-deep-body ul, .theory-deep-body ol { margin:4px 0 10px; padding-left:19px; }
+.theory-deep-body li { margin-bottom:4px; }
+.theory-table-wrap { overflow-x:auto; margin:8px 0 12px; }
+.theory-table { width:100%; border-collapse:collapse; font-size:13px; }
+.theory-table th, .theory-table td { border:1px solid var(--line, #e2e8f0); padding:7px 10px; text-align:left; vertical-align:top; }
+.theory-table th { background:#f1f5f9; color:#0f2d59; font-weight:700; }
+.theory-flow { background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px 14px; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:12.5px; color:#0f3274; white-space:pre-wrap; margin:8px 0 12px; overflow-x:auto; }
+.theory-note { background:var(--amber-sub, #fffbeb); border:1px solid #fde68a; border-left:4px solid var(--amber, #b45309); border-radius:8px; padding:10px 13px; font-size:13px; color:#78350f; margin:10px 0 4px; }
+.theory-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:8px 0 10px; }
+.theory-grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:8px 0 10px; }
+@media (max-width:720px) { .theory-grid-2, .theory-grid-3 { grid-template-columns:1fr; } }
+.theory-mini-card { background:#f8fafc; border:1px solid var(--line, #e2e8f0); border-radius:8px; padding:10px 12px; font-size:13px; }
+.theory-mini-card b { color:#0f2d59; }
+.theory-deep-body code { background:#f1f5f9; padding:1px 5px; border-radius:4px; font-size:12.5px; color:#0f3274; }
 </style>
 </head>
 <body>
@@ -321,6 +344,59 @@ header.hero .hero-chip, .hero .hero-chip, header.hero .chip, .hero .chip, header
       <pre><code>CREATE USER 'app_backend'@'%' IDENTIFIED BY 'StrongPassword!2026';</code></pre>
     </div>
 
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 1: Định danh Account, Wildcard Host &amp; Xác thực MySQL 8.0</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Authentication vs. Authorization và hàm kiểm tra danh tính</h4>
+        <div class="theory-grid-2">
+          <div class="theory-mini-card">
+            <b>Authentication (Xác thực)</b><br>
+            Trả lời câu hỏi <i>"Bạn là ai?"</i>. MySQL kiểm tra cặp <code>'user'@'host'</code> và thông tin xác thực (mật khẩu qua plugin như <code>caching_sha2_password</code>, socket, hoặc chứng chỉ TLS).
+          </div>
+          <div class="theory-mini-card">
+            <b>Authorization (Phân quyền)</b><br>
+            Trả lời câu hỏi <i>"Bạn được làm gì?"</i>. Sau khi đăng nhập thành công, MySQL đối chiếu các bảng quyền trong database hệ thống <code>mysql</code> để cho phép hay từ chối câu lệnh.
+          </div>
+        </div>
+        <div class="theory-flow">SELECT USER() AS login_user, CURRENT_USER() AS privilege_account;
+-- USER()         : user@host mà client gửi lên khi kết nối
+-- CURRENT_USER() : account cụ thể mà MySQL khớp trong mysql.user để tính quyền</div>
+
+        <h4>2. So sánh các mẫu Hostname (Wildcard) phổ biến</h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead>
+              <tr><th>Mẫu Account</th><th>Phạm vi kết nối được phép</th><th>Mức độ an toàn</th><th>Trường hợp sử dụng thực tế</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>'svc'@'localhost'</code></td><td>Chỉ từ chính máy chủ MySQL (thường qua Unix socket hoặc named pipe)</td><td>Rất cao</td><td>Cronjob backup, tác vụ DBA cục bộ, ứng dụng chạy cùng host</td></tr>
+              <tr><td><code>'svc'@'127.0.0.1'</code></td><td>Chỉ kết nối TCP/IP loopback từ chính máy chủ</td><td>Rất cao</td><td>Ứng dụng cục bộ bắt buộc kết nối qua TCP port 3306</td></tr>
+              <tr><td><code>'svc'@'192.168.1.%'</code></td><td>Các máy trong dải mạng nội bộ <code>192.168.1.0/24</code></td><td>Khá cao</td><td>Web/API server nằm trong subnet riêng (private VLAN/VPC)</td></tr>
+              <tr><td><code>'svc'@'%'</code></td><td>Mọi IP/hostname (trừ trường hợp Unix socket khớp <code>localhost</code>)</td><td>Thấp nếu không có firewall</td><td>Container/cloud có IP động (kèm firewall/VPC &amp; TLS bắt buộc)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>3. Plugin xác thực &amp; các tùy chọn quan trọng khi <code>CREATE USER</code></h4>
+        <ul>
+          <li><b><code>caching_sha2_password</code> (mặc định MySQL 8.0):</b> Sử dụng băm SHA-256 an toàn hơn hẳn <code>mysql_native_password</code> cũ, đồng thời hỗ trợ cache mật khẩu trên bộ nhớ để tăng tốc xác thực cho các kết nối lặp lại.</li>
+          <li><b>Dùng <code>IF NOT EXISTS</code> an toàn:</b> <code>CREATE USER IF NOT EXISTS 'lab_reader'@'localhost' IDENTIFIED BY '...';</code> giúp script chạy lặp lại không lỗi. Tuy nhiên lệnh này <b>không</b> cập nhật mật khẩu hay thuộc tính nếu account đã tồn tại.</li>
+          <li><b>Tạo hàng loạt và kiểm tra definition:</b> MySQL cho phép tạo nhiều user trong một lệnh và xem lại toàn bộ cấu hình (trạng thái khóa, plugin, password policy) bằng <code>SHOW CREATE USER 'lab_reader'@'localhost';</code>.</li>
+        </ul>
+        <div class="theory-flow">CREATE USER IF NOT EXISTS 'lab_pending'@'localhost'
+  IDENTIFIED BY 'Pending_2026!'
+  ACCOUNT LOCK
+  PASSWORD EXPIRE;</div>
+
+        <h4>4. Quy tắc ưu tiên khớp account khi đăng nhập</h4>
+        <p>Khi một client kết nối, MySQL sắp xếp các bản ghi trong <code>mysql.user</code> theo độ cụ thể giảm dần: <b>host cụ thể hơn luôn được ưu tiên trước wildcard <code>%</code></b>. Ví dụ, nếu tồn tại cả <code>'john'@'localhost'</code> và <code>'john'@'%'</code>, kết nối từ chính máy chủ sẽ khớp <code>'john'@'localhost'</code> trước — và nếu hai tài khoản này có mật khẩu khác nhau, bạn có thể bị lỗi <code>Access denied</code> dù đang nhập đúng mật khẩu của tài khoản <code>'%'</code>!</p>
+
+        <div class="theory-note">
+          <b>Lưu ý thực tiễn:</b> Account mới tạo mặc định chỉ có quyền <code>USAGE</code> (đăng nhập được nhưng <b>chưa có quyền đọc/ghi dữ liệu</b> nào). Ngoài ra, trong môi trường production, tuyệt đối không hard-code mật khẩu thật trong file <code>.sql</code> hay Git repository — hãy quản lý qua Secret Manager hoặc biến môi trường.
+        </div>
+      </div>
+    </details>
+
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 1</div>
       
@@ -374,6 +450,64 @@ header.hero .hero-chip, .hero .hero-chip, header.hero .chip, .hero .chip, header
         </tbody>
       </table>
     </div>
+
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 2: Kiến trúc 5 cấp độ Đặc quyền &amp; Cú pháp <code>GRANT</code> chuẩn</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Thứ tự kiểm tra quyền phân tầng trong MySQL</h4>
+        <div class="theory-flow">1. Global (*.*)            → Bảng mysql.user (toàn server, quyền admin/hệ thống)
+       ↓ (nếu chưa có)
+2. Database (db.*)         → Bảng mysql.db (mọi bảng/routine trong 1 schema)
+       ↓ (nếu chưa có)
+3. Table (db.tbl)          → Bảng mysql.tables_priv (1 bảng hoặc view cụ thể)
+       ↓ (nếu chưa có)
+4. Column (col1, col2)     → Bảng mysql.columns_priv (từng cột nhạy cảm)
+       ↓ (nếu chưa có)
+5. Routine (proc/func)     → Bảng mysql.procs_priv (EXECUTE, ALTER ROUTINE)</div>
+        <p>MySQL chỉ cần xác nhận quyền tồn tại ở <b>một trong các cấp</b> bao phủ đối tượng đang truy vấn. Vì quyền mang tính <b>cộng dồn (additive)</b>, bạn không thể "trừ" một quyền đã cấp ở cấp toàn cục bằng cách không cấp nó ở cấp bảng.</p>
+
+        <h4>2. Phân nhóm đặc quyền thường dùng trong thực tế</h4>
+        <div class="theory-grid-3">
+          <div class="theory-mini-card">
+            <b>Nhóm DQL / DML (Dữ liệu)</b><br>
+            <code>SELECT</code>, <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>. Thường cấp cho tài khoản ứng dụng backend hoặc báo cáo BI.
+          </div>
+          <div class="theory-mini-card">
+            <b>Nhóm DDL (Cấu trúc)</b><br>
+            <code>CREATE</code>, <code>ALTER</code>, <code>DROP</code>, <code>INDEX</code>, <code>CREATE VIEW</code>. Chỉ nên cấp cho tài khoản migration/CI-CD.
+          </div>
+          <div class="theory-mini-card">
+            <b>Nhóm Quản trị (Admin)</b><br>
+            <code>CREATE USER</code>, <code>RELOAD</code>, <code>PROCESS</code>, <code>SHUTDOWN</code>, <code>SUPER</code> (chỉ Global <code>*.*</code>).
+          </div>
+        </div>
+
+        <h4>3. Phân quyền cấp cột &amp; Stored Routine</h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead>
+              <tr><th>Kịch bản nghiệp vụ</th><th>Câu lệnh <code>GRANT</code> khuyến nghị</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Chuyên viên CSKH chỉ xem tên và SĐT khách hàng, ẩn hạn mức tín dụng</td><td><code>GRANT SELECT (customerNumber, customerName, phone) ON classicmodels.customers TO 'support'@'%';</code></td></tr>
+              <tr><td>Microservice chỉ được phép gọi stored procedure tạo đơn hàng</td><td><code>GRANT EXECUTE ON PROCEDURE classicmodels.sp_create_order TO 'order_svc'@'10.0.%';</code></td></tr>
+              <tr><td>Nhân viên cập nhật chỉ được sửa cột trạng thái đơn hàng</td><td><code>GRANT UPDATE (status) ON classicmodels.orders TO 'dispatcher'@'%';</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>4. Cảnh báo về <code>WITH GRANT OPTION</code> và <code>GRANT ALL PRIVILEGES</code></h4>
+        <ul>
+          <li><b><code>WITH GRANT OPTION</code>:</b> Cho phép tài khoản nhận quyền được phép <i>cấp lại chính các quyền đó</i> cho tài khoản khác. Đây là rủi ro leo thang đặc quyền lớn nếu trao cho tài khoản ứng dụng.</li>
+          <li><b>Dynamic Privileges trong MySQL 8.0:</b> Thay vì lạm dụng <code>SUPER</code> cũ, MySQL 8.0 tách nhỏ thành các quyền động tinh gọn hơn (như <code>BACKUP_ADMIN</code>, <code>SYSTEM_VARIABLES_ADMIN</code>, <code>ROLE_ADMIN</code>) để áp dụng Least Privilege chính xác.</li>
+          <li><b>Không dùng <code>GRANT ... IDENTIFIED BY</code>:</b> Từ MySQL 8.0, việc tự động tạo user bên trong lệnh <code>GRANT</code> đã bị loại bỏ. Bạn bắt buộc phải <code>CREATE USER</code> trước rồi mới <code>GRANT</code>.</li>
+        </ul>
+
+        <div class="theory-note">
+          <b>Lỗi hay gặp:</b> Khi user chỉ được cấp quyền cột <code>SELECT (customerName)</code>, câu lệnh <code>SELECT * FROM customers;</code> sẽ bị từ chối với lỗi <code>SELECT command denied</code>. Ứng dụng bắt buộc phải liệt kê rõ tên cột được phép đọc.
+        </div>
+      </div>
+    </details>
 
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 2</div>
@@ -433,6 +567,52 @@ REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'dev_user'@'%';</code></pre>
       <p><i>Lưu ý:</i> Cấp độ đối tượng trong lệnh <code>REVOKE</code> phải khớp chính xác với cấp độ đã được <code>GRANT</code> trước đó.</p>
     </div>
 
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 3: Kiểm toán Quyền với <code>SHOW GRANTS</code> &amp; Thu hồi An toàn</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Phân tích kết quả của <code>SHOW GRANTS</code></h4>
+        <div class="theory-flow">SHOW GRANTS FOR 'dev_user'@'%';
+-- Dòng 1: GRANT USAGE ON *.* TO `dev_user`@`%`
+--         (USAGE = chỉ cho phép kết nối, chưa có đặc quyền dữ liệu nào)
+-- Dòng 2: GRANT SELECT, INSERT, UPDATE ON `classicmodels`.* TO `dev_user`@`%`
+-- Dòng 3: GRANT `role_analyst`@`%` TO `dev_user`@`%`
+--         (role đã gán nhưng có thể chưa active — thêm USING để xem quyền hiệu lực!)</div>
+        <p>Khi một user được gán role, hãy chạy thêm <code>USING</code> để kiểm tra chính xác quyền hiệu lực khi role đó được kích hoạt:</p>
+        <div class="theory-flow">SHOW GRANTS FOR 'dev_user'@'%' USING 'role_analyst';</div>
+
+        <h4>2. Quy tắc khớp phạm vi khi chạy <code>REVOKE</code></h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead>
+              <tr><th>Đã GRANT trước đó</th><th>Lệnh REVOKE</th><th>Kết quả</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>GRANT SELECT ON classicmodels.*</code></td><td><code>REVOKE SELECT ON classicmodels.orders</code></td><td><b>Lỗi / Không hiệu lực</b> vì khác cấp độ (DB vs Table)</td></tr>
+              <tr><td><code>GRANT SELECT ON classicmodels.*</code></td><td><code>REVOKE SELECT ON classicmodels.*</code></td><td><b>Thành công</b> — khớp chính xác cấp độ Database</td></tr>
+              <tr><td><code>GRANT SELECT ON *.*</code></td><td><code>REVOKE SELECT ON classicmodels.*</code></td><td><b>Không hiệu lực</b> — không thể tạo "ngoại lệ phủ định"</td></tr>
+              <tr><td><code>GRANT ALL ON db.* WITH GRANT OPTION</code></td><td><code>REVOKE ALL PRIVILEGES, GRANT OPTION FROM ...</code></td><td><b>Thành công</b> — thu hồi sạch cả quyền lẫn quyền cấp lại</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>3. Quy trình kiểm toán quyền (Privilege Audit) định kỳ</h4>
+        <div class="theory-grid-2">
+          <div class="theory-mini-card">
+            <b>Kiểm tra bằng <code>mysql.user</code></b><br>
+            Truy vấn <code>SELECT user, host, account_locked, password_expired FROM mysql.user;</code> để rà soát các tài khoản thừa, tài khoản dùng <code>%</code> hoặc tài khoản không khóa khi nhân viên nghỉ việc.
+          </div>
+          <div class="theory-mini-card">
+            <b>Hiệu lực ngay lập tức</b><br>
+            Trong MySQL, <code>GRANT</code> / <code>REVOKE</code> cập nhật trực tiếp bộ nhớ grant tables và <b>không cần</b> chạy <code>FLUSH PRIVILEGES</code> (chỉ cần flush khi sửa tay trực tiếp bảng hệ thống — việc không khuyến nghị).
+          </div>
+        </div>
+
+        <div class="theory-note">
+          <b>Lưu ý với phiên đang kết nối:</b> Sau khi <code>REVOKE</code> quyền trên bảng hoặc toàn cục, một số quyền có thể chỉ ngừng hiệu lực hoàn toàn ở câu lệnh mới hoặc lần kết nối kế tiếp (đặc biệt khi thu hồi quyền cấp database/global). Với sự cố bảo mật khẩn cấp, hãy kết hợp <code>ALTER USER ... ACCOUNT LOCK</code> và ngắt phiên bằng <code>KILL &lt;connection_id&gt;;</code>.
+        </div>
+      </div>
+    </details>
+
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 3</div>
       
@@ -491,6 +671,50 @@ GRANT 'role_analyst' TO 'alice'@'localhost', 'bob'@'localhost';
 -- Bước 4: Thiết lập Role mặc định kích hoạt tự động khi login
 SET DEFAULT ROLE ALL TO 'alice'@'localhost', 'bob'@'localhost';</code></pre>
     </div>
+
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 4: Cơ chế Hoạt động của Role (RBAC) trong MySQL 8.0</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Role trong MySQL 8.0 thực chất là gì?</h4>
+        <p>Về mặt kỹ thuật, MySQL lưu Role như một tài khoản đặc biệt trong <code>mysql.user</code> ở trạng thái <code>account_locked = 'Y'</code> và không có mật khẩu đăng nhập. Nhờ vậy, Role hỗ trợ đầy đủ <b>phân cấp kế thừa (Role Hierarchy)</b>: có thể cấp một role con vào một role cha.</p>
+        <div class="theory-flow">role_reader  (SELECT trên classicmodels.*)
+     └──► role_editor  (+ INSERT, UPDATE trên user_mgmt_lab.*)
+              └──► role_manager  (+ DELETE trên user_mgmt_lab.*)
+                       └──► 'alice'@'localhost'</div>
+
+        <h4>2. Vì sao gán Role xong nhưng User vẫn bị báo lỗi <code>Access denied</code>?</h4>
+        <p>Đây là nhầm lẫn phổ biến nhất trong MySQL 8.0! Theo mặc định, <b>Role được gán cho user KHÔNG tự động kích hoạt khi đăng nhập</b> (biến hệ thống <code>activate_all_roles_on_login</code> mặc định là <code>OFF</code>). Bạn có 3 cách để kích hoạt:</p>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead>
+              <tr><th>Cách kích hoạt</th><th>Lệnh SQL</th><th>Phạm vi tác động</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><b>1. Đặt Default Role (Khuyên dùng)</b></td><td><code>SET DEFAULT ROLE 'role_analyst' TO 'alice'@'localhost';</code> hoặc <code>ALL</code></td><td>Tự động kích hoạt mỗi lần user đăng nhập</td></tr>
+              <tr><td><b>2. Kích hoạt thủ công trong phiên</b></td><td><code>SET ROLE 'role_analyst';</code> hoặc <code>SET ROLE ALL;</code></td><td>Chỉ có hiệu lực trong phiên (session) hiện tại</td></tr>
+              <tr><td><b>3. Bật tự động toàn server</b></td><td><code>SET PERSIST activate_all_roles_on_login = ON;</code></td><td>Toàn bộ user trên server đều tự active mọi role</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>3. Kiểm tra Role đang active và thu hồi/xóa Role</h4>
+        <div class="theory-flow">-- User tự xem các role đang hoạt động trong phiên hiện tại
+SELECT CURRENT_ROLE();
+
+-- Tắt tạm tất cả role trong phiên (hữu ích khi kiểm thử)
+SET ROLE NONE;
+
+-- Thu hồi 1 role khỏi user (không xóa role)
+REVOKE 'role_analyst' FROM 'bob'@'localhost';
+
+-- Xóa vĩnh viễn role (gỡ bỏ luôn khỏi mọi user đang giữ role đó)
+DROP ROLE IF EXISTS 'role_analyst';</div>
+
+        <div class="theory-note">
+          <b>Best Practice đặt tên Role:</b> Nên đặt tên role kèm tiền tố và phạm vi rõ ràng (ví dụ: <code>role_app_ro</code>, <code>role_hr_rw</code>, <code>role_bi_reporter</code>) và tránh dùng chung tên với user để dễ phân biệt khi kiểm toán bằng <code>SHOW GRANTS</code>.
+        </div>
+      </div>
+    </details>
 
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 4</div>
@@ -552,6 +776,52 @@ ALTER USER 'dev_user'@'%' ACCOUNT UNLOCK;</code></pre>
       <h4>2. Nguyên tắc Tối thiểu Đặc quyền (Principle of Least Privilege):</h4>
       <p><b>Quy tắc vàng:</b> Chỉ cấp cho người dùng hoặc ứng dụng đúng các quyền tối thiểu cần thiết để hoàn thành công việc của họ. <i>Tuyệt đối không bao giờ cấu hình ứng dụng web kết nối CSDL bằng tài khoản `root`!</i></p>
     </div>
+
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 5: Vòng đời Tài khoản, Chính sách Mật khẩu &amp; Hardening</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Vòng đời chuẩn của một tài khoản MySQL doanh nghiệp</h4>
+        <div class="theory-flow">[1. Onboarding]          [2. Vận hành]             [3. Tạm nghỉ / Sự cố]        [4. Offboarding]
+CREATE USER        →     GRANT qua ROLE      →     ALTER USER ... ACCOUNT LOCK  →  REVOKE &amp; DROP USER
+(mật khẩu mạnh,          (Least Privilege,         + kiểm tra phiên hoạt động      + xoay vòng secret
+ host giới hạn)           rotation định kỳ)                                          nếu là tài khoản app</div>
+
+        <h4>2. Các thao tác quản trị tài khoản nâng cao với <code>ALTER USER</code></h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead>
+              <tr><th>Mục tiêu bảo mật</th><th>Câu lệnh SQL mẫu (MySQL 8.0)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Bắt buộc đổi mật khẩu ở lần đăng nhập kế tiếp</td><td><code>ALTER USER 'new_dev'@'%' PASSWORD EXPIRE;</code></td></tr>
+              <tr><td>Đặt hạn sử dụng mật khẩu 90 ngày</td><td><code>ALTER USER 'new_dev'@'%' PASSWORD EXPIRE INTERVAL 90 DAY;</code></td></tr>
+              <tr><td>Chống dò mật khẩu (khóa 1 ngày nếu sai 5 lần)</td><td><code>ALTER USER 'api_user'@'%' FAILED_LOGIN_ATTEMPTS 5 PASSWORD_LOCK_TIME 1;</code></td></tr>
+              <tr><td>Bắt buộc kết nối mã hóa TLS/SSL</td><td><code>ALTER USER 'api_user'@'%' REQUIRE SSL;</code></td></tr>
+              <tr><td>Đổi mật khẩu không gián đoạn (Dual Password)</td><td><code>ALTER USER 'api_user'@'%' IDENTIFIED BY 'NewPass!' RETAIN CURRENT PASSWORD;</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>3. Tại sao không được dùng <code>root</code> cho ứng dụng web?</h4>
+        <div class="theory-grid-2">
+          <div class="theory-mini-card">
+            <b>Khuếch đại thiệt hại khi bị SQL Injection</b><br>
+            Nếu ứng dụng dính lỗ hổng SQL Injection mà chạy bằng <code>root</code>, kẻ tấn công có thể <code>DROP DATABASE</code> toàn bộ server, đọc bảng <code>mysql.user</code>, thậm chí xuất file hệ thống bằng <code>INTO OUTFILE</code>.
+          </div>
+          <div class="theory-mini-card">
+            <b>Khó truy vết &amp; vi phạm tuân thủ</b><br>
+            Khi mọi dịch vụ dùng chung <code>root</code>, DBA không thể phân biệt truy vấn nào gây quá tải hay xóa nhầm dữ liệu, đồng thời vi phạm các chuẩn bảo mật như ISO 27001, PCI-DSS, SOC 2.
+          </div>
+        </div>
+
+        <h4>4. Cảnh báo về thao tác xóa trực tiếp bảng <code>mysql.user</code></h4>
+        <p>Luôn dùng <code>DROP USER IF EXISTS 'user'@'host';</code> thay vì <code>DELETE FROM mysql.user</code>. Xóa trực tiếp bằng DML có thể để lại bản ghi "mồ côi" (orphan records) trong <code>mysql.db</code>, <code>mysql.tables_priv</code> hoặc <code>mysql.role_edges</code>, gây rủi ro bảo mật nếu sau này có người tạo lại đúng tên tài khoản đó.</p>
+
+        <div class="theory-note">
+          <b>Checklist Hardening nhanh cho Production:</b> (1) Đổi mật khẩu/vô hiệu hóa remote login cho <code>root</code>; (2) Xóa mọi anonymous user (<code>''@'localhost'</code>) và database mẫu <code>test</code>; (3) Kích hoạt plugin <code>validate_password</code>; (4) Rà soát định kỳ bằng <code>SHOW GRANTS</code>.
+        </div>
+      </div>
+    </details>
 
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 5</div>

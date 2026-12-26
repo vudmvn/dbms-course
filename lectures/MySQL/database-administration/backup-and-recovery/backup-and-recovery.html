@@ -263,6 +263,29 @@ header.hero .hero-tag, .hero .hero-tag { color: #1d4ed8 !important; background: 
 header.hero .hero-nav a, .hero .hero-nav a, header.hero .nav-back, .hero .nav-back { color: #1d4ed8 !important; background: #f8fafc !important; border: 1px solid #dbe4f0 !important; padding: 3px 9px; border-radius: 6px; }
 header.hero .hero-nav a:hover, .hero .hero-nav a:hover, header.hero .nav-back:hover, .hero .nav-back:hover { background: #eff6ff !important; color: #1e40af !important; }
 header.hero .hero-chip, .hero .hero-chip, header.hero .chip, .hero .chip, header.hero .tags span, .hero .tags span { background: #f8fafc !important; color: #334155 !important; border: 1px solid #dbe4f0 !important; }
+.theory-deep-box { background:#fff; border:1px solid var(--line, #e2e8f0); border-radius:12px; margin:14px 0 18px; overflow:hidden; }
+.theory-deep-box summary { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 16px; background:#f1f5f9; cursor:pointer; font-size:13.5px; font-weight:700; color:var(--blue-dark, #1e3a8a); list-style:none; user-select:none; border-bottom:1px solid transparent; }
+.theory-deep-box summary::-webkit-details-marker { display:none; }
+.theory-deep-box[open] summary { background:var(--blue-sub, #eff6ff); border-bottom-color:#bfdbfe; }
+.theory-toggle-hint { font-size:11.5px; font-weight:600; color:var(--muted, #64748b); background:#fff; border:1px solid #cbd5e1; border-radius:999px; padding:2px 9px; }
+.theory-deep-body { padding:16px 18px 14px; font-size:13.8px; line-height:1.62; color:#1e293b; }
+.theory-deep-body h4 { margin:14px 0 6px; font-size:14px; color:#0f2d59; }
+.theory-deep-body h4:first-child { margin-top:0; }
+.theory-deep-body p { margin:0 0 8px; }
+.theory-deep-body ul, .theory-deep-body ol { margin:4px 0 10px; padding-left:19px; }
+.theory-deep-body li { margin-bottom:4px; }
+.theory-table-wrap { overflow-x:auto; margin:8px 0 12px; }
+.theory-table { width:100%; border-collapse:collapse; font-size:13px; }
+.theory-table th, .theory-table td { border:1px solid var(--line, #e2e8f0); padding:7px 10px; text-align:left; vertical-align:top; }
+.theory-table th { background:#f1f5f9; color:#0f2d59; font-weight:700; }
+.theory-flow { background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px 14px; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:12.5px; color:#0f3274; white-space:pre-wrap; margin:8px 0 12px; overflow-x:auto; }
+.theory-note { background:var(--amber-sub, #fffbeb); border:1px solid #fde68a; border-left:4px solid var(--amber, #b45309); border-radius:8px; padding:10px 13px; font-size:13px; color:#78350f; margin:10px 0 4px; }
+.theory-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:8px 0 10px; }
+.theory-grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:8px 0 10px; }
+@media (max-width:720px) { .theory-grid-2, .theory-grid-3 { grid-template-columns:1fr; } }
+.theory-mini-card { background:#f8fafc; border:1px solid var(--line, #e2e8f0); border-radius:8px; padding:10px 12px; font-size:13px; }
+.theory-mini-card b { color:#0f2d59; }
+.theory-deep-body code { background:#f1f5f9; padding:1px 5px; border-radius:4px; font-size:12.5px; color:#0f3274; }
 </style>
 </head>
 <body>
@@ -326,6 +349,44 @@ SHOW FULL PROCESSLIST; -- Hiển thị trọn vẹn câu lệnh SQL dài ở c�
       </ul>
     </div>
 
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 1: Đọc hiểu Process List, Quyền PROCESS &amp; Nguồn giám sát hiện đại</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Bảng giải mã đầy đủ 8 cột của <code>SHOW FULL PROCESSLIST</code></h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead><tr><th>Cột</th><th>Ý nghĩa</th><th>Dấu hiệu cần chú ý khi sự cố</th></tr></thead>
+            <tbody>
+              <tr><td><code>Id</code></td><td>Connection / Thread ID duy nhất</td><td>Dùng <code>SELECT CONNECTION_ID();</code> để biết ID phiên của chính mình</td></tr>
+              <tr><td><code>User</code> / <code>Host</code></td><td>Tài khoản và IP:port nguồn</td><td>Phát hiện service nào đang tạo bão kết nối (connection spike)</td></tr>
+              <tr><td><code>db</code></td><td>Default database của phiên</td><td>Có thể là <code>NULL</code> nếu chưa chọn DB</td></tr>
+              <tr><td><code>Command</code></td><td>Hoạt động hiện tại (<code>Query</code>, <code>Sleep</code>, <code>Daemon</code>, <code>Binlog Dump</code>)</td><td>Không bao giờ kill các luồng hệ thống như <code>Daemon</code> hay Replication</td></tr>
+              <tr><td><code>Time</code></td><td>Số giây ở <b>trạng thái hiện tại</b></td><td>Không phải tổng tuổi kết nối! <code>Query</code> &gt; vài chục giây cần kiểm tra</td></tr>
+              <tr><td><code>State</code></td><td>Trạng thái nội bộ chi tiết</td><td><code>Waiting for table metadata lock</code>, <code>Copying to tmp table</code>, <code>Locked</code></td></tr>
+              <tr><td><code>Info</code></td><td>Câu SQL đang chạy (<code>NULL</code> khi <code>Sleep</code>)</td><td>Dùng <code>FULL</code> để đọc trọn câu lệnh thay vì bị cắt ở 100 ký tự</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>2. Quyền <code>PROCESS</code> &amp; Lọc tiến trình đang chạy bằng SQL</h4>
+        <div class="theory-grid-2">
+          <div class="theory-mini-card">
+            <b>Cơ chế phân quyền <code>PROCESS</code></b>
+            <p>User có quyền <code>PROCESS</code> nhìn thấy thread của mọi tài khoản khác (kể cả tên DB và câu SQL đang chạy). User thường chỉ thấy phiên của chính mình — <b>không cấp <code>PROCESS</code> cho user ứng dụng</b>.</p>
+          </div>
+          <div class="theory-mini-card">
+            <b>Thay thế hiện đại (lọc &amp; sắp xếp được)</b>
+            <pre><code>SELECT ID, USER, DB, COMMAND, TIME, STATE, INFO
+FROM INFORMATION_SCHEMA.PROCESSLIST
+WHERE COMMAND &lt;&gt; 'Sleep'
+ORDER BY TIME DESC;</code></pre>
+          </div>
+        </div>
+        <p>Trên hệ thống MySQL 8.0 tải cao, DBA còn ưu tiên <code>performance_schema.threads</code> hoặc <code>sys.processlist</code> vì chúng có chi phí khóa (mutex overhead) thấp hơn so với <code>SHOW PROCESSLIST</code> truyền thống.</p>
+        <div class="theory-note"><b>Lưu ý khi chẩn đoán:</b> Nhiều kết nối ở trạng thái <code>Sleep</code> là hiện tượng <b>bình thường</b> với ứng dụng dùng connection pool. Chỉ đáng lo khi tổng số kết nối tiến sát giới hạn <code>max_connections</code> (kiểm tra bằng <code>SHOW VARIABLES LIKE 'max_connections';</code>).</div>
+      </div>
+    </details>
+
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 1</div>
       
@@ -383,6 +444,46 @@ SHOW FULL PROCESSLIST; -- Hiển thị trọn vẹn câu lệnh SQL dài ở c�
         </li>
       </ul>
     </div>
+
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 2: So sánh KILL QUERY vs KILL CONNECTION &amp; Chi phí Rollback</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Bảng so sánh tác động kỹ thuật của hai cấp độ <code>KILL</code></h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead><tr><th>Tiêu chí</th><th><code>KILL QUERY &lt;id&gt;</code></th><th><code>KILL [CONNECTION] &lt;id&gt;</code></th></tr></thead>
+            <tbody>
+              <tr><td><b>Đối tượng bị dừng</b></td><td>Chỉ câu SQL đang thực thi trên thread</td><td>Toàn bộ phiên làm việc &amp; socket TCP</td></tr>
+              <tr><td><b>Lỗi client nhận được</b></td><td><code>ERROR 1317: Query execution was interrupted</code></td><td><code>Lost connection to MySQL server</code></td></tr>
+              <tr><td><b>Connection Pool của app</b></td><td><b>Giữ nguyên</b>, dùng tiếp bình thường</td><td>Kết nối bị đứt, app phải tạo kết nối mới</td></tr>
+              <tr><td><b>Giao dịch InnoDB đang mở</b></td><td>Chỉ hoàn tác câu SQL bị ngắt; transaction cần app kiểm tra</td><td>InnoDB tự động <b>ROLLBACK toàn bộ</b> giao dịch chưa <code>COMMIT</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>2. Quy trình 4 bước an toàn trước khi bấm <code>KILL</code> trên Production</h4>
+        <div class="theory-flow">[1] Chạy SHOW FULL PROCESSLIST; để đọc trọn vẹn câu SQL ở cột Info
+      ↓
+[2] Xác minh User, Host, db, State (loại trừ luồng hệ thống: event_scheduler, Replication)
+      ↓
+[3] Nếu là UPDATE/DELETE hàng loạt ──► Đánh giá chi phí Undo/Rollback của InnoDB
+      ↓
+[4] Ưu tiên thử KILL QUERY &lt;id&gt; trước; chỉ dùng KILL &lt;id&gt; khi thật sự cần đóng phiên</div>
+
+        <h4>3. Cạm bẫy kinh điển: "Kill rồi nhưng server vẫn chậm"</h4>
+        <div class="theory-grid-2">
+          <div class="theory-mini-card">
+            <b>Rollback giao dịch ghi lớn</b>
+            <p>Nếu một lệnh <code>UPDATE</code>/<code>DELETE</code> đã sửa hàng triệu dòng suốt 20 phút, khi chạy <code>KILL</code>, thread sẽ chuyển sang trạng thái <code>Killed</code> nhưng vẫn phải <b>đọc undo log để hoàn tác</b> — có thể tốn thêm nhiều phút I/O đĩa.</p>
+          </div>
+          <div class="theory-mini-card">
+            <b>Kiểm tra quyền thực thi KILL</b>
+            <p>User thường chỉ được kill thread thuộc <b>chính tài khoản đó</b>. Để kill thread của người dùng khác cần quyền <code>CONNECTION_ADMIN</code> (MySQL 8.0+) hoặc <code>SUPER</code> (bản cũ).</p>
+          </div>
+        </div>
+        <div class="theory-note"><b>Lưu ý an toàn:</b> Không tự ý kết luận và <code>KILL</code> phiên chỉ dựa trên một lần chụp màn hình <code>SHOW PROCESSLIST</code>. Trong môi trường lớp học, chỉ thực hành <code>KILL</code> với phiên kết nối do chính bạn mở (ví dụ đang chạy <code>SELECT SLEEP(30);</code>).</div>
+      </div>
+    </details>
 
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 2</div>
@@ -443,6 +544,47 @@ mysqldump -u root -p --databases db1 db2 > multi_databases.sql
 mysqldump -u root -p --all-databases > full_instance_backup.sql</code></pre>
     </div>
 
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 3: So sánh Logical vs Physical Backup &amp; Bảo mật file Dump</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Logical Backup (<code>mysqldump</code>) vs Physical Backup (sao chép file dữ liệu)</h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead><tr><th>Tiêu chí</th><th>Logical Backup (<code>mysqldump</code>)</th><th>Physical Backup (Percona XtraBackup, MEB)</th></tr></thead>
+            <tbody>
+              <tr><td><b>Định dạng file</b></td><td>Văn bản SQL thuần (<code>CREATE</code>, <code>INSERT</code>)</td><td>File vật lý nhị phân (<code>.ibd</code>, redo log)</td></tr>
+              <tr><td><b>Khả năng đọc / sửa / diff</b></td><td><b>Dễ dàng</b>, đọc bằng editor, dễ version control</td><td>Không đọc trực tiếp được</td></tr>
+              <tr><td><b>Di chuyển khác phiên bản / OS</b></td><td><b>Rất linh hoạt</b> (MySQL 5.7 → 8.0, Windows → Linux)</td><td>Ràng buộc chặt hơn về phiên bản &amp; kiến trúc OS</td></tr>
+              <tr><td><b>Tốc độ khi DB rất lớn (&gt; 50–100 GB)</b></td><td>Chậm hơn (cả lúc dump lẫn lúc chạy lại INSERT)</td><td><b>Rất nhanh</b> (copy trực tiếp block đĩa)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>2. Khác biệt quan trọng khi có vs không có cờ <code>--databases</code></h4>
+        <div class="theory-grid-2">
+          <div class="theory-mini-card">
+            <b>Không có <code>--databases</code></b>
+            <p><code>mysqldump -u root -p classicmodels &gt; b.sql</code></p>
+            <p>File <b>không chứa</b> <code>CREATE DATABASE</code> và <code>USE</code>. Khi restore bạn tự tạo &amp; chỉ định DB đích — rất tiện để nhân bản sang tên DB test mới (ví dụ <code>classicmodels_restore_test</code>).</p>
+          </div>
+          <div class="theory-mini-card">
+            <b>Có <code>--databases</code></b>
+            <p><code>mysqldump -u root -p --databases db1 db2 &gt; b.sql</code></p>
+            <p>File <b>có sẵn</b> <code>CREATE DATABASE</code> và <code>USE</code> cho từng DB. Khi restore chạy thẳng <code>mysql -u root -p &lt; b.sql</code> — cẩn thận vì nó sẽ ghi thẳng vào tên DB gốc!</p>
+          </div>
+        </div>
+
+        <h4>3. Đặt tên file có Timestamp &amp; Nguyên tắc bảo mật mật khẩu</h4>
+        <pre><code># PowerShell (Windows) - đặt tên kèm dấu thời gian để tránh ghi đè bản cũ
+$stamp = Get-Date -Format "yyyyMMdd_HHmmss"
+mysqldump -u root -p classicmodels &gt; "classicmodels_$stamp.sql"
+
+# Linux / macOS - kết hợp nén gzip trực tiếp qua pipe
+mysqldump -u root -p classicmodels | gzip &gt; "classicmodels_$(date +%Y%m%d_%H%M%S).sql.gz"</code></pre>
+        <div class="theory-note"><b>Cảnh báo bảo mật:</b> Tuyệt đối <b>không</b> viết mật khẩu trực tiếp sau cờ <code>-p</code> trên dòng lệnh (ví dụ <code>-pMySecret123</code>) vì sẽ lộ qua shell history và danh sách tiến trình OS. File <code>.sql</code> chứa toàn bộ dữ liệu nghiệp vụ và dữ liệu nhạy cảm — phải phân quyền truy cập chặt chẽ và lưu ý rằng <b>nén (gzip/zip) không phải là mã hóa</b>.</div>
+      </div>
+    </details>
+
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 3</div>
       
@@ -494,6 +636,41 @@ mysqldump -u root -p --all-databases > full_instance_backup.sql</code></pre>
         <li><code>--single-transaction</code>: <b>Quy chuẩn vàng cho InnoDB</b>. Tùy chọn này sử dụng cơ chế đọc cô lập (Snapshot Isolation) để tạo bản sao lưu nhất quán mà <b>không cần khóa bảng (No table lock)</b>, cho phép ứng dụng đọc/ghi bình thường trong khi backup.</li>
       </ul>
     </div>
+
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 4: Cơ chế Snapshot InnoDB &amp; Bộ cờ chuẩn Production của mysqldump</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Tại sao phải có <code>--single-transaction</code>? (Cách MVCC hoạt động khi Dump)</h4>
+        <div class="theory-flow">T = 00:00  Bắt đầu transaction REPEATABLE READ ──► Chụp ảnh Snapshot nhất quán
+T = 00:01  Dump bảng orders      (đọc theo snapshot T = 00:00)  │ App vẫn INSERT/UPDATE
+T = 00:05  Dump bảng orderdetails (đọc theo snapshot T = 00:00) │ bình thường không bị khóa!
+T = 00:10  Dump xong &amp; COMMIT ──► Dữ liệu giữa orders và orderdetails KHỚP 100%</div>
+        <p>Nếu <b>không</b> dùng <code>--single-transaction</code>, mặc định <code>mysqldump</code> có thể khóa bảng (<code>LOCK TABLES</code>) gây gián đoạn ghi, hoặc nếu bỏ khóa thì bảng cha (<code>orders</code>) và bảng con (<code>orderdetails</code>) bị đọc ở hai thời điểm khác nhau gây <b>mất toàn vẹn khóa ngoại</b>.</p>
+
+        <h4>2. Lệnh sao lưu đầy đủ chuẩn Production cho Database InnoDB</h4>
+        <pre><code>mysqldump -u root -p \
+  --single-transaction \
+  --routines \
+  --triggers \
+  --events \
+  --databases classicmodels \
+  &gt; classicmodels_full_backup.sql</code></pre>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead><tr><th>Tùy chọn (Flag)</th><th>Dạng ngắn</th><th>Tác dụng &amp; Khi nào dùng</th></tr></thead>
+            <tbody>
+              <tr><td><code>--single-transaction</code></td><td>—</td><td>Snapshot nhất quán cho bảng InnoDB mà không khóa ghi</td></tr>
+              <tr><td><code>--no-data</code></td><td><code>-d</code></td><td><b>Schema-only:</b> chỉ xuất DDL (<code>CREATE TABLE</code>), dùng cho version control / môi trường dev</td></tr>
+              <tr><td><code>--no-create-info</code></td><td><code>-t</code></td><td><b>Data-only:</b> chỉ xuất <code>INSERT</code>, dùng nạp dữ liệu mẫu khi bảng đã tồn tại</td></tr>
+              <tr><td><code>--routines</code></td><td><code>-R</code></td><td>Xuất cả Stored Procedures &amp; Stored Functions</td></tr>
+              <tr><td><code>--triggers</code></td><td>—</td><td>Xuất Triggers (mặc định bật, viết tường minh cho dễ đọc)</td></tr>
+              <tr><td><code>--events</code></td><td><code>-E</code></td><td>Xuất các Scheduled Events (tác vụ tự động theo lịch)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="theory-note"><b>Hai giới hạn của <code>--single-transaction</code>:</b> (1) <b>Không</b> đảm bảo nhất quán cho engine không hỗ trợ giao dịch như <code>MyISAM</code>; (2) <b>Không chạy lệnh DDL</b> (<code>ALTER TABLE</code>, <code>DROP TABLE</code>, <code>TRUNCATE TABLE</code>, <code>RENAME TABLE</code>) song song trong lúc đang dump, vì có thể làm lệch metadata giữa snapshot và bảng vật lý.</div>
+      </div>
+    </details>
 
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 4</div>
@@ -559,6 +736,65 @@ SOURCE C:/backups/classicmodels_backup.sql;</code></pre>
         <li><b>Kiểm tra view và routines:</b> <code>SHOW FULL TABLES WHERE Table_type = 'VIEW';</code> và <code>SHOW PROCEDURE STATUS;</code>.</li>
       </ul>
     </div>
+
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 5: Quy trình Restore Pipeline, Xác minh Toàn vẹn &amp; Quy tắc 3-2-1</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Quy trình phục hồi an toàn (Restore Pipeline) 5 bước</h4>
+        <div class="theory-flow">[1] Kiểm tra file dump trước khi chạy (head/Get-Content: có DROP DATABASE không? đúng DB?)
+      ↓
+[2] Tạo database đích cô lập: CREATE DATABASE classicmodels_restore_test;
+      ↓
+[3] Nạp file dump: mysql -u root -p classicmodels_restore_test &lt; backup.sql
+      ↓
+[4] Đối chiếu toàn vẹn: số bảng, số views, số routines/triggers, COUNT(*) từng bảng chính
+      ↓
+[5] Kiểm thử ứng dụng kết nối DB test ──► Nghiệm thu hoàn tất</div>
+
+        <h4>2. So sánh hai cách nạp file dump</h4>
+        <div class="theory-grid-2">
+          <div class="theory-mini-card">
+            <b>CLI redirection (<code>&lt;</code>)</b>
+            <pre><code>mysql -u root -p app_db &lt; backup.sql
+# Linux nén gzip:
+gunzip -c b.sql.gz | mysql -u root -p app_db</code></pre>
+            <p>Phù hợp cho script tự động hóa và file lớn.</p>
+          </div>
+          <div class="theory-mini-card">
+            <b>Lệnh <code>SOURCE</code> trong mysql&gt;</b>
+            <pre><code>USE app_db;
+SOURCE C:/backups/backup.sql;</code></pre>
+            <p>Tiện khi đang ở sẵn trong console; trên Windows dùng dấu gạch chéo xuôi <code>/</code> để tránh lỗi escape.</p>
+          </div>
+        </div>
+
+        <h4>3. Bộ truy vấn nghiệm thu nhanh sau khi Restore</h4>
+        <pre><code>-- Đếm tổng số bảng và view theo loại
+SELECT TABLE_TYPE, COUNT(*) AS total
+FROM INFORMATION_SCHEMA.TABLES
+WHERE TABLE_SCHEMA = 'classicmodels_restore_test'
+GROUP BY TABLE_TYPE;
+
+-- Đối chiếu số dòng chính xác của các bảng nghiệp vụ cốt lõi
+SELECT 'customers' AS tbl, COUNT(*) AS row_cnt FROM classicmodels_restore_test.customers
+UNION ALL
+SELECT 'orders',    COUNT(*) FROM classicmodels_restore_test.orders
+UNION ALL
+SELECT 'orderdetails', COUNT(*) FROM classicmodels_restore_test.orderdetails;
+
+-- Kiểm tra routines &amp; triggers đã đi kèm đủ chưa
+SHOW PROCEDURE STATUS WHERE Db = 'classicmodels_restore_test';
+SHOW TRIGGERS FROM classicmodels_restore_test;</code></pre>
+
+        <h4>4. Chiến lược dự phòng chuẩn ngành: Quy tắc <b>3-2-1</b></h4>
+        <ul>
+          <li><b>3 bản sao dữ liệu:</b> 1 bản chính đang chạy + 2 bản backup.</li>
+          <li><b>2 loại phương tiện lưu trữ khác nhau:</b> ví dụ ổ SSD máy chủ + Object Storage (S3/NAS).</li>
+          <li><b>1 bản ở ngoài địa điểm (Off-site):</b> khác vùng/data center để chống cháy nổ, ransomware hoặc lỗi vật lý.</li>
+        </ul>
+        <div class="theory-note"><b>Sự thật của nghề DBA:</b> Một bản sao lưu <b>chưa từng được diễn tập phục hồi (restore test)</b> chưa thể coi là phương án dự phòng đáng tin cậy. Hãy kiểm tra thêm lỗi <code>DEFINER</code> nếu khôi phục view/procedure/trigger sang server khác chưa có tài khoản người tạo gốc.</div>
+      </div>
+    </details>
 
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 5</div>

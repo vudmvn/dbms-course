@@ -261,6 +261,29 @@ header.hero .hero-tag, .hero .hero-tag { color: #1d4ed8 !important; background: 
 header.hero .hero-nav a, .hero .hero-nav a, header.hero .nav-back, .hero .nav-back { color: #1d4ed8 !important; background: #f8fafc !important; border: 1px solid #dbe4f0 !important; padding: 3px 9px; border-radius: 6px; }
 header.hero .hero-nav a:hover, .hero .hero-nav a:hover, header.hero .nav-back:hover, .hero .nav-back:hover { background: #eff6ff !important; color: #1e40af !important; }
 header.hero .hero-chip, .hero .hero-chip, header.hero .chip, .hero .chip, header.hero .tags span, .hero .tags span { background: #f8fafc !important; color: #334155 !important; border: 1px solid #dbe4f0 !important; }
+.theory-deep-box { background:#fff; border:1px solid var(--line, #e2e8f0); border-radius:12px; margin:14px 0 18px; overflow:hidden; }
+.theory-deep-box summary { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 16px; background:#f1f5f9; cursor:pointer; font-size:13.5px; font-weight:700; color:var(--teal-dark, #00546b); list-style:none; user-select:none; border-bottom:1px solid transparent; }
+.theory-deep-box summary::-webkit-details-marker { display:none; }
+.theory-deep-box[open] summary { background:var(--teal-sub, #e6f4f8); border-bottom-color:#b6dce8; }
+.theory-toggle-hint { font-size:11.5px; font-weight:600; color:var(--muted, #64748b); background:#fff; border:1px solid #cbd5e1; border-radius:999px; padding:2px 9px; }
+.theory-deep-body { padding:16px 18px 14px; font-size:13.8px; line-height:1.62; color:#1e293b; }
+.theory-deep-body h4 { margin:14px 0 6px; font-size:14px; color:var(--teal-dark, #00546b); }
+.theory-deep-body h4:first-child { margin-top:0; }
+.theory-deep-body p { margin:0 0 8px; }
+.theory-deep-body ul, .theory-deep-body ol { margin:4px 0 10px; padding-left:19px; }
+.theory-deep-body li { margin-bottom:4px; }
+.theory-table-wrap { overflow-x:auto; margin:8px 0 12px; }
+.theory-table { width:100%; border-collapse:collapse; font-size:13px; }
+.theory-table th, .theory-table td { border:1px solid var(--line, #e2e8f0); padding:7px 10px; text-align:left; vertical-align:top; }
+.theory-table th { background:#f1f5f9; color:var(--teal-dark, #00546b); font-weight:700; }
+.theory-flow { background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px 14px; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:12.5px; color:#0f3d4c; white-space:pre-wrap; margin:8px 0 12px; overflow-x:auto; }
+.theory-note { background:var(--orange-sub, #fef5e7); border:1px solid #fcd89c; border-left:4px solid var(--orange, #f29111); border-radius:8px; padding:10px 13px; font-size:13px; color:#7c4200; margin:10px 0 4px; }
+.theory-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:8px 0 10px; }
+.theory-grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:8px 0 10px; }
+@media (max-width:720px) { .theory-grid-2, .theory-grid-3 { grid-template-columns:1fr; } }
+.theory-mini-card { background:#f8fafc; border:1px solid var(--line, #e2e8f0); border-radius:8px; padding:10px 12px; font-size:13px; }
+.theory-mini-card b { color:var(--teal-dark, #00546b); }
+.theory-deep-body code { background:#f1f5f9; padding:1px 5px; border-radius:4px; font-size:12.5px; color:#0f3d4c; }
 </style>
 </head>
 <body>
@@ -312,6 +335,57 @@ header.hero .hero-chip, .hero .hero-chip, header.hero .chip, .hero .chip, header
       <h4>2. Quy tắc thứ tự ưu tiên (Precedence):</h4>
       <p>Khi khởi động, `mysqld` tìm kiếm option files theo danh sách đường dẫn cố định. Nếu cùng một tham số cấu hình xuất hiện ở nhiều file khác nhau, <b>file đọc sau sẽ ghi đè giá trị của file đọc trước</b>. Ngoài ra, tham số truyền trực tiếp qua dòng lệnh (Command Line Arguments khi gõ <code>mysqld --port=3307</code>) có mức ưu tiên cao nhất, ghi đè toàn bộ file cấu hình.</p>
     </div>
+
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 1: Option Files & Thứ tự Ưu tiên</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Phân biệt Option File với các loại file khác trong MySQL</h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead>
+              <tr><th>Loại file</th><th>Ví dụ điển hình</th><th>Mục đích sử dụng</th><th>Cách nạp / chạy</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><b>Option file</b></td><td><code>my.ini</code>, <code>my.cnf</code></td><td>Khai báo tham số khởi động cho <code>mysqld</code> và các client tools</td><td>Tự động đọc khi khởi động tiến trình</td></tr>
+              <tr><td><b>SQL script</b></td><td><code>setup.sql</code></td><td>Thực thi lệnh DDL/DML như <code>CREATE TABLE</code>, <code>INSERT</code>, <code>SELECT</code></td><td><code>SOURCE setup.sql;</code> trong MySQL CLI</td></tr>
+              <tr><td><b>Dump file</b></td><td><code>backup.sql</code></td><td>Sao lưu và phục hồi logic toàn bộ database</td><td>Tạo bởi <code>mysqldump</code>, nạp lại bằng client</td></tr>
+              <tr><td><b>Service unit</b></td><td><code>mysql.service</code></td><td>Định nghĩa cách hệ điều hành quản lý dịch vụ nền</td><td><code>systemd</code> (Linux) / Services (Windows)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>2. Sơ đồ thứ tự ưu tiên nạp cấu hình (Precedence)</h4>
+        <div class="theory-flow">[Ưu tiên thấp nhất]
+  1. Giá trị mặc định biên dịch sẵn trong mã nguồn mysqld
+       ↓  (bị ghi đè bởi)
+  2. File cấu hình hệ thống (Windows: my.ini | Linux: /etc/my.cnf, /etc/mysql/my.cnf)
+       ↓  (bị ghi đè bởi)
+  3. File cấu hình theo người dùng (~/.my.cnf) và các file !include / !includedir
+       ↓  (bị ghi đè bởi)
+  4. mysqld-auto.cnf (tự động tạo khi dùng lệnh SET PERSIST trên MySQL 8.0+)
+       ↓  (bị ghi đè bởi)
+  5. Tham số dòng lệnh khi khởi chạy (vd: mysqld --defaults-file=... --port=3307)
+[Ưu tiên cao nhất]</div>
+
+        <h4>3. Cách xác định chính xác file cấu hình đang có hiệu lực</h4>
+        <div class="theory-grid-2">
+          <div class="theory-mini-card">
+            <b>Kiểm tra đường dẫn mặc định:</b><br>
+            Chạy <code>mysqld --verbose --help</code> để xem danh sách file <code>Default options are read from the following files in the given order</code>.
+          </div>
+          <div class="theory-mini-card">
+            <b>Kiểm tra lệnh chạy Service thực tế:</b><br>
+            Windows: <code>sc qc MySQL80</code> (chú ý cờ <code>--defaults-file="..."</code>).<br>
+            Linux: <code>systemctl cat mysql</code>.
+          </div>
+        </div>
+        <p>Để tách cấu hình gọn gàng theo từng mô-đun, MySQL hỗ trợ chỉ thị <code>!include /duong/dan/custom.cnf</code> hoặc <code>!includedir /etc/mysql/conf.d</code>.</p>
+
+        <div class="theory-note">
+          <b>Lưu ý vận hành & bảo mật:</b> Không bao giờ chạy <code>SOURCE my.ini;</code> bên trong dấu nhắc <code>mysql&gt;</code> vì cú pháp INI không phải SQL. Đồng thời tuyệt đối không lưu mật khẩu tài khoản <code>root</code> dưới dạng văn bản thuần trong option file dùng chung hoặc đẩy lên kho mã nguồn Git.
+        </div>
+      </div>
+    </details>
 
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 1</div>
@@ -376,6 +450,55 @@ no-auto-rehash</code></pre>
       <p><b>Nguyên tắc quan trọng:</b> Nếu đặt một tham số máy chủ như <code>innodb_buffer_pool_size</code> vào nhóm <code>[client]</code>, các chương trình client khi khởi động sẽ báo lỗi cú pháp vì client không nhận diện được các tùy chọn của server daemon.</p>
     </div>
 
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 2: Option Groups & Tham số Cốt lõi</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Phạm vi đọc của từng Option Group phổ biến</h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead>
+              <tr><th>Option Group</th><th>Chương trình đọc</th><th>Ví dụ tham số phù hợp</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>[mysqld]</code></td><td>Tiến trình máy chủ <code>mysqld</code></td><td><code>port</code>, <code>datadir</code>, <code>max_connections</code>, <code>innodb_buffer_pool_size</code></td></tr>
+              <tr><td><code>[server]</code></td><td>Các chương trình phía server MySQL</td><td>Tham số chung giữa nhiều phiên bản server</td></tr>
+              <tr><td><code>[client]</code></td><td>Mọi công cụ client chuẩn (<code>mysql</code>, <code>mysqladmin</code>, <code>mysqldump</code>...)</td><td><code>port=3306</code>, <code>default-character-set=utf8mb4</code></td></tr>
+              <tr><td><code>[mysql]</code></td><td>Chỉ riêng giao diện dòng lệnh <code>mysql</code> CLI</td><td><code>no-auto-rehash</code>, <code>prompt="\u@\h [\d]&gt; "</code></td></tr>
+              <tr><td><code>[mysqldump]</code></td><td>Chỉ riêng tiện ích sao lưu <code>mysqldump</code></td><td><code>quick</code>, <code>max_allowed_packet=64M</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>2. Các tham số cốt lõi thường gặp trong <code>[mysqld]</code></h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead>
+              <tr><th>Tham số</th><th>Ý nghĩa & Lưu ý vận hành</th><th>Lệnh SQL kiểm tra</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>port</code></td><td>Cổng TCP lắng nghe (mặc định <code>3306</code>). Là biến tĩnh, cần restart khi đổi.</td><td><code>SHOW VARIABLES LIKE 'port';</code></td></tr>
+              <tr><td><code>bind-address</code></td><td>Giao diện mạng lắng nghe (<code>127.0.0.1</code> chỉ cho phép nội bộ máy chủ).</td><td><code>SHOW VARIABLES LIKE 'bind_address';</code></td></tr>
+              <tr><td><code>max_connections</code></td><td>Số kết nối đồng thời tối đa; tăng quá cao khi app rò rỉ kết nối dễ gây OOM.</td><td><code>SHOW STATUS LIKE 'Max_used_connections';</code></td></tr>
+              <tr><td><code>max_allowed_packet</code></td><td>Kích thước gói tin SQL/BLOB/JSON tối đa (thường nâng lên <code>64M</code> khi import dump).</td><td><code>SHOW VARIABLES LIKE 'max_allowed_packet';</code></td></tr>
+              <tr><td><code>innodb_buffer_pool_size</code></td><td>Vùng RAM cache trang dữ liệu & chỉ mục B+Tree quan trọng nhất của InnoDB.</td><td><code>SHOW VARIABLES LIKE 'innodb_buffer_pool_size';</code></td></tr>
+              <tr><td><code>log_error</code></td><td>File nhật ký lỗi — nguồn thông tin đầu tiên cần đọc khi server lỗi khởi động.</td><td><code>SHOW VARIABLES LIKE 'log_error';</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>3. Quy tắc cú pháp & kiểm tra hợp lệ</h4>
+        <ul>
+          <li>Cú pháp chuẩn: <code>option_name=value</code> (hoặc cờ đơn như <code>quick</code>). Dấu gạch ngang <code>-</code> và gạch dưới <code>_</code> thường tương đương trong tên biến (vd: <code>max-allowed-packet</code> và <code>max_allowed_packet</code>).</li>
+          <li>Nhóm tổng quát (<code>[client]</code>) nên đặt trước nhóm chuyên biệt (<code>[mysql]</code>, <code>[mysqldump]</code>) để ghi đè đúng ý định.</li>
+          <li>Trên MySQL 8.0+, kiểm tra cú pháp trước khi restart bằng lệnh: <code>mysqld --validate-config</code>.</li>
+        </ul>
+
+        <div class="theory-note">
+          <b>Cảnh báo tương thích phiên bản:</b> Đừng sao chép nguyên xi file cấu hình từ MySQL 5.7 sang MySQL 8.0+. Nhiều tham số cũ (như <code>query_cache_size</code>) đã bị loại bỏ và sẽ khiến <code>mysqld</code> báo lỗi <i>unknown variable</i> ngay lúc khởi động.
+        </div>
+      </div>
+    </details>
+
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 2</div>
       
@@ -437,6 +560,56 @@ no-auto-rehash</code></pre>
       </ul>
     </div>
 
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 3: Biến Hệ thống & Quy trình Đổi Cấu hình An toàn</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. So sánh phạm vi GLOBAL vs SESSION</h4>
+        <div class="theory-grid-2">
+          <div class="theory-mini-card">
+            <b>GLOBAL (Toàn máy chủ):</b><br>
+            Thiết lập giá trị mặc định cho toàn bộ server và áp dụng cho mọi <i>kết nối mới</i> mở sau thời điểm thay đổi. Phiên đang mở trước đó thường giữ nguyên giá trị session hiện tại.<br>
+            <code>SELECT @@global.max_connections;</code>
+          </div>
+          <div class="theory-mini-card">
+            <b>SESSION (Theo phiên):</b><br>
+            Chỉ tác động lên kết nối hiện tại (ví dụ <code>autocommit</code>, <code>sql_mode</code>, <code>time_zone</code>). Rất an toàn khi thử nghiệm mà không ảnh hưởng người dùng khác.<br>
+            <code>SELECT @@session.autocommit;</code>
+          </div>
+        </div>
+
+        <h4>2. Các lệnh thay đổi biến hệ thống trên MySQL 8.0+</h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead>
+              <tr><th>Câu lệnh</th><th>Hiệu lực tức thời (RAM)?</th><th>Bền vững sau restart?</th><th>Ghi vào file nào?</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>SET SESSION var = val;</code></td><td>Có (chỉ phiên hiện tại)</td><td>Không</td><td>Không ghi đĩa</td></tr>
+              <tr><td><code>SET GLOBAL var = val;</code></td><td>Có (mọi kết nối mới)</td><td>Không (mất khi restart)</td><td>Không ghi đĩa</td></tr>
+              <tr><td><code>SET PERSIST var = val;</code></td><td>Có (chỉ biến động)</td><td><b>Có</b></td><td><code>mysqld-auto.cnf</code></td></tr>
+              <tr><td><code>SET PERSIST_ONLY var = val;</code></td><td>Không (cần restart)</td><td><b>Có</b> (dùng cho cả biến tĩnh)</td><td><code>mysqld-auto.cnf</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>3. Phân biệt Biến Cấu hình và Biến Trạng thái (Status)</h4>
+        <p><code>SHOW VARIABLES</code> hiển thị <b>giá trị thiết lập</b> (cấu hình mong muốn), trong khi <code>SHOW STATUS</code> hiển thị <b>số liệu đo lường thực tế</b> lúc runtime — ví dụ <code>Threads_connected</code> (số kết nối đang mở hiện tại) và <code>Max_used_connections</code> (đỉnh kết nối từng đạt tới kể từ lúc server chạy).</p>
+
+        <h4>4. Quy trình chuẩn khi thay đổi cấu hình máy chủ</h4>
+        <div class="theory-flow">1. Ghi nhận giá trị runtime hiện tại (SHOW VARIABLES) &amp; xác định biến là Dynamic hay Static
+2. Sao lưu file cấu hình hiện tại (my.ini.bak / my.cnf.bak)
+3. Chỉnh sửa tối thiểu 1 tham số trong đúng nhóm [mysqld] kèm ghi chú ngày/lý do
+4. Kiểm tra cú pháp bằng: mysqld --validate-config
+5. Thực hiện Graceful Restart dịch vụ MySQL
+6. Kiểm tra trạng thái service, đọc Error Log và chạy lại SHOW VARIABLES xác nhận
+7. Nếu lỗi khởi động -&gt; khôi phục ngay bản .bak (Rollback)</div>
+
+        <div class="theory-note">
+          <b>Mẹo thực tế:</b> Nếu bạn đã sửa <code>my.ini</code> và restart nhưng <code>SELECT @@var;</code> vẫn không đổi, hãy kiểm tra 3 nguyên nhân hàng đầu: (1) sửa nhầm file không được service dùng, (2) sửa nhầm nhóm <code>[client]</code> thay vì <code>[mysqld]</code>, hoặc (3) bị giá trị cũ trong <code>mysqld-auto.cnf</code> (do <code>SET PERSIST</code>) ghi đè.
+        </div>
+      </div>
+    </details>
+
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 3</div>
       
@@ -490,6 +663,52 @@ no-auto-rehash</code></pre>
         <li><b>Cảnh báo nghiêm ngặt:</b> <i>Tuyệt đối không can thiệp, đổi tên hay xóa các file trong datadir bằng File Explorer khi mysqld đang chạy</i> vì sẽ dẫn đến hỏng cấu trúc Tablespace và không thể khôi phục CSDL.</li>
       </ul>
     </div>
+
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 4: Kiến trúc Vật lý Bên trong datadir</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Cây thư mục điển hình bên trong <code>datadir</code> (MySQL 8.0+)</h4>
+        <div class="theory-flow">Data/ (datadir)
+├── mysql/                  &lt;-- System schema (tài khoản, quyền, cấu hình hệ thống)
+├── sys/                    &lt;-- Views hỗ trợ giám sát hiệu năng
+├── classicmodels/          &lt;-- Thư mục đại diện cho database người dùng
+│   ├── customers.ibd       &lt;-- Tablespace riêng: dòng dữ liệu + B+Tree index
+│   ├── orders.ibd
+│   └── ...
+├── ibdata1                 &lt;-- InnoDB System Tablespace (doublewrite, change buffer...)
+├── mysql.ibd               &lt;-- Data Dictionary tập trung (MySQL 8.0+)
+├── #innodb_redo/           &lt;-- Nhóm file Redo Log (#ib_redo*) bảo đảm Durability
+├── undo_001, undo_002      &lt;-- Undo Tablespaces phục vụ ROLLBACK và MVCC
+├── binlog.000001, .index   &lt;-- Binary Log phục vụ Replication &amp; PITR
+└── &lt;hostname&gt;.err          &lt;-- Error Log (tùy cấu hình log_error)</div>
+
+        <h4>2. Các thành phần lưu trữ quan trọng cần phân biệt</h4>
+        <div class="theory-grid-3">
+          <div class="theory-mini-card">
+            <b>File <code>*.ibd</code>:</b><br>
+            Khi <code>innodb_file_per_table=ON</code> (mặc định), mỗi bảng có file riêng giúp dễ thu hồi dung lượng khi <code>DROP TABLE</code> hoặc <code>OPTIMIZE TABLE</code>.
+          </div>
+          <div class="theory-mini-card">
+            <b><code>ibdata1</code> &amp; <code>mysql.ibd</code>:</b><br>
+            Quản lý từ điển dữ liệu (Data Dictionary) và cấu trúc nội bộ dùng chung của InnoDB. Không được xóa hoặc sửa thủ công.
+          </div>
+          <div class="theory-mini-card">
+            <b>Schema ảo:</b><br>
+            <code>INFORMATION_SCHEMA</code> là siêu dữ liệu ảo được sinh động trong bộ nhớ, không có thư mục vật lý thông thường trong <code>datadir</code>.
+          </div>
+        </div>
+
+        <h4>3. Liệt kê <code>datadir</code> ở chế độ chỉ đọc (Read-only)</h4>
+        <ul>
+          <li><b>Windows PowerShell:</b> <code>Get-ChildItem -Force "C:\ProgramData\MySQL\MySQL Server 8.0\Data"</code></li>
+          <li><b>Linux:</b> <code>sudo ls -lah /var/lib/mysql</code></li>
+        </ul>
+
+        <div class="theory-note">
+          <b>Nguyên tắc bất di bất dịch:</b> (1) Luôn dùng SQL <code>CREATE DATABASE</code> / <code>DROP DATABASE</code> thay vì tạo/xóa thư mục bằng hệ điều hành. (2) Không “copy nóng” <code>datadir</code> khi <code>mysqld</code> đang chạy để làm backup — hãy dùng <code>mysqldump --single-transaction</code> hoặc công cụ physical backup chuẩn. (3) Nếu buộc phải di chuyển <code>datadir</code> sang ổ đĩa mới, phải backup trước, Graceful Shutdown, giữ nguyên quyền sở hữu (ACL / user <code>mysql</code>), cập nhật <code>my.ini</code> và kiểm tra Error Log sau khi bật lại.
+        </div>
+      </div>
+    </details>
 
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 4</div>
@@ -564,6 +783,55 @@ no-auto-rehash</code></pre>
         </tbody>
       </table>
     </div>
+
+    <details class="theory-deep-box" open>
+      <summary><span>📘 Lý thuyết chi tiết Chặng 5: Bộ ba Redo Log, Undo Log, Binlog & Log Vận hành</span><span class="theory-toggle-hint">Bấm để thu gọn / mở rộng</span></summary>
+      <div class="theory-deep-body">
+        <h4>1. Cơ chế Write-Ahead Logging (WAL) khi thực thi giao dịch</h4>
+        <div class="theory-flow">Client gửi UPDATE / COMMIT
+   │
+   ├─► 1. Ghi ảnh trước khi sửa vào Undo Log (để sẵn sàng ROLLBACK &amp; MVCC)
+   ├─► 2. Sửa trang dữ liệu trên RAM (InnoDB Buffer Pool -&gt; "dirty page")
+   ├─► 3. Ghi tuần tự thay đổi vào Redo Log (prepare)
+   ├─► 4. Ghi sự kiện thay đổi ở tầng SQL vào Binary Log (nếu bật log_bin)
+   └─► 5. Đánh dấu COMMIT trong Redo Log -&gt; Trả OK cho Client
+   (Các dirty page trên RAM sẽ được luồng nền flush dần xuống file .ibd sau đó)</div>
+
+        <h4>2. Ba trụ cột Log cốt lõi của MySQL</h4>
+        <div class="theory-grid-3">
+          <div class="theory-mini-card">
+            <b>Redo Log (InnoDB):</b><br>
+            Ghi vật lý tuần tự (rất nhanh). Nếu mất điện đột ngột, khi khởi động lại InnoDB phát lại các bản ghi đã commit từ Redo Log (<b>Crash Recovery</b>), bảo đảm chữ <b>D — Durability</b>.
+          </div>
+          <div class="theory-mini-card">
+            <b>Undo Log (InnoDB):</b><br>
+            Ghi logic trạng thái cũ của dòng. Phục vụ hoàn tác khi lỗi/<code>ROLLBACK</code> (chữ <b>A — Atomicity</b>) và cho phép các câu lệnh <code>SELECT</code> đọc bản chụp nhất quán qua <b>MVCC</b>.
+          </div>
+          <div class="theory-mini-card">
+            <b>Binary Log (SQL Layer):</b><br>
+            Độc lập với Storage Engine. Lưu chuỗi sự kiện DDL/DML đã commit theo thứ tự thời gian để đồng bộ <b>Replication</b> và khôi phục <b>Point-in-Time Recovery (PITR)</b>.
+          </div>
+        </div>
+
+        <h4>3. Phân biệt với nhóm Log vận hành & giám sát</h4>
+        <div class="theory-table-wrap">
+          <table class="theory-table">
+            <thead>
+              <tr><th>Loại Log</th><th>Vai trò chính</th><th>Lưu ý khi sử dụng thực tế</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><b>Error Log</b></td><td>Ghi nhận quá trình khởi động, tắt máy, cảnh báo và lỗi nghiêm trọng của <code>mysqld</code></td><td>Luôn bật; là file đầu tiên cần đọc khi server crash hoặc không start được</td></tr>
+              <tr><td><b>Slow Query Log</b></td><td>Ghi các câu truy vấn chạy lâu hơn ngưỡng <code>long_query_time</code></td><td>Công cụ cực kỳ hữu ích khi DBA tối ưu chỉ mục và truy vấn chậm</td></tr>
+              <tr><td><b>General Query Log</b></td><td>Ghi lại <i>mọi</i> câu lệnh SQL và kết nối client gửi tới server</td><td>Tốn I/O và dung lượng lớn; chỉ nên bật tạm thời lúc debug ngắn hạn</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="theory-note">
+          <b>Quản trị dung lượng đĩa:</b> Binary Log có thể phình rất nhanh trên hệ thống ghi nhiều. Hãy kiểm tra thiết lập thời gian tự động dọn dẹp (<code>binlog_expire_logs_seconds</code> trên MySQL 8.0+) và không bao giờ xóa tay file <code>binlog.0000xx</code> bằng OS — hãy dùng lệnh <code>PURGE BINARY LOGS</code>.
+        </div>
+      </div>
+    </details>
 
     <div class="quiz-section">
       <div class="quiz-header">🎯 Checkpoint Chặng 5</div>
