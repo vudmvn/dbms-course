@@ -1,56 +1,11 @@
 \documentclass[aspectratio=169,11pt]{beamer}
 
-\usetheme{AnnArbor}
-\usecolortheme{dolphin}
-\usefonttheme{professionalfonts}
-\setbeamertemplate{navigation symbols}{}
-\setbeamertemplate{caption}[numbered]
-\setbeamertemplate{itemize items}[circle]
-\setbeamertemplate{enumerate items}[default]
+\usepackage[annarbor]{../../../../assets/beamer/dbmsbeamer}
 
-\usepackage{fontspec}
-\setsansfont{DejaVu Sans}
-\setmonofont{DejaVu Sans Mono}
-\usepackage{amsmath,amssymb}
-\usepackage{booktabs}
-\usepackage{array}
-\usepackage{tabularx}
-\usepackage{adjustbox}
-\usepackage{listings}
-\usepackage{xcolor}
-\usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,shadows}
-\usepackage{hyperref}
-\hypersetup{colorlinks=true,linkcolor=dbblue,urlcolor=dbblue}
-
-% Palette mau thuong hieu bai giang
-\definecolor{dbblue}{RGB}{20,74,135}
-\definecolor{dblight}{RGB}{235,243,255}
-\definecolor{dbgreen}{RGB}{28,120,90}
-\definecolor{dborange}{RGB}{210,120,30}
-\definecolor{codebg}{RGB}{246,248,250}
-\definecolor{codekw}{RGB}{0,80,180}
-\definecolor{codestr}{RGB}{180,60,20}
-\definecolor{codecomm}{RGB}{100,110,120}
-
-\setbeamercolor{structure}{fg=dbblue}
-\setbeamercolor{title}{fg=white,bg=dbblue}
-\setbeamercolor{frametitle}{fg=dbblue}
-\setbeamercolor{block title}{fg=white,bg=dbblue}
-\setbeamercolor{block body}{bg=dblight,fg=black}
-\setbeamercolor{block title example}{fg=white,bg=dbgreen}
-\setbeamercolor{block body example}{bg=dblight!60!white,fg=black}
-\setbeamercolor{block title alerted}{fg=white,bg=dborange}
-\setbeamercolor{block body alerted}{bg=dblight!40!white,fg=black}
+\usetikzlibrary{shadows}
 
 \lstset{
   basicstyle=\ttfamily\scriptsize,
-  keywordstyle=\color{codekw}\bfseries,
-  stringstyle=\color{codestr},
-  commentstyle=\color{codecomm}\itshape,
-  backgroundcolor=\color{codebg},
-  frame=single,
-  rulecolor=\color{dbblue!30},
   breaklines=true,
   showstringspaces=false,
   keepspaces=true,
@@ -80,7 +35,7 @@
 
 %------------------------------------------------
 % Slide 2: Muc tieu bai hoc
-\begin{frame}{Mục tiêu bài giảng}
+\begin{frame}[shrink=0]{Mục tiêu bài giảng}
 Sau khi hoàn thành bài học này, người học có thể:
 \begin{itemize}\setlength{\itemsep}{2pt}
   \item Trình bày được khái niệm \kw{kiểu dữ liệu (Data Type)} và vai trò trong RDBMS.
@@ -153,7 +108,7 @@ Sau khi hoàn thành bài học này, người học có thể:
 
 %------------------------------------------------
 % Slide 5: So do phan nhom
-\begin{frame}{2. Sơ đồ các nhóm kiểu dữ liệu phổ biến}
+\begin{frame}[shrink=0]{2. Sơ đồ các nhóm kiểu dữ liệu phổ biến}
 \begin{columns}[c]
   \begin{column}{0.48\textwidth}
     \centering
@@ -227,7 +182,7 @@ Sau khi hoàn thành bài học này, người học có thể:
 
 %------------------------------------------------
 % Slide 8: So thap phan DECIMAL vs FLOAT
-\begin{frame}{5. Số thập phân chính xác vs Số thực gần đúng}
+\begin{frame}[shrink=0]{5. Số thập phân chính xác vs Số thực gần đúng}
 \begin{columns}[t]
   \begin{column}{0.48\textwidth}
     \begin{block}{\texttt{DECIMAL(P, D)} -- Số chính xác}
@@ -261,7 +216,7 @@ Sau khi hoàn thành bài học này, người học có thể:
 %------------------------------------------------
 \section{Kiểu chuỗi (String)}
 % Slide 9: CHAR vs VARCHAR
-\begin{frame}{6. Kiểu chuỗi: \texttt{CHAR} vs \texttt{VARCHAR}}
+\begin{frame}[shrink=0]{6. Kiểu chuỗi: \texttt{CHAR} vs \texttt{VARCHAR}}
 \begin{columns}[t]
   \begin{column}{0.48\textwidth}
     \begin{block}{\texttt{CHAR(n)} -- Chuỗi cố định}
@@ -325,9 +280,9 @@ Sau khi hoàn thành bài học này, người học có thể:
 \section{Kiểu ngày giờ (Date \& Time)}
 % Slide 11: DATETIME vs TIMESTAMP
 \begin{frame}{8. Kiểu ngày giờ: \texttt{DATETIME} vs \texttt{TIMESTAMP}}
-\begin{center}
-\resizebox{0.96\textwidth}{!}{
-\begin{tabular}{lcp{4.5cm}p{5.5cm}}
+\begingroup
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}lcp{4.5cm}X@{}}
 \toprule
 \textbf{Kiểu} & \textbf{Bộ nhớ} & \textbf{Miền giá trị hợp lệ} & \textbf{Đặc tính Timezone \& Ứng dụng} \\
 \midrule
@@ -336,13 +291,11 @@ Sau khi hoàn thành bài học này, người học có thể:
 \texttt{DATE} & 3 bytes & \texttt{1000-01-01} $\dots$ \texttt{9999-12-31} & Chỉ lưu năm-tháng-ngày (\texttt{YYYY-MM-DD}). Tiết kiệm cho ngày sinh, ngày hóa đơn. \\
 \texttt{TIME} & 3 bytes & \texttt{-838:59:59} $\dots$ \texttt{838:59:59} & Lưu giờ trong ngày hoặc khoảng thời gian trôi qua. \\
 \bottomrule
-\end{tabular}
-}
-\end{center}
+\end{tabularx}
+\endgroup
 
-\smallgap
 \begin{alertblock}{Cảnh báo giới hạn năm 2038 của TIMESTAMP}
-  Do \texttt{TIMESTAMP} chỉ dùng số nguyên có dấu 32-bit tính từ epoch 1970, nó sẽ tràn vào ngày 19/01/2038. Đối với các mốc thời gian trong tương lai xa, hãy sử dụng \kw{\texttt{DATETIME}}!
+  \small Do \texttt{TIMESTAMP} chỉ dùng số nguyên có dấu 32-bit tính từ epoch 1970, nó sẽ tràn vào ngày 19/01/2038. Đối với các mốc thời gian trong tương lai xa, hãy sử dụng \kw{\texttt{DATETIME}}!
 \end{alertblock}
 \end{frame}
 
@@ -393,7 +346,7 @@ CREATE TABLE products (
 
 %------------------------------------------------
 % Slide 14: Sai lam thuong gap
-\begin{frame}{11. Các sai lầm kinh điển khi chọn kiểu dữ liệu}
+\begin{frame}[shrink=0]{11. Các sai lầm kinh điển khi chọn kiểu dữ liệu}
 \begin{columns}[t]
   \begin{column}{0.48\textwidth}
     \begin{alertblock}{Sai lầm thiết kế phổ biến}
@@ -418,7 +371,7 @@ CREATE TABLE products (
 
 %------------------------------------------------
 % Slide 15: Quiz nhanh cung co
-\begin{frame}{12. Câu hỏi kiểm tra nhanh (Quick Quiz)}
+\begin{frame}[shrink=0]{12. Câu hỏi kiểm tra nhanh (Quick Quiz)}
 \begin{columns}[t]
   \begin{column}{0.48\textwidth}
     \begin{block}{Câu 1: Chọn kiểu cho đơn giá}

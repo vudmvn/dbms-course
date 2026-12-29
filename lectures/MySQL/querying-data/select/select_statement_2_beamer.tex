@@ -1,33 +1,8 @@
 \documentclass[aspectratio=169,11pt]{beamer}
 
-\usetheme{Madrid}
-\usecolortheme{seahorse}
-\setbeamertemplate{navigation symbols}{}
-\setbeamertemplate{footline}[frame number]
+\usepackage[annarbor]{../../../../assets/beamer/dbmsbeamer}
 
-\usepackage{fontspec}
-\setsansfont{DejaVu Sans}
-\setmonofont{DejaVu Sans Mono}[Scale=0.88]
-\usepackage{booktabs}
-\usepackage{tabularx}
-\usepackage{array}
-\usepackage{xcolor}
-\usepackage{listings}
 \usepackage{ragged2e}
-\usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta}
-
-\definecolor{NEUBlue}{HTML}{1F4E79}
-\definecolor{NEULight}{HTML}{EAF3FF}
-\definecolor{SQLBg}{HTML}{F8FAFC}
-\definecolor{SQLKey}{HTML}{1D4ED8}
-\definecolor{SQLComment}{HTML}{64748B}
-\definecolor{SQLString}{HTML}{047857}
-\setbeamercolor{structure}{fg=NEUBlue}
-\setbeamercolor{frametitle}{fg=white,bg=NEUBlue}
-\setbeamercolor{title}{fg=white,bg=NEUBlue}
-\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
-\setbeamerfont{title}{size=\LARGE,series=\bfseries}
 
 \lstdefinelanguage{SQL}{
   morekeywords={SELECT,FROM,WHERE,INNER,JOIN,LEFT,RIGHT,ON,AS,ORDER,BY,DESC,ASC,LIMIT,IS,NULL,AND,OR,NOT,IN,BETWEEN,LIKE,USE,SHOW,TABLES,DESC,DESCRIBE,COUNT,SUM,AVG,MIN,MAX,GROUP,HAVING},
@@ -38,12 +13,6 @@
 \lstset{
   language=SQL,
   basicstyle=\ttfamily\scriptsize,
-  keywordstyle=\color{SQLKey}\bfseries,
-  commentstyle=\color{SQLComment},
-  stringstyle=\color{SQLString},
-  backgroundcolor=\color{SQLBg},
-  frame=single,
-  rulecolor=\color{black!15},
   breaklines=true,
   columns=fullflexible,
   keepspaces=true,
@@ -63,7 +32,7 @@
 \title[SELECT và JOIN]{Tutorial: Sử dụng \texttt{SELECT} và \texttt{JOIN} với \texttt{classicmodels}}
 \subtitle{MySQL Querying Data -- Select Statement 2}
 \author{DBMS Course}
-\institute{Smart Logistics and Supply Chain Management Lab}
+\institute[SLSCM Lab]{Smart Logistics and Supply Chain Management Lab}
 \date{\today}
 
 \begin{document}

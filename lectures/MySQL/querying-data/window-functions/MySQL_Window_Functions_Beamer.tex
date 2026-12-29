@@ -1,60 +1,17 @@
 \documentclass[aspectratio=169,11pt]{beamer}
-\usetheme{AnnArbor}
-\usecolortheme{seahorse}
-\usepackage{fontspec}
-\setmainfont{Noto Sans}
-\setsansfont{Noto Sans}
-\setmonofont{DejaVu Sans Mono}[Scale=0.85]
-\usepackage{booktabs,tabularx,array,amsmath,amssymb}
-\usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,calc}
-\usepackage{listings}
-\usepackage{xcolor}
-\usepackage{hyperref}
+
+\usepackage[annarbor]{../../../../assets/beamer/dbmsbeamer}
 \definecolor{BlueMain}{HTML}{17365D}
 \definecolor{TealMain}{HTML}{007F79}
 \definecolor{OrangeMain}{HTML}{B86C13}
-\definecolor{CodeBg}{HTML}{F4F7FB}
 \definecolor{CodeText}{HTML}{26344C}
-\setbeamercolor{structure}{fg=BlueMain}
-\setbeamercolor{frametitle}{fg=white,bg=BlueMain}
-\setbeamercolor{title}{fg=white,bg=BlueMain}
-\setbeamercolor{palette primary}{fg=white,bg=BlueMain}
-\setbeamercolor{palette secondary}{fg=white,bg=TealMain}
-\setbeamercolor{palette tertiary}{fg=white,bg=BlueMain}
-\setbeamercolor{block title}{fg=white,bg=BlueMain}
-\setbeamercolor{block body}{fg=black,bg=BlueMain!6}
-\setbeamercolor{block title alerted}{fg=white,bg=OrangeMain}
-\setbeamercolor{block body alerted}{fg=black,bg=OrangeMain!8}
-\setbeamercolor{block title example}{fg=white,bg=TealMain}
-\setbeamercolor{block body example}{fg=black,bg=TealMain!7}
 \setbeamercolor{insight}{fg=BlueMain,bg=BlueMain!7}
 \setbeamersize{text margin left=8mm,text margin right=8mm}
-\setbeamertemplate{navigation symbols}{}
-\setbeamertemplate{headline}{}
-\setbeamertemplate{blocks}[rounded][shadow=false]
-\setbeamerfont{frametitle}{size=\large,series=\bfseries}
-\setbeamerfont{normal text}{size=\small}
-\setbeamertemplate{footline}{%
-  \leavevmode\hbox{%
-   \begin{beamercolorbox}[wd=.79\paperwidth,ht=2.6ex,dp=1.1ex,leftskip=2ex]{palette primary}%
-   \scriptsize DBMS · MySQL Window Functions
-   \end{beamercolorbox}%
-   \begin{beamercolorbox}[wd=.21\paperwidth,ht=2.6ex,dp=1.1ex,rightskip=2ex plus1fil]{palette secondary}%
-   \scriptsize\hfill\insertframenumber/\inserttotalframenumber
-   \end{beamercolorbox}%
-  }
-}
-\newcommand{\code}[1]{{\small\ttfamily\detokenize{#1}}}
+\renewcommand{\code}[1]{{\small\ttfamily\detokenize{#1}}}
 \lstset{
   language=SQL,
   basicstyle=\ttfamily\fontsize{8.5}{9.8}\selectfont,
-  keywordstyle=\color{BlueMain}\bfseries,
-  commentstyle=\color{TealMain!80!black}\itshape,
-  stringstyle=\color{OrangeMain!90!black},
   identifierstyle=\color{CodeText},
-  backgroundcolor=\color{CodeBg},
-  frame=single,rulecolor=\color{BlueMain!12},
   frameround=tttt,
   breaklines=true,breakatwhitespace=false,
   showstringspaces=false,
@@ -64,33 +21,26 @@
   tabsize=2,
   morekeywords={OVER,PARTITION,ROWS,RANGE,PRECEDING,FOLLOWING,UNBOUNDED,CURRENT,WINDOW,ROW_NUMBER,DENSE_RANK,RANK,NTILE,PERCENT_RANK,CUME_DIST,FIRST_VALUE,LAST_VALUE,NTH_VALUE,LAG,LEAD,WITH,DATE_FORMAT,DATEDIFF},
 }
-\hypersetup{colorlinks=true,urlcolor=TealMain}
 \title{MySQL Window Functions}
-\subtitle{Phân tích dữ liệu bằng SQL}
+\subtitle{Phân tích dữ liệu bằng SQL\\Cửa sổ phân tích · Xếp hạng · Tổng lũy kế · So sánh chuỗi thời gian}
 \author{DBMS Course}
 \date{2026}
 \begin{document}
 
 % ---- Slide 1 ----
-\begin{frame}[fragile]{MySQL Window Functions}
-
-\vspace{1.0em}
+\begin{frame}
+  \titlepage
 \begin{center}
-{\Large\bfseries Phân tích dữ liệu bằng SQL}\par
-\vspace{0.6em}
-{\normalsize Cửa sổ phân tích · Xếp hạng · Tổng lũy kế · So sánh chuỗi thời gian}\par
-\vspace{1.7em}
 \begin{tikzpicture}[node distance=0.15cm]
 \node[draw=BlueMain,thick,rounded corners=6pt,fill=BlueMain!6,minimum width=3cm,minimum height=1.0cm] (a) {\textbf{PARTITION BY}};
 \node[draw=TealMain,thick,rounded corners=6pt,fill=TealMain!7,minimum width=2.6cm,minimum height=1.0cm,right=of a] (b) {\textbf{ORDER BY}};
 \node[draw=OrangeMain,thick,rounded corners=6pt,fill=OrangeMain!8,minimum width=2.5cm,minimum height=1.0cm,right=of b] (c) {\textbf{FRAME}};
 \draw[-{Stealth[length=2mm]},very thick,gray] (a) -- (b);
 \draw[-{Stealth[length=2mm]},very thick,gray] (b) -- (c);
-\end{tikzpicture}\par
-\vspace{1.3em}
+\end{tikzpicture}
+\par\smallskip
 {\small Môi trường: MySQL 8.0+ · Schema: \code{window_function_lab}}
 \end{center}
-
 \end{frame}
 
 % ---- Slide 2 ----
@@ -282,7 +232,7 @@ sale & region & amount & total \\
 \end{frame}
 
 % ---- Slide 9 ----
-\begin{frame}[fragile]{Cú pháp của OVER()}
+\begin{frame}[fragile,shrink=0]{Cú pháp của OVER()}
 
 \begin{lstlisting}[basicstyle=\ttfamily\fontsize{10}{11.2}\selectfont]
 function_name(expression) OVER (
@@ -618,7 +568,7 @@ amount $\downarrow$ & ROW\_NUMBER() & RANK() & DENSE\_RANK() \\
 \end{frame}
 
 % ---- Slide 21 ----
-\begin{frame}[fragile]{So sánh 3 hàm ranking qua SQL}
+\begin{frame}[fragile,shrink=0]{So sánh 3 hàm ranking qua SQL}
 \begin{lstlisting}[basicstyle=\ttfamily\fontsize{7.9}{9.1}\selectfont]
 SELECT sale_id, region, amount,
   ROW_NUMBER() OVER (
@@ -727,7 +677,7 @@ SELECT * FROM numbered WHERE rn = 1;
 \end{frame}
 
 % ---- Slide 25 ----
-\begin{frame}[fragile]{LAG và LEAD: so sánh lân cận}
+\begin{frame}[fragile,shrink=0]{LAG và LEAD: so sánh lân cận}
 \begin{columns}[T,onlytextwidth]
 \column{0.57\textwidth}
 \begin{lstlisting}[basicstyle=\ttfamily\fontsize{8.1}{9.299999999999999}\selectfont]
@@ -759,7 +709,7 @@ Xác định rõ thứ tự nghiệp vụ: ngày, thời gian, số phiên bản
 \end{frame}
 
 % ---- Slide 26 ----
-\begin{frame}[fragile]{LAG: tính thay đổi so với giao dịch trước}
+\begin{frame}[fragile,shrink=0]{LAG: tính thay đổi so với giao dịch trước}
 
 \begin{lstlisting}[basicstyle=\ttfamily\fontsize{8.5}{9.7}\selectfont]
 SELECT sale_id, sales_rep, amount,
@@ -932,7 +882,7 @@ FROM sales;
 \end{frame}
 
 % ---- Slide 32 ----
-\begin{frame}[fragile]{PERCENT\_RANK và CUME\_DIST}
+\begin{frame}[fragile,shrink=0]{PERCENT\_RANK và CUME\_DIST}
 
 \begin{center}
 \renewcommand{\arraystretch}{1.18}

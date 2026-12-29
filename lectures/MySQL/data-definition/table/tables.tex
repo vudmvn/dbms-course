@@ -1,56 +1,11 @@
 \documentclass[aspectratio=169,11pt]{beamer}
 
-\usetheme{AnnArbor}
-\usecolortheme{dolphin}
-\usefonttheme{professionalfonts}
-\setbeamertemplate{navigation symbols}{}
-\setbeamertemplate{caption}[numbered]
-\setbeamertemplate{itemize items}[circle]
-\setbeamertemplate{enumerate items}[default]
+\usepackage[annarbor]{../../../../assets/beamer/dbmsbeamer}
 
-\usepackage{fontspec}
-\setsansfont{DejaVu Sans}
-\setmonofont{DejaVu Sans Mono}
-\usepackage{amsmath,amssymb}
-\usepackage{booktabs}
-\usepackage{array}
-\usepackage{tabularx}
-\usepackage{adjustbox}
-\usepackage{listings}
-\usepackage{xcolor}
-\usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,shadows}
-\usepackage{hyperref}
-\hypersetup{colorlinks=true,linkcolor=dbblue,urlcolor=dbblue}
-
-% Palette mau thuong hieu
-\definecolor{dbblue}{RGB}{20,74,135}
-\definecolor{dblight}{RGB}{235,243,255}
-\definecolor{dbgreen}{RGB}{28,120,90}
-\definecolor{dborange}{RGB}{210,120,30}
-\definecolor{codebg}{RGB}{246,248,250}
-\definecolor{codekw}{RGB}{0,80,180}
-\definecolor{codestr}{RGB}{180,60,20}
-\definecolor{codecomm}{RGB}{100,110,120}
-
-\setbeamercolor{structure}{fg=dbblue}
-\setbeamercolor{title}{fg=white,bg=dbblue}
-\setbeamercolor{frametitle}{fg=dbblue}
-\setbeamercolor{block title}{fg=white,bg=dbblue}
-\setbeamercolor{block body}{bg=dblight,fg=black}
-\setbeamercolor{block title example}{fg=white,bg=dbgreen}
-\setbeamercolor{block body example}{bg=dblight!60!white,fg=black}
-\setbeamercolor{block title alerted}{fg=white,bg=dborange}
-\setbeamercolor{block body alerted}{bg=dblight!40!white,fg=black}
+\usetikzlibrary{shadows}
 
 \lstset{
   basicstyle=\ttfamily\scriptsize,
-  keywordstyle=\color{codekw}\bfseries,
-  stringstyle=\color{codestr},
-  commentstyle=\color{codecomm}\itshape,
-  backgroundcolor=\color{codebg},
-  frame=single,
-  rulecolor=\color{dbblue!30},
   breaklines=true,
   showstringspaces=false,
   keepspaces=true,
@@ -80,7 +35,7 @@
 
 %------------------------------------------------
 % Slide 2: Muc tieu bai hoc
-\begin{frame}{Mục tiêu bài giảng}
+\begin{frame}[shrink=0]{Mục tiêu bài giảng}
 Sau khi hoàn thành bài học này, người học có thể:
 \begin{itemize}\setlength{\itemsep}{1.5pt}
   \item Nắm vững chuỗi \kw{vòng đời bảng (Table Lifecycle)} từ khởi tạo đến loại bỏ trong CSDL.
@@ -97,7 +52,7 @@ Sau khi hoàn thành bài học này, người học có thể:
 
 %------------------------------------------------
 % Slide 3: Noi dung bai hoc
-\begin{frame}{Nội dung bài học}
+\begin{frame}[shrink=0]{Nội dung bài học}
 \begin{columns}[t]
   \begin{column}{0.48\textwidth}
     \begin{block}{Phần 1: Khởi tạo \& Khảo sát}
@@ -148,7 +103,7 @@ Sau khi hoàn thành bài học này, người học có thể:
 
 %------------------------------------------------
 % Slide 5: Ban chat DDL vs DML
-\begin{frame}{2. Bản chất DDL: Khác biệt sống còn với DML}
+\begin{frame}[shrink=0]{2. Bản chất DDL: Khác biệt sống còn với DML}
 \begin{columns}[t]
   \begin{column}{0.48\textwidth}
     \begin{block}{DML (Data Manipulation)}
@@ -180,7 +135,7 @@ Sau khi hoàn thành bài học này, người học có thể:
 %------------------------------------------------
 \section{CREATE TABLE nâng cao}
 % Slide 6: CREATE TABLE IF NOT EXISTS, LIKE, AS SELECT
-\begin{frame}[fragile]{3. Các dạng khởi tạo bảng: \texttt{LIKE} vs \texttt{AS SELECT}}
+\begin{frame}[fragile,shrink=0]{3. Các dạng khởi tạo bảng: \texttt{LIKE} vs \texttt{AS SELECT}}
 \begin{columns}[t]
   \begin{column}{0.48\textwidth}
     \begin{block}{\texttt{CREATE TABLE ... LIKE}}
@@ -218,7 +173,7 @@ WHERE unit_price > 500000;
 
 %------------------------------------------------
 % Slide 7: AUTO_INCREMENT
-\begin{frame}[fragile]{4. AUTO\_INCREMENT: Cơ chế Surrogate Key tự sinh}
+\begin{frame}[fragile,shrink=0]{4. AUTO\_INCREMENT: Cơ chế Surrogate Key tự sinh}
 \begin{columns}[t]
   \begin{column}{0.48\textwidth}
     \begin{block}{Quy tắc thiết kế AUTO\_INCREMENT}
@@ -254,7 +209,7 @@ SELECT LAST_INSERT_ID();
 
 %------------------------------------------------
 % Slide 8: Kiem tra metadata
-\begin{frame}[fragile]{5. Khảo sát Metadata cấu trúc bảng}
+\begin{frame}[fragile,shrink=0]{5. Khảo sát Metadata cấu trúc bảng}
 \begin{block}{4 câu lệnh quản trị viên bắt buộc phải thành thạo}
   Trước và sau khi thay đổi cấu trúc bảng, luôn kiểm tra lại từ điển dữ liệu để xác nhận.
 \end{block}
@@ -433,7 +388,7 @@ RENAME TABLE
 
 %------------------------------------------------
 % Slide 13: DROP TABLE
-\begin{frame}[fragile]{10. Xóa bảng: \texttt{DROP TABLE} an toàn}
+\begin{frame}[fragile,shrink=0]{10. Xóa bảng: \texttt{DROP TABLE} an toàn}
 \begin{block}{Nguyên lý xóa bảng vật lý}
   Lệnh \texttt{DROP TABLE} xóa vĩnh viễn định nghĩa cấu trúc bảng, toàn bộ dữ liệu, chỉ mục, trigger và phân quyền liên quan. Dung lượng không gian đĩa được trả về cho hệ điều hành.
 \end{block}
@@ -512,7 +467,7 @@ DROP TEMPORARY TABLE temp_top_customers;
 %------------------------------------------------
 \section{Generated Columns \& Thực hành}
 % Slide 16: Generated Columns
-\begin{frame}[fragile]{13. Cột tự sinh: \texttt{Generated Columns} (\texttt{VIRTUAL} vs \texttt{STORED})}
+\begin{frame}[fragile,shrink=0]{13. Cột tự sinh: \texttt{Generated Columns} (\texttt{VIRTUAL} vs \texttt{STORED})}
 \begin{columns}[t]
   \begin{column}{0.48\textwidth}
     \begin{block}{\texttt{VIRTUAL} (Mặc định)}
@@ -552,7 +507,7 @@ INSERT INTO sales_items (quantity, unit_price) VALUES (5, 200000.00);
 
 %------------------------------------------------
 % Slide 17: Checklist Production Migration
-\begin{frame}{14. Checklist an toàn khi chạy DDL Migration trên Production}
+\begin{frame}[shrink=0]{14. Checklist an toàn khi chạy DDL Migration trên Production}
 \begin{columns}[t]
   \begin{column}{0.48\textwidth}
     \begin{block}{Trước khi thực thi DDL}
@@ -579,7 +534,7 @@ INSERT INTO sales_items (quantity, unit_price) VALUES (5, 200000.00);
 
 %------------------------------------------------
 % Slide 18: Quiz & Bai tap
-\begin{frame}{15. Câu hỏi ôn tập \& Củng cố}
+\begin{frame}[shrink=0]{15. Câu hỏi ôn tập \& Củng cố}
 \begin{columns}[t]
   \begin{column}{0.48\textwidth}
     \begin{block}{Câu 1: Rollback DDL}

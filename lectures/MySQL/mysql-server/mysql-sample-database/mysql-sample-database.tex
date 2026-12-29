@@ -1,34 +1,13 @@
-\documentclass[aspectratio=169,professionalfonts]{beamer}
+\documentclass[aspectratio=169,11pt]{beamer}
 
-\usetheme{AnnArbor}
-\usecolortheme{dolphin}
-\setbeamertemplate{navigation symbols}{}
-\setbeamertemplate{footline}[frame number]
+\usepackage[annarbor]{../../../../assets/beamer/dbmsbeamer}
+\setmonofont{Noto Sans Mono}[Scale=0.86]
 
-\usepackage{fontspec}
-\setsansfont{Noto Sans}
-\setmonofont{Noto Sans Mono}
-\usepackage{booktabs}
-\usepackage{array}
-\usepackage{tabularx}
-\usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta,shapes.geometric}
-\usepackage{listings}
-\usepackage{xcolor}
-
-\definecolor{sqlbg}{RGB}{248,248,248}
-\definecolor{sqlkw}{RGB}{20,70,150}
-\definecolor{sqlcm}{RGB}{90,90,90}
 \definecolor{accent}{RGB}{0,89,156}
 
 \lstdefinestyle{sqlstyle}{
   language=SQL,
   basicstyle=\ttfamily\scriptsize,
-  keywordstyle=\color{sqlkw}\bfseries,
-  commentstyle=\color{sqlcm},
-  backgroundcolor=\color{sqlbg},
-  frame=single,
-  rulecolor=\color{black!20},
   columns=fullflexible,
   keepspaces=true,
   showstringspaces=false,
@@ -39,13 +18,12 @@
   belowskip=0.2em
 }
 
-\newcommand{\code}[1]{\texttt{#1}}
 \newcommand{\smallnote}[1]{\vspace{0.3em}{\scriptsize\color{black!65}#1}}
 
-\title[MySQL classicmodels]{MySQL Sample Database: \code{classicmodels}}
+\title[MySQL classicmodels]{MySQL Sample Database: \texttt{classicmodels}}
 \subtitle{Tutorial nhập môn cơ sở dữ liệu mẫu trong MySQL}
-\author{DSAI1002 -- Database Practice}
-\institute{Faculty of Data Science \& Artificial Intelligence}
+\author[DSAI1002]{DSAI1002 -- Database Practice}
+\institute[DSAI]{Faculty of Data Science \& Artificial Intelligence}
 \date{2026}
 
 \begin{document}
@@ -68,7 +46,7 @@ Sau bài học này, người học có thể:
 \end{enumerate}
 \end{frame}
 
-\begin{frame}{\code{classicmodels} database là gì?}
+\begin{frame}{\texttt{classicmodels} database là gì?}
 \begin{block}{Ý tưởng chính}
 \code{classicmodels} là cơ sở dữ liệu mẫu mô phỏng một doanh nghiệp bán lẻ các mô hình xe cổ thu nhỏ.
 \end{block}
@@ -76,7 +54,7 @@ Sau bài học này, người học có thể:
 Database này chứa dữ liệu nghiệp vụ gần với hệ thống kinh doanh thực tế, phù hợp để luyện truy vấn SQL từ cơ bản đến nâng cao.
 \end{frame}
 
-\begin{frame}{Các nhóm dữ liệu trong \code{classicmodels}}
+\begin{frame}{Các nhóm dữ liệu trong \texttt{classicmodels}}
 \begin{columns}[T,onlytextwidth]
 \column{0.48\textwidth}
 \begin{itemize}
@@ -96,7 +74,7 @@ Database này chứa dữ liệu nghiệp vụ gần với hệ thống kinh doa
 \end{columns}
 \end{frame}
 
-\begin{frame}{Vì sao nên dùng \code{classicmodels}?}
+\begin{frame}{Vì sao nên dùng \texttt{classicmodels}?}
 \begin{enumerate}
   \item Dữ liệu thực tế hơn các ví dụ quá nhỏ chỉ có một hoặc hai bảng.
   \item Phù hợp để luyện \code{SELECT}, \code{WHERE}, \code{ORDER BY}, \code{GROUP BY}, \code{JOIN}, subquery, view và stored procedure.

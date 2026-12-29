@@ -1,56 +1,11 @@
 \documentclass[aspectratio=169,11pt]{beamer}
 
-\usetheme{AnnArbor}
-\usecolortheme{dolphin}
-\usefonttheme{professionalfonts}
-\setbeamertemplate{navigation symbols}{}
-\setbeamertemplate{caption}[numbered]
-\setbeamertemplate{itemize items}[circle]
-\setbeamertemplate{enumerate items}[default]
+\usepackage[annarbor]{../../../assets/beamer/dbmsbeamer}
 
-\usepackage{fontspec}
-\setsansfont{DejaVu Sans}
-\setmonofont{DejaVu Sans Mono}
-\usepackage{amsmath,amssymb}
-\usepackage{booktabs}
-\usepackage{array}
-\usepackage{tabularx}
-\usepackage{adjustbox}
-\usepackage{listings}
-\usepackage{xcolor}
-\usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,shadows}
-\usepackage{hyperref}
-\hypersetup{colorlinks=true,linkcolor=dbblue,urlcolor=dbblue}
-
-% Palette mau thuong hieu
-\definecolor{dbblue}{RGB}{20,74,135}
-\definecolor{dblight}{RGB}{235,243,255}
-\definecolor{dbgreen}{RGB}{28,120,90}
-\definecolor{dborange}{RGB}{210,120,30}
-\definecolor{codebg}{RGB}{246,248,250}
-\definecolor{codekw}{RGB}{0,80,180}
-\definecolor{codestr}{RGB}{180,60,20}
-\definecolor{codecomm}{RGB}{100,110,120}
-
-\setbeamercolor{structure}{fg=dbblue}
-\setbeamercolor{title}{fg=white,bg=dbblue}
-\setbeamercolor{frametitle}{fg=dbblue}
-\setbeamercolor{block title}{fg=white,bg=dbblue}
-\setbeamercolor{block body}{bg=dblight,fg=black}
-\setbeamercolor{block title example}{fg=white,bg=dbgreen}
-\setbeamercolor{block body example}{bg=dblight!60!white,fg=black}
-\setbeamercolor{block title alerted}{fg=white,bg=dborange}
-\setbeamercolor{block body alerted}{bg=dblight!40!white,fg=black}
+\usetikzlibrary{shadows}
 
 \lstset{
   basicstyle=\ttfamily\scriptsize,
-  keywordstyle=\color{codekw}\bfseries,
-  stringstyle=\color{codestr},
-  commentstyle=\color{codecomm}\itshape,
-  backgroundcolor=\color{codebg},
-  frame=single,
-  rulecolor=\color{dbblue!30},
   breaklines=true,
   showstringspaces=false,
   keepspaces=true,
@@ -80,7 +35,7 @@
 
 %------------------------------------------------
 % Slide 2: Muc tieu bai giang
-\begin{frame}{Mục tiêu bài giảng}
+\begin{frame}[shrink=0]{Mục tiêu bài giảng}
 Sau khi hoàn thành bài học này, người học có thể:
 \begin{itemize}\setlength{\itemsep}{1.5pt}
   \item Giải thích được bản chất và vai trò của \kw{Constraint} trong bảo đảm toàn vẹn dữ liệu.
@@ -96,7 +51,7 @@ Sau khi hoàn thành bài học này, người học có thể:
 
 %------------------------------------------------
 % Slide 3: Noi dung bai hoc
-\begin{frame}{Nội dung bài học}
+\begin{frame}[shrink=0]{Nội dung bài học}
 \begin{columns}[t]
   \begin{column}{0.48\textwidth}
     \begin{block}{Phần 1: Toàn vẹn \& Khóa chính/ngoại}
@@ -128,7 +83,7 @@ Sau khi hoàn thành bài học này, người học có thể:
 %------------------------------------------------
 \section{Khái niệm \& Quy ước đặt tên}
 % Slide 4: Constraint la gi?
-\begin{frame}{1. Constraint là gì? Ba mức độ toàn vẹn dữ liệu}
+\begin{frame}[shrink=0]{1. Constraint là gì? Ba mức độ toàn vẹn dữ liệu}
 \begin{block}{Định nghĩa}
   \textbf{Constraint (Ràng buộc)} là các quy tắc được định nghĩa trên bảng hoặc cột mà Hệ quản trị CSDL (\textit{DBMS}) tự động kiểm tra nhằm bảo đảm dữ liệu luôn \kw{chính xác, hợp lệ và nhất quán}.
 \end{block}
@@ -303,7 +258,7 @@ CREATE TABLE employees (
 
 %------------------------------------------------
 % Slide 9: ON DELETE va ON UPDATE
-\begin{frame}{6. Hành vi tham chiếu: \texttt{ON DELETE} \& \texttt{ON UPDATE}}
+\begin{frame}[shrink=0]{6. Hành vi tham chiếu: \texttt{ON DELETE} \& \texttt{ON UPDATE}}
 \begin{center}
 \resizebox{0.96\textwidth}{!}{
 \begin{tabular}{lp{6cm}p{6cm}}
@@ -326,7 +281,7 @@ CREATE TABLE employees (
 
 %------------------------------------------------
 % Slide 10: ALTER TABLE quan ly FK
-\begin{frame}[fragile]{7. Quản lý Khóa ngoại bằng \texttt{ALTER TABLE}}
+\begin{frame}[fragile,shrink=0]{7. Quản lý Khóa ngoại bằng \texttt{ALTER TABLE}}
 \begin{block}{Thêm và xóa khóa ngoại trên bảng đang chạy}
   Trong quy trình phát triển thực tế, bảng thường được tạo trước, sau đó khóa ngoại mới được thêm vào thông qua các script migration.
 \end{block}
@@ -353,7 +308,7 @@ DROP FOREIGN KEY fk_employees_departments;
 
 %------------------------------------------------
 % Slide 11: FOREIGN_KEY_CHECKS
-\begin{frame}[fragile]{8. Kỹ thuật tắt kiểm tra khóa ngoại: \texttt{FOREIGN\_KEY\_CHECKS}}
+\begin{frame}[fragile,shrink=0]{8. Kỹ thuật tắt kiểm tra khóa ngoại: \texttt{FOREIGN\_KEY\_CHECKS}}
 \begin{columns}[t]
   \begin{column}{0.48\textwidth}
     \begin{block}{Mục đích sử dụng}
@@ -389,7 +344,7 @@ SET FOREIGN_KEY_CHECKS = 1;
 %------------------------------------------------
 \section{NOT NULL \& UNIQUE}
 % Slide 12: NOT NULL
-\begin{frame}[fragile]{9. Ràng buộc \texttt{NOT NULL}: Bắt buộc nhập liệu}
+\begin{frame}[fragile,shrink=0]{9. Ràng buộc \texttt{NOT NULL}: Bắt buộc nhập liệu}
 \begin{columns}[t]
   \begin{column}{0.48\textwidth}
     \begin{block}{Nguyên lý NOT NULL}
@@ -530,7 +485,7 @@ VALUES (1, 'Soan de thi cuoi ky');
 
 %------------------------------------------------
 % Slide 16: Tong hop toan ven
-\begin{frame}[fragile]{13. Thực hành: Bản thiết kế đa ràng buộc hoàn chỉnh}
+\begin{frame}[fragile,shrink=0]{13. Thực hành: Bản thiết kế đa ràng buộc hoàn chỉnh}
 \begin{lstlisting}
 CREATE TABLE course_registrations (
     student_id    INT NOT NULL,
@@ -557,7 +512,7 @@ CREATE TABLE course_registrations (
 
 %------------------------------------------------
 % Slide 17: Sai lam thuong gap
-\begin{frame}{14. Các bẫy lỗi thường gặp với Constraints}
+\begin{frame}[shrink=0]{14. Các bẫy lỗi thường gặp với Constraints}
 \begin{columns}[t]
   \begin{column}{0.48\textwidth}
     \begin{alertblock}{Lỗi quan hệ \& Thứ tự thực thi}
@@ -582,7 +537,7 @@ CREATE TABLE course_registrations (
 
 %------------------------------------------------
 % Slide 18: Quiz nhanh
-\begin{frame}{15. Câu hỏi ôn tập \& Củng cố}
+\begin{frame}[shrink=0]{15. Câu hỏi ôn tập \& Củng cố}
 \begin{columns}[t]
   \begin{column}{0.48\textwidth}
     \begin{block}{Câu 1: Số lượng khóa chính}

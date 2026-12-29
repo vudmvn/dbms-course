@@ -1,9 +1,18 @@
 % ==========================================================================
 % DBMS Course Shared Beamer Style Package (Compile with XeLaTeX)
 % Usage: \usepackage{../../../../assets/beamer/dbmsbeamer}
+% Pass the annarbor option for the native yellow and blue palette.
 % ==========================================================================
+\newif\ifdbms@annarbor
+\DeclareOption{annarbor}{\dbms@annarbortrue}
+\ProcessOptions\relax
+
 \usetheme{AnnArbor}
-\usecolortheme{dolphin}
+\ifdbms@annarbor
+  \setbeamertemplate{blocks}[rounded][shadow=false]
+\else
+  \usecolortheme{dolphin}
+\fi
 \usefonttheme{professionalfonts}
 \setbeamertemplate{navigation symbols}{}
 \setbeamertemplate{caption}[numbered]
@@ -41,17 +50,31 @@
 \definecolor{codestr}{RGB}{180,60,20}
 \definecolor{codecomm}{RGB}{100,110,120}
 
-\hypersetup{colorlinks=true,linkcolor=dbblue,urlcolor=dbblue}
+\ifdbms@annarbor
+  \definecolor{dbblue}{RGB}{0,39,76}
+  \definecolor{dblight}{RGB}{242,245,250}
+  \definecolor{dbink}{RGB}{30,36,44}
+  \definecolor{codebg}{RGB}{248,248,246}
+  \definecolor{codekw}{RGB}{0,55,115}
+  \definecolor{codestr}{RGB}{150,55,25}
+  \definecolor{codecomm}{RGB}{105,110,118}
+  \definecolor{coderule}{RGB}{200,208,218}
+  \setbeamercolor{normal text}{fg=dbink}
+\else
 
-\setbeamercolor{structure}{fg=dbblue}
-\setbeamercolor{title}{fg=white,bg=dbblue}
-\setbeamercolor{frametitle}{fg=white,bg=dbblue}
-\setbeamercolor{block title}{fg=white,bg=dbblue}
-\setbeamercolor{block body}{bg=dblight,fg=black}
-\setbeamercolor{block title example}{fg=white,bg=dbgreen}
-\setbeamercolor{block body example}{bg=dbgreenbg,fg=black}
-\setbeamercolor{block title alerted}{fg=white,bg=dborange}
-\setbeamercolor{block body alerted}{bg=dborangebg,fg=black}
+  \setbeamercolor{structure}{fg=dbblue}
+  \setbeamercolor{title}{fg=white,bg=dbblue}
+  \setbeamercolor{frametitle}{fg=white,bg=dbblue}
+  \setbeamercolor{block title}{fg=white,bg=dbblue}
+  \setbeamercolor{block body}{bg=dblight,fg=black}
+  \setbeamercolor{block title example}{fg=white,bg=dbgreen}
+  \setbeamercolor{block body example}{bg=dbgreenbg,fg=black}
+  \setbeamercolor{block title alerted}{fg=white,bg=dborange}
+  \setbeamercolor{block body alerted}{bg=dborangebg,fg=black}
+  \colorlet{coderule}{dbblue!25}
+\fi
+
+\hypersetup{colorlinks=true,linkcolor=dbblue,urlcolor=dbblue}
 
 % Standardized SQL Listings Configuration
 \lstset{
@@ -61,7 +84,7 @@
   commentstyle=\color{codecomm}\itshape,
   backgroundcolor=\color{codebg},
   frame=single,
-  rulecolor=\color{dbblue!25},
+  rulecolor=\color{coderule},
   breaklines=true,
   columns=fullflexible,
   showstringspaces=false,

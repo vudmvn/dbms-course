@@ -1,56 +1,28 @@
-\documentclass[aspectratio=169,10pt]{beamer}
-\usetheme{Madrid}
-\usecolortheme{seahorse}
-\usepackage{fontspec}
-\setsansfont{Noto Sans}
-\setmonofont{Noto Sans Mono}[Scale=0.87]
-\usepackage{booktabs,tabularx,array,multicol,amsmath}
-\usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta,shapes.geometric,calc}
-\usepackage{listings}
-\usepackage{xcolor}
-\usepackage{hyperref}
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage[annarbor]{../../../../assets/beamer/dbmsbeamer}
+\setmonofont{Noto Sans Mono}[Scale=0.86]
+\usepackage{multicol}
 \definecolor{NEUBlue}{HTML}{16436B}
 \definecolor{NEUGreen}{HTML}{087056}
 \definecolor{NEUPale}{HTML}{EFF5FA}
-\definecolor{SQLBlue}{HTML}{114EAA}
-\definecolor{SQLGreen}{HTML}{08704D}
-\definecolor{SQLGray}{HTML}{5B6574}
-\definecolor{SQLBG}{HTML}{F7FAFD}
-\definecolor{NEURed}{HTML}{A82F38}
-\setbeamercolor{structure}{fg=NEUBlue}
-\setbeamercolor{frametitle}{fg=white,bg=NEUBlue}
-\setbeamercolor{title}{fg=white,bg=NEUBlue}
-\setbeamercolor{block title}{bg=NEUBlue,fg=white}
-\setbeamercolor{block body}{bg=NEUPale,fg=black}
-\setbeamercolor{alertblock title}{bg=NEURed,fg=white}
-\setbeamercolor{alertblock body}{bg=red!5,fg=black}
-\setbeamertemplate{navigation symbols}{}
-\setbeamertemplate{footline}[frame number]
-\setbeamertemplate{itemize items}[circle]
-\setbeamertemplate{blocks}[rounded][shadow=false]
 \setbeamersize{text margin left=.85cm,text margin right=.85cm}
 \lstdefinelanguage{MySQL}{
 morekeywords={SELECT,FROM,WHERE,AS,DISTINCT,ORDER,BY,ASC,DESC,LIMIT,OFFSET,AND,OR,NOT,LIKE,IN,BETWEEN,IS,NULL,JOIN,INNER,LEFT,RIGHT,CROSS,ON,COUNT,SUM,AVG,MIN,MAX,GROUP,HAVING,CASE,WHEN,THEN,ELSE,END,IF,IFNULL,COALESCE,NULLIF,CONCAT,USE,SHOW,TABLES,DESC,DESCRIBE,WITH,RECURSIVE,UNION,ALL,EXPLAIN,TRUE,FALSE},
 sensitive=false,morecomment=[l]{--},morestring=[b]' }
-\lstdefinestyle{sql}{language=MySQL,basicstyle=\ttfamily\footnotesize,keywordstyle=\color{SQLBlue}\bfseries,commentstyle=\color{SQLGray},stringstyle=\color{SQLGreen},backgroundcolor=\color{SQLBG},frame=single,rulecolor=\color{black!18},columns=fullflexible,keepspaces=true,breaklines=true,breakatwhitespace=true,showstringspaces=false,xleftmargin=.35em,xrightmargin=.35em,aboveskip=.4em,belowskip=.3em}
+\lstdefinestyle{sql}{language=MySQL,basicstyle=\ttfamily\footnotesize,columns=fullflexible,keepspaces=true,breaklines=true,breakatwhitespace=true,showstringspaces=false,xleftmargin=.35em,xrightmargin=.35em,aboveskip=.4em,belowskip=.3em}
 \lstset{style=sql}
-\newcommand{\code}[1]{\texttt{#1}}
 \newcommand{\kw}[1]{\textcolor{NEUBlue}{\bfseries #1}}
-\title[SQL SELECT 6]{CTE và WITH RECURSIVE trong MySQL}
-\subtitle{DBMS -- SELECT Statement 6}
+\title[SQL SELECT 6]{CTE và \texttt{WITH RECURSIVE}}
+\subtitle{SELECT 6: Common Table Expressions (CTE)\\Cú pháp -- Phân tích -- Ví dụ \texttt{classicmodels} -- Bài tập}
 \author{DBMS Course}
-\institute{Smart Logistics and Supply Chain Management Lab}
+\institute[SLSCM Lab]{Smart Logistics and Supply Chain Management Lab}
 \date{2026}
 \begin{document}
-\begin{frame}[fragile]{SELECT 6: Common Table Expressions (CTE)}
 
-\vspace{.65cm}
-\begin{center}
-{\Huge\bfseries CTE và \texttt{WITH RECURSIVE}}\\[.35cm]
-{\large Cú pháp -- Phân tích -- Ví dụ \texttt{classicmodels} -- Bài tập}\\[.65cm]
-{\small DBMS Course \quad|\quad MySQL 8+ \quad|\quad 2026}
-\end{center}
+\begin{frame}
+  \titlepage
+  \centering\small MySQL 8+
 \end{frame}
 
 \begin{frame}[fragile]{Mục tiêu học tập}
@@ -785,7 +757,7 @@ Tạo \code{payment\_summary} và \code{order\_count}; nối với \code{custome
 \end{alertblock}
 \end{frame}
 
-\section{CTE đệ quy: WITH RECURSIVE}
+\section[CTE đệ quy]{CTE đệ quy: WITH RECURSIVE}
 
 \begin{frame}[fragile]{Khi nào cần WITH RECURSIVE?}
 \small
@@ -1017,7 +989,7 @@ Anchor: \code{reportsTo IS NULL}; recursive JOIN: \code{e.reportsTo = h.employee
 \end{alertblock}
 \end{frame}
 
-\section{So sánh và các lỗi thường gặp}
+\section[So sánh và lỗi thường gặp]{So sánh và các lỗi thường gặp}
 
 \begin{frame}[fragile]{So sánh các hình thức CTE}
 \small

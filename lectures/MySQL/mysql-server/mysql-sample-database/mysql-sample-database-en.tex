@@ -1,34 +1,12 @@
-\documentclass[aspectratio=169,professionalfonts]{beamer}
+\documentclass[aspectratio=169,11pt]{beamer}
 
-\usetheme{AnnArbor}
-\usecolortheme{dolphin}
-\setbeamertemplate{navigation symbols}{}
-\setbeamertemplate{footline}[frame number]
+\usepackage[annarbor]{../../../../assets/beamer/dbmsbeamer}
 
-\usepackage{fontspec}
-\setsansfont{Noto Sans}
-\setmonofont{Noto Sans Mono}
-\usepackage{booktabs}
-\usepackage{array}
-\usepackage{tabularx}
-\usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta,shapes.geometric}
-\usepackage{listings}
-\usepackage{xcolor}
-
-\definecolor{sqlbg}{RGB}{248,248,248}
-\definecolor{sqlkw}{RGB}{20,70,150}
-\definecolor{sqlcm}{RGB}{90,90,90}
 \definecolor{accent}{RGB}{0,89,156}
 
 \lstdefinestyle{sqlstyle}{
   language=SQL,
   basicstyle=\ttfamily\scriptsize,
-  keywordstyle=\color{sqlkw}\bfseries,
-  commentstyle=\color{sqlcm},
-  backgroundcolor=\color{sqlbg},
-  frame=single,
-  rulecolor=\color{black!20},
   columns=fullflexible,
   keepspaces=true,
   showstringspaces=false,
@@ -39,13 +17,12 @@
   belowskip=0.2em
 }
 
-\newcommand{\code}[1]{\texttt{#1}}
 \newcommand{\smallnote}[1]{\vspace{0.3em}{\scriptsize\color{black!65}#1}}
 
-\title[MySQL classicmodels]{MySQL Sample Database: \code{classicmodels}}
+\title[MySQL classicmodels]{MySQL Sample Database: \texttt{classicmodels}}
 \subtitle{Introductory Tutorial on the MySQL Sample Database}
-\author{DSAI1002 -- Database Practice}
-\institute{Faculty of Data Science \& Artificial Intelligence}
+\author[DSAI1002]{DSAI1002 -- Database Practice}
+\institute[DSAI]{Faculty of Data Science \& Artificial Intelligence}
 \date{2026}
 
 \begin{document}
@@ -68,7 +45,7 @@ After this lesson, learners will be able to:
 \end{enumerate}
 \end{frame}
 
-\begin{frame}{What is the \code{classicmodels} Database?}
+\begin{frame}{What is the \texttt{classicmodels} Database?}
 \begin{block}{Core Concept}
 \code{classicmodels} is a sample database modeling a retail business that sells scale model classic vehicles.
 \end{block}
@@ -76,7 +53,7 @@ After this lesson, learners will be able to:
 This database contains business operations data resembling real-world enterprise systems, making it ideal for practicing SQL queries from foundational to advanced levels.
 \end{frame}
 
-\begin{frame}{Data Groups in \code{classicmodels}}
+\begin{frame}{Data Groups in \texttt{classicmodels}}
 \begin{columns}[T,onlytextwidth]
 \column{0.48\textwidth}
 \begin{itemize}
@@ -96,7 +73,7 @@ This database contains business operations data resembling real-world enterprise
 \end{columns}
 \end{frame}
 
-\begin{frame}{Why Use \code{classicmodels}?}
+\begin{frame}{Why Use \texttt{classicmodels}?}
 \begin{enumerate}
   \item More realistic and comprehensive than toy examples with only one or two tables.
   \item Well-suited for practicing \code{SELECT}, \code{WHERE}, \code{ORDER BY}, \code{GROUP BY}, \code{JOIN}, subqueries, views, and stored procedures.
@@ -365,7 +342,7 @@ Select grouping key $\rightarrow$ calculate aggregate metric $\rightarrow$ sort 
 \end{block}
 \end{frame}
 
-\begin{frame}{MySQL Topics Explored with \code{classicmodels}}
+\begin{frame}{MySQL Topics Explored with \texttt{classicmodels}}
 \small
 \begin{tabularx}{\textwidth}{>{\bfseries}l X}
 \toprule

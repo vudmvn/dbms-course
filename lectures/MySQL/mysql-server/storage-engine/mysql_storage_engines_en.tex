@@ -1,38 +1,14 @@
 \documentclass[aspectratio=169,11pt]{beamer}
 
-\usetheme{AnnArbor}
-\usecolortheme{dolphin}
+\usepackage[annarbor]{../../../../assets/beamer/dbmsbeamer}
 
-\usepackage{fontspec}
 \usepackage{polyglossia}
 \setdefaultlanguage{english}
 \setmainfont{DejaVu Serif}
-\setsansfont{DejaVu Sans}
-\setmonofont{DejaVu Sans Mono}
-
-\usepackage{booktabs}
-\usepackage{tabularx}
-\usepackage{array}
-\usepackage{xcolor}
-\usepackage{listings}
-\usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning}
-
-\definecolor{sqlbg}{RGB}{248,248,248}
-\definecolor{sqlkw}{RGB}{0,70,140}
-\definecolor{sqlcm}{RGB}{90,90,90}
-\definecolor{myblue}{RGB}{32,83,150}
-\definecolor{myorange}{RGB}{202,100,30}
 
 \lstdefinestyle{sqlstyle}{
   language=SQL,
   basicstyle=\ttfamily\scriptsize,
-  keywordstyle=\color{sqlkw}\bfseries,
-  commentstyle=\color{sqlcm}\itshape,
-  stringstyle=\color{myorange},
-  backgroundcolor=\color{sqlbg},
-  frame=single,
-  rulecolor=\color{black!20},
   columns=fullflexible,
   keepspaces=true,
   showstringspaces=false,
@@ -41,7 +17,6 @@
 }
 \lstset{style=sqlstyle}
 
-\newcommand{\code}[1]{\texttt{#1}}
 \newcommand{\smallitem}{\setlength{\itemsep}{2pt}}
 \newcommand{\tinyitem}{\setlength{\itemsep}{1pt}}
 
@@ -217,7 +192,7 @@ These queries identify which engines are supported, which one is set as default,
 \end{frame}
 
 % 10
-\begin{frame}{Support Values in \code{SHOW ENGINES}}
+\begin{frame}{Support Values in \texttt{SHOW ENGINES}}
 \begin{center}
 \begin{tabularx}{0.88\textwidth}{>{\ttfamily}l X}
 \toprule
@@ -285,7 +260,7 @@ Transactions, foreign keys, crash recovery, persistence, and read/write optimiza
 \end{frame}
 
 % 13
-\begin{frame}[fragile]{Example: Creating an \code{InnoDB} Table}
+\begin{frame}[fragile]{Example: Creating an \texttt{InnoDB} Table}
 \begin{lstlisting}
 CREATE TABLE orders (
     order_id INT PRIMARY KEY,

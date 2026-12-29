@@ -1,50 +1,28 @@
-\documentclass[aspectratio=169,10pt]{beamer}
-\usetheme{Madrid}
-\usecolortheme{seahorse}
-\usepackage{fontspec}
-\setsansfont{Noto Sans}
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage[annarbor]{../../../../assets/beamer/dbmsbeamer}
 \setmonofont{Noto Sans Mono}[Scale=0.86]
-\usepackage{booktabs,tabularx,array,multicol}
-\usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta,shapes.geometric,calc}
-\usepackage{listings}
-\usepackage{xcolor}
+\usepackage{multicol}
 \definecolor{NEUBlue}{HTML}{16436B}
 \definecolor{NEUGreen}{HTML}{086E56}
 \definecolor{NEUPale}{HTML}{EFF5FA}
-\definecolor{SQLBlue}{HTML}{114EAA}
-\definecolor{SQLGreen}{HTML}{08704D}
-\definecolor{SQLGray}{HTML}{5B6574}
-\definecolor{SQLBG}{HTML}{F7FAFD}
-\definecolor{NEURed}{HTML}{A82F38}
-\definecolor{NEUOrange}{HTML}{AA6500}
-\setbeamercolor{structure}{fg=NEUBlue}
-\setbeamercolor{frametitle}{fg=white,bg=NEUBlue}
-\setbeamercolor{title}{fg=white,bg=NEUBlue}
-\setbeamercolor{block title}{bg=NEUBlue,fg=white}
-\setbeamercolor{block body}{bg=NEUPale,fg=black}
-\setbeamercolor{alertblock title}{bg=NEURed,fg=white}
-\setbeamercolor{alertblock body}{bg=red!5,fg=black}
-\setbeamertemplate{navigation symbols}{}
-\setbeamertemplate{footline}[frame number]
-\setbeamertemplate{itemize items}[circle]
-\setbeamertemplate{blocks}[rounded][shadow=false]
 \setbeamersize{text margin left=0.8cm,text margin right=0.8cm}
 \lstdefinelanguage{MySQL}{
 morekeywords={SELECT,FROM,WHERE,AS,DISTINCT,ORDER,BY,ASC,DESC,LIMIT,OFFSET,AND,OR,NOT,LIKE,IN,BETWEEN,IS,NULL,JOIN,INNER,LEFT,RIGHT,CROSS,ON,COUNT,SUM,AVG,MIN,MAX,GROUP,HAVING,CASE,WHEN,THEN,ELSE,END,IF,IFNULL,COALESCE,NULLIF,CONCAT,USE,SHOW,TABLES,DESC,DESCRIBE,EXISTS,ANY,ALL,EXPLAIN,TRUE,FALSE},
 sensitive=false,morecomment=[l]{--},morestring=[b]' }
-\lstdefinestyle{sql}{language=MySQL,basicstyle=\ttfamily\footnotesize,keywordstyle=\color{SQLBlue}\bfseries,commentstyle=\color{SQLGray},stringstyle=\color{SQLGreen},backgroundcolor=\color{SQLBG},frame=single,rulecolor=\color{black!18},columns=fullflexible,keepspaces=true,breaklines=true,breakatwhitespace=true,showstringspaces=false,xleftmargin=.35em,xrightmargin=.35em,aboveskip=.5em,belowskip=.5em}
+\lstdefinestyle{sql}{language=MySQL,basicstyle=\ttfamily\footnotesize,columns=fullflexible,keepspaces=true,breaklines=true,breakatwhitespace=true,showstringspaces=false,xleftmargin=.35em,xrightmargin=.35em,aboveskip=.5em,belowskip=.5em}
 \lstset{style=sql}
-\newcommand{\code}[1]{\texttt{#1}}
 \newcommand{\kw}[1]{\textcolor{NEUBlue}{\bfseries #1}}
 \newcommand{\sourceurl}{\url{https://vudmvn.github.io/dbms-course/lectures/MySQL/querying-data/select/select-statement-5/}}
 \title[SQL SELECT 5]{SELECT 5: Truy vấn con (Subqueries) trong MySQL}
 \subtitle{Khái niệm -- Cú pháp -- Giải thích -- Ví dụ -- Bài tập}
 \author{DBMS Course}
-\institute{Smart Logistics and Supply Chain Management Lab}
+\institute[SLSCM Lab]{Smart Logistics and Supply Chain Management Lab}
 \date{2026}
 \begin{document}
-\begin{frame}[plain]\titlepage\end{frame}
+\begin{frame}
+  \titlepage
+\end{frame}
 \begin{frame}[fragile]{Mục tiêu học tập}
 \begin{columns}[T,onlytextwidth]
 \column{.49\textwidth}
@@ -873,7 +851,7 @@ WHERE totalPayment > 100000;
 \vspace{.2em}\footnotesize Hai cách thể hiện cùng mục tiêu trên cùng nguồn dữ liệu, nhưng derived table thuận tiện nếu cần nối/biến đổi kết quả đã tổng hợp.
 \end{frame}
 
-\begin{frame}[fragile]{Bí danh derived table và phạm vi của cột}
+\begin{frame}[fragile,shrink=0]{Bí danh derived table và phạm vi của cột}
 \textbf{Thiếu alias:}\begin{lstlisting}
 SELECT *
 FROM (
@@ -943,7 +921,7 @@ WHERE EXISTS (
 \end{itemize}
 \end{frame}
 
-\section{Luyện tập có hướng dẫn}
+\section[Luyện tập]{Luyện tập có hướng dẫn}
 
 \begin{frame}[fragile]{Luyện tập 1: scalar subquery (Bài 5.1)}
 \textbf{Yêu cầu:} Sản phẩm có MSRP lớn hơn MSRP trung bình.\vspace{.2em}\begin{lstlisting}

@@ -1,39 +1,17 @@
 \documentclass[aspectratio=169,11pt]{beamer}
 
-% Vietnamese-friendly Unicode compilation with XeLaTeX or LuaLaTeX
-\usepackage{fontspec}
-\setsansfont{DejaVu Sans}
-\setmonofont{DejaVu Sans Mono}[Scale=0.86]
-\usepackage{booktabs}
-\usepackage{array}
-\usepackage{listings}
-\usepackage{xcolor}
-\usepackage{xurl}
-\usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage[annarbor]{../../../../assets/beamer/dbmsbeamer}
 
-\usetheme{Madrid}
-\usecolortheme{seahorse}
-\setbeamertemplate{navigation symbols}{}
-\setbeamertemplate{footline}[frame number]
+\usepackage{xurl}
 
 \definecolor{sqlblue}{RGB}{28,74,135}
-\definecolor{sqlgreen}{RGB}{24,117,74}
-\definecolor{sqlgray}{RGB}{245,247,250}
-\definecolor{sqlred}{RGB}{166,45,45}
 
 \lstdefinestyle{sqlstyle}{
   language=SQL,
   basicstyle=\ttfamily\scriptsize,
-  keywordstyle=\color{sqlblue}\bfseries,
-  commentstyle=\color{sqlgreen},
-  stringstyle=\color{sqlred},
   showstringspaces=false,
   breaklines=true,
   columns=fullflexible,
-  backgroundcolor=\color{sqlgray},
-  frame=single,
-  rulecolor=\color{gray!35},
   xleftmargin=1mm,
   xrightmargin=1mm,
   aboveskip=4pt,
@@ -44,7 +22,7 @@
 \title[SQL SELECT]{Giới thiệu câu lệnh \texttt{SELECT} trong SQL}
 \subtitle{Truy vấn dữ liệu một bảng với cơ sở dữ liệu mẫu \texttt{classicmodels}}
 \author{DBMS Course}
-\institute{Smart Logistics and Supply Chain Management Lab}
+\institute[SLSCM Lab]{Smart Logistics and Supply Chain Management Lab}
 \date{\today}
 
 \newcommand{\kw}[1]{\textcolor{sqlblue}{\texttt{#1}}}

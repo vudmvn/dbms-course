@@ -1,56 +1,13 @@
 \documentclass[aspectratio=169,11pt]{beamer}
 
-\usetheme{AnnArbor}
-\usecolortheme{dolphin}
-\usefonttheme{professionalfonts}
-\setbeamertemplate{navigation symbols}{}
-\setbeamertemplate{caption}[numbered]
-\setbeamertemplate{itemize items}[circle]
-\setbeamertemplate{enumerate items}[default]
+\usepackage[annarbor]{../../../../assets/beamer/dbmsbeamer}
 
-\usepackage{fontspec}
-\setsansfont{DejaVu Sans}
-\setmonofont{DejaVu Sans Mono}
-\usepackage{amsmath,amssymb}
-\usepackage{booktabs}
-\usepackage{array}
-\usepackage{tabularx}
-\usepackage{adjustbox}
-\usepackage{listings}
-\usepackage{xcolor}
-\usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,shadows}
-\usepackage{hyperref}
-\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\usetikzlibrary{shadows}
 
 % Palette màu thương hiệu bài giảng
-\definecolor{dbblue}{RGB}{20,74,135}
-\definecolor{dblight}{RGB}{235,243,255}
-\definecolor{dbgreen}{RGB}{28,120,90}
-\definecolor{dborange}{RGB}{210,120,30}
-\definecolor{codebg}{RGB}{246,248,250}
-\definecolor{codekw}{RGB}{0,80,180}
-\definecolor{codestr}{RGB}{180,60,20}
-\definecolor{codecomm}{RGB}{100,110,120}
-
-\setbeamercolor{structure}{fg=dbblue}
-\setbeamercolor{title}{fg=white,bg=dbblue}
-\setbeamercolor{frametitle}{fg=dbblue}
-\setbeamercolor{block title}{fg=white,bg=dbblue}
-\setbeamercolor{block body}{bg=dblight,fg=black}
-\setbeamercolor{block title example}{fg=white,bg=dbgreen}
-\setbeamercolor{block body example}{bg=dblight!60!white,fg=black}
-\setbeamercolor{block title alerted}{fg=white,bg=dborange}
-\setbeamercolor{block body alerted}{bg=dblight!40!white,fg=black}
 
 \lstset{
   basicstyle=\ttfamily\scriptsize,
-  keywordstyle=\color{codekw}\bfseries,
-  stringstyle=\color{codestr},
-  commentstyle=\color{codecomm}\itshape,
-  backgroundcolor=\color{codebg},
-  frame=single,
-  rulecolor=\color{dbblue!30},
   breaklines=true,
   showstringspaces=false,
   keepspaces=true,

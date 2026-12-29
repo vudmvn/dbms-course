@@ -1,58 +1,9 @@
 \documentclass[aspectratio=169,11pt]{beamer}
 
-\usetheme{AnnArbor}
-\usecolortheme{dolphin}
-\usefonttheme{professionalfonts}
-\setbeamertemplate{navigation symbols}{}
-\setbeamertemplate{caption}[numbered]
-\setbeamertemplate{itemize items}[circle]
-\setbeamertemplate{enumerate items}[default]
-
-\usepackage{fontspec}
-\setsansfont{DejaVu Sans}
-\setmonofont{DejaVu Sans Mono}[Scale=0.85]
-\usepackage{amsmath,amssymb}
-\usepackage{booktabs}
-\usepackage{array}
-\usepackage{tabularx}
-\usepackage{adjustbox}
-\usepackage{listings}
-\usepackage{xcolor}
-\usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
-\usepackage{hyperref}
-
-% Mau sac thuong hieu DBMS
-\definecolor{dbblue}{RGB}{20,74,135}
-\definecolor{dblight}{RGB}{235,243,255}
-\definecolor{dbgreen}{RGB}{28,120,90}
-\definecolor{dborange}{RGB}{210,120,30}
-\definecolor{dbred}{RGB}{185,28,28}
-\definecolor{codebg}{RGB}{246,248,250}
-\definecolor{codekw}{RGB}{0,80,180}
-\definecolor{codestr}{RGB}{180,60,20}
-\definecolor{codecomm}{RGB}{100,110,120}
-
-\hypersetup{colorlinks=true,linkcolor=dbblue,urlcolor=dbblue}
-
-\setbeamercolor{structure}{fg=dbblue}
-\setbeamercolor{title}{fg=white,bg=dbblue}
-\setbeamercolor{frametitle}{fg=white,bg=dbblue}
-\setbeamercolor{block title}{fg=white,bg=dbblue}
-\setbeamercolor{block body}{bg=dblight,fg=black}
-\setbeamercolor{block title example}{fg=white,bg=dbgreen}
-\setbeamercolor{block body example}{bg=dblight!60!white,fg=black}
-\setbeamercolor{block title alerted}{fg=white,bg=dborange}
-\setbeamercolor{block body alerted}{bg=dblight!40!white,fg=black}
+\usepackage[annarbor]{../../../assets/beamer/dbmsbeamer}
 
 \lstset{
   basicstyle=\ttfamily\scriptsize,
-  keywordstyle=\color{codekw}\bfseries,
-  stringstyle=\color{codestr},
-  commentstyle=\color{codecomm}\itshape,
-  backgroundcolor=\color{codebg},
-  frame=single,
-  rulecolor=\color{dbblue!30},
   breaklines=true,
   showstringspaces=false,
   keepspaces=true,
@@ -63,9 +14,7 @@
   tabsize=2
 }
 
-\newcommand{\code}[1]{\texttt{#1}}
-
-\title[Thao tác Dữ liệu \& Giao dịch MySQL]{Thao tác Dữ liệu và Giao dịch trong MySQL}
+\title[Giao dịch MySQL]{Thao tác Dữ liệu và Giao dịch trong MySQL}
 \subtitle{Transaction, Mô hình ACID, Kiểm soát Autocommit, Savepoints \& Mức độ Cô lập}
 \author[Vũ Đức Minh]{Vũ Đức Minh}
 \institute[NEU]{Khoa Công nghệ Thông tin --- Trường Đại học Kinh tế Quốc dân (NEU)}
@@ -121,6 +70,7 @@
 \begin{frame}[fragile]{Bài toán Kinh điển: Chuyển khoản Ngân hàng}
   \textbf{Nghiệp vụ:} Chuyển 200.000 VNĐ từ Tài khoản A sang Tài khoản B:
   \begin{center}
+  \begin{adjustbox}{max width=\textwidth}
   \begin{tikzpicture}[node distance=1.2cm, auto, >=Stealth]
     \node [rectangle, draw=dbblue, fill=dblight, rounded corners, minimum width=2.5cm, minimum height=0.8cm] (step1) {1. Kiểm tra số dư A};
     \node [rectangle, draw=dborange, fill=dborange!10, rounded corners, minimum width=2.8cm, minimum height=0.8cm, right=0.8cm of step1] (step2) {2. Trừ 200k ở TK A};
@@ -131,6 +81,7 @@
     \draw [->, thick] (step2) -- (step3);
     \draw [->, thick] (step3) -- (step4);
   \end{tikzpicture}
+  \end{adjustbox}
   \end{center}
   \vspace{-0.5em}
   \begin{exampleblock}{Khi có Transaction bảo vệ}
@@ -185,7 +136,7 @@
   \begin{table}
     \centering
     \small
-    \begin{tabularx}{0.92\textwidth}{l c c}
+    \begin{tabularx}{\textwidth}{@{}p{0.29\textwidth}XX@{}}
       \toprule
       \textbf{Tiêu chí Đánh giá} & \textbf{InnoDB (Khuyên dùng)} & \textbf{MyISAM (Lạc hậu)} \\
       \midrule
@@ -323,7 +274,7 @@ COMMIT; -- Alice van duoc cong 100 thanh cong!
 \end{frame}
 
 % Slide 12: Bay DDL Implicit Commit
-\begin{frame}[fragile]{8. Cảnh báo Tử thần: Bẫy DDL Implicit Commit}
+\begin{frame}[fragile,shrink=0]{8. Cảnh báo Tử thần: Bẫy DDL Implicit Commit}
   \begin{alertblock}{Hiện tượng Implicit Commit trong MySQL}
     Hầu hết các câu lệnh DDL (\code{CREATE}, \code{ALTER}, \code{DROP}, \code{TRUNCATE}) \textbf{không thể rollback}. Khi gặp DDL, MySQL sẽ \textbf{tự động COMMIT ngầm} transaction đang mở trước khi chạy DDL!
   \end{alertblock}
@@ -424,7 +375,7 @@ ROLLBACK; -- VO HIEU! Du lieu da bi luu vinh vien!
 \end{frame}
 
 % Slide 16: Hien tuong Deadlock
-\begin{frame}[fragile]{12. Hiện tượng Deadlock (Khóa Chết) \& Xử lý}
+\begin{frame}[fragile,shrink=0]{12. Hiện tượng Deadlock (Khóa Chết) \& Xử lý}
   \begin{columns}[T]
     \begin{column}{0.5\textwidth}
       \textbf{Kịch bản Deadlock điển hình:}
@@ -453,6 +404,7 @@ ROLLBACK; -- VO HIEU! Du lieu da bi luu vinh vien!
 % Slide 17: Quy trinh an toan khi viet Transaction
 \begin{frame}{13. Quy trình An toàn khi Xử lý Transaction trong Ứng dụng}
   \begin{center}
+  \begin{adjustbox}{max width=\textwidth}
   \begin{tikzpicture}[node distance=1.1cm, auto, >=Stealth]
     \node [rectangle, draw=dbblue, fill=dblight, rounded corners, minimum width=9cm, minimum height=0.7cm] (b1) {1. Bắt đầu Transaction (\code{START TRANSACTION})};
     \node [rectangle, draw=dbblue, fill=dblight, rounded corners, minimum width=9cm, minimum height=0.7cm, below=0.3cm of b1] (b2) {2. Thực thi chuỗi câu lệnh DML trong khối Try--Catch};
@@ -465,6 +417,7 @@ ROLLBACK; -- VO HIEU! Du lieu da bi luu vinh vien!
     \draw [->, thick] (b3) -| (b4a);
     \draw [->, thick] (b3) -| (b4b);
   \end{tikzpicture}
+  \end{adjustbox}
   \end{center}
   \vspace{-0.5em}
   \begin{alertblock}{Nguyên tắc tối hậu}
